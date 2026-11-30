@@ -87,7 +87,8 @@ def main(slugs):
     from paths import REPO
     n = 0
     for slug in slugs:
-        d = f'{REPO}/videos/{slug}/art3'; W, H = (1080, 1920) if 'short' in slug else (1920, 1080)
+        vert = os.environ.get('VERT') == '1' or bool(re.search(r'-short\d+$', slug))
+        d = f'{REPO}/videos/{slug}/art3'; W, H = (1080, 1920) if vert else (1920, 1080)
         for fn in sorted(os.listdir(d)) if os.path.isdir(d) else []:
             if not fn.endswith('.svg'): continue
             t = open(f'{d}/{fn}', encoding='utf-8').read(); centre = ''

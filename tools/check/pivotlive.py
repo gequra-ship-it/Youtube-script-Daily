@@ -10,6 +10,7 @@ from playwright.sync_api import sync_playwright
 vert = SLUG.endswith(tuple(f'short{i}' for i in range(1, 10))); W, H = (1080, 1920) if vert else (1920, 1080)
 bd = json.load(open(f'{wdir()}/build/build_data.json')); cuts = bd['cuts']
 JS = r'''([t]) => { Object.values(window.__timelines).forEach(tl => { tl.pause(); tl.seek(t, false); });
+ const vis = [...document.querySelectorAll('.t')].filter(e => getComputedStyle(e).display !== 'none').length;
  const out = [];
  document.querySelectorAll('[data-pivot]').forEach((g, idx) => {
    const tt = g.closest('.t'); if (!tt) return; const cs = getComputedStyle(tt); if (cs.display === 'none') return;
@@ -17,9 +18,9 @@ JS = r'''([t]) => { Object.values(window.__timelines).forEach(tl => { tl.pause()
    let M = null; try { M = g.transform.baseVal.consolidate(); M = M && M.matrix; } catch (e) {}
    if (!M) return;
    let want; try { want = miyaPv(g, p[0], p[1]).split(' ').map(Number); } catch (e) { return; }   // a parent scaled to 0 at this instant (popin) has no inverse: skip this sample
-   out.push({raw: p, i: idx, vis: [...document.querySelectorAll('.t')].filter(e => getComputedStyle(e).display !== 'none').length, cls: (g.getAttribute('class') || '').replace('mv ', ''), M: [M.a, M.b, M.c, M.d, M.e, M.f], want});
+   out.push({raw: p, i: idx, cls: (g.getAttribute('class') || '').replace('mv ', ''), M: [M.a, M.b, M.c, M.d, M.e, M.f], want});
  });
- return out; }'''
+ return {vis, items: out}; }'''
 def fixed(M):
     a, b, c, d, e, f = M; det = (1 - a) * (1 - d) - c * b   # (I - A) p = t
     if abs(det) < 1e-4: return None
@@ -33,16 +34,16 @@ with sync_playwright() as p:
     if errs: print(SLUG, 'pivotlive: JS ERRORS on page load:', errs[:3]); bad += 1
     if nf != want_f: print(SLUG, f'pivotlive: {want_f} labels should follow objects but only {nf} are registered (label follow broken)'); bad += 1
     for c in cuts:
-        t0, t1 = c['t0'], c['t1']; ts = [t0 + 1.2, (t0 + t1) / 2 + 0.9]
+        t0, t1 = c['t0'], c['t1']; hi = max(t0, t1 - 0.15); ts = [min(hi, t0 + 1.2), min(hi, (t0 + t1) / 2 + 0.9)]
         res = [pg.evaluate(JS, [t]) for t in ts]
         by = {}
-        for k, rs in enumerate(res):
-            for r in rs: by.setdefault(r['i'], []).append(r)
+        for k, sample in enumerate(res):
+            if sample.get('vis', 1) > 3: stuck += 1   # more than a couple of pictures visible at once = the page itself is broken (a picture stuck on top)
+            for r in sample['items']: by.setdefault(r['i'], []).append(r)
         for i, rs in by.items():
             best = None
             for r in rs:
                 a, b_, c_, d, e, f = r['M']; ang = math.degrees(math.atan2(b_, a))
-                if r.get('vis', 1) > 3: stuck += 1   # more than a couple of pictures visible at once = the page itself is broken (a picture stuck on top)
                 if abs(ang) < 2.5: continue          # too small to solve reliably
                 measured += 1
                 fp = fixed(r['M'])

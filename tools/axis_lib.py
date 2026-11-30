@@ -155,7 +155,9 @@ JS = r'''
        const cand = [];
        for (const e of all) { if (g.contains(e) || !(e.tagName === 'circle' || e.tagName === 'ellipse')) continue; const s = scr(e); if (s.w > 0.6 * W || s.w < 10) continue; const cx = s.x + s.w / 2, cy = s.y + s.h / 2;
          const d = Math.min(...ends.map(([x, y]) => Math.hypot(x - cx, y - cy))); if (d <= 0.5 * Math.max(s.w, s.h) + 30) cand.push({d, a: s.w * s.h, cx, cy}); }
-       const close = cand.filter(c => c.d <= 20); if (close.length) b2 = close.reduce((m, c) => c.a < m.a ? c : m);   // the hub, not a glow / dial behind it (concentric anyway) else if (cand.length) b2 = cand.reduce((m, c) => c.d < m.d ? c : m);
+       const close = cand.filter(c => c.d <= 20);
+       if (close.length) b2 = close.reduce((m, c) => c.a < m.a ? c : m);   // the hub, not a glow / dial behind it (concentric anyway)
+       else if (cand.length) b2 = cand.reduce((m, c) => c.d < m.d ? c : m);
        if (b2) { res.pivot = [b2.cx, b2.cy]; res.round = 'face'; } else { res.pivot = [cx0, cy0]; res.round = 'box'; } } }
    else if (sp.rule === 'edge') {
      // the pole: a tall thin body shape touching the group's left or right side
@@ -179,7 +181,7 @@ JS = r'''
        const deep = host.ps.filter((p, i) => ds[i] >= cut); res.pivot = [deep.reduce((s, p) => s + p[0], 0) / deep.length, deep.reduce((s, p) => s + p[1], 0) / deep.length]; res.contact = deep.length; }
      else { // no overlap: nearest outline point to the body (gap)
        const pts = outline(part); let bp = null, bd = 1e9; for (const p of pts) { for (const r of [3, 6, 9, 12, 18, 26, 40]) { if (dist(ref, p[0], p[1], r) < 999) { if (r < bd) { bd = r; bp = p; } break; } } }
-       if (bp) { res.pivot = bp; res.contact = 0; res.gap = bd; } else { res.err = 'part touches no body shape (gap > 40 px)'; } }
+       if (bp) { res.pivot = bp; res.contact = 0; res.gap = bd; if (bd > 12) res.err = `part detached from body (gap ${bd} px > 12 px)`; } else { res.err = 'part touches no body shape (gap > 40 px)'; } }
      // hinge pin drawn inside the group wins
      for (const e of part) { if (e.tagName === 'circle') { const s = scr(e); if (s.w < 40 && res.pivot && Math.hypot(s.x + s.w / 2 - res.pivot[0], s.y + s.h / 2 - res.pivot[1]) < 60) { res.pivot = [s.x + s.w / 2, s.y + s.h / 2]; res.pin = true; } } } }
    else if (sp.rule === 'none') { res.pivot = null; }

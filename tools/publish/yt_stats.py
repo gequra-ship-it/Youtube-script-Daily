@@ -25,7 +25,14 @@ rows = r.get("rows", [])
 info = {}
 for k in range(0, len(rows), 50):
     ids = ",".join(x[0] for x in rows[k:k+50])
-    for v in yt.videos().list(part="snippet,contentDetails,status", id=ids).execute()["items"]:
+    try:
+        items = yt.videos().list(part="snippet,contentDetails,status", id=ids).execute().get("items", [])
+    except HttpError as e:
+        print("videos API error", e.resp.status, str(e)[:300])
+        if e.resp.status in (403, 429):
+            break
+        continue
+    for v in items:
         info[v["id"]] = (v["snippet"]["title"], v["contentDetails"]["duration"], v["snippet"].get("publishedAt", ""), v["status"].get("publishAt", ""))
 out = pathlib.Path("stats"); out.mkdir(exist_ok=True)
 f = out / f"yt_stats_{today}.csv"

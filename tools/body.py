@@ -2,7 +2,7 @@
 # grotesque. Think of human proportions, and organise it so every future picture with people uses it").
 # Use together with tools/hands.py (art_spec 6A/6B).
 #
-#   import sys; sys.path.insert(0, '/home/user/rp/tools'); from body import arm, P
+#   import sys; sys.path.insert(0, 'tools'); from body import arm, P
 #   svg += arm(sx, sy, H, upper=10, bend=20, name='lefty-l', side='L', view='palm', pose='open',
 #              sleeve='#e2a33a', skin='#8a5a3a', line='#2a1c14', kind='adult', sleeve_len='long')
 #
@@ -67,7 +67,7 @@ def arm(sx, sy, H, upper=0, bend=15, bend_dir=1, name='arm', side='R', view='pal
     entirely (figlib.person uses it for the 12 channel-style hand poses)."""
     p = P[kind]; bend = max(0.0, min(140.0, float(bend))); hand_tilt = max(-25, min(25, hand_tilt))
     if bend > 0 and abs(upper) > 100:   # 2026-11-01 (miya): an arm raised above the shoulder keeps the ELBOW LOW and out and folds the forearm up and in (two raised arms = ヽOﾉ), never an elbow arching upward
-        bend_dir = 1 if upper > 0 else -1; bend = min(bend, 195 - abs(upper))
+        bend_dir = 1 if upper > 0 else -1; bend = max(0.0, min(bend, 195 - abs(upper)))
     Lu, Lf = p['upper'] * H, p['fore'] * H; w0, w1, w2 = p['arm_w'] * H, p['arm_w'] * 0.85 * H, p['wrist_w'] * H
     def mkhand(x, y, ang):
         if hand_fn:   # 2026-11-05: channel-style hand from tools/figlib.py (hand_fn(x, y, angle_deg) -> svg), see art_spec 6A

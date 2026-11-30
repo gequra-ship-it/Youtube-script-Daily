@@ -148,7 +148,7 @@
 **이름으로 쓰는 종류 35종 (축)**
 bob·hover·pendulum(꼭대기)·wiggle(값은 4-12)·tilt(밑)·crumble·emph·spin·rollby·float·flap(가운데 세로축)·swim·hop(발)·drip(위)·unfold(위 모서리)·unroll(왼쪽 모서리)·flagwave(깃대 쪽)·ripple·sparkle·circle(`data-pivot` 궤도 중심 필수, 없으면 float)·squash(발)·neon·shiver·beat·settle·magnet·bouncing(발)·creep·sink·ascend·tick(가운데)·flicker·breathe·nodding(목)·sway(밑).
 
-**그 밖**: 라이브러리 6종 `draw·morph·toss·skid·coast·regroup`은 4-6, 2026-11-05에 더한 10종 `teeter·jiggle·peek·spiral·zigzag·lift·scatter·converge·nudge·hatch`는 4-13.
+**그 밖**: 라이브러리 6종 `draw·morph·toss·skid·coast·regroup`은 4-6, 추가 10종 `teeter·jiggle·peek·spiral·zigzag·lift·scatter·converge·nudge·hatch`는 4-13.
 
 **순서 규칙**
 - 열쇠는 옆에서 구멍에 꽂고 **먼저 돌린 뒤** 걸쇠가 열린다(위로만 열리는 것 금지, 시계방향).
@@ -213,7 +213,7 @@ bob·hover·pendulum(꼭대기)·wiggle(값은 4-12)·tilt(밑)·crumble·emph·
 | 입자 30종(`PARTICLES` 표에 모양·색·크기·방향·주기·흔들림·깜빡임) | snow·hail·bubbles·embers·sparks·ash·pollen·fireflies·leaves·petals·confetti·feathers·sand·meteors·twinkle·coins·notes·hearts·questions·plankton·seeds·spores·bats·birds·fish·jellies·germs·lanterns·balloons·droplets |
 | 전면 효과 | rain·flash·bolt·fog·heat·rays·searchlight·vignette·tint·clouds·windlines·smoke·steam·shockwave·letterbox·scanlines·glitch·lightleak·flare·aurora·ripples·waves·rainbow·spotlight·frost·starburst |
 | 물리 폭발 | `burst`(4-6) |
-| 2026-11-05 추가 6종 | ink·paperbits·bokeh·crystals·eclipse·horizonglow(4-13) |
+| 추가 6종 | ink·paperbits·bokeh·crystals·eclipse·horizonglow(4-13) |
 
 **고르는 순서**
 1. 단위 대본 단어 규칙 `FX_WORDS`(우선순위 표, 예 rain→rain, bacteria→germs, death→vignette).

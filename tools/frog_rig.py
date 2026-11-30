@@ -185,7 +185,8 @@ def contact_js(t, d, act, t0, a0, T, k, objt=None, face=None, moods=None):
     F = (lambda m, tm: face(m, tm)) if face else (lambda m, tm: '')
     ty = act['type']
     if ty in ('swingride', 'lift', 'climb', 'dangle') or d.get('ride'): o.append(f'tl.set("#{t}_sh",{{opacity:0}},0);')   # no ground shadow under a hanging / riding frog
-    if ty in COSTUME_ACTS: return o + generic_js(t, d, COSTUME_ACTS[ty], a0, T, k, F, act)[0], generic_js(t, d, COSTUME_ACTS[ty], a0, T, k, F, act)[1]
+    if ty in COSTUME_ACTS:
+        l_, i_ = generic_js(t, d, COSTUME_ACTS[ty], a0, T, k, F, act); return o + l_, i_
     if ty in LOCO:
         l_, i_ = loco_js(t, d, act, a0, T, k, F); return o + l_, i_
     if ty == 'bonk':   # the dropped object lands on its head (head top = the object's final bottom), it is dazed, keels over backward; the object rolls off its head to the ground
@@ -266,7 +267,7 @@ def contact_js(t, d, act, t0, a0, T, k, objt=None, face=None, moods=None):
         o.append(f'tl.set("#{t}_spk",{{opacity:1}},{th:.3f});tl.set("#{t}_spk",{{opacity:0}},{th + .9:.3f});')
         o.append(F('shock', th + .05) + f'tl.to({ac},{{x:-9,rotation:-9,duration:.14,ease:"power2.out",{FEET}}},{th + .05:.3f});')
         o.append(f'tl.to("#{t}_ra",{{rotation:-150,duration:.15,{SHR}}},{th + .05:.3f});tl.to("#{t}_la",{{rotation:150,duration:.15,{SHL}}},{th + .05:.3f});')
-        o.append(f'tl.fromTo({ac},{{x:-9,rotation:-9,{FEET}}},{{x:-9,rotation:-9,duration:.9,ease:"wiggle({{wiggles:7,type:{chr(39)}easeOut{chr(39)}}})",{FEET},immediateRender:false}},{th + .6:.3f});')   # shakes the water off
+        o.append(f'tl.fromTo({ac},{{x:-9,rotation:-9,{FEET}}},{{x:-4,rotation:-3,duration:.9,ease:miyaW(7,\'easeOut\'),{FEET},immediateRender:false}},{th + .6:.3f});')   # shakes the water off
         o.append(f'tl.to({ac},{{x:0,rotation:0,duration:.4,ease:"power2.inOut",{FEET}}},{th + 1.5:.3f});tl.to("#{t}_la",{{rotation:0,duration:.4,{SHL}}},{th + 1.5:.3f});')
         o.append(f'tl.to("#{t}_ra",{{rotation:-165,duration:.3,{SHR}}},{th + 1.6:.3f});tl.fromTo("#{t}_ra",{{rotation:-165,{SHR}}},{{rotation:-140,duration:.3,yoyo:true,repeat:3,ease:"sine.inOut",{SHR},immediateRender:false}},{th + 1.9:.3f});tl.to("#{t}_ra",{{rotation:0,duration:.4,{SHR}}},{th + 3.2:.3f});')   # wipes its face
         o.append(F('pout', th + 1.6))
@@ -654,11 +655,12 @@ OUTFIT_SAYS = {'castspell': 'Abracadabra!', 'charge': 'Chaaarge!', 'stir': 'Mmm!
 
 def generic_js(t, d, A, a0, T, k, F, act):
     """interpreter for COSTUME_ACTS"""
-    o = []; info = dict(nohead=bool(A.get('head')) or bool(A.get('tuckhead')), nolegs=bool(A.get('legs')) or bool(A.get('hop')), noscale=any('scaleY' in x for x in (A.get('body') or ({}, {}))[:2]), noeyes=False, says={0: a0 + .9})
+    o = []; info = dict(nohead=bool(A.get('head')) or bool(A.get('tuckhead')), nolegs=bool(A.get('legs')) or bool(A.get('hop')), noscale=any('scaleY' in x for x in (A.get('body') or ({}, {}))[:2]), noeyes=A.get('pup') is not None, says={0: a0 + .9})
     ac = f'"#{t}_ac"'; TR = f'"#{t}_tr"'; a1 = a0 + .35; span = T - a1
     if span < .8: return o, info
     if A.get('mood'): o.append(F(A['mood'], a0))
     if A.get('prop'): o.append(f'tl.set("#{t}_{A["prop"]}",{{opacity:1}},{a0:.3f});')
+    if A.get('pup') is not None: o.append(f'tl.to("#{t}_pl,#{t}_pr",{{attr:{{cy:{A["pup"]}}},duration:.3}},{a1:.3f});')
     for arm, key, org in (('ra', 'ra', SHR), ('la', 'la', SHL)):
         v = A.get(key)
         if v is None: continue
@@ -690,7 +692,7 @@ def generic_js(t, d, A, a0, T, k, F, act):
         hh, per = A['hop']; tm = a1
         while tm < T - per:
             o.append(f'tl.to({TR},{{y:{-hh},duration:{per / 2:.3f},ease:"power2.out"}},{tm:.3f});tl.to({TR},{{y:0,duration:{per / 2:.3f},ease:"power2.in"}},{tm + per / 2:.3f});')
-            if A.get('stompshake'): o.append(f'tl.fromTo("#{t}_in",{{x:0}},{{x:3,duration:.3,ease:"wiggle({{wiggles:4,type:{chr(39)}easeOut{chr(39)}}})",immediateRender:false}},{tm + per:.3f});')
+            if A.get('stompshake'): o.append(f'tl.fromTo("#{t}_in",{{x:0}},{{x:3,duration:.3,ease:miyaW(4,\'easeOut\'),immediateRender:false}},{tm + per:.3f});')
             if A.get('splash'):
                 for i in range(6): o.append(f'tl.fromTo("#{t}_sp{i}",{{x:0,y:0,opacity:1}},{{x:{-50 + i * 20},y:{-60 - (i % 3) * 14},duration:.3,ease:"power1.out",immediateRender:false}},{tm + per:.3f});tl.to("#{t}_sp{i}",{{y:20,opacity:0,duration:.35,ease:"power1.in"}},{tm + per + .3:.3f});')
                 o.append(f'tl.set("#{t}_spk",{{opacity:1}},{tm + per:.3f});tl.set("#{t}_spk",{{opacity:0}},{tm + per + .7:.3f});'); o += squash(t, tm + per, .8, 1.15, .1, .35)

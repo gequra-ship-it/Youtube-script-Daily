@@ -17,11 +17,16 @@ JS = r'''() => {
    const m = g.id.match(/^mv-(joint|chain)-(.+)$/); if (!m) continue; if (m[1] === 'chain' && !/-1$/.test(m[2])) continue;
    const name = m[2]; const pm = name.match(/(^|-)(%PART%)(-|$)/); if (!pm) continue;
    const pv = (g.getAttribute('data-pivot') || '').trim().split(/[\s,]+/).map(Number); if (pv.length !== 2 || pv.some(isNaN)) continue;
-   const pc = g.parentNode.getCTM ? g.parentNode.getCTM() : null; const pp = pc ? new DOMPoint(pv[0], pv[1]).matrixTransform(pc) : {x: pv[0], y: pv[1]}; const ic = pc ? pc.inverse() : null;
    const pts = []; g.querySelectorAll('path,line,polyline,polygon,rect,ellipse,circle').forEach(e => {
      const ctm = e.getCTM(), root = document.querySelector('svg').getCTM();
      try { if (e.getTotalLength) { const L = e.getTotalLength(), n = Math.max(8, Math.min(60, Math.round(L / 12))); for (let i = 0; i <= n; i++) { const p = e.getPointAtLength(L * i / n); const q = new DOMPoint(p.x, p.y).matrixTransform(ctm); pts.push([q.x, q.y]); } } } catch (er) {}
    });
+   const pc = g.parentNode.getCTM ? g.parentNode.getCTM() : null;
+   const alt = pc ? new DOMPoint(pv[0], pv[1]).matrixTransform(pc) : null;
+   const ic = pc ? pc.inverse() : null;
+   const gr = g.getBoundingClientRect();
+   const nearD = (x, y) => pts.length ? Math.min(...pts.map(q => Math.hypot(q[0] - x, q[1] - y))) : Math.hypot(Math.max(gr.x - x, 0, x - gr.x - gr.width), Math.max(gr.y - y, 0, y - gr.y - gr.height));
+   const pp = (alt && nearD(alt.x, alt.y) + 4 < nearD(pv[0], pv[1])) ? {x: alt.x, y: alt.y} : {x: pv[0], y: pv[1]};
    const prefix = name.slice(0, pm.index).replace(/-$/, '');
    const sib = all.filter(o => o.id !== g.id && prefix && o.id.includes(prefix) && !new RegExp('(^|-)(%PART%)(-|$)').test(o.id));
    out.push({id: g.id, pv: [pp.x, pp.y], inv: ic ? [ic.a, ic.b, ic.c, ic.d, ic.e, ic.f] : [1, 0, 0, 1, 0, 0], pts, prefix, sib: sib.map(o => [o.x + o.w / 2, o.y + o.h / 2, o.w * o.h]), r: g.getBoundingClientRect().toJSON()});
@@ -44,14 +49,15 @@ def audit(slug, uids=None, fix=False):
             pg.set_content(f'<html><body style="margin:0">{svg}</body></html>'); pg.evaluate('()=>{const s=document.querySelector("svg");s.setAttribute("width",%d);s.setAttribute("height",%d)}' % (W, H))
             res = pg.evaluate(JS)
             for w in res['wig']:
-                amp = float(w['amp']) if w['amp'] else .06; per = float(w['per']) if w['per'] else .35
+                amp = float(w['amp']) if w['amp'] else .06; per = float(w['per']) if w['per'] else 1.0
                 if amp > .3 or per < .6:
                     n += 1; WIG += 1; print(f'{slug} {uid} {w["id"]}: wiggle amp {amp} per {per} -> too violent/fast (scale fraction .06, period >= .9)')
                     if fix:
-                        changed = re.sub(r'(<g id="%s")([^>]*)>' % re.escape(w['id']), lambda m: m.group(1) + re.sub(r'\s*data-(amp|per)="[^"]*"', '', m.group(2)) + ' data-amp=".06" data-per="1"' + '>', changed, count=1)
+                        changed = re.sub(r'(<g\b[^>]*\bid="%s"[^>]*)(/?>)' % re.escape(w['id']), lambda m: re.sub(r'\s*data-(amp|per)="[^"]*"', '', m.group(1)) + ' data-amp=".06" data-per="1"' + m.group(2), changed, count=1)
             for pt in res['parts']:
                 pts = pt['pts']
-                if re.search(r'<g id="%s"[^>]*data-keep="1"' % re.escape(pt['id']), svg): continue   # 2026-11-02: data-keep="1" = deliberate (body off-screen etc.)
+                _gm = re.search(r'<g\b[^>]*\bid="%s"[^>]*>' % re.escape(pt['id']), svg)
+                if _gm and 'data-keep="1"' in _gm.group(0): continue   # 2026-11-02: data-keep="1" = deliberate (body off-screen etc.)
                 if len(pts) < 4: continue
                 cx = cy = None
                 if pt['sib']:
@@ -72,7 +78,8 @@ def audit(slug, uids=None, fix=False):
                     print(f'{slug} {uid} {pt["id"]}: pivot {pt["pv"][0]:.0f},{pt["pv"][1]:.0f} is {why}; body-side end is {near[0]:.0f},{near[1]:.0f}')
                     if fix:
                         # near is in page px (= drawing coords: svg viewBox maps 1:1)
-                        changed = re.sub(r'(<g id="%s"[^>]*?)data-pivot="[^"]*"' % re.escape(pt['id']), lambda m: m.group(1) + 'data-pivot="%d %d"' % (round(pt['inv'][0] * near[0] + pt['inv'][2] * near[1] + pt['inv'][4]), round(pt['inv'][1] * near[0] + pt['inv'][3] * near[1] + pt['inv'][5])), changed, count=1)
+                        _npv = 'data-pivot="%d %d"' % (round(pt['inv'][0] * near[0] + pt['inv'][2] * near[1] + pt['inv'][4]), round(pt['inv'][1] * near[0] + pt['inv'][3] * near[1] + pt['inv'][5]))
+                        changed = re.sub(r'<g\b[^>]*\bid="%s"[^>]*>' % re.escape(pt['id']), lambda m: re.sub(r'data-pivot="[^"]*"', _npv, m.group(0), count=1), changed, count=1)
             if fix and changed != svg: open(f, 'w', encoding='utf-8').write(changed)
         b.close()
     print(f'{slug} partaxis: {n} problem(s) ({WIG} wiggle = hard, {n - WIG} pivot-end = advisory: the body-side estimate is a heuristic; wing/feeler roots often read as false positives, look at motionaudit)'); return WIG if not STRICT else n

@@ -26,21 +26,17 @@ jobs:
   upload:
     runs-on: ubuntu-24.04
     timeout-minutes: 300
-    env:
-      RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
-      ROOT_ID: 1lBexNbmVvKNahw56d-s2rUVR5Qp76V3i
-      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
-      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
-      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
     steps:
       - uses: actions/checkout@v5
       - name: Build list
         id: l
+        env:
+          INPUT_SLUGS: ${{ github.event.inputs.slugs }}
         run: |
-          if [ -n "${{ github.event.inputs.slugs }}" ]; then echo "${{ github.event.inputs.slugs }}" | tr ',' '\n' > spec.txt; else cp render/.upload spec.txt; fi
+          if [ -n "$INPUT_SLUGS" ]; then printf '%s\n' "$INPUT_SLUGS" | tr ',' '\n' > spec.txt; else cp render/.upload spec.txt; fi
           python3 - <<'EOF' >> "$GITHUB_OUTPUT"
           import json, glob
-          bases = [l.split()[0] for l in open('spec.txt') if l.strip() and not l.startswith('#')]
+          bases = [l.split()[0] for l in open('spec.txt') if l.strip() and not l.strip().startswith('#')]
           rows = []
           for b in bases:
               for s in [b] + [f'{b}-short{i}' for i in range(1, 6)] + [f'{b}-short']:
@@ -50,13 +46,28 @@ jobs:
           cat "$GITHUB_OUTPUT"
       - name: Check titles (stops before uploading on a duplicate title)
         if: ${{ steps.l.outputs.count != '0' }}
-        run: python3 tools/check/title_unique.py $(grep -v '^#' spec.txt | awk 'NF{print $1}')
+        run: |
+          python3 - <<'EOF'
+          import subprocess, sys
+          bases = [l.split()[0] for l in open('spec.txt') if l.strip() and not l.strip().startswith('#')]
+          if bases:
+              sys.exit(subprocess.call([sys.executable, 'tools/check/title_unique.py'] + bases))
+          EOF
       - name: Upload to YouTube (private, scheduled)
-        if: ${{ steps.l.outputs.count != '0' && env.YT_REFRESH_TOKEN != '' && env.RCLONE_CONF != '' }}
+        if: ${{ steps.l.outputs.count != '0' }}
         env:
           SLUGS_JSON: ${{ steps.l.outputs.slugs }}
+          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+          ROOT_ID: 1lBexNbmVvKNahw56d-s2rUVR5Qp76V3i
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: |
+          if [ -z "$YT_REFRESH_TOKEN" ] || [ -z "$RCLONE_CONF" ]; then echo "ERROR: YT_REFRESH_TOKEN or RCLONE_CONF secret is empty"; exit 1; fi
           sudo apt-get update -y && sudo apt-get install -y rclone
           python3 -m pip install --quiet google-api-python-client google-auth
-          mkdir -p ~/.config/rclone; printf '%s' "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
+          mkdir -p ~/.config/rclone
+          install -m 600 /dev/null ~/.config/rclone/rclone.conf
+          trap 'rm -f ~/.config/rclone/rclone.conf' EXIT
+          printf '%s' "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
           python3 tools/publish/yt_upload.py

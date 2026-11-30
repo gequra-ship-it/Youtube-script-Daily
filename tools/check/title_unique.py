@@ -5,7 +5,9 @@ For each slug and its -short1..5 it checks render/<slug>/deliver/*_metadata.txt:
   - title <= 100 characters, not empty
   - description <= 4900 bytes (the uploader cuts longer ones) and without < > (the uploader removes them: WARN)
 Exit 1 when an ERROR is found, so the youtube-upload workflow stops before uploading."""
+import os as _o, sys as _s; _T = _o.path.dirname(_o.path.dirname(_o.path.abspath(__file__))); _s.path[:0] = [_T] + [_T + '/' + _d for _d in ('build', 'check', 'fix', 'preview', 'writing')]   # tools root (libraries) + sibling folders, 2026-11-14 layout
 import re, sys, glob, pathlib
+from paths import REPO
 
 def read(p):
     t = pathlib.Path(p).read_text(encoding="utf-8")
@@ -13,16 +15,22 @@ def read(p):
     return (m.group(1).strip(), m.group(2).strip()) if m else (None, None)
 
 bases = sys.argv[1:]
+if not bases:
+    print(__doc__); sys.exit(1)
 mine = {}
+err = warn = 0
 for b in bases:
+    found = 0
     for s in [b] + [f"{b}-short{i}" for i in range(1, 6)] + [f"{b}-short"]:
-        for f in glob.glob(f"render/{s}/deliver/*_metadata.txt"): mine[s] = f
+        for f in glob.glob(f"{REPO}/render/{s}/deliver/*_metadata.txt"):
+            mine[s] = f; found += 1
+    if not found:
+        print(f"ERROR {b}: no metadata files found under {REPO}/render/{b}*/deliver/"); err += 1
 allt = {}
-for f in glob.glob("render/*/deliver/*_metadata.txt"):
-    slug = f.split("/")[1]
+for f in glob.glob(f"{REPO}/render/*/deliver/*_metadata.txt"):
+    slug = pathlib.Path(f).parts[-3]
     t, _ = read(f)
     if t: allt.setdefault(t.lower(), []).append(slug)
-err = warn = 0
 for s, f in sorted(mine.items()):
     t, d = read(f)
     if not t: print(f"ERROR {s}: no '=== TITLE ===' / '=== DESCRIPTION ===' in {f}"); err += 1; continue

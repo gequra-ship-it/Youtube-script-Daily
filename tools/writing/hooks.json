@@ -136,7 +136,7 @@
    "match": [
     "\\b(broke|break|breaking) (it )?down\\b",
     "\\bteardown\\b",
-    "\\banalys(ed|ed|is|e)\\b",
+    "\\b(?:analys(?:ed|is|e)|analyz(?:ed|e))\\b",
     "\\bI pulled\\b"
    ]
   },

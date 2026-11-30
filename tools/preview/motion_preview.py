@@ -6,8 +6,8 @@
 import os as _o, sys as _s; _T = _o.path.dirname(_o.path.dirname(_o.path.abspath(__file__))); _s.path[:0] = [_T] + [_T + '/' + _d for _d in ('build', 'check', 'fix', 'preview', 'writing')]   # tools root (libraries) + sibling folders, 2026-11-14 layout
 import os, re, sys, json, html
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import motions
-import sys; sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__))); from paths import chrome
+import motions, fxlib
+from paths import chrome, ASSETS
 from playwright.sync_api import sync_playwright
 from PIL import Image
 
@@ -17,7 +17,9 @@ if '--times' in args: i = args.index('--times'); times = [float(x) for x in args
 if '--len' in args: i = args.index('--len'); plen = float(args[i + 1]); del args[i:i + 2]
 out = args[0]; uids = args[1:]; os.makedirs(out, exist_ok=True)
 art = os.environ.get('ART_DIR') or f'{ROOT}/videos/{SLUG}/art3'; W, H = (1080, 1920) if SLUG.endswith(('short1', 'short2', 'short3', 'short4', 'short5')) else (1920, 1080)
-gsap = next((f'{ROOT}/render/{d}/gsap.min.js' for d in sorted(os.listdir(f'{ROOT}/render')) if os.path.exists(f'{ROOT}/render/{d}/gsap.min.js')))
+SCRIPTS = (f'<script src="file://{ASSETS}/gsap.min.js"></script>'
+           + ''.join(f'<script src="file://{ASSETS}/gsap/{p}.min.js"></script>' for p in fxlib.PLUGINS)
+           + f'<script src="file://{ASSETS}/anime.min.js"></script>')
 
 def page(uid):
     raw = open(f'{art}/{uid}.svg', encoding='utf-8').read(); raw = re.sub(r'<\?xml[^>]*\?>', '', raw).strip()
@@ -27,7 +29,7 @@ def page(uid):
         if re.search(r'\bclass="', tag): return re.sub(r'\bclass="([^"]*)"', lambda mm: f'class="{mm.group(1)} mv {name}"', tag, 1)
         return tag[:-1].rstrip('/') + f' class="mv {name}"' + ('/>' if tag.endswith('/>') else '>')
     svg = re.sub(r'<[a-zA-Z][^>]*\bid="mv-[^"]+"[^>]*>', mv, raw)
-    js = [f'<script>{motions.MOTION_JS}const tl=gsap.timeline({{paused:true}});']
+    js = [f'<script>{fxlib.REGISTER_JS}{motions.MOTION_JS}const tl=gsap.timeline({{paused:true}});']
     cnt = {}; n = 0
     for mt in re.finditer(r'<g\b[^>]*\bclass="[^"]*\bmv (mv-[A-Za-z0-9-]+)[^"]*"[^>]*>', svg):
         nm = mt.group(1); kind = nm.split('-')[1]; kk = cnt.get(nm, 0); cnt[nm] = kk + 1
@@ -39,15 +41,16 @@ def page(uid):
     js.append('window.tl=tl;</script>')
     body = (f'<!doctype html><meta charset=utf-8><style>*{{margin:0}}html,body{{width:{W}px;height:{H}px;overflow:hidden;background:#000}}'
             f'.t{{position:absolute;left:0;top:0;width:{W}px;height:{H}px;overflow:hidden}}.w{{position:absolute;left:0;top:0;width:{W}px;height:{H}px}}'
-            f'.w svg{{position:absolute;left:0;top:0;width:{W}px;height:{H}px}}</style><script src="gsap.min.js"></script>'
+            f'.w svg{{position:absolute;left:0;top:0;width:{W}px;height:{H}px}}</style>{SCRIPTS}'
             f'<div class="t"><div class="w" id="w">{svg}</div></div>' + '\n'.join(js))
-    return body, n, bool(trk)
+    return fxlib.plain_wiggles(body), n, bool(trk)
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=chrome(), args=['--no-sandbox'])
     pg = b.new_page(viewport={'width': W, 'height': H}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     for uid in uids:
-        body, n, trk = page(uid); f = f'{out}/_{uid}.html'; open(f, 'w', encoding='utf-8').write(body.replace('src="gsap.min.js"', f'src="file://{gsap}"'))
+        errs.clear()
+        body, n, trk = page(uid); f = f'{out}/_{uid}.html'; open(f, 'w', encoding='utf-8').write(body)
         pg.goto('file://' + os.path.abspath(f)); shots = []
         for t in times:
             pg.evaluate(f'tl.seek({t}),1'); fn = f'{out}/_{uid}_{t}.png'; pg.screenshot(path=fn); shots.append(fn)

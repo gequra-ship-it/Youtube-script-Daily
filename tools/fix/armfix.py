@@ -94,7 +94,7 @@ TOK = re.compile(r'([MLAZCQmlazcqHVhvSsTt])|(-?\d*\.?\d+(?:e-?\d+)?)')
 def abs_path(d):
     """rewrite relative m / l / h / v (and H / V) of a path as absolute M / L; None for other relative commands"""
     if not re.search(r'[mlhvHV]', d): return d
-    if re.search(r'[czsqtaCZSQTA]', d) and re.search(r'[czsqta]', d): return None
+    if re.search(r'[czsqtaCZSQTA]', d): return None
     toks = re.findall(r'[MLHVZmlhvz]|-?\d*\.?\d+(?:e-?\d+)?', d); out = []; i = 0; cur = (0.0, 0.0); start = cur; c = None
     while i < len(toks):
         if re.match(r'[A-Za-z]', toks[i]):
@@ -193,7 +193,9 @@ def map_elements(inner, f):
             if not m: break
             depth = 1; k = None
             for mm in re.finditer(r'<g\b[^>]*>|</g>', txt[m.end():]):
-                depth += 1 if mm.group(0).startswith('<g') else -1
+                tok = mm.group(0)
+                if tok == '</g>': depth -= 1
+                elif not tok.rstrip().endswith('/>'): depth += 1
                 if depth == 0: k = m.end() + mm.end(); break
             if k is None: break
             store.append(_Held(m, txt[m.start():k])); res.append(txt[pos:m.start()] + f'@@{tag}{len(store) - 1}@@'); pos = k
@@ -355,10 +357,12 @@ def refl(P, u):
 def inner_span(t, gid):
     """(start, end) of the inner content of <g id=gid ...> ... </g> (balanced), or None"""
     m = re.search(r'<g\b[^>]*(?:\bid="%s"|\bclass="[^"]*\b%s\b[^"]*")[^>]*>' % (re.escape(gid), re.escape(gid)), t)
-    if not m: return None
+    if not m or m.group(0).rstrip().endswith('/>'): return None
     i = m.end(); depth = 1
     for mm in re.finditer(r'<g\b[^>]*>|</g>', t[i:]):
-        depth += 1 if mm.group(0).startswith('<g') else -1
+        tok = mm.group(0)
+        if tok == '</g>': depth -= 1
+        elif not tok.rstrip().endswith('/>'): depth += 1
         if depth == 0: return i, i + mm.start()
     return None
 
@@ -390,9 +394,12 @@ def bake_all(t):
     while True:
         m = re.compile(r'<g\b[^>]*\bclass="[^"]*\bmv-limb-[A-Za-z0-9_-]*-1\b[^"]*"[^>]*>|<g\b[^>]*\bid="mv-limb-[A-Za-z0-9_-]*-1"[^>]*>').search(t, pos)
         if not m: return t
+        if m.group(0).rstrip().endswith('/>'): pos = m.end(); continue
         gid = re.search(r'mv-limb-[A-Za-z0-9_-]*-1\b', m.group(0)).group(0); i = m.end(); depth = 1; end = None
         for mm in re.finditer(r'<g\b[^>]*>|</g>', t[i:]):
-            depth += 1 if mm.group(0).startswith('<g') else -1
+            tok = mm.group(0)
+            if tok == '</g>': depth -= 1
+            elif not tok.rstrip().endswith('/>'): depth += 1
             if depth == 0: end = i + mm.start(); break
         pos = m.end()
         if end is None: continue
@@ -443,7 +450,7 @@ def main(slugs, report=False, check=False):
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=chrome(), args=['--no-sandbox']); pg = b.new_page()
         for slug in slugs:
-            vert = 'short' in slug; W, H = (1080, 1920) if vert else (1920, 1080)
+            vert = os.environ.get('VERT') == '1' or bool(re.search(r'-short\d+$', slug)); W, H = (1080, 1920) if vert else (1920, 1080)
             d = f'{REPO}/videos/{slug}/art3'
             if not os.path.isdir(d): continue
             for fn in sorted(os.listdir(d)):

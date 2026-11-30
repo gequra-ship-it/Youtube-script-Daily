@@ -239,7 +239,11 @@ def context(res_f, svg_text, side=None):
     # focus = what drawn characters look at: the attractor, else the widest travelling group, else the widest mv-core group
     focus = None   # the travelling object first (what the scene is about), then the attractor, then the centre object
     if True:
-        tr = [(e['root'][1] - e['root'][0], e['root']) for e in groups(res_f) if e.get('root') and travel_sign((re.search(rf'<g [^>]*\bid="{re.escape(e["id"])}"[^>]*>', svg_text) or [None]) and re.search(rf'<g [^>]*\bid="{re.escape(e["id"])}"[^>]*>', svg_text).group(0) or '')]
+        tr = []
+        for e in groups(res_f):
+            if not e.get('root'): continue
+            _m = re.search(rf'<g [^>]*\bid="{re.escape(e["id"])}"[^>]*>', svg_text)
+            if _m and travel_sign(_m.group(0)): tr.append((e['root'][1] - e['root'][0], e['root']))
         if tr:
             tr.sort(reverse=True); b = tr[0][1]; focus = [round((b[0] + b[1]) / 2), round((b[2] + b[3]) / 2)]
             e0 = next((e for e in groups(res_f) if e.get('root') == b), None)
@@ -367,8 +371,8 @@ def _dir_rules2(svg_text, entries, ctx):
     # (1) gears
     gears = []
     for gid, b in boxes.items():
-        k = kind_of(gid); nm = re.sub(r'^mv-[a-z]+-', '', gid)
-        if k in ('spin', 'rotor', 'core') and GEAR.search(nm): gears.append((gid, k, b))
+        k = kind_of(gid); nm = re.sub(r'^mv-(?:core-[a-z]+|[a-z]+)-', '', gid)
+        if (k in ('spin', 'rotor') or (k == 'core' and gid.startswith(('mv-core-spin-', 'mv-core-turn-')))) and GEAR.search(nm): gears.append((gid, k, b))
     if len(gears) >= 2:
         tagof = lambda gid: re.search(rf'<g [^>]*\bid="{re.escape(gid)}"[^>]*>', svg_text)
         cur = {}

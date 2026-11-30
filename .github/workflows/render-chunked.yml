@@ -24,6 +24,10 @@ permissions:
   contents: read
   actions: read
 
+concurrency:
+  group: render-chunked
+  cancel-in-progress: false
+
 jobs:
   plan:
     runs-on: ubuntu-24.04
@@ -34,11 +38,13 @@ jobs:
       - uses: actions/checkout@v5
         with: { sparse-checkout: render/.chunked, sparse-checkout-cone-mode: false }
       - id: p
+        env:
+          INPUT_SPEC: ${{ github.event.inputs.spec }}
         run: |
-          if [ -n "${{ github.event.inputs.spec }}" ]; then echo "${{ github.event.inputs.spec }}" | tr ',' '\n' > spec.txt; else cp render/.chunked spec.txt; fi
+          if [ -n "$INPUT_SPEC" ]; then printf '%s\n' "$INPUT_SPEC" | tr ',' '\n' > spec.txt; else cp render/.chunked spec.txt; fi
           python3 - <<'EOF' >> "$GITHUB_OUTPUT"
           import json
-          rows = [l.split() for l in open('spec.txt') if l.strip() and not l.startswith('#')]
+          rows = [l.split() for l in open('spec.txt') if l.strip() and not l.strip().startswith('#')]
           ch = [dict(slug=s, n=int(n), i=i) for s, n in rows for i in range(int(n))]
           print('chunks=' + json.dumps(ch)); print('slugs=' + json.dumps([dict(slug=s, n=int(n)) for s, n in rows]))
           EOF
@@ -67,9 +73,13 @@ jobs:
           for i in 1 2 3; do timeout 120 "$CHROME" --version && break; sleep 5; done
           timeout 120 "$CHROME" --headless=new --no-sandbox --disable-gpu --dump-dom about:blank > /dev/null 2>&1 || true
       - name: Render chunk
+        env:
+          SLUG: ${{ matrix.slug }}
+          N: ${{ matrix.n }}
+          I: ${{ matrix.i }}
         run: |
-          python3 tools/chunk_prep.py "${{ matrix.slug }}" "${{ matrix.n }}" "${{ matrix.i }}"
-          D="render/${{ matrix.slug }}__c${{ matrix.i }}"; cd "$D"; start=$(date +%s)
+          python3 tools/chunk_prep.py "$SLUG" "$N" "$I"
+          D="render/${SLUG}__c${I}"; cd "$D"; start=$(date +%s)
           for try in 1 2 3; do
             npx --yes hyperframes@0.8.141 render 2>&1 | tee render$try.log
             ls renders/*.mp4 >/dev/null 2>&1 && break
@@ -79,7 +89,7 @@ jobs:
           { cat chunk.json; echo; echo "render_seconds=$(( $(date +%s) - start ))"
             ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=codec_name,width,height,r_frame_rate,nb_read_frames -of compact "$f"
             # repeated frames (a stalled capture shows as an exact repeat -> judder): frames kept by a strict mpdecimate vs all frames
-            kept=$(ffmpeg -nostdin -i "$f" -vf "scale=320:-2,mpdecimate=hi=200:lo=100:frac=0.1,showinfo" -f null - 2>&1 | grep -c "pts_time:")
+            kept=$(ffmpeg -nostdin -i "$f" -vf "scale=320:-2,mpdecimate=hi=200:lo=100:frac=0.1,showinfo" -f null - 2>&1 | grep -c "pts_time:" || true)
             echo "repeat_check kept=$kept"; } | tee "$GITHUB_WORKSPACE/chunk.txt"
       - uses: actions/upload-artifact@v6
         with:
@@ -98,9 +108,6 @@ jobs:
       fail-fast: false
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.slugs) }}
-    env:
-      RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
-      ROOT_ID: 1lBexNbmVvKNahw56d-s2rUVR5Qp76V3i
     steps:
       - uses: actions/checkout@v5
       - name: Install FFmpeg and rclone
@@ -114,8 +121,11 @@ jobs:
           github-token: ${{ github.token }}
       - name: Join, add audio, report
         if: ${{ matrix.n > 0 }}
+        env:
+          SLUG: ${{ matrix.slug }}
+          N: ${{ matrix.n }}
         run: |
-          SLUG="${{ matrix.slug }}"; N="${{ matrix.n }}"; : > list.txt; : > report.txt
+          : > list.txt; : > report.txt
           # download-artifact puts a single matching artifact straight into chunks/ (no chunk-<slug>-<i>/ folder): normalise (1-chunk videos)
           if [ -f chunks/chunk.mp4 ]; then mkdir -p "chunks/chunk-$SLUG-0"; mv chunks/chunk.mp4 chunks/chunk.txt "chunks/chunk-$SLUG-0/"; fi
           for i in $(seq 0 $((N-1))); do d="chunks/chunk-$SLUG-$i"; test -f "$d/chunk.mp4" || { echo "missing chunk $i" | tee -a report.txt; exit 1; }
@@ -126,11 +136,18 @@ jobs:
           { echo "=== joined $SLUG $(date -u +%FT%TZ) chunks=$N"
             ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,nb_frames,duration -of compact "$SLUG.mp4"
             ffmpeg -nostats -i "$SLUG.mp4" -vn -af ebur128=peak=true -f null - 2>&1 | grep -E "I:|LRA:|Peak:" | tail -3; ls -la "$SLUG.mp4"; } >> report.txt
-          cat report.txt; cp report.txt "${SLUG}_render_report.txt"
+          cat report.txt
       - name: Upload to Drive
-        if: ${{ env.RCLONE_CONF != '' }}
+        env:
+          SLUG: ${{ matrix.slug }}
+          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+          ROOT_ID: 1lBexNbmVvKNahw56d-s2rUVR5Qp76V3i
         run: |
-          SLUG="${{ matrix.slug }}"; mkdir -p ~/.config/rclone; printf '%s' "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
+          if [ -z "$RCLONE_CONF" ]; then echo "ERROR: RCLONE_CONF secret is empty"; exit 1; fi
+          mkdir -p ~/.config/rclone
+          install -m 600 /dev/null ~/.config/rclone/rclone.conf
+          trap 'rm -f ~/.config/rclone/rclone.conf' EXIT
+          printf '%s' "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
           DEST_DIR="$SLUG"; case "$SLUG" in *-short|*-short[0-9]) DEST_DIR="$(echo "$SLUG" | sed -E 's/-short[0-9]?$//')/short";; esac
           [ -f "render/$SLUG/.dest" ] && DEST_DIR=$(cat "render/$SLUG/.dest")
           OUTNAME="$SLUG"; [ -f "render/$SLUG/.outname" ] && OUTNAME=$(cat "render/$SLUG/.outname")

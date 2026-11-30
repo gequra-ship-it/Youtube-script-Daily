@@ -8,14 +8,13 @@ slug = sys.argv[1]
 root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 html = open(f'{root}/render/{slug}/index.html', encoding='utf-8').read()
 HID = re.compile(r'(opacity:0(?![.\d])|scale:0(?![.\d])|scaleX:0(?![.\d])|scaleY:0(?![.\d])|scale:\.[0-4]\d*|drawSVG:"0%")')
-sets = re.findall(r'tl\.set\((.+?),\{([^}]*)\}', html)
+sets = [(sm.start(), sm.group(1), sm.group(2)) for sm in re.finditer(r'tl\.set\((.+?),\{([^}]*)\}', html)]
 bad = []
 for m in re.finditer(r'tl\.fromTo\((.+?),\{([^{}]*)\},\{[^\n]*?immediateRender:false', html):
     tgt, frm = m.group(1), m.group(2)
-    props = {p.split(':')[0] for p in HID.findall(frm) if False} or {re.split(r'[:\d.]', h)[0] for h in HID.findall(frm)}
     if not HID.search(frm) or '.mv-' not in tgt or re.search(r'mv-(glint|drift|cells|rip|ring)', tgt): continue   # picture groups only; ambient layers and helper fx are always visible
-    key = re.findall(r'(opacity|scaleX|scaleY|scale|drawSVG)\s*:', frm)
-    ok = any(t == tgt and any(k in body for k in key) for t, body in sets)
+    key = {h.split(':')[0] for h in HID.findall(frm)}
+    ok = any(pos < m.start() and t == tgt and any(h.split(':')[0] in key for h in HID.findall(body)) for pos, t, body in sets)
     if not ok and 'miyaPath' not in tgt: bad.append(tgt[:60])
 print(f'entrycheck: {"OK" if not bad else str(len(bad)) + " entrance(s) show the finished state first: " + ", ".join(sorted(set(bad))[:6])}')
 sys.exit(1 if bad else 0)

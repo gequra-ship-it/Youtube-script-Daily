@@ -24,7 +24,7 @@ FILLER = {"basically","actually","literally","just","really","very","so","kind",
           "guys","hey","welcome","today","video","subscribe","channel"}
 VAGUE = {"amazing","incredible","insane","crazy","huge","massive","game","changer","secret",
          "powerful","ultimate","best","revolutionary","mind","blowing","unbelievable"}
-CONCRETE = re.compile(r"\b(\d[\d,.]*\s?(%|k|m|x|s|m|h)?|\$\d|\d+\s?(second|minute|hour|day|week|month|year)s?)\b", re.I)
+CONCRETE = re.compile(r"(?:\$\d+(?:[,.]\d+)*(?:\s?[kmb])?|\b\d+(?:[,.]\d+)*(?:\s?(?:%|k|m|x|s|h|seconds?|minutes?|hours?|days?|weeks?|months?|years?))?)(?=\W|$)", re.I)
 YOU = re.compile(r"\b(you|your|you're|youre|yourself)\b", re.I)
 STAKE = re.compile(r"\b(lose|lost|wasting|waste|quit|fail|broke|cost|risk|before|stop|never|die|dying|dead)\b", re.I)
 CURIOSITY = re.compile(r"\b(why|how|what|which|until|before|but|nobody|almost|except|reason|actually)\b", re.I)
@@ -108,11 +108,16 @@ def main():
     as_json = "--json" in a
     a = [x for x in a if x != "--json"]
     if "--hook" in a:
-        lines = [a[a.index("--hook") + 1]]
-    elif a and os.path.exists(a[0]):
-        lines = [l for l in open(a[0]).read().splitlines() if l.strip()]
+        idx = a.index("--hook")
+        if idx + 1 >= len(a):
+            print("error: --hook requires a value", file=sys.stderr); sys.exit(1)
+        lines = [a[idx + 1]]
+    elif a:
+        if not os.path.exists(a[0]):
+            print(f"error: file not found: {a[0]}", file=sys.stderr); sys.exit(1)
+        lines = [l for l in open(a[0], encoding="utf-8").read().splitlines() if l.strip()]
     else:
-        print(__doc__); sys.exit(1 if not a else 0)
+        print(__doc__); sys.exit(1)
     out = []
     for t in lines:
         parts, verdict, name, hits = score(t)

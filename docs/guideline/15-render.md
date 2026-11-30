@@ -121,7 +121,7 @@ MP4는 서버에서 렌더해 Drive로 바로 올린다(대화·GitHub를 거치
 2. 썸네일 3장을 만들어 사용자 확인(통과/수정)을 받는다(16-6, 12-1). **통과 전에는 그림을 시작하지 않는다.**
 3. `SLUG=x PLAN=1 python3 tools/build/build3.py` → `videos/x/plan.json`(uid, 대본, 배경 종류, 전환, 앞뒤 대본, `pal`).
 4. 그림: `tools/art_spec.md`(세로 10절, 우주 11절) + `art_brief.md`(등장인물 시트, 에이전트별 스크래치 폴더)로 하위 에이전트가 `videos/x/art3/<uid>.svg`·`.json`을 그린다(에이전트당 10~20장, 장면 단위, 21-3).
-   - 사이드카 키: `centre`, `focus`, `focus_word`, `sfx`, `labels`, `iris`, `spot`, `speed`.
+   - 사이드카 키: `tools/art_spec.md` 8절(`centre`, `focus`, `focus_word`, `sfx`, `labels`, `iris`, `spot`, `world`, `speed`, `wind`, `light`, `attractor`, `sfx_lock`, `track` 등).
    - 확인: `tools/preview/svgshot.py`, `tools/preview/labelshot.py`.
 5. `SLUG=x python3 tools/build/build3.py` → `render/x/`. 로그 `fallback art 0`을 확인한다.
    - 먼저 `tools/build/svg_opt.py`가 그림을 `build/art_opt/`로 svgo 정리해 쓴다(`npx`가 없으면 건너뛰고 로그 `svgo: skipped`).
@@ -153,7 +153,8 @@ MP4는 서버에서 렌더해 Drive로 바로 올린다(대화·GitHub를 거치
 - 렌더 시작 파일(`render/.chunked`)은 내가 적는다(사용자 일이 아니다).
 
 **이미 만든 영상의 모션만 바꾸기**
-- `python3 tools/build/restyle_motion.py render/<슬러그>`가 `index.html`을 현재 모션 규칙(19종, 빛 맥동, 이웃 도형 묶기, 칠판 글자 맞춤, 배지 카운트업, 스포트라이트, 자막 단어 강조)으로 바꾼다.
+- 최신 모션 규칙(73종·개구리 리그 등) 전체를 적용할 때는 `frog_place.py <slug>` → `build3.py` 재실행(7-2 H)을 쓴다.
+- `python3 tools/build/restyle_motion.py render/<슬러그>`는 구형 빌드 원본의 `index.html`에 센터 모션·칠판·배지·스포트라이트·자막 강조만 패치하는 용도다.
 - `mix.m4a`·그림·자막·전환·카메라는 그대로다. 음성 `p01.wav…`은 저장소에 없어 전체 재빌드는 TTS부터 한다.
 - 빌드 원본(이 도구를 안 거친 파일)에만 쓴다. 이미 패치된 파일은 건너뛰므로 규칙이 바뀌면 git에서 원본을 꺼내 다시 적용한다.
 - 푸시하면 같은 Drive MP4를 덮어쓴다. 롱폼 동작은 미확인.
@@ -163,7 +164,7 @@ MP4는 서버에서 렌더해 Drive로 바로 올린다(대화·GitHub를 거치
 그림 에이전트가 자기 그림을 `attachcheck.py`로 점검해 보고해도(4-7), 메인(이 세션)이 만든 페이지에서 마지막에 한 번 더 확인한다. **점검을 건너뛰고 렌더를 푸시하지 않는다.**
 
 **순서**
-1. `build3.py`: 시작에 `axisfix.py`가 카탈로그 축을 자동으로 적고(4-8), 끝에 attachcheck가 자동으로 돈다.
+1. `build3.py`: 시작에 `armfix`·`corefix`·`axisfix`·`galaxyfix`가 자동으로 돌고(4-8), 끝에 `attachcheck`가 자동으로 돈다.
 2. `SLUG=<slug> python3 tools/check/final_check.py`.
 3. 사용자가 짚은 장면은 `tools/preview/motionaudit.py`로 띠 이미지를 **눈으로** 본다.
 4. 문제가 있으면 고치고(축이 안 맞으면 그 그림을 에이전트에게 돌려보낸다) 다시 빌드·점검한다.
@@ -173,9 +174,12 @@ MP4는 서버에서 렌더해 Drive로 바로 올린다(대화·GitHub를 거치
 
 | 검사 | 기준 |
 |---|---|
-| attachcheck·pivotlive·originlive | 붙임·축(4-7, 4-8) |
+| attachcheck·pivotlive·originlive | 붙임·축·회전 중심(4-7, 4-8) |
+| armfix `--check`·partaxis·splitlimbs `--check` | 올린 팔 굽음(4-11)·몸 쪽 끝 축·가닥 분리(4-12) |
+| entrycheck | 등장 전 숨김 `tl.set`(4-15) |
+| figcheck (WARN)·used_check (WARN) | `figlib` 밖 손 그룹 경고(3-1), `used/` 원본 보관 경고(12-1) |
 | 그림 누락 | 0 |
-| 다양성 `variety_check.py`(7-2 K-6, 4-10) | 최다 개구리 동작 ≤ 40 %, 동작 ≥ 8종, 의상 ≥ 4, 오브젝트 모션 종류 ≥ 8. 소품 할당량은 WARN 줄로 읽는다 |
+| 다양성 `variety_check.py`(7-2 K-6, 4-10) | 최다 개구리 동작 ≤ 40 %, 동작 ≥ 8종, 의상 ≥ 4, 오브젝트 모션 종류 ≥ 8, 빠른 박동 ≤ 10 %. 소품 할당량은 WARN 줄로 읽는다 |
 | 맥동 오브젝트 탑승(7-2 L) | 0 |
 | 센터 모션 사건 종류(4-13) | 종류별 ≤ 15 % |
 | 금지 ease | `ease:"wiggle(`·`CustomWiggle.create`·`random` 형 wiggle이 있으면 막는다 |
@@ -203,5 +207,6 @@ MP4는 서버에서 렌더해 Drive로 바로 올린다(대화·GitHub를 거치
 - 2026-11-14: 공용 자산을 `tools/assets` 링크로, GSAP 3.14.2 → 3.15.0 표기, Chromium 경로는 `paths.chrome()`, 저장소 "비공개" 표기 삭제.
 - 2026-11-14 (miya): 문서 유지 규칙 형식으로 정리(현재 규칙만, 이력은 여기).
 - 2026-11-14 (miya): `render.yml`(한 작업 방식, `render/.slug`, `.deliver_only`)을 없애고 `render-chunked.yml` 하나로 통합. 썸네일만 올리기는 `.chunked`의 `<슬러그> 0`.
-- 2026-11-22 (miya): 렌더 워크플로는 YouTube에 올리지 않고 `render/.upload`로 따로 올린다(22장).
 - 2026-11-15 (miya): 저장소 표기 `Youtube-script-Daily`, 워크플로 액션을 Node 24 기반 버전으로.
+- 2026-11-22 (miya): 렌더 워크플로는 YouTube에 올리지 않고 `render/.upload`로 따로 올린다(22장).
+- 2026-11-30: 15-8 표에 누락된 `final_check` 항목 보완, `restyle_motion` 안내 정리.

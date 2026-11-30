@@ -35,7 +35,7 @@ def stats(slug):
     return dict(units=units, frogs=frogs, acts=A, outfits=O, moods=M, kinds=K, props=props, cores=C, pulse_rides=pulse_rides)
 
 def judge(slug, s):
-    vert = 'short' in slug; L = []; ok = True
+    vert = os.environ.get('VERT') == '1' or bool(re.search(r'-short\d+$', slug)); L = []; ok = True
     def line(name, good, detail):
         nonlocal ok; ok &= good; L.append(f"  {'ok ' if good else 'LOW'} {name}: {detail}")
     f = s['frogs']

@@ -11,12 +11,17 @@ Rules (2026-11-22, from the channel as miya uploaded it): see docs/guideline/22-
   - slots: Tue/Thu/Sat/Sun (KST), long 07:00, shorts 08:00 08:30 09:00 09:30 10:00; next date after the last scheduled video
   - short thumbnail (<name>_thumbnail_A.png) is set after YouTube finished processing; LONG thumbnail and end screen stay manual (miya)
   - a title that already exists on the channel is skipped (no duplicate uploads)"""
-import os, re, sys, json, glob, time, subprocess, datetime as dt, pathlib
+import os, re, sys, json, glob, time, http.client, subprocess, datetime as dt, pathlib
 from google.oauth2.credentials import Credentials
 from google.auth.transport.requests import Request
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
 from googleapiclient.errors import HttpError
+try:
+    import httplib2
+    NET_ERRS = (OSError, http.client.HTTPException, httplib2.HttpLib2Error)
+except ImportError:
+    NET_ERRS = (OSError, http.client.HTTPException)
 
 KST = dt.timezone(dt.timedelta(hours=9))
 DAYS = {1, 3, 5, 6}                       # Tue Thu Sat Sun (Mon=0)
@@ -33,25 +38,50 @@ def cat_of(text):
     return "life" if "life" in t else "space" if "space" in t else "?"
 
 # ---- channel state ----
-playlists, titles, last, lastlong = {}, set(), None, None   # playlists: (kind, cat) -> id; lastlong = (time, cat) of the latest scheduled LONG
-for p in yt.playlists().list(part="snippet", mine=True, maxResults=50).execute()["items"]:
-    pt = p["snippet"]["title"]
-    kind = "long" if pt.lower().startswith("deep") else "short" if pt.lower().startswith("bite") else None
-    if kind: playlists[(kind, cat_of(pt))] = p["id"]
-    ids, tok = [], None
+playlists, titles, title_publish_at, last, lastlong = {}, set(), {}, None, None   # playlists: (kind, cat) -> id; lastlong = (time, cat) of the latest scheduled LONG
+long_vid_cat = {}
+pl_tok = None
+while True:
+    pl_res = yt.playlists().list(part="snippet", mine=True, maxResults=50, pageToken=pl_tok).execute()
+    for p in pl_res.get("items", []):
+        pt = p["snippet"]["title"]
+        kind = "long" if pt.lower().startswith("deep") else "short" if pt.lower().startswith("bite") else None
+        if kind:
+            cat = cat_of(pt)
+            playlists[(kind, cat)] = p["id"]
+            if kind == "long":
+                tok = None
+                while True:
+                    r = yt.playlistItems().list(part="snippet", playlistId=p["id"], maxResults=50, pageToken=tok).execute()
+                    for i in r.get("items", []):
+                        long_vid_cat[i["snippet"]["resourceId"]["videoId"]] = cat
+                    tok = r.get("nextPageToken")
+                    if not tok: break
+    pl_tok = pl_res.get("nextPageToken")
+    if not pl_tok: break
+
+upload_ids = []
+ch_items = yt.channels().list(part="contentDetails", mine=True).execute().get("items", [])
+uploads_pl = ch_items[0]["contentDetails"]["relatedPlaylists"]["uploads"] if ch_items else None
+if uploads_pl:
+    tok = None
     while True:
-        r = yt.playlistItems().list(part="snippet", playlistId=p["id"], maxResults=50, pageToken=tok).execute()
-        ids += [i["snippet"]["resourceId"]["videoId"] for i in r["items"]]
+        r = yt.playlistItems().list(part="snippet", playlistId=uploads_pl, maxResults=50, pageToken=tok).execute()
+        upload_ids += [i["snippet"]["resourceId"]["videoId"] for i in r.get("items", [])]
         tok = r.get("nextPageToken")
         if not tok: break
-    for k in range(0, len(ids), 50):
-        for v in yt.videos().list(part="snippet,status", id=",".join(ids[k:k+50])).execute()["items"]:
-            titles.add(v["snippet"]["title"].strip().lower())
-            pa = v["status"].get("publishAt")
-            if pa:
-                t = dt.datetime.fromisoformat(pa.replace("Z", "+00:00")).astimezone(KST)
-                if last is None or t > last: last = t
-                if kind == "long" and (lastlong is None or t > lastlong[0]): lastlong = (t, cat_of(pt))
+all_ids = list(dict.fromkeys(upload_ids + list(long_vid_cat.keys())))
+for k in range(0, len(all_ids), 50):
+    for v in yt.videos().list(part="snippet,status", id=",".join(all_ids[k:k+50])).execute().get("items", []):
+        tkey = v["snippet"]["title"].strip().lower()
+        titles.add(tkey)
+        pa = v.get("status", {}).get("publishAt")
+        if pa:
+            t = dt.datetime.fromisoformat(pa.replace("Z", "+00:00")).astimezone(KST)
+            title_publish_at[tkey] = t
+            if last is None or t > last: last = t
+            if v["id"] in long_vid_cat and (lastlong is None or t > lastlong[0]):
+                lastlong = (t, long_vid_cat[v["id"]])
 tomorrow = (dt.datetime.now(KST) + dt.timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
 cur = max(tomorrow, (last + dt.timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)) if last else tomorrow
 def next_date():
@@ -69,10 +99,10 @@ def meta(p):
 def desc_tags(d):
     d = d.replace("#MiyasNote", "#Miya's Note")
     d = d.replace("<", "").replace(">", "")
-    while len(d.encode("utf-8")) > 4900: d = d[:-50]
-    out, seen = ["Miya's Note"], {"miya's note"}
+    out, seen = ["Miya's Note"], {"miya's note", "miya"}
     for h in re.findall(r"#([A-Za-z0-9]+)", d):
         if h.lower() not in seen: seen.add(h.lower()); out.append(h)
+    while len(d.encode("utf-8")) > 4900: d = d[:-50]
     return d, out[:8]
 
 rows = json.loads(os.environ["SLUGS_JSON"])
@@ -102,13 +132,39 @@ print("last long category:", lastlong[1] if lastlong else None, "| order:", [b f
 failed = 0
 pending_thumbs = []   # (video id, png): set AFTER processing finished, else YouTube's own frame overwrites it (seen 2026-11-20)
 for base, items in order:
-    day = next_date()
-    for num, slug in sorted(items):
+    todo = []
+    base_pub = None
+    base_mf = sorted(glob.glob(f"render/{base}/deliver/*_metadata.txt"))
+    if base_mf:
         try:
-            mf = sorted(glob.glob(f"render/{slug}/deliver/*_metadata.txt"))
-            if not mf: print("skip (no metadata):", slug); continue
+            base_title, _ = meta(base_mf[0])
+            base_pub = title_publish_at.get(base_title.strip().lower())
+        except Exception:
+            pass
+    for num, slug in sorted(items):
+        mf = sorted(glob.glob(f"render/{slug}/deliver/*_metadata.txt"))
+        if not mf: print("skip (no metadata):", slug); continue
+        try:
             title, desc = meta(mf[0])
-            if title.strip().lower() in titles: print("skip (title exists):", title); continue
+        except Exception as e:
+            failed += 1; print("ERROR", slug, type(e).__name__, str(e)[:300]); continue
+        tkey = title.strip().lower()
+        if tkey in titles:
+            print("skip (title exists):", title)
+            if num == 0 and tkey in title_publish_at:
+                base_pub = title_publish_at[tkey]
+            continue
+        todo.append((num, slug, title, desc))
+    if not todo:
+        continue
+    now_kst = dt.datetime.now(KST)
+    if base_pub is not None and base_pub > now_kst:
+        day = base_pub.replace(hour=0, minute=0, second=0, microsecond=0)
+    else:
+        day = next_date()
+    for num, slug, title, desc in todo:
+        local = None
+        try:
             dest = pathlib.Path(f"render/{slug}/.dest").read_text().strip() if os.path.exists(f"render/{slug}/.dest") else base
             outn = pathlib.Path(f"render/{slug}/.outname").read_text().strip() if os.path.exists(f"render/{slug}/.outname") else slug
             cat = "life" if "/01." in "/" + dest else "space" if "/02." in "/" + dest else "?"
@@ -125,8 +181,28 @@ for base, items in order:
             req = yt.videos().insert(part="snippet,status", body=body,
                                      media_body=MediaFileUpload(local, chunksize=16 * 1024 * 1024, resumable=True))
             resp = None
-            while resp is None: _, resp = req.next_chunk()
+            while resp is None:
+                for retry in range(4):
+                    try:
+                        _, resp = req.next_chunk()
+                        break
+                    except HttpError as e:
+                        if 500 <= e.resp.status < 600 and retry < 3:
+                            wait = 2 ** (retry + 1)
+                            print(f"  WARN upload chunk HTTP {e.resp.status}, retry {retry + 1}/3 in {wait}s", flush=True)
+                            time.sleep(wait)
+                            continue
+                        raise
+                    except NET_ERRS as e:
+                        if retry < 3:
+                            wait = 2 ** (retry + 1)
+                            print(f"  WARN upload chunk {type(e).__name__}, retry {retry + 1}/3 in {wait}s", flush=True)
+                            time.sleep(wait)
+                            continue
+                        raise
             vid = resp["id"]; titles.add(title.strip().lower())
+            if num == 0:
+                title_publish_at[title.strip().lower()] = when
             print("uploaded:", title, "| scheduled", when.strftime("%Y-%m-%d %H:%M KST"), "|", vid)
             pl = playlists.get(("short" if num else "long", cat))
             if pl:
@@ -136,18 +212,26 @@ for base, items in order:
             if num:
                 th = sorted(glob.glob(f"render/{slug}/deliver/*_thumbnail_A.png"))
                 if th: pending_thumbs.append((vid, th[0]))
-            os.remove(local)
         except HttpError as e:
             failed += 1; print("API error", e.resp.status, str(e)[:300], "| slug", slug)
             if e.resp.status in (403, 429): sys.exit(1)   # quota: stop; the rest uploads when the same line is run again
         except Exception as e:
             failed += 1; print("ERROR", slug, type(e).__name__, str(e)[:300])
+        finally:
+            if local and os.path.exists(local):
+                os.remove(local)
 # ---- short thumbnails: wait until each video finished processing, then set (retry once if the portrait variant is missing) ----
 def processed(v):
-    st = yt.videos().list(part="processingDetails", id=v).execute()["items"][0].get("processingDetails", {})
+    items = yt.videos().list(part="processingDetails", id=v).execute().get("items", [])
+    if not items:
+        return False
+    st = items[0].get("processingDetails", {})
     return st.get("processingStatus") in ("succeeded", "failed", "terminated")
 def has_short_thumb(v):
-    return "shortsAspectRatio" in yt.videos().list(part="snippet", id=v).execute()["items"][0]["snippet"]["thumbnails"]
+    items = yt.videos().list(part="snippet", id=v).execute().get("items", [])
+    if not items:
+        return False
+    return "shortsAspectRatio" in items[0].get("snippet", {}).get("thumbnails", {})
 deadline = time.time() + 40 * 60
 for vid, png in pending_thumbs:
     try:
@@ -160,4 +244,6 @@ for vid, png in pending_thumbs:
     except HttpError as e:
         failed += 1; print("thumbnail API error", e.resp.status, str(e)[:200], vid)
         if e.resp.status in (403, 429): break
+    except Exception as e:
+        failed += 1; print("thumbnail ERROR", type(e).__name__, str(e)[:200], vid)
 sys.exit(1 if failed else 0)

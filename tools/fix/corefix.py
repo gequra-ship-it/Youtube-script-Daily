@@ -31,10 +31,10 @@ def fix(slug, report=False):
                 new = head + f'mv-core-{ct2}{name}' + tail; changed += 1
                 print(f'{slug} {u["uid"]} {gid} -> mv-core-{ct2}{name} ({why})')
             if ct2 == 'heartbeat' and 'data-strong' not in new and motions.HEART_STRONG.search(u['text']):
-                new = new[:-1] + ' data-strong="1">'; strong += 1
+                end_tok = '/>' if new.rstrip().endswith('/>') else '>'
+                new = new[:-len(end_tok)] + ' data-strong="1"' + end_tok; strong += 1
             if new != whole: out = out.replace(whole, new)
         if out != txt:
-            out = out.replace(f'class="mv mv-core-', 'class="mv mv-core-')   # (ids become classes at build time; nothing else to touch)
             if not report: open(fn, 'w', encoding='utf-8').write(out)
     return changed, strong
 

@@ -14,7 +14,7 @@
 #       characters, no digits, no facts: a reaction or feeling that matches the narration ("Hmm?", "Not today!", "So hot...").
 #       "to" = the speaker's mouth; the bubble tail points there.
 #   "word" (optional, all types) = exact words from the unit text; the label pops in when they are spoken (else ~0.4 s after the cut).
-import re, html
+import re, html, json
 import fxlib   # 2026-10-29: ScrambleText / TextPlugin / SplitText rules + lucide pictograms
 
 LIMITS = dict(name=28, num=26, say=24)
@@ -69,7 +69,7 @@ def spoken_numbers(text):
         if rest is None: continue
         if words[k + 2] in TENS and k + 3 < len(words) and words[k + 3] in SMALL and 0 < SMALL[words[k + 3]] < 10: rest += SMALL[words[k + 3]]
         out.add(str(h * 100 + rest))
-    out |= {x + '000' for x in re.findall(r'(\d+)(?:,\d{3})?\s+thousand', t)}
+    out |= {x.replace(',', '') + '000' for x in re.findall(r'(\d[\d,]*)\s+thousand', t)}
     if re.search(r'\bhalf\b', t): out.add('0.5')
     return out
 
@@ -169,7 +169,7 @@ def html_for(n, sc, bgmode, pal, W, H, vert):
                 ex, ey = tx2 - dx / L * 10, ty2 - dy / L * 10
                 g = (f'<g id="{lid}g"><path d="M{x + px:.0f},{y + py:.0f} L{ex:.0f},{ey:.0f} L{x - px:.0f},{y - py:.0f} Z" fill="#fffdf7" stroke="#1f1d1a" stroke-width="3" stroke-linejoin="round"/></g>')
         if g: ov.append(g)
-        body = letters(tx) + '<u></u>' if ty == 'name' else tx   # round 4: one <i> per letter so letter effects can address them
+        body = f'<span id="{lid}t">{letters(tx)}</span><u></u>' if ty == 'name' else tx   # round 4: one <i> per letter so letter effects can address them
         if ty == 'name':
             ic = fxlib.icon_for(str(l['text']))   # 2026-10-29: pictogram (drawn in by DrawSVG at the label time)
             if ic: body = fxlib.icon_svg(ic, 40, 'currentColor', 2.2, 'pict', lid + 'i') + body; fxlib.LOG['pictogram'] += 1
@@ -260,11 +260,12 @@ def label_js(ty, lid, tt, nn, k, text, utext, te=None, pic=None):
     icon = [f'miyaIconDraw(tl,"#{lid}i",{A});'] if fxlib.icon_for(text) else []
     V = lambda a, b, d, e='power2.out': f'tl.fromTo({S},{{{a}}},{{{b},duration:{d},ease:"{e}",immediateRender:false}},{A});'
     LV = lambda a, b, d, e='power2.out', s=st: f'tl.set({S},{{opacity:1}},{A});tl.fromTo({L},{{{a}}},{{{b},duration:{d},stagger:{s},ease:"{e}",immediateRender:false}},{A});'
-    if f == 'scramble':   # ScrambleTextPlugin: letters settle out of noise (replaces the per-letter <i> markup of this label)
+    T = f'"#{lid}t"'
+    if f == 'scramble':   # ScrambleTextPlugin: letters settle out of noise (targets text span so pictogram svg is preserved)
         chars = '0123456789' if _re.search(r'\d', text) else 'upperCase'
-        js.append(f'tl.set({S},{{opacity:1}},{A});tl.to({S},{{duration:{min(1.4, .45 + n * .05):.2f},scrambleText:{{text:"{text}",chars:"{chars}",speed:.5,revealDelay:.25,tweenLength:false}},immediateRender:false}},{A});')
-    elif f == 'type':     # TextPlugin typewriter with the caret feel (character by character)
-        js.append(f'tl.set({S},{{opacity:1,text:""}},{A});tl.to({S},{{duration:{min(1.6, n * .06):.2f},text:{{value:"{text}",delimiter:""}},ease:"none",immediateRender:false}},{tt + .02:.3f});')
+        js.append(f'tl.set({S},{{opacity:1}},{A});tl.to({T},{{duration:{min(1.4, .45 + n * .05):.2f},scrambleText:{{text:{json.dumps(text)},chars:"{chars}",speed:.5,revealDelay:.25,tweenLength:false}},immediateRender:false}},{A});')
+    elif f == 'type':     # TextPlugin typewriter with the caret feel (character by character, targets text span so pictogram svg is preserved)
+        js.append(f'tl.set({S},{{opacity:1}},{A});tl.set({T},{{text:""}},{A});tl.to({T},{{duration:{min(1.6, n * .06):.2f},text:{{value:{json.dumps(text)},delimiter:""}},ease:"none",immediateRender:false}},{tt + .02:.3f});')
     elif f == 'pop' and fxlib.spring_params(utext, nn):   # playful sentence: anime spring instead of back.out
         kk, dd = fxlib.spring_params(utext, nn); fxlib.LOG['spring'] += 1
         js.append(f'miyaSpringTo(tl,{S},{{opacity:0,scale:.5}},{{opacity:1,scale:1}},{kk},{dd},{A});')
@@ -281,7 +282,7 @@ def label_js(ty, lid, tt, nn, k, text, utext, te=None, pic=None):
     elif f == 'blur': js.append(V('opacity:0,filter:"blur(12px)"', 'opacity:1,filter:"blur(0px)"', .5))
     elif f == 'wave': js.append(V('opacity:0', 'opacity:1', .2, 'none') + f'tl.fromTo({L},{{y:0}},{{y:-8,duration:.22,yoyo:true,repeat:1,stagger:{st},ease:"sine.inOut",immediateRender:false}},{tt + .15:.3f});')
     elif f == 'drop': js.append(LV('opacity:0,y:-28', 'opacity:1,y:0', .3, 'bounce.out'))
-    elif f == 'scatter': js.append(f'tl.set({S},{{opacity:1}},{A});' + ''.join(f'tl.fromTo("#{lid}s i:nth-child({i + 1})",{{opacity:0,x:{((i * 37) % 41) - 20},y:{((i * 53) % 31) - 15},rotation:{((i * 29) % 40) - 20}}},{{opacity:1,x:0,y:0,rotation:0,duration:.4,ease:"power2.out",immediateRender:false}},{tt + i * st:.3f});' for i in range(n)))
+    elif f == 'scatter': js.append(f'tl.set({S},{{opacity:1}},{A});tl.set({L},{{opacity:0}},{A});' + ''.join(f'tl.fromTo("#{lid}s i:nth-of-type({i + 1})",{{opacity:0,x:{((i * 37) % 41) - 20},y:{((i * 53) % 31) - 15},rotation:{((i * 29) % 40) - 20}}},{{opacity:1,x:0,y:0,rotation:0,duration:.4,ease:"power2.out",immediateRender:false}},{tt + i * st:.3f});' for i in range(n)))
     elif f == 'spin': js.append(LV('opacity:0,rotation:90,transformOrigin:"50% 50%"', 'opacity:1,rotation:0', .3, 'back.out(1.5)'))
     elif f == 'swing': js.append(V('opacity:0,rotation:-25,transformOrigin:"0% 0%"', 'opacity:1,rotation:0', .6, 'elastic.out(1,.5)'))
     elif f == 'elastic': js.append(V('opacity:0,scaleX:.3,transformOrigin:"0% 50%"', 'opacity:1,scaleX:1', .7, 'elastic.out(1,.45)'))

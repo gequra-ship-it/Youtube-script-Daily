@@ -23,7 +23,7 @@ DOMAIN_W = [
     ('tech',    r'\b(computer\w*|machines?|engines?|robots?|algorithm\w*|internet|data|signals?|radio|satellite\w*|electric\w*|circuit\w*|code|software|factor(y|ies)|invent\w*|patent\w*|gears?|steam|batter(y|ies)|wires?|antenna\w*)\b'),
 ]
 DOMAIN_W = [(d, re.compile(rx, re.I)) for d, rx in DOMAIN_W]
-PAL_DOMAIN = {'space': 'space', 'deepfield': 'space', 'solar': 'space', 'cosmic': 'space', 'ocean': 'sea', 'ice': 'earth', 'desert': 'earth', 'forest': 'bio', 'lab': 'body', 'parchment': 'history', 'sepia': 'history'}
+PAL_DOMAIN = {'space': 'space', 'deepfield': 'space', 'solar': 'space', 'cosmic': 'space', 'nebula': 'space', 'aurora': 'space', 'ocean': 'sea', 'ice': 'earth', 'desert': 'earth', 'storm': 'earth', 'forest': 'bio', 'lab': 'body', 'body': 'body', 'parchment': 'history', 'sepia': 'history', 'history': 'history'}
 PIC_DOMAIN = {'space': 'space', 'water': 'sea', 'bone': 'bio', 'heart': 'body', 'clock': 'time', 'gear': 'tech', 'typing': 'tech', 'book': 'history', 'coin': 'history', 'forest': 'bio', 'insect': 'bio', 'bird': 'bio', 'fire': 'earth', 'ice': 'earth', 'cave': 'earth'}
 
 
@@ -64,7 +64,7 @@ CONCEPTS = [
     ('journey',     r'\b(journey\w*|travel\w*|voyag\w*|trip\b|cross\w*|reach\w*|arriv\w*|set (off|out|sail)|depart\w*|miles|kilomet\w*|destination\w*|far away|distan\w*|route\w*|path\w*|wander\w*|migrat\w*|drift\w*)\b'),
     ('danger',      r'\b(danger\w*|deadly|lethal|threat\w*|risk\w*|warn\w*|attack\w*|kill\w*|destroy\w*|explo\w*|erupt\w*|crash\w*|collid\w*|poison\w*|venom\w*|trap\w*|hunt(ed|s|ing)?\b|prey|predator\w*|escape\w*|survive?\w*)\b'),
     ('discovery',   r'\b(discover\w*|found\b|finds?\b|finding|reveal\w*|uncover\w*|evidence|clue\w*|proof|proved?|breakthrough\w*|first time|turns? out|realiz\w*|realis\w*|figured out|secret\w*|surpris\w*|unexpected\w*)\b'),
-    ('counting',    r'\b(\d{1,3}(,\d{3})+|\d+(\.\d+)?\s*(percent|%|degrees|tons?|kilograms?|kg|meters?|metres?|km|miles|times)|countless|hundreds|thousands|millions|billions|trillions|dozens?|a handful|how many|numbers?|count\w*|calculat\w*|estimat\w*|statistic\w*)\b'),
+    ('counting',    r'\b(\d{1,3}(,\d{3})+|\d+(\.\d+)?\s*(?:(?:percent|degrees|tons?|kilograms?|kg|meters?|metres?|km|miles|times)\b|%)|(?:countless|hundreds|thousands|millions|billions|trillions|dozens?|a handful|how many|numbers?|count\w*|calculat\w*|estimat\w*|statistic\w*)\b)'),
     ('change',      r'\b(chang\w*|transform\w*|turn(s|ed|ing)? into|becom\w*|became|evolv\w*|mutat\w*|shift\w*|convert\w*|adapt\w*|reshap\w*|rebuil\w*|melt\w*|cool(s|ed|ing)? down|heat\w* up|decay\w*|rust\w*|age(s|d)?\b)\b'),
     ('speed',       r'\b(fast(er|est)?|quick\w*|rapid\w*|rush\w*|racing|race\b|sprint\w*|instant\w*|in a flash|blink of an eye|sudden\w*|accelerat\w*|hurtl\w*|zoom\w*|whizz\w*|speed\w*)\b'),
     ('slowness',    r'\b(slow(ly|er|est)?|gradual\w*|patien\w*|crawl\w*|inch(es|ed|ing)? (forward|along|closer)|took (centuries|ages|years|decades)|wait(ed|ing|s)?\b|linger\w*|creep\w*|at a snail|bit by bit|little by little)\b'),
@@ -246,7 +246,7 @@ PACK_PICTURE = {
                 motions='swim bob bubble sway ripple wiggle creep path rotor pendulum core-drop rollby rise sink',
                 compositions='surface split (above / below water); silhouette against light from above; close-up of a creature; wide seafloor; inside a submarine window; cross-section depth chart'),
  'history': dict(props='catapult arm (mv-joint), banner (mv-flagwave), tossed coin (mv-toss), unrolling scroll (mv-unroll), cart wheel (mv-rotor), tolling bell (mv-pendulum), candle (mv-flame), hourglass (mv-flip), swinging gate (mv-swing), toppling column (mv-topple), rolling barrel (mv-rollby)',
-                motions='flagwave joint toss unroll rotor pendulum flame flip swing topple rollby path march',
+                motions='flagwave joint toss unroll rotor pendulum flame flip swing topple rollby path scroll',
                 compositions='map with a moving marker; portrait frame; battlefield wide shot; inside a hall; scroll / parchment inset; timeline strip'),
  'body':    dict(props='pulsing cell (mv-breathe), heart (mv-core-heartbeat), microscope knob (mv-rotor), petri dish (mv-popin), DNA strand (mv-spin), bouncing blood drop (mv-bouncing), pill (mv-rollby), syringe (mv-slide), swinging stethoscope (mv-pendulum)',
                 motions='breathe heartbeat rotor popin spin bouncing rollby slide pendulum liquid fill',

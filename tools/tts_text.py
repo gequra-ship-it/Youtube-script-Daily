@@ -20,8 +20,8 @@ def decade(y):
     if b == 0: return two(a) + ' hundreds'
     if b < 10: return two(a) + ' oh ' + ONES[b] + 's'
     w = two(b); return two(a) + ' ' + (w[:-1] + 'ies' if w.endswith('y') else w + 's')
-UNIT = r'(?:km|m|cm|mm|kg|g|mg|mi|miles?|feet|ft|meters?|metres?|kilometers?|people|years?|days?|hours?|degrees?|calories|words|units|hz|mph|percent|%)\b'
-PAT = re.compile(r'(?<![\d$.,/-])(1[1-9]\d\d|20\d\d)(s?)(?![\d])(?![.,]\d)(?!\s*' + UNIT + ')', re.I)
+UNIT = r'(?:(?:km|m|cm|mm|kg|g|mg|mi|miles?|feet|ft|meters?|metres?|kilometers?|people|years?|days?|hours?|degrees?|calories|words|units|hz|mph|percent)\b|%)'
+PAT = re.compile(r'(?<![\d$.,/-])(1[1-9]\d\d|20\d\d)(s?)(?![a-z\d])(?![.,]\d)(?!\s*' + UNIT + ')', re.I)
 def years(text):
     return PAT.sub(lambda m: decade(int(m[1])) if m[2] else year(int(m[1])), text)
 if __name__ == '__main__':
