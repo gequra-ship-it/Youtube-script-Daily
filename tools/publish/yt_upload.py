@@ -8,7 +8,7 @@ Rules (2026-11-22, from the channel as miya uploaded it): see docs/guideline/22-
   - 01.* Drive folder = Life, 02.* = Space
   - hashtags "#Miya's Note #tag..." ; tags = "Miya's Note" + hashtags; description without < >, max 4900 bytes
   - videos alternate Life / Space (starting opposite to the last scheduled long)
-  - slots: Tue/Thu/Sat/Sun (KST), long 07:00, shorts 08:00 08:30 09:00 09:30 10:00; next date after the last scheduled video
+  - slots: Tue/Thu/Sat/Sun (KST), long 07:00, shorts 08:00 11:00 14:00 17:00 20:00; next date after the last scheduled video
   - short thumbnail (<name>_thumbnail_A.png) is set after YouTube finished processing; LONG thumbnail and end screen stay manual (miya)
   - a title that already exists on the channel is skipped (no duplicate uploads)"""
 import os, re, sys, json, glob, time, http.client, subprocess, datetime as dt, pathlib
@@ -25,7 +25,7 @@ except ImportError:
 
 KST = dt.timezone(dt.timedelta(hours=9))
 DAYS = {1, 3, 5, 6}                       # Tue Thu Sat Sun (Mon=0)
-SHORT_T = {1: (8, 0), 2: (8, 30), 3: (9, 0), 4: (9, 30), 5: (10, 0)}
+SHORT_T = {1: (8, 0), 2: (11, 0), 3: (14, 0), 4: (17, 0), 5: (20, 0)}
 creds = Credentials(None, refresh_token=os.environ["YT_REFRESH_TOKEN"],
     token_uri="https://oauth2.googleapis.com/token", client_id=os.environ["YT_CLIENT_ID"],
     client_secret=os.environ["YT_CLIENT_SECRET"], scopes=["https://www.googleapis.com/auth/youtube"])
