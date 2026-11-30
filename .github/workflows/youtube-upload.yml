@@ -9,8 +9,14 @@ on:
   workflow_dispatch:
     inputs:
       slugs:
-        description: 'long-form slug(s), several separated by commas'
-        required: true
+        description: 'long-form slug(s), several separated by commas (leave empty when reschedule_shorts=true)'
+        required: false
+        default: ''
+      reschedule_shorts:
+        description: 'reschedule already-uploaded private future Shorts to 3-hour KST slots (08:00/11:00/14:00/17:00/20:00)'
+        type: boolean
+        required: false
+        default: false
   push:
     branches: [render-pipeline]
     paths: ["render/.upload", ".github/workflows/youtube-upload.yml"]
@@ -28,8 +34,19 @@ jobs:
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@v5
+      - name: Reschedule already-uploaded Shorts (3h KST intervals)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.reschedule_shorts == true }}
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          if [ -z "$YT_REFRESH_TOKEN" ]; then echo "ERROR: YT_REFRESH_TOKEN secret is empty"; exit 1; fi
+          python3 -m pip install --quiet google-api-python-client google-auth
+          python3 tools/publish/yt_reschedule_shorts.py
       - name: Build list
         id: l
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.reschedule_shorts == true) }}
         env:
           INPUT_SLUGS: ${{ github.event.inputs.slugs }}
         run: |
@@ -45,7 +62,7 @@ jobs:
           EOF
           cat "$GITHUB_OUTPUT"
       - name: Check titles (stops before uploading on a duplicate title)
-        if: ${{ steps.l.outputs.count != '0' }}
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.reschedule_shorts == true) && steps.l.outputs.count != '0' }}
         run: |
           python3 - <<'EOF'
           import subprocess, sys
@@ -54,7 +71,7 @@ jobs:
               sys.exit(subprocess.call([sys.executable, 'tools/check/title_unique.py'] + bases))
           EOF
       - name: Upload to YouTube (private, scheduled)
-        if: ${{ steps.l.outputs.count != '0' }}
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.reschedule_shorts == true) && steps.l.outputs.count != '0' }}
         env:
           SLUGS_JSON: ${{ steps.l.outputs.slugs }}
           RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
