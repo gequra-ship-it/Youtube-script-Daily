@@ -5,26 +5,30 @@ name: yt-stats
 on:
   workflow_dispatch:
   schedule:
-    - cron: "0 0 * * 1"   # Monday 00:00 UTC = 09:00 KST
+    - cron: "0 1 * * 1"   # Monday 01:00 UTC = 10:00 KST
 
 permissions:
   contents: write
 
+concurrency:
+  group: main-bot-push
+  cancel-in-progress: false
+
 jobs:
   stats:
     runs-on: ubuntu-24.04
-    env:
-      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
-      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
-      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
     steps:
       - uses: actions/checkout@v5
       - name: Collect stats
-        if: ${{ env.YT_REFRESH_TOKEN != '' }}
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: |
+          [ -n "$YT_REFRESH_TOKEN" ] || { echo "YT_REFRESH_TOKEN not set; skipping"; exit 0; }
           python3 -m pip install --quiet google-api-python-client google-auth
           python3 tools/publish/yt_stats.py
       - name: Commit
         run: |
           git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
-          git add stats; git diff --cached --quiet || { git commit -m "stats: weekly YouTube stats"; git push; }
+          git add stats; git diff --cached --quiet || { git commit -m "stats: weekly YouTube stats" && git pull --rebase origin main && git push; }

@@ -45,7 +45,7 @@ def evidence(boxes, W=1920, H=1080):
         if BG_LAYER.search(gid): continue
         try: fr = max(0.0, (b[1] - b[0]) * (b[3] - b[2])) / A
         except Exception: continue
-        nm = re.sub(r'^mv-[a-z]+-', '', gid)
+        nm = re.sub(r'^mv-(?:core-[a-z]+|[a-z]+)-', '', gid)
         for tag, rx, mn in TAGS:
             if fr >= mn and rx.search(nm) and fr > out.get(tag, 0): out[tag] = round(fr, 3)
     return out

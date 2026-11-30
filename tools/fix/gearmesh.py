@@ -8,10 +8,16 @@ import re, sys, math
 svg, ga, gb, ang = sys.argv[1], sys.argv[2], sys.argv[3], math.radians(float(sys.argv[4]))
 s = open(svg).read()
 def grp(gid):
-    m = re.search(r'<g id="%s"([^>]*)>' % gid, s); i = m.start(); d = 1; j = m.end()
-    for t in re.finditer(r'<g[ >]|</g>', s[j:]):
-        d += 1 if t.group(0).startswith('<g') else -1
-        if d == 0: return i, j + t.end(), m.group(1)
+    m = re.search(r'<g\b[^>]*\bid="%s"[^>]*>' % re.escape(gid), s)
+    if not m: sys.exit('no group ' + gid)
+    i = m.start(); attrs = re.sub(r'\s*\bid="%s"' % re.escape(gid), '', m.group(0)[2:-1].rstrip('/'))
+    if m.group(0).rstrip().endswith('/>'): return i, m.end(), attrs
+    d = 1; j = m.end()
+    for t in re.finditer(r'<g\b[^>]*>|</g>', s[j:]):
+        tok = t.group(0)
+        if tok == '</g>': d -= 1
+        elif not tok.rstrip().endswith('/>'): d += 1
+        if d == 0: return i, j + t.end(), attrs
 def info(gid):
     i, j, attrs = grp(gid); seg = s[i:j]; pv = list(map(float, re.search(r'data-pivot="([^"]+)"', attrs).group(1).split()))
     path = re.search(r'<path d="([^"]+)"([^>]*)/>', seg); pts = [(float(a), float(b)) for a, b in re.findall(r'(-?[\d.]+)[ ,](-?[\d.]+)', path.group(1))]
@@ -32,12 +38,17 @@ def gear(cx, cy, n, pitch, phase):
         for f, r in ((-0.26, root), (-0.14, tip), (0.14, tip), (0.26, root)): pts.append((cx + r * math.cos(c + f * p), cy + r * math.sin(c + f * p)))
     return 'M' + ' L'.join(f'{x:.1f},{y:.1f}' for x, y in pts) + 'Z'
 phA = ang; phB = ang + math.pi + math.pi / nB   # tooth of A on the line of centres <-> gap of B
+def set_attr(attrs, k, v):
+    if re.search(r'\b%s="[^"]*"' % k, attrs): return re.sub(r'\b%s="[^"]*"' % k, f'{k}="{v}"', attrs, count=1)
+    return attrs + f' {k}="{v}"'
 def rebuild(g, cx, cy, n, pitch, ph, per, direc):
     seg = g['seg']; hubr = re.search(r'r="([\d.]+)"', g['hub']).group(1) if g['hub'] else '14'; hubattrs = re.sub(r'\s(cx|cy)="[^"]*"', '', g['hub'] or '<circle r="14" fill="#e3d4a8" stroke="#1d2b1c" stroke-width="2.5"/>')
     hub = hubattrs.replace('<circle', f'<circle cx="{cx:.1f}" cy="{cy:.1f}"', 1)
-    attrs = re.sub(r'data-pivot="[^"]*"', f'data-pivot="{cx:.0f} {cy:.0f}"', g['attrs']); attrs = re.sub(r'data-per="[^"]*"', f'data-per="{per:g}"', attrs)
+    attrs = set_attr(g['attrs'], 'data-pivot', f'{cx:.0f} {cy:.0f}')
+    attrs = set_attr(attrs, 'data-per', f'{per:g}')
+    attrs = set_attr(attrs, 'data-dir', str(direc))
     return f'<g id="{ga if g is A else gb}"{attrs}><path d="{gear(cx, cy, n, pitch, ph)}"{g["path_attrs"]}/>{hub}</g>'
-perA = float(re.search(r'data-per="([^"]+)"', A['attrs']).group(1)); perB = perA * nB / nA
+mp = re.search(r'data-per="([^"]+)"', A['attrs']); perA = float(mp.group(1)) if mp else 6.0; perB = perA * nB / nA
 newA = rebuild(A, cxA, cyA, nA, pitchA, phA, perA, 1); newB = rebuild(B, cxB, cyB, nB, pitchB, phB, perB, -1)
 for g, new in sorted(((A, newA), (B, newB)), key=lambda t: -t[0]['i']): s = s[:g['i']] + new + s[g['j']:]
 open(svg, 'w').write(s); print(f'teeth {nA}/{nB}  A=({cxA:.0f},{cyA:.0f}) B=({cxB:.0f},{cyB:.0f}) dist {D:.0f} periods {perA:g}/{perB:g}')

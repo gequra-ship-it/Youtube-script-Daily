@@ -49,4 +49,4 @@ if __name__ == '__main__':
         n = sum(check(s, used) for s in slugs); print(f'used_check: {n} problem(s) in {len(slugs)} videos')
     elif a:
         slug = a[0]; paste = open(a[1], encoding='utf-8').read() if len(a) > 1 else None; check(slug, used, paste)
-    else: print(__doc__)
+    else: print('usage: python3 tools/check/used_check.py <slug> [pasted.txt] | --all')

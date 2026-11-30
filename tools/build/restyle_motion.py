@@ -13,7 +13,7 @@
 import os as _o, sys as _s; _T = _o.path.dirname(_o.path.dirname(_o.path.abspath(__file__))); _s.path[:0] = [_T] + [_T + '/' + _d for _d in ('build', 'check', 'fix', 'preview', 'writing')]   # tools root (libraries) + sibling folders, 2026-11-14 layout
 import re, sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import motions, labels_lib, caption_hl
+import motions, labels_lib, caption_hl, fxlib
 
 TIN = {'hard': 0.0, 'zoom': 0.5, 'fade': 0.6, 'slide': 0.7, 'match': 0.9, 'wash': 0.0}   # same table as build3.py
 
@@ -60,7 +60,7 @@ def restyle(path):
                 ct = motions.legacy_core_type(ordinal); ordinal += 1; n['core'] += 1
                 out.extend(motions.core_js(ct, g, t0, v0, sp, ring=f'gsap.utils.toArray("#w{u} .mv-ring")[{kk}]')); continue
             if re.match(r'mv-(glint|lamp|lantern|beacon)', cls):
-                per = {'glint': 1.4, 'lamp': 1.2, 'lantern': 1.3, 'beacon': 1.5}[cls.split('-')[1]] * (1 + 0.13 * (kk % 3)); rep = int(math.ceil(sp / per)) - 1
+                per = {'glint': 1.4, 'lamp': 1.2, 'lantern': 1.3, 'beacon': 1.5}[cls.split('-')[1]] * (1 + 0.13 * (kk % 3)); rep = max(0, int(math.ceil(sp / per)) - 1)
                 out.append(f'tl.fromTo({g},{{scale:1,opacity:.85,transformOrigin:"50% 50%"}},{{scale:1.06,opacity:1,duration:{per:.3f},ease:"sine.inOut",yoyo:true,repeat:{rep},immediateRender:false}},{v0:.3f});')
                 n['glow'] += 1; continue
         out.append(l)
@@ -81,13 +81,15 @@ def restyle(path):
                   lambda m: f'<div class="cap" id="c{m.group(1)}"><span>{caption_hl.words_html(int(m.group(1)), m.group(2))}</span></div>', head)
     head = re.sub(r'(<div class="badge [^"]*" id="L\d+_\d+" style="[^"]*">)(.*?)(</div>)', lambda m: m.group(1) + labels_lib.count_span(m.group(2)) + m.group(3), head)
     for u, (fx, fy, S) in spots.items():
-        k = head.find(f'<div class="w" id="w{u}">'); e = head.find('</svg>', k) + len('</svg>')
-        spot = (f'<div class="spot" id="sp{u}" style="position:absolute;left:0;top:0;width:{W}px;height:{H}px;pointer-events:none;opacity:0;'
-                f'background:radial-gradient(circle at {fx:.0f}px {fy:.0f}px,rgba(0,0,0,0) {.30 * W / S:.0f}px,rgba(0,0,0,.5) {.62 * W / S:.0f}px)"></div>')
-        head = head[:e] + spot + head[e:]
+        k = head.find(f'<div class="w" id="w{u}">'); e = head.find('</svg>', k) if k >= 0 else -1
+        if k >= 0 and e >= 0:
+            e += len('</svg>')
+            spot = (f'<div class="spot" id="sp{u}" style="position:absolute;left:0;top:0;width:{W}px;height:{H}px;pointer-events:none;opacity:0;'
+                    f'background:radial-gradient(circle at {fx:.0f}px {fy:.0f}px,rgba(0,0,0,0) {.30 * W / S:.0f}px,rgba(0,0,0,.5) {.62 * W / S:.0f}px)"></div>')
+            head = head[:e] + spot + head[e:]
     head = head.replace('</style>', caption_hl.CSS + '</style>', 1)
-    new_js = '\n'.join(out).replace('const tl=gsap.timeline', motions.WRAP_JS + motions.CHALK_FIT_JS + f'miyaWrapCores({cx},{cy});const tl=gsap.timeline', 1)
-    open(path, 'w', encoding='utf-8').write(head + new_js)
+    new_js = '\n'.join(out).replace('const tl=gsap.timeline', fxlib.REGISTER_JS + motions.WRAP_JS + motions.MOTION_JS + motions.CHALK_FIT_JS + f'miyaWrapCores({cx},{cy});const tl=gsap.timeline', 1)
+    open(path, 'w', encoding='utf-8').write(fxlib.plain_wiggles(head + new_js))
     print(path, f": {n['core']} centre motions, {n['glow']} light groups, {n['count']} counting badges, {n['spot']} spotlights, {n['cap']} highlighted captions")
     return True
 

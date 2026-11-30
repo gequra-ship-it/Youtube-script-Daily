@@ -184,7 +184,10 @@ def narration_envelope(files_starts, total, hop=0.05):
         raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-ac', '1', '-ar', '8000', '-f', 'f32le', '-'], capture_output=True).stdout
         x = np.frombuffer(raw, '<f4'); h = int(8000 * hop); m = len(x) // h
         r = np.sqrt((x[:m * h].reshape(m, h) ** 2).mean(1)); i0 = int(round(st / hop))
-        rms[i0:i0 + m] = np.maximum(rms[i0:i0 + m], r[:max(0, min(m, nf - i0))] if i0 + m <= nf else r[:nf - i0])
+        if i0 < 0: r = r[-i0:]; m = len(r); i0 = 0
+        if m > 0 and i0 < nf:
+            n_ = min(m, nf - i0)
+            rms[i0:i0 + n_] = np.maximum(rms[i0:i0 + n_], r[:n_])
     return rms
 
 def duck_gain(rms, hop=0.05, close_s=0.6, up_db=4.0, atk=0.25, rel=1.2):
@@ -210,9 +213,13 @@ def make_bgm(path_wav, total, files_starts, below_db=13.0, seed=5, style='defaul
     spi = np.interp(tt, np.arange(len(sp)) * hop, sp.astype(float)) > .5
     nr = np.sqrt((rms[sp] ** 2).mean()) if sp.any() else 0.1
     br = np.sqrt((x[spi] ** 2).mean()) if spi.any() else np.sqrt((x ** 2).mean())
+    br = max(br, 1e-9)
     x = x * (nr * 10 ** (-below_db / 20) / br)
-    fi = int(3 * SR); fo = int(5 * SR)
-    x[:fi] *= np.linspace(0, 1, fi)[:, None] ** 2; x[-fo:] *= np.linspace(1, 0, fo)[:, None] ** 2
+    fi = min(int(3 * SR), len(x)); fo = min(int(5 * SR), len(x))
+    if fi > 0: x[:fi] *= np.linspace(0, 1, fi)[:, None] ** 2
+    if fo > 0: x[-fo:] *= np.linspace(1, 0, fo)[:, None] ** 2
     with wave.open(path_wav, 'wb') as w:
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(x, -1, 1) * 32767).astype('<i2').tobytes())
-    return dict(narr_speech_rms_db=20 * np.log10(nr + 1e-9), bgm_speech_rms_db=20 * np.log10(np.sqrt((x[spi] ** 2).mean()) + 1e-9), peak_db=20 * np.log10(np.abs(x).max()))
+    bgm_sp = np.sqrt((x[spi] ** 2).mean()) if spi.any() else 0.0
+    peak = float(np.abs(x).max()) if len(x) else 0.0
+    return dict(narr_speech_rms_db=20 * np.log10(nr + 1e-9), bgm_speech_rms_db=20 * np.log10(bgm_sp + 1e-9), peak_db=20 * np.log10(peak + 1e-9))

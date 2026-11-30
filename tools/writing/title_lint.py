@@ -17,6 +17,7 @@ VAGUE = {"amazing", "incredible", "insane", "crazy", "huge", "massive", "ultimat
 STOP = {"the", "a", "an", "of", "for", "to", "in", "on", "and", "or", "is", "are", "with", "your", "you",
         "my", "i", "this", "that", "it", "how", "what", "why", "at", "by", "as"}
 SMALL = STOP | {"vs", "but", "from", "into", "not"}
+ACRO = {"DNA", "NASA", "AI", "US", "UK", "UV", "TV", "CEO", "PhD", "IQ", "CO2"}
 EMOJI = re.compile("[\U0001F000-\U0001FAFF☀-➿]")
 
 def words(t): return re.findall(r"[a-z0-9']+", t.lower())
@@ -27,7 +28,7 @@ def check(title, thumb=None):
     if n > MAX: issues.append(f"{n} chars (limit {MAX})")
     if EMOJI.search(t): issues.append("emoji")
     if re.search(r"[가-힣]", t): issues.append("Korean text (English only)")
-    caps = [w for w in t.split() if len(w) > 1 and w.isupper() and not re.search(r"\d", w)]
+    caps = [w for w in t.split() if len(w) > 1 and w.isupper() and not re.search(r"\d", w) and re.sub(r"^[^A-Za-z0-9]+|[^A-Za-z0-9]+$", "", w) not in ACRO]
     if caps: issues.append(f"all-caps: {', '.join(caps)}")
     low = [w for i, w in enumerate(t.split()) if w[:1].islower() and (i == 0 or w.lower() not in SMALL)]
     if low: issues.append(f"not Title Case: {', '.join(low)}")
@@ -44,10 +45,20 @@ def check(title, thumb=None):
 
 def main():
     a = sys.argv[1:]
-    thumb = a[a.index("--thumb") + 1] if "--thumb" in a else None
-    if "--title" in a: titles = [a[a.index("--title") + 1]]
-    elif a and os.path.exists(a[0]): titles = [l for l in open(a[0]).read().splitlines() if l.strip()]
-    else: print(__doc__); sys.exit(1)
+    thumb = None
+    if "--thumb" in a:
+        idx = a.index("--thumb")
+        if idx + 1 >= len(a): print("error: --thumb requires a value", file=sys.stderr); sys.exit(1)
+        thumb = a[idx + 1]; del a[idx:idx + 2]
+    if "--title" in a:
+        idx = a.index("--title")
+        if idx + 1 >= len(a): print("error: --title requires a value", file=sys.stderr); sys.exit(1)
+        titles = [a[idx + 1]]
+    elif a:
+        if not os.path.exists(a[0]): print(f"error: file not found: {a[0]}", file=sys.stderr); sys.exit(1)
+        titles = [l for l in open(a[0], encoding="utf-8").read().splitlines() if l.strip()]
+    else:
+        print(__doc__); sys.exit(1)
     for t in titles:
         n, issues = check(t, thumb)
         print(f'{"OK " if not issues else "FIX"} [{n}] {t}')

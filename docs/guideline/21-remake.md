@@ -14,7 +14,7 @@
 | Drive | `.dest`를 `old/<영상>`에서 주제 폴더 다음 번호로 바꾼다(18장). 남은 `.skip_deliver`는 지운다(안 지우면 메타데이터·썸네일이 안 올라간다) |
 
 ### 21-2. 순서 (명령)
-1. 음성: 작업 폴더에 없으면 `SLUG=<slug> HYPERFRAMES_PYTHON=/home/user/kvenv/bin/python tools/build/tts.sh`, 이어서 `SLUG=<slug> python3 tools/build/audio_prep.py`(롱폼 45문단 약 15분, 백그라운드), 그다음 `align.py`(21-5).
+1. 음성: 작업 폴더에 없으면 `SLUG=<slug> HYPERFRAMES_PYTHON=<venv python> tools/build/tts.sh`, 이어서 `SLUG=<slug> python3 tools/build/audio_prep.py`(롱폼 45문단 약 15분, 백그라운드), 그다음 `align.py`(21-5).
 2. (새 영상만) 음성 뒤 썸네일 3장 → 사용자 확인 → 통과 후 그림(12-1 순서).
 3. 롱폼: `SLUG=<slug> python3 tools/build/remake.py`. 예전 `plan.json`을 `$MIYA_WORK/<slug>/plan_prev.json`에 두고 다시 나눈 뒤, `remap_art.py`가 가장 많이 겹치는 예전 그림을 붙이고 `.dest`·`.skip_deliver`를 점검한다. 출력의 `NO ART`와 `NEEDS VARIANT`(앞 단위와 같은 그림)만 그린다.
 4. 숏츠 대본 5편(에이전트, Sonnet) → 음성 → `SLUG=<slug>-shortN VERT=1 PLAN=1 python3 tools/build/build3.py` → 그림(21-3).

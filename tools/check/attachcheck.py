@@ -78,7 +78,7 @@ JS = r'''
      }
    }
    // plants/signs/trees with auto axis: only the thing itself in the group
-   if (!pv && /^mv-(core-)?(sway|tilt|swing|pendulum|wobble)-/.test(g.id) && /(^|-)(tree|trees|grass|reed|reeds|sign|signpost|post|pole|mast|lamp|tower|flower|plant|bush|stalk|cattail|palm|flag|fence)(-|$)/i.test(g.id)) {
+   if (/^mv-(core-)?(sway|tilt|swing|pendulum|wobble)-/.test(g.id) && /(^|-)(tree|trees|grass|reed|reeds|sign|signpost|post|pole|mast|lamp|tower|flower|plant|bush|stalk|cattail|palm|flag|fence)(-|$)/i.test(g.id)) {
      const s = (() => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const e of part) { const t = scr(e); x0 = Math.min(x0, t.x); y0 = Math.min(y0, t.y); x1 = Math.max(x1, t.x + t.w); y1 = Math.max(y1, t.y + t.h); } return {x: x0, y: y0, w: x1 - x0, h: y1 - y0}; })();
      let widest = 0; for (const e of part) { const t = scr(e); if (t.h > 0.5 * s.h) widest = Math.max(widest, t.w); }
      if (s.w > 1.6 * Math.max(widest, 0.35 * s.h) && s.w > 160) out.push([g.id, `group is ${Math.round(s.w)} px wide but the ${g.id.split('-').pop()} itself is only about ${Math.round(Math.max(widest, 1))} px: ground/shadow/water pieces inside it move the base pivot away from the trunk/stem; keep only the plant/sign in the group`]);

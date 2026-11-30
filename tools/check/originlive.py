@@ -34,7 +34,8 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path=chrome(), args=['--no-sandbox']); pg = b.new_page(viewport={'width': W, 'height': H})
     __import__('paths').ensure_assets(f'{REPO}/render/{SLUG}'); pg.goto(f'file://{REPO}/render/{SLUG}/index.html'); pg.wait_for_timeout(1500)
     for c in cuts:
-        for t in (c['t0'] + 1.2, (c['t0'] + c['t1']) / 2 + 0.9):
+        t0, t1 = c['t0'], c['t1']; hi = max(t0, t1 - 0.15)
+        for t in (min(hi, t0 + 1.2), min(hi, (t0 + t1) / 2 + 0.9)):
             for r in pg.evaluate(JS, [t]):
                 if abs(r['ang']) < 2.5: continue
                 measured += 1

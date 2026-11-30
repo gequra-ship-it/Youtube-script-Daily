@@ -9,13 +9,13 @@ out = f'{REPO}/render/{SLUG}/deliver'; os.makedirs(out, exist_ok=True)
 CHROME = chrome()
 SHORT = bool(re.search(r'-short\d+$', SLUG)); W, H = (1080, 1920) if SHORT else (1920, 1080)
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path=CHROME)
+    b = p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
     pg = b.new_page(viewport={'width': W, 'height': H}); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     for n in [x for x in (['A'] if SHORT else ['A', 'B', 'C', 'D', 'E', 'F']) if os.path.exists(f'{vdir()}/thumb/{x}.html')]:
         pg.goto(f'file://{vdir()}/thumb/{n}.html'); pg.wait_for_timeout(500)
         ok = pg.evaluate("document.fonts.check('700 100px Fredoka')")
-        f = f'{out}/{SLUG}_thumbnail_{n}.png'; pg.screenshot(path=f); assert not SHORT or os.path.getsize(f) < 2_000_000, 'over 2MB'
+        f = f'{out}/{SLUG}_thumbnail_{n}.png'; pg.screenshot(path=f); assert os.path.getsize(f) < 2_000_000, 'over 2MB'
         import eyecheck; _n, _bad = eyecheck.check(f'{vdir()}/thumb/{n}.html'); print('EYES', 'BAD pupil outside eye white: ' + str(_bad) if _bad else f'ok ({_n})')
         print(n, 'font', ok, os.path.getsize(f), 'bytes')
     print('errors', errs); b.close()

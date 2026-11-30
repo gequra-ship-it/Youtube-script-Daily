@@ -12,16 +12,18 @@
 # Exit 0 + writes render/<slug>/.checked (sha1 of index.html) only when everything is clean. tools/build/chunk_plan.py refuses to print the render spec without a matching .checked.
 # Then LOOK: `python3 tools/preview/motionaudit.py <dir> <uid...>` on the units the owner listed or that the checks flagged before (strips with red pivot dots).
 import os as _o, sys as _s; _T = _o.path.dirname(_o.path.dirname(_o.path.abspath(__file__))); _s.path[:0] = [_T] + [_T + '/' + _d for _d in ('build', 'check', 'fix', 'preview', 'writing')]   # tools root (libraries) + sibling folders, 2026-11-14 layout
-import os, sys, subprocess, hashlib, json
+import os, sys, re, subprocess, hashlib, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from paths import *
+if not SLUG: sys.exit('set SLUG=<slug>')
 T = os.path.dirname(os.path.abspath(__file__)); env = dict(os.environ, SLUG=SLUG)
 bad = 0
 def run(name, cmd):
     global bad
     r = subprocess.run(cmd, capture_output=True, text=True, env=env); out = (r.stdout + r.stderr).strip().splitlines()
     print(f'--- {name}: {"OK" if r.returncode == 0 else "PROBLEMS"}')
-    for l in out[-40:] if r.returncode else out[-2:]: print('   ', l[:300])
+    lines = out[-40:] if r.returncode else ([l for l in out[:-2] if 'WARN' in l] + out[-2:])
+    for l in lines: print('   ', l[:300])
     if r.returncode: bad += 1
 run('attachcheck', [sys.executable, tool('attachcheck.py'), SLUG])
 run('pivotlive', [sys.executable, tool('pivotlive.py')])
@@ -31,14 +33,14 @@ run('partaxis', [sys.executable, tool('partaxis.py'), SLUG])   # 2026-11-02: hin
 run('splitlimbs', [sys.executable, tool('splitlimbs.py'), SLUG, '--check'])   # 2026-11-02: a bundle of tentacles/arms/legs/feelers under ONE pivot -> each strand gets its own hinge (data-keep="1" to keep a single pivot)
 run('figcheck', [sys.executable, tool('figcheck.py'), SLUG])   # 2026-11-05: hand groups not drawn with tools/figlib.py (WARN lines, exit 0: old videos were drawn by hand)
 run('entrycheck', [sys.executable, tool('entrycheck.py'), SLUG])   # 2026-11-05: entrance motions hidden before they start (guideline 4-15)
-run('used_check', [sys.executable, tool('used_check.py'), SLUG])   # 2026-11-11: scripts/<daily|owl|igwahyung>/used/<slug>__*.txt exists on main and is the one original (WARN lines only, exit 0)
+run('used_check', [sys.executable, tool('used_check.py'), re.sub(r'-short\d+$', '', SLUG)])   # 2026-11-11: scripts/<daily|owl|igwahyung>/used/<slug>__*.txt exists on main and is the one original (WARN lines only, exit 0)
 run('variety', [sys.executable, tool('variety_check.py'), SLUG])   # 2026-10-31: the variety gate (frog acts / outfits / object kinds; moving-prop quota is a WARN line) — read its lines even when OK
 bd = json.load(open(f'{wdir()}/build/build_data.json')); n = len(bd['cuts'])
 miss = [c['id'] for c in bd['cuts'] if c.get('kind') != 'chalk' and not os.path.exists(f'{vdir(SLUG)}/art3/{c["id"]}.svg')]
 print(f'--- coverage: {"OK" if not miss else "MISSING " + str(miss)} ({n} units)'); bad += bool(miss)
 html = open(f'{REPO}/render/{SLUG}/index.html', encoding='utf-8').read()
-import re as _re   # 2026-10-30: CustomWiggle type "random" froze the Actions capture near the end of its tween (miya: video stops, audio goes on); tremble uses miyaJit now. Never ship it again.
-_rw = _re.findall(r'ease:"wiggle\(|CustomWiggle\.create|wiggle\(\{[^)]*random', html)   # any string wiggle ease froze the capture too (2nd cause)
+# 2026-10-30: CustomWiggle type "random" froze the Actions capture near the end of its tween (miya: video stops, audio goes on); tremble uses miyaJit now. Never ship it again.
+_rw = re.findall(r'''ease\s*:\s*["']wiggle\(|CustomWiggle\.create|wiggle\(\{[^)]*random''', html)   # any string wiggle ease froze the capture too (2nd cause)
 if _rw: print(f'--- frozen-capture guard: {len(_rw)} CustomWiggle/string wiggle ease(s) on the page (use miyaW / miyaJit)'); bad += 1
 if bad: print(f'FINAL CHECK FAILED ({bad} part(s)): fix, rebuild, run again. No .checked written.'); sys.exit(1)
 open(f'{REPO}/render/{SLUG}/.checked', 'w').write(hashlib.sha1(html.encode('utf-8')).hexdigest() + '\n'); print('FINAL CHECK PASSED: .checked written for this build.')

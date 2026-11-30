@@ -76,7 +76,8 @@ def align_slug(slug, only=None):
         if only and i not in only:
             continue
         text = scenes[i - 1][4]; wav = f'{B}/s{i:02d}.wav'
-        key = hashlib.md5((text + str(os.path.getsize(wav))).encode()).hexdigest()
+        st = os.stat(wav)
+        key = hashlib.md5(f'{text}|{st.st_size}|{st.st_mtime_ns}'.encode()).hexdigest()
         old = data['scenes'].get(f'{i:02d}', {})
         if old.get('key') == key and old.get('cov', 0) >= 0.9:
             continue
@@ -107,4 +108,7 @@ if __name__ == '__main__':
         for s in args:
             align_slug(s)
     else:
-        align_slug(os.environ['SLUG'], {int(x) for x in args})
+        slug = os.environ.get('SLUG', '').strip()
+        if not slug:
+            raise SystemExit('SLUG env var is required (or pass slug as argument: align.py <slug>)')
+        align_slug(slug, {int(x) for x in args})

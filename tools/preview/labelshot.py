@@ -13,9 +13,11 @@ V = f'{REPO}/videos/{slug}'; plan = {p['uid']: p for p in json.load(open(f'{V}/p
 uids = sys.argv[3:] or list(plan)
 A = f'{REPO}/tools/assets'; bad = 0
 with sync_playwright() as pw:
-    b = pw.chromium.launch(executable_path=chrome())
+    b = pw.chromium.launch(executable_path=chrome(), args=['--no-sandbox'])
     for uid in uids:
-        p = plan[uid]; svg = open(f'{V}/art3/{uid}.svg', encoding='utf-8').read()
+        p = plan[uid]
+        if p.get('kind') == 'chalk' or not os.path.exists(f'{V}/art3/{uid}.svg'): continue
+        svg = open(f'{V}/art3/{uid}.svg', encoding='utf-8').read()
         sc = json.load(open(f'{V}/art3/{uid}.json')) if os.path.exists(f'{V}/art3/{uid}.json') else {}
         vert = 'viewBox="0 0 1080 1920"' in svg; W, H = (1080, 1920) if vert else (1920, 1080)
         errs = labels_lib.check(sc, p['text'], W, H, vert)

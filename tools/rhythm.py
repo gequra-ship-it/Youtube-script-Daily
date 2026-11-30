@@ -12,6 +12,7 @@ def silence_windows(cfg, sel, starts, D, gap, total, tail):
     word to the end. config.py `SILENCE = [scene numbers]` picks the scenes to be preceded by a silence (`[]` = only the end); without it one
     is chosen at about 60 % of the video."""
     wins = []
+    if not sel: return wins
     pick = getattr(cfg, 'SILENCE', None)
     if pick is None and len(sel) >= 4: pick = [sel[int(len(sel) * .6)]]
     for i in (pick or []):

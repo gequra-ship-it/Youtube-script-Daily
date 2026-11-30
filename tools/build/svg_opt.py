@@ -43,19 +43,21 @@ def optimize_dir(src_dir, work, names=None, timeout=240):
     if todo:
         if not available(): stats['skipped'] = len(todo); stats['reason'] = 'npx svgo not available'; return {k: v for k, v in mp.items()}, stats
         tmp = f'{out}/_in'; shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
-        for src, dst, h in todo: shutil.copy(src, f'{tmp}/{os.path.basename(src)}')
-        cfg = f'{out}/svgo.config.mjs'; open(cfg, 'w').write('export default ' + json.dumps(CONFIG) + ';\n')
         try:
-            r = subprocess.run(SVGO + ['-q', '--config', cfg, '-f', tmp, '-o', out], capture_output=True, text=True, timeout=timeout)
-        except Exception as e:
-            stats['skipped'] = len(todo); stats['reason'] = f'svgo failed: {e}'; return mp, stats
-        if r.returncode != 0:
-            stats['skipped'] = len(todo); stats['reason'] = 'svgo exit ' + str(r.returncode) + ' ' + (r.stderr or '')[:120]; return mp, stats
-        for src, dst, h in todo:
-            if os.path.exists(dst) and os.path.getsize(dst) > 0 and '<svg' in open(dst, encoding='utf-8').read(400):
-                open(dst + '.sha1', 'w').write(h); mp[src] = dst
-            else: stats['skipped'] += 1
-        shutil.rmtree(tmp, ignore_errors=True)
+            for src, dst, h in todo: shutil.copy(src, f'{tmp}/{os.path.basename(src)}')
+            cfg = f'{out}/svgo.config.mjs'; open(cfg, 'w').write('export default ' + json.dumps(CONFIG) + ';\n')
+            try:
+                r = subprocess.run(SVGO + ['-q', '--config', cfg, '-f', tmp, '-o', out], capture_output=True, text=True, timeout=timeout)
+            except Exception as e:
+                stats['skipped'] = len(todo); stats['reason'] = f'svgo failed: {e}'; return mp, stats
+            if r.returncode != 0:
+                stats['skipped'] = len(todo); stats['reason'] = 'svgo exit ' + str(r.returncode) + ' ' + (r.stderr or '')[:120]; return mp, stats
+            for src, dst, h in todo:
+                if os.path.exists(dst) and os.path.getsize(dst) > 0 and '<svg' in open(dst, encoding='utf-8').read(400):
+                    open(dst + '.sha1', 'w').write(h); mp[src] = dst
+                else: stats['skipped'] += 1
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
     for src, dst in mp.items():
         stats['files'] += 1; stats['before'] += os.path.getsize(src); stats['after'] += os.path.getsize(dst)
     return mp, stats

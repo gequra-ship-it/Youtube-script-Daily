@@ -11,8 +11,8 @@
 # Sidecar key in art3/<uid>.json: "frog": {"x": 220, "y": 1040, "s": 2.4, "flip": 1, "delay": 0.35, ...}
 #   x, y = feet position (picture coords; for "ride" the coordinates of the group before it moves), s = scale (82 units tall at s=1),
 #   flip = -1 mirrors it, delay = seconds after the unit starts. `"frog": true` = defaults.
-#   "ride": "<id of a picture group>"  the frog is injected into that group. Only use groups whose motion does not flip/fade/clip
-#     (core swell|heartbeat|wobble|sway|glide|approach|drop|ping|tremble, path, slide, swing). Never flip, flicker, reveal, fade, fill, grow, edge.
+#   "ride": "<id of a picture group>"  the frog is injected into that group. Only use groups whose motion does not flip/fade/clip/pulse
+#     (core sway|glide|approach|drop, path, slide, swing). Never flip, flicker, reveal, fade, fill, grow, edge, or pulsing core.
 #   "moods": [{"word": "...", "mood": "happy|surprised|curious|worried|proud|excited"}] (first entry without "word" = at the start),
 #   "outfit": one of helmet goggles diver fore lab explorer scarf nightcap crown wizard pirate chef hardhat headphones knight doctor gradcap strawhat umbrella sunglasses partyhat detective (round 4) — ["helmet"] | ["goggles"] | ["diver"] (bubble space helmet / diving mask + snorkel / full diving suit with tank: use it in deep-water scenes),
 #   "talk": true|false  mouth follows the spoken words. Default: chalkboard explainer yes, picture companion (ride / bg) NO (miya 2026-10-25: no lip-sync needed; the mouth opens only when the scene calls for it, e.g. a surprised / excited mood),
@@ -21,7 +21,7 @@
 #     with "obj" (or "point_obj") the arm FOLLOWS that moving object (its position is read from the page every frame, modifiers keep it seekable).
 #     The arm turns ONLY when the pointed object changes; no waving or nodding. A unit without points hides the arm.
 #   "moves": [{"word": "...", "x": .., "y": .., "flip": 1|-1, "s": ..}]  the frog hops to a new place (not used with "ride").
-import math, re
+import html, math, re
 import frog_rig   # 2026-10-29: joints (legs / head / life layer), contact acts, costume acts
 
 INK = '#1d2b1c'; GREEN = '#6aa55a'
@@ -326,11 +326,11 @@ def bubble_markup(t, d):
         tx, path, bx, ty = bubble_geom(sy, d)
         out += (f'<g id="{t}_bub{k}" opacity="0" transform="translate(0 -96) scale({fl / s:.4f} {1 / s:.4f})">'
                 f'<g id="{t}_bx{k}"><path d="{path}" fill="#fff" stroke="#14122b" stroke-width="3.2" stroke-linejoin="round"/>'
-                f'<text x="{bx:.0f}" y="{ty:.0f}" text-anchor="middle" font-family="Patrick,sans-serif" font-size="44" fill="#14122b" stroke="none">{tx}</text></g></g>')
+                f'<text x="{bx:.0f}" y="{ty:.0f}" text-anchor="middle" font-family="Patrick,sans-serif" font-size="44" fill="#14122b" stroke="none">{html.escape(tx, quote=False)}</text></g></g>')
     return out
 
 
-RIDEABLE = re.compile(r'^mv-(core-(swell|heartbeat|wobble|sway|glide|approach|drop|ping|tremble)|path|slide|swing)')
+RIDEABLE = re.compile(r'^mv-(core-(sway|glide|approach|drop)|path|slide|swing)')
 
 
 def lint(d, vert=False):
@@ -338,7 +338,7 @@ def lint(d, vert=False):
     w = []
     if d.get('point') or d.get('points'): w.append('points in a picture scene (the explainer is chalkboard only)')
     if d.get('ride'):
-        if not RIDEABLE.match(d['ride']): w.append(f'rides {d["ride"]}, a motion that flips/fades/fills/clips (pick a core swell|heartbeat|wobble|sway|glide|approach|drop|ping|tremble, path, slide or swing group)')
+        if not RIDEABLE.match(d['ride']): w.append(f'rides {d["ride"]}, a motion that flips/fades/fills/clips/pulses (pick a core sway|glide|approach|drop, path, slide or swing group)')
     elif not d.get('roam') and not d.get('act') and not d.get('says') and not d.get('behind'): w.append('a background frog with no act, no bubble and no roam (guideline 7-2 B-1: only a meaningful frog): python3 tools/build/frog_place.py <slug>')
     return w
 
@@ -495,10 +495,10 @@ def js(tag, d, t0, t1, words, targets=None, wt=None, objt=None, k=0, cam=None):
     pts = list(d.get('points') or [])
     if not pts and targets is None and d.get('point'): pts = [dict(to=d['point'], obj=d.get('point_obj'))]
     if targets is not None: pts = [dict(to=p, _tm=tt) for tt, p in targets]
-    for k, p in enumerate(pts):
+    for _ki, p in enumerate(pts):
         tm = p.get('_tm')
         if tm is None: tm = find_word(p.get('word'), wt, a0 + .3, t1) if p.get('word') else None
-        if tm is None: tm = a0 + .5 if k == 0 else a0 + .5 + k * 1.5
+        if tm is None: tm = a0 + .5 if _ki == 0 else a0 + .5 + _ki * 1.5
         timeline.append((tm, 'point', dict(to=p['to'], obj=p.get('obj')) if p.get('obj') else p['to']))
     for mo in d.get('moods') or []:
         tm = find_word(mo.get('word'), wt, a0, t1) if mo.get('word') else None
@@ -550,7 +550,7 @@ def js(tag, d, t0, t1, words, targets=None, wt=None, objt=None, k=0, cam=None):
         if isinstance(act, dict) and act.get('from') is not None: a1 = t0 + float(act['from'])   # start the act this many seconds into the unit
         tg = (act.get('to') if isinstance(act, dict) else None) or [d['x'] + 300 * d['flip'], d['y']]
         dirn = 1 if (tg[0] - d['x']) * d['flip'] >= 0 else -1   # +1 = the hole/thing lies in front of the frog (its facing side), -1 = behind
-        k = 0; tm = a1
+        _ki = 0; tm = a1
         if at == 'wind':      # leaning back into the wind, bracing, squinting; air streaks fly past
             out.append(f'tl.to({ac},{{rotation:-10,x:-4,duration:.4,ease:"power2.out",{org2}}},{a1:.3f});'); out += frog_rig.brace(t, a1, -24, 20); info['nolegs'] = True   # 2026-10-29: one leg forward, one back
             nn = max(int((T - a1 - .4) / .8), 1)   # smooth lean sway (miya 2026-10-26: the old 0.09 s jitter looked unnatural); one yoyo tween, seek-safe
@@ -588,11 +588,11 @@ def js(tag, d, t0, t1, words, targets=None, wt=None, objt=None, k=0, cam=None):
             out.append(f'tl.to({ac},{{y:-7,duration:1.1,yoyo:true,repeat:{max(int((T - a1) / 1.1), 1)},ease:"sine.inOut"}},{a1 + .5:.3f});')
         elif at == 'tilt':    # curious head tilt, held, then back (miya 2026-10-26: not hopping on every object)
             while tm < T - .3:
-                sg = 1 if k % 2 == 0 else -1
-                out.append(f'tl.to({ac},{{rotation:{9 * sg},x:{2 * sg},duration:.9,ease:"sine.inOut",{org2}}},{tm:.3f});tl.to({ac},{{rotation:{9 * sg},duration:1.2}},{tm + .9:.3f});tl.to({ac},{{rotation:0,x:0,duration:.9,ease:"sine.inOut",{org2}}},{tm + 2.1:.3f});'); tm += 3.4; k += 1
+                sg = 1 if _ki % 2 == 0 else -1
+                out.append(f'tl.to({ac},{{rotation:{9 * sg},x:{2 * sg},duration:.9,ease:"sine.inOut",{org2}}},{tm:.3f});tl.to({ac},{{rotation:{9 * sg},duration:1.2}},{tm + .9:.3f});tl.to({ac},{{rotation:0,x:0,duration:.9,ease:"sine.inOut",{org2}}},{tm + 2.1:.3f});'); tm += 3.4; _ki += 1
         elif at == 'sway':    # calm side-to-side lean, like listening to a tune
             while tm < T - .2:
-                out.append(f'tl.to({ac},{{rotation:{3 if k % 2 == 0 else -3},x:{3 if k % 2 == 0 else -3},duration:1.5,ease:"sine.inOut",{org2}}},{tm:.3f});'); tm += 1.5; k += 1
+                out.append(f'tl.to({ac},{{rotation:{3 if _ki % 2 == 0 else -3},x:{3 if _ki % 2 == 0 else -3},duration:1.5,ease:"sine.inOut",{org2}}},{tm:.3f});'); tm += 1.5; _ki += 1
         elif at == 'look':    # glances around: pupils slide left and right, head turns a little
             while tm < T - .3:
                 for dx, rot, dt in ((-4, -4, 0), (4, 4, 1.1), (0, 0, 2.2)):
@@ -611,13 +611,13 @@ def js(tag, d, t0, t1, words, targets=None, wt=None, objt=None, k=0, cam=None):
         elif at == 'float':   # weightless drift
             out += frog_rig.kicks(t, a1, max(int((T - a1) / .65), 2), 1.3, 14); info['nolegs'] = True   # 2026-10-29: slow paddling
             while tm < T - .2:
-                out.append(f'tl.to({ac},{{y:-5,rotation:{2 if k % 2 == 0 else -2},duration:2.0,ease:"sine.inOut",{org2}}},{tm:.3f});tl.to({ac},{{y:2,rotation:{-2 if k % 2 == 0 else 2},duration:2.0,ease:"sine.inOut",{org2}}},{tm + 2.0:.3f});'); tm += 4.0; k += 1   # slow soft drift (miya 2026-10-26: the 1.4 s bobbing looked like meaningless jumping)
+                out.append(f'tl.to({ac},{{y:-5,rotation:{2 if _ki % 2 == 0 else -2},duration:2.0,ease:"sine.inOut",{org2}}},{tm:.3f});tl.to({ac},{{y:2,rotation:{-2 if _ki % 2 == 0 else 2},duration:2.0,ease:"sine.inOut",{org2}}},{tm + 2.0:.3f});'); tm += 4.0; _ki += 1   # slow soft drift (miya 2026-10-26: the 1.4 s bobbing looked like meaningless jumping)
         elif at == 'waves':   # riding / bracing against the swell
             while tm < T - .2:
                 out.append(f'tl.to({ac},{{y:-14,rotation:{dirn * 7},duration:1.0,ease:"sine.inOut",{org2}}},{tm:.3f});tl.to({ac},{{y:4,rotation:{-dirn * 6},duration:1.0,ease:"sine.inOut",{org2}}},{tm + 1.0:.3f});'); tm += 2.0
-        elif at == 'shiver':  # shaking with fear / cold / loneliness: one CustomWiggle tween (uniform) over the whole stay (2026-10-29, was a 0.05 s yoyo loop)
+        elif at == 'shiver':  # shaking with fear / cold / loneliness: one miyaW tween (uniform) over the whole stay (2026-10-29, was a 0.05 s yoyo loop)
             if T - tm > .3:
-                out.append(f'tl.fromTo({ac},{{x:0}},{{x:2.4,duration:{T - .1 - tm:.3f},ease:"wiggle({{wiggles:{max(int((T - tm) / .1), 4)},type:{chr(39)}uniform{chr(39)}}})",immediateRender:false}},{tm:.3f});'); tm = T
+                out.append(f'tl.fromTo({ac},{{x:0}},{{x:2.4,duration:{T - .1 - tm:.3f},ease:miyaW({max(int((T - tm) / .1), 4)},\'uniform\'),immediateRender:false}},{tm:.3f});'); tm = T
         elif at == 'awe':     # looks up at something huge, slowly leans back, little step back
             out.append(f'tl.to({ac},{{rotation:-7,y:-3,duration:1.2,ease:"power1.out",{org2}}},{a1:.3f});tl.to("#{t}_pl,#{t}_pr",{{attr:{{cy:-71}},duration:.3}},{a1:.3f});')
             while tm < T - .2:
@@ -795,11 +795,13 @@ def js(tag, d, t0, t1, words, targets=None, wt=None, objt=None, k=0, cam=None):
             jsd = lambda d_: ','.join(f'{k}:{v}' for k, v in d_.items())
             out.append(f'tl.fromTo({ac},{{{jsd(fr)},{org2}}},{{{jsd(to)},duration:{per},yoyo:true,repeat:{max(int((T - a1 - .3) / per), 1)},ease:"sine.inOut",{org2}}},{a1 + .3:.3f});')
             if A.get('sweat'): out.append(f'tl.set("#{t}_sw",{{opacity:1}},{a1 + .4:.3f});tl.fromTo("#{t}_sw0,#{t}_sw1,#{t}_sw2",{{y:0,opacity:1}},{{y:26,opacity:0,duration:1.1,stagger:.35,repeat:{max(int((T - a1) / 1.6), 1)},ease:"power1.in",immediateRender:false}},{a1 + .4:.3f});')
-            if A.get('spiral'): out.append(f'tl.set("#{t}_spl,#{t}_spr",{{opacity:1}},{a1 + .4:.3f});tl.to("#{t}_spl,#{t}_spr",{{rotation:360,duration:1.6,repeat:{max(int((T - a1) / 1.6), 1)},ease:"none",svgOrigin:"-10 -66"}},{a1 + .4:.3f});')
+            if A.get('spiral'):
+                _sr = max(int((T - a1) / 1.6), 1)
+                out.append(f'tl.set("#{t}_spl,#{t}_spr",{{opacity:1}},{a1 + .4:.3f});tl.to("#{t}_spl",{{rotation:360,duration:1.6,repeat:{_sr},ease:"none",svgOrigin:"-10 -66"}},{a1 + .4:.3f});tl.to("#{t}_spr",{{rotation:360,duration:1.6,repeat:{_sr},ease:"none",svgOrigin:"22 -66"}},{a1 + .4:.3f});')
         elif at == 'cheer':   # happy hops with both arms up
             out.append(f'tl.to("#{t}_ra",{{rotation:-150,duration:.3,svgOrigin:"34 -22"}},{a1:.3f});tl.to("#{t}_la",{{rotation:150,duration:.3,svgOrigin:"-34 -22"}},{a1:.3f});')
             while tm < T - .2:
-                out.append(f'tl.to({ac},{{y:-16,rotation:{5 if k % 2 == 0 else -5},duration:.3,ease:"power2.out",{org2}}},{tm:.3f});tl.to({ac},{{y:0,rotation:0,duration:.35,ease:"bounce.out",{org2}}},{tm + .3:.3f});'); out += frog_rig.tuck(t, tm, .2, .05, .3, 45); tm += 2.4; k += 1   # fewer, lower hops: only for a real cheer; legs tucked in the air (2026-10-29)
+                out.append(f'tl.to({ac},{{y:-16,rotation:{5 if _ki % 2 == 0 else -5},duration:.3,ease:"power2.out",{org2}}},{tm:.3f});tl.to({ac},{{y:0,rotation:0,duration:.35,ease:"bounce.out",{org2}}},{tm + .3:.3f});'); out += frog_rig.tuck(t, tm, .2, .05, .3, 45); tm += 2.4; _ki += 1   # fewer, lower hops: only for a real cheer; legs tucked in the air (2026-10-29)
             info['nolegs'] = True
         elif at == 'sleepy':  # slow time: heavy slow sway, drooping
             while tm < T - .2:
@@ -811,12 +813,12 @@ def js(tag, d, t0, t1, words, targets=None, wt=None, objt=None, k=0, cam=None):
         for kk in ('nohead', 'noeyes'): info[kk] = info[kk] or info2.get(kk, False)
         mood_t += info2.get('avoid', [])
     # ---- speech bubble / sound word (2026-10-26): says = [{text, word?, dur?, shout?}]; pops in at the word, shakes when shouted, fades after dur ----
-    for k, sy in enumerate(d.get('says') or []):
+    for _ki, sy in enumerate(d.get('says') or []):
         tm = find_word(sy.get('word'), wt, a0, t1) if sy.get('word') else None
-        if k in info['says']: tm = info['says'][k]   # a contact / locomotion act times its own sound word (the impact, the slip ...)
+        if _ki in info['says']: tm = info['says'][_ki]   # a contact / locomotion act times its own sound word (the impact, the slip ...)
         if tm is None and sy.get('t') is not None: tm = t0 + float(sy['t'])   # seconds into the unit
-        if tm is None: tm = a0 + .7 + k * 2.4
-        dur = min(sy.get('dur', 2.0), max(t1 - tm - .05, .6)); B = f'"#{t}_bub{k}"'; X = f'"#{t}_bx{k}"'
+        if tm is None: tm = a0 + .7 + _ki * 2.4
+        dur = min(sy.get('dur', 2.0), max(t1 - tm - .05, .6)); B = f'"#{t}_bub{_ki}"'; X = f'"#{t}_bx{_ki}"'
         out.append(f'tl.fromTo({B},{{opacity:0}},{{opacity:1,duration:.1,immediateRender:false}},{tm:.3f});')
         out.append(f'tl.fromTo({X},{{scale:.3,svgOrigin:"0 0"}},{{scale:1,duration:.28,ease:"back.out(2.4)",immediateRender:false}},{tm:.3f});')
         if sy.get('shout', True):
@@ -830,35 +832,35 @@ def js(tag, d, t0, t1, words, targets=None, wt=None, objt=None, k=0, cam=None):
     if rm and not d.get('ride') and at not in frog_rig.MOVES and at != 'trip':
         R = f'"#{t}_tr"'; RR = f'"#{t}_rm"'; kind = rm.get('kind', 'swim'); L = rm.get('dist', 500) / d['s']; ta = a0 + .45; T2 = t1 - .05; dur = max(T2 - ta, 1.0)
         out.append(f'tl.fromTo({R},{{x:0}},{{x:{L:.1f},duration:{dur:.3f},ease:"none",immediateRender:false}},{ta:.3f});')
-        tm = ta; k = 0
+        tm = ta; _ki = 0
         if kind == 'swim':    # weightless drift (miya 2026-10-26: floating, not paddling): slow eased travel, a long lazy up-down curve and a slow tumble
             out[-1] = out[-1].replace('ease:"none"', 'ease:"sine.inOut"')
             out += frog_rig.kicks(t, ta, max(int((T2 - ta) / .7), 2), 1.4, 12); info['nolegs'] = True   # 2026-10-29: lazy slow leg paddles
-            ys = (-18, 12, -10, 16, -14, 8); rs = (9, -11, 7, -9, 10, -6); k = 0; tm = ta; ty = 0
+            ys = (-18, 12, -10, 16, -14, 8); rs = (9, -11, 7, -9, 10, -6); _ki = 0; tm = ta; ty = 0
             while tm < T2 - .1:
-                dd = 1.7 + (k % 3) * .5
-                out.append(f'tl.to({R},{{y:{ys[k % 6]},duration:{dd:.2f},ease:"sine.inOut"}},{tm:.3f});'); tm += dd; k += 1
-            tm = ta + .3; k = 0
+                dd = 1.7 + (_ki % 3) * .5
+                out.append(f'tl.to({R},{{y:{ys[_ki % 6]},duration:{dd:.2f},ease:"sine.inOut"}},{tm:.3f});'); tm += dd; _ki += 1
+            tm = ta + .3; _ki = 0
             while tm < T2 - .1:
-                dd = 2.3 + (k % 2) * .6
-                out.append(f'tl.to({RR},{{rotation:{rs[k % 6]},duration:{dd:.2f},ease:"sine.inOut",svgOrigin:"0 -30"}},{tm:.3f});'); tm += dd; k += 1
+                dd = 2.3 + (_ki % 2) * .6
+                out.append(f'tl.to({RR},{{rotation:{rs[_ki % 6]},duration:{dd:.2f},ease:"sine.inOut",svgOrigin:"0 -30"}},{tm:.3f});'); tm += dd; _ki += 1
         elif kind == 'lie':   # floating on its back: lies flat (head toward the drift), slowly bobbing and rocking
             out.append(f'tl.to({RR},{{rotation:78,duration:.9,ease:"sine.inOut",svgOrigin:"0 -30"}},{ta:.3f});')
-            ys = (-16, 10, -12, 14, -9, 11); rs = (72, 84, 70, 86, 74, 82); tm = ta + .9; k = 0
+            ys = (-16, 10, -12, 14, -9, 11); rs = (72, 84, 70, 86, 74, 82); tm = ta + .9; _ki = 0
             while tm < T2 - .1:
-                dd = 2.0 + (k % 2) * .6
-                out.append(f'tl.to({R},{{y:{ys[k % 6]},duration:{dd:.2f},ease:"sine.inOut"}},{tm:.3f});tl.to({RR},{{rotation:{rs[k % 6]},duration:{dd:.2f},ease:"sine.inOut",svgOrigin:"0 -30"}},{tm:.3f});'); tm += dd; k += 1
+                dd = 2.0 + (_ki % 2) * .6
+                out.append(f'tl.to({R},{{y:{ys[_ki % 6]},duration:{dd:.2f},ease:"sine.inOut"}},{tm:.3f});tl.to({RR},{{rotation:{rs[_ki % 6]},duration:{dd:.2f},ease:"sine.inOut",svgOrigin:"0 -30"}},{tm:.3f});'); tm += dd; _ki += 1
         elif kind == 'tumble':   # slow weightless somersault while drifting
             out.append(f'tl.fromTo({RR},{{rotation:0}},{{rotation:{360 * rm.get("turns", 1)},duration:{dur:.3f},ease:"none",svgOrigin:"0 -30",immediateRender:false}},{ta:.3f});')
-            ys = (-14, 10, -10, 12); tm = ta; k = 0
+            ys = (-14, 10, -10, 12); tm = ta; _ki = 0
             while tm < T2 - .1:
                 dd = 2.0
-                out.append(f'tl.to({R},{{y:{ys[k % 4]},duration:{dd:.2f},ease:"sine.inOut"}},{tm:.3f});'); tm += dd; k += 1
+                out.append(f'tl.to({R},{{y:{ys[_ki % 4]},duration:{dd:.2f},ease:"sine.inOut"}},{tm:.3f});'); tm += dd; _ki += 1
         elif kind == 'moonhop':   # low gravity: slow, very high hops, turning a little in the air
-            per = 1.5; k = 0; tm = ta; info['nolegs'] = True
+            per = 1.5; _ki = 0; tm = ta; info['nolegs'] = True
             while tm < T2 - .2:
                 out += frog_rig.tuck(t, tm + .1, .35, per / 2 - .5, .3, 50)   # 2026-10-29: legs tucked in the long air time
-                out.append(f'tl.to({R},{{y:-70,duration:{per / 2:.2f},ease:"power1.out"}},{tm:.3f});tl.to({R},{{y:0,duration:{per / 2:.2f},ease:"power1.in"}},{tm + per / 2:.3f});tl.to({RR},{{rotation:{10 if k % 2 == 0 else -10},duration:{per / 2:.2f},ease:"power1.out",svgOrigin:"0 -30"}},{tm:.3f});tl.to({RR},{{rotation:0,duration:{per / 2:.2f},ease:"power1.in",svgOrigin:"0 -30"}},{tm + per / 2:.3f});'); tm += per; k += 1
+                out.append(f'tl.to({R},{{y:-70,duration:{per / 2:.2f},ease:"power1.out"}},{tm:.3f});tl.to({R},{{y:0,duration:{per / 2:.2f},ease:"power1.in"}},{tm + per / 2:.3f});tl.to({RR},{{rotation:{10 if _ki % 2 == 0 else -10},duration:{per / 2:.2f},ease:"power1.out",svgOrigin:"0 -30"}},{tm:.3f});tl.to({RR},{{rotation:0,duration:{per / 2:.2f},ease:"power1.in",svgOrigin:"0 -30"}},{tm + per / 2:.3f});'); tm += per; _ki += 1
         elif kind == 'roll':   # tumbling / rolling along (dragged, swept away): accelerates, the body turns exactly with the distance travelled
             deg = 360 * L / 283.0
             out[-1] = out[-1].replace('ease:"none"', 'ease:"power1.in"')
@@ -875,18 +877,20 @@ def js(tag, d, t0, t1, words, targets=None, wt=None, objt=None, k=0, cam=None):
                 out.append(f'tl.to({R},{{y:{-hh},duration:{per / 2:.2f},ease:"power2.out"}},{tm:.3f});tl.to({R},{{y:0,duration:{per / 2:.2f},ease:"power2.in"}},{tm + per / 2:.3f});'); tm += per
     # mouth follows the spoken words: closed = the mood's mouth; open = a big round "ahh" of the same width that hangs from the smile line, with a tongue
     talk = d.get('talk', not (d.get('ride') or d.get('kind') in ('ride', 'bg')))
-    for k, (ws, we) in enumerate(words if talk else []):
+    for _ki, (ws, we) in enumerate(words if talk else []):
         if ws < a0 or ws > t1: continue
-        r = (10, 7, 12, 8)[k % 4]; e = max(ws + .08, we - .03)
+        r = (10, 7, 12, 8)[_ki % 4]; e = max(ws + .08, we - .03)
         out.append(f'tl.set("#{t}_sm",{{opacity:0}},{ws:.3f});tl.set("#{t}_mo",{{attr:{{ry:{r},cy:{-44 + r}}}}},{ws:.3f});tl.set("#{t}_tg",{{attr:{{ry:{r * .42:.1f},cy:{-44 + r * 1.58:.1f}}}}},{ws:.3f});'
                    f'tl.set("#{t}_mo",{{attr:{{ry:0,cy:-44}}}},{e:.3f});tl.set("#{t}_tg",{{attr:{{ry:0,cy:-44}}}},{e:.3f});tl.set("#{t}_sm",{{opacity:1}},{e:.3f});')
     # blinks at irregular intervals (back to the mood's eye height afterwards)
-    M0 = MOODS.get((d.get('moods') or [{}])[0].get('mood', 'happy'), MOODS['happy']); lid = M0['lid']; lidl, lidr = M0.get('lidl', lid), M0.get('lidr', lid)
-    tb = a0 + 1.1; kb = 0
-    while tb < t1 - .2:
-        out.append(f'tl.to("#{t}_ll,#{t}_lr",{{attr:{{height:27}},duration:.06,ease:"none"}},{tb:.3f});tl.set("#{t}_al,#{t}_ar",{{opacity:1}},{tb + .06:.3f});'
-                   f'tl.set("#{t}_al,#{t}_ar",{{opacity:0}},{tb + .1:.3f});tl.to("#{t}_ll",{{attr:{{height:{lidl}}},duration:.08,ease:"none"}},{tb + .1:.3f});tl.to("#{t}_lr",{{attr:{{height:{lidr}}},duration:.08,ease:"none"}},{tb + .1:.3f});')
-        tb += (2.3, 3.6, .32, 2.9, 4.1)[kb % 5]; kb += 1   # irregular blinks with an occasional double blink (a fixed 2.7 s looked mechanical)
+    m0_name = (d.get('moods') or [{}])[0].get('mood', 'happy')
+    M0 = MOODS.get(m0_name, MOODS['happy']); lid = M0['lid']; lidl, lidr = M0.get('lidl', lid), M0.get('lidr', lid)
+    if lidl < 27 and lidr < 27 and m0_name not in ('wink', 'laugh', 'cheeky', 'hurt', 'sleepy') and at != 'snooze':
+        tb = a0 + 1.1; kb = 0
+        while tb < t1 - .2:
+            out.append(f'tl.to("#{t}_ll,#{t}_lr",{{attr:{{height:27}},duration:.06,ease:"none"}},{tb:.3f});tl.set("#{t}_al,#{t}_ar",{{opacity:1}},{tb + .06:.3f});'
+                       f'tl.set("#{t}_al,#{t}_ar",{{opacity:0}},{tb + .1:.3f});tl.to("#{t}_ll",{{attr:{{height:{lidl}}},duration:.08,ease:"none"}},{tb + .1:.3f});tl.to("#{t}_lr",{{attr:{{height:{lidr}}},duration:.08,ease:"none"}},{tb + .1:.3f});')
+            tb += (2.3, 3.6, .32, 2.9, 4.1)[kb % 5]; kb += 1   # irregular blinks with an occasional double blink (a fixed 2.7 s looked mechanical)
     # ---- life layer (2026-10-29, miya: the frog itself was too static): breathing, weight shift, head micro-turns, glances, a foot shuffle on every frog ----
     PUPIL_ACTS = ('look', 'peek', 'awe', 'think', 'read', 'scope', 'search', 'listen', 'sneeze', 'dizzy', 'orbit', 'snooze')
     BODY_ACTS = ('breathe', 'rest', 'eat', 'bounce', 'flex', 'stretch', 'salute')

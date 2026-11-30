@@ -7,11 +7,18 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from paths import *
 slug, uid, part, mover = sys.argv[1:5]; f = f'{vdir(slug)}/art3/{uid}.svg'; s = open(f).read()
 def span(gid):
-    m = re.search(r'<g id="%s"[^>]*>' % re.escape(gid), s)
+    m = re.search(r'<g\b[^>]*\bid="%s"[^>]*>' % re.escape(gid), s)
     if not m: sys.exit('no group ' + gid)
+    if m.group(0).rstrip().endswith('/>'): return m.start(), m.end(), m.end()
     d = 1; j = m.end()
-    for t in re.finditer(r'<g[\s>]|</g>', s[j:]):
-        d += 1 if t.group(0).startswith('<g') else -1
+    for t in re.finditer(r'<g\b[^>]*>|</g>', s[j:]):
+        tok = t.group(0)
+        if tok == '</g>': d -= 1
+        elif not tok.rstrip().endswith('/>'): d += 1
         if d == 0: return m.start(), j + t.end(), m.end()
-a, b, _ = span(part); txt = s[a:b]; s = s[:a] + s[b:]
+    sys.exit('unclosed group ' + gid)
+a, b, _ = span(part); c, d, ce = span(mover)
+if c <= a and b <= d:
+    print(uid, part, 'already inside', mover, '(no-op)'); sys.exit(0)
+txt = s[a:b]; s = s[:a] + s[b:]
 c, d, ce = span(mover); s = s[:ce] + txt + s[ce:]; open(f, 'w').write(s); print(uid, part, 'moved into', mover)

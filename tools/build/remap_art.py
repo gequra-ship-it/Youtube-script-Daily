@@ -34,8 +34,11 @@ def norm(plan):   # character offsets over whitespace-normalised scene text so o
 
 
 ro, rn = norm(old), norm(new)
-if os.path.exists(P): shutil.rmtree(P)
-shutil.copytree(A, P)
+if not os.path.exists(P) or os.environ.get('FRESH') == '1':
+    if os.path.exists(P): shutil.rmtree(P)
+    shutil.copytree(A, P)
+else:
+    print(f'reusing existing {P} (set FRESH=1 to overwrite)')
 for f in os.listdir(A):
     if f.endswith('.svg') or f.endswith('.json'): os.remove(f'{A}/{f}')
 report = []

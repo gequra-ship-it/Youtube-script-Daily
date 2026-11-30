@@ -9,7 +9,7 @@ LOG = Counter()   # what the library rules chose in this build (printed by build
 
 ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets')
 PLUGINS = ['DrawSVGPlugin', 'MorphSVGPlugin', 'MotionPathPlugin', 'SplitText', 'ScrambleTextPlugin', 'Physics2DPlugin', 'PhysicsPropsPlugin',
-           'InertiaPlugin', 'CustomEase', 'CustomWiggle', 'CustomBounce', 'EasePack', 'Flip', 'TextPlugin']
+           'InertiaPlugin', 'CustomEase', 'CustomBounce', 'EasePack', 'Flip', 'TextPlugin']
 # EasePack registers SlowMo / RoughEase / ExpoScaleEase under the names "slow(...)", "rough(...)", "expoScale(...)"
 COPY = ['gsap.min.js', 'anime.min.js'] + [f'gsap/{p}.min.js' for p in PLUGINS]
 
@@ -161,7 +161,7 @@ OVERRIDE = {
     'dinosaur': 'bone', 'dinosaurs': 'bone', 'fossil': 'bone', 'fossils': 'bone', 'skeleton': 'bone', 'bones': 'bone', 'skull': 'skull', 'death': 'skull',
     'ocean': 'waves', 'sea': 'waves', 'seas': 'waves', 'tide': 'waves', 'tsunami': 'waves', 'river': 'waves', 'lake': 'waves', 'water': 'droplet', 'rain': 'cloud-rain',
     'snow': 'snowflake', 'ice': 'snowflake', 'glacier': 'mountain-snow', 'winter': 'snowflake', 'storm': 'cloud-lightning', 'thunder': 'cloud-lightning',
-    'lightning': 'zap', 'fog': 'cloud-fog', 'mist': 'cloud-fog', 'hurricane': 'tornado', 'typhoon': 'tornado', 'volcano': 'volcano', 'lava': 'flame',
+    'lightning': 'zap', 'fog': 'cloud-fog', 'mist': 'cloud-fog', 'hurricane': 'tornado', 'typhoon': 'tornado', 'volcano': 'flame', 'lava': 'flame',
     'fire': 'flame', 'flames': 'flame', 'heat': 'thermometer-sun', 'temperature': 'thermometer', 'cold': 'thermometer-snowflake', 
     'forest': 'trees', 'jungle': 'trees', 'tree': 'tree-pine', 'trees': 'trees', 'plant': 'sprout', 'plants': 'sprout', 'seed': 'sprout', 'seeds': 'sprout',
     'grain': 'wheat', 'rice': 'wheat', 'bread': 'croissant', 'food': 'utensils', 'meal': 'utensils', 'meat': 'beef', 'hunger': 'utensils', 'famine': 'wheat',
@@ -194,16 +194,16 @@ OVERRIDE = {
     'pen': 'pen', 'pencil': 'pencil', 'paper': 'file-text', 'page': 'file-text', 'document': 'file-text', 'scroll': 'scroll', 'newspaper': 'newspaper', 'library': 'library',
     'school': 'school', 'student': 'graduation-cap', 'teacher': 'graduation-cap', 'graduate': 'graduation-cap', 'lesson': 'book-open', 'question': 'circle-help', 'answer': 'circle-check',
     'danger': 'triangle-alert', 'warning': 'triangle-alert', 'alarm': 'siren', 'siren': 'siren', 'poison': 'skull', 'toxic': 'biohazard', 'radiation': 'radiation',
-    'tooth': 'tooth', 'teeth': 'tooth', 'bite': 'tooth', 'jaw': 'tooth', 'glasses': 'glasses', 'shirt': 'shirt', 'cloth': 'shirt', 'clothes': 'shirt', 'bag': 'briefcase',
+    'tooth': 'bone', 'teeth': 'bone', 'bite': 'bone', 'jaw': 'bone', 'glasses': 'glasses', 'shirt': 'shirt', 'cloth': 'shirt', 'clothes': 'shirt', 'bag': 'briefcase',
     'bed': 'bed', 'sleep': 'bed', 'dream': 'moon-star', 'bath': 'bath', 'door': 'door-open', 'fence': 'fence', 'wall': 'brick-wall', 'road': 'route',
-    'path': 'route', 'journey': 'route', 'trip': 'route', 'travel': 'plane', 'distance': 'ruler', 'depth': 'anchor', 'deep': 'anchor', 'ladder': 'ladder',
-    'candle': 'candle', 'lamp': 'lamp', 'lantern': 'lamp', 'torch': 'flashlight', 'battery': 'battery', 'plug': 'plug', 'wire': 'cable', 'chain': 'link', 'rope': 'link',
+    'path': 'route', 'journey': 'route', 'trip': 'route', 'travel': 'plane', 'distance': 'ruler', 'depth': 'anchor', 'deep': 'anchor', 'ladder': 'waves-ladder',
+    'candle': 'flame', 'lamp': 'lamp', 'lantern': 'lamp', 'torch': 'flashlight', 'battery': 'battery', 'plug': 'plug', 'wire': 'cable', 'chain': 'link', 'rope': 'link',
     'tent': 'tent', 'camp': 'tent', 'campfire': 'flame-kindling', 'smoke': 'cloud-fog', 'steam': 'cloud-fog', 'dust': 'cloud-fog', 'sand': 'hourglass', 'hourglass': 'hourglass',
     'calendar': 'calendar', 'date': 'calendar', 'history': 'history', 'past': 'history', 'future': 'telescope', 'infinity': 'infinity', 'forever': 'infinity', 'cycle': 'refresh-cw',
     'wheel': 'circle-dot',   'cube': 'box', 'box': 'box', 'package': 'package', 'crate': 'package',
     'glass': 'wine', 'bottle': 'bottle-wine', 'cup': 'coffee', 'coffee': 'coffee', 'tea': 'coffee', 'wine': 'wine', 'beer': 'beer', 'milk': 'milk', 'honey': 'droplet', 'sugar': 'candy',
     'salt': 'droplets', 'pizza': 'pizza', 'cake': 'cake', 'cookie': 'cookie', 'apple': 'apple', 'fruit': 'apple', 'banana': 'banana', 'cherry': 'cherry', 'grape': 'grape',
-    'grapes': 'grape', 'carrot': 'carrot', 'vegetable': 'carrot', 'nut': 'nut', 'nuts': 'nut', 'egg': 'egg', 'soup': 'soup', 'knife': 'utensils', 'fork': 'utensils', 'spoon': 'utensils',
+    'grapes': 'grape', 'carrot': 'carrot', 'vegetable': 'carrot', 'nut': 'nut', 'nuts': 'nut', 'soup': 'soup', 'knife': 'utensils', 'fork': 'utensils', 'spoon': 'utensils',
     'guitar': 'guitar', 'piano': 'piano', 'drum': 'drum', 'drums': 'drum', 'trumpet': 'music', 'violin': 'music', 'dance': 'music', 'theater': 'drama', 'theatre': 'drama', 'mask': 'drama',
     'game': 'gamepad-2', 'dice': 'dice-5', 'chess': 'crown', 'ticket': 'ticket', 'phone': 'phone', 'computer': 'laptop',
     'screen': 'monitor', 'television': 'tv', 'tv': 'tv', 'internet': 'globe', 'network': 'network', 'robot': 'bot', 'chip': 'cpu', 

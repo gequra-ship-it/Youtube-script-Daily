@@ -21,7 +21,10 @@ JS = r'''() => { const svg = document.querySelector('svg'); const R = svg.getScr
    const pool = narrow.length ? narrow : parts; const yb = Math.max(...pool.map(o => o.b.y1)); const foot = pool.filter(o => o.b.y1 > yb - Math.max(8, 0.04 * gh));
    // clusters along x (gap > 90 px) -> several clumps?
    const ps = foot.map(o => ({x: (o.b.x0 + o.b.x1) / 2, y: o.b.y1, e: o.e})).sort((a, b) => a.x - b.x); const cl = []; ps.forEach(p => { const L = cl[cl.length - 1]; if (L && p.x - L[L.length - 1].x < 90) L.push(p); else cl.push([p]); });
-   out.push({id: g.id, gw, gh, clusters: cl.length, x: ps.reduce((s, p) => s + p.x, 0) / ps.length, y: yb});
+   let fx = ps.reduce((s, p) => s + p.x, 0) / ps.length, fy = yb;
+   const pm = g.parentNode && g.parentNode.getScreenCTM ? g.parentNode.getScreenCTM() : null;
+   if (pm) { const q = new DOMPoint(fx, fy).matrixTransform(svg.getScreenCTM()).matrixTransform(pm.inverse()); fx = q.x; fy = q.y; }
+   out.push({id: g.id, gw, gh, clusters: cl.length, x: fx, y: fy});
  });
  return out; }'''.replace('NAMES.test(tail)', '/(^|-)(tree|trees|oak|pine|palm|grass|reed|reeds|cattail|cattails|flower|flowers|plant|plants|bush|stalk|sign|signpost|post|pole|mast|tower|fence|lamppost)(-|$)/i.test(tail)')
 def main():
@@ -34,7 +37,7 @@ def main():
             if not res: continue
             s = open(f).read()
             for r in res:
-                m = re.search(r'<g id="%s"' % re.escape(r['id']), s)
+                m = re.search(r'<g\b[^>]*\bid="%s"' % re.escape(r['id']), s)
                 if not m: continue
                 s = s[:m.end()] + f' data-pivot="{r["x"]:.0f} {r["y"]:.0f}"' + s[m.end():]; n += 1
                 print(f"{os.path.basename(f)[:-4]} {r['id']}: foot {r['x']:.0f},{r['y']:.0f} (group {r['gw']:.0f}x{r['gh']:.0f}){'  [' + str(r['clusters']) + ' clumps in one group: consider splitting]' if r['clusters'] > 1 else ''}")

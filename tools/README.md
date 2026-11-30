@@ -1,6 +1,6 @@
 # Miya's Note pipeline tools
 
-> Last updated: 2026-11-14 · The body holds only what is true now. How things changed is in "History" at the bottom. Rules live in the guideline (`docs/miyas-note-guideline.md`); this file says which tool does what.
+> Last updated: 2026-11-30 · The body holds only what is true now. How things changed is in "History" at the bottom. Rules live in the guideline (`docs/miyas-note-guideline.md`); this file says which tool does what.
 
 Script (English narration) → narration wavs → pictures → render folder → GitHub Actions render → Google Drive.
 
@@ -58,6 +58,7 @@ Script (English narration) → narration wavs → pictures → render folder →
 | 10 | `SLUG=x python3 tools/check/final_check.py` | gate; writes `render/x/.checked` when everything passes (guideline 15-8) |
 | 11 | `python3 tools/build/chunk_plan.py render/x` → put `"<slug> <chunks>"` in `render/.chunked` and push | `render-chunked.yml` renders, joins and uploads to Drive |
 | 12 | download the chunk artifact, `python3 tools/check/freezecheck.py chunk.mp4` | frozen-picture check before reporting done |
+| 13 | after miya's OK on Drive: `python3 tools/check/title_unique.py <slug>` → add `<slug>` to `render/.upload` and push | `youtube-upload.yml` schedules private uploads (long + 5 shorts, guideline 22) |
 
 - Shorts: same steps with the short's slug. One vertical thumbnail each (`videos/x-shortN/thumb/A.html`, 1080×1920, `thumb_lib.vpage/vsvg`, `assets/thumb_v/common.css`), no approval needed (guideline 16-9). `gen_text.py` writes title/description/hashtags because `CHAPTERS=[]`. Shorts art is vertical (`art_spec.md` section 10).
 - Upload thumbnails/text without rendering: `"<slug> 0"` in `render/.chunked`.
@@ -71,7 +72,7 @@ Script (English narration) → narration wavs → pictures → render folder →
 
 | Tool | Use |
 |---|---|
-| `build3.py` | builds the page. Runs first: `axisfix`, `galaxyfix`, `armfix`, `scalefix`, `corefix`, `svg_opt`; runs last: `attachcheck`. Options in section 6 |
+| `build3.py` | builds the page. Runs first: `armfix`, `corefix`, `axisfix`, `galaxyfix`, `svg_opt` (`scalefix` applied dynamically during HTML build); runs last: `attachcheck`. Options in section 6 |
 | `frog_place.py <slug>...` | picks the frog's act, outfit, mood, bubble and place from script words + picture evidence (`contact_pick`, `loco_pick`, `costume_pick`, `concept_apply`, `pulse_response`). A hand-edited sidecar needs `"lock": true` |
 | `svg_opt.py` | svgo pass (`npx --yes svgo@4`) into `<work>/build/art_opt/`; keeps ids, data-*, groups, hidden elements, basic shapes, transforms. `SVGO=0` disables. `python3 tools/build/svg_opt.py videos/<slug>/art3` prints the saving |
 | `chunk_plan.py render/<slug> [target_min]` | number of chunks; refuses without a current `.checked` |
@@ -98,6 +99,7 @@ Script (English narration) → narration wavs → pictures → render folder →
 | `figcheck.py <slug> [uid..] [--strict]` | hand groups drawn outside `figlib` |
 | `eyecheck.py` | frog pupils inside the eye whites on thumbnails |
 | `used_check.py <slug> [pasted.txt]` / `--all` | exactly one untouched original in `scripts/<daily|owl|igwahyung>/used/` |
+| `title_unique.py <long slug>...` | checks long + short metadata titles are unique and non-empty before YouTube upload (guideline 22) |
 | `motion_check.py render/<slug> [--step 6]` | finds stretches where the picture hardly moves (guideline 20-4) |
 | `freezecheck.py <mp4> [sec]` | rendered picture frozen (≤ 2 distinct frames for ≥ 5 s) although the workflow succeeded |
 | `mvcheck.py <new.svg> [<original.svg>] [outdir]` | adding `mv-` groups did not change the picture; renders every group posed |
@@ -109,7 +111,7 @@ Script (English narration) → narration wavs → pictures → render folder →
 | `axisfix.py <slug> [uid..] [--force] [--report] [--svg f..]` | writes missing `data-pivot` from the axis catalogue; `--force` rewrites foot/hook/hub/edge pivots > 12 px off (32 for hanging points). Contact/centre pivots are only filled when missing |
 | `corefix.py <slug>.. [--report]` | rewrites `mv-core-<event>` ids without a sentence word or thing name, or over 15 %, to the least-used calm kind that fits the catalogue; `data-strong="1"` for strong heartbeats (guideline 4-13) |
 | `armfix.py <slug>.. [--report\|--check]` | raised arms curve down (guideline 4-11) |
-| `scalefix.py <slug>.. [--report]` | balance: only the beam tilts, pans hang (guideline 4-11) |
+| `scalefix.py <slug>.. [--report]` | balance: only the beam tilts, pans hang (read-only report; `build3.py` applies dynamically, guideline 4-11) |
 | `galaxyfix.py <slug>.. [--report]` | tilted galaxy disc spins in its own plane (`mv-disc-galaxy`, guideline 4-9) |
 | `splitlimbs.py <slug> [uid..] [--dry\|--check]` | splits a bundle of strands under one pivot into per-strand hinges (guideline 4-12) |
 | `splitclumps.py`, `joinpart.py`, `setbase.py <slug>` | one group per clump; put a tail/leg inside its moving body; foot pivots for standing things (guideline 4-7) |
@@ -120,7 +122,7 @@ Script (English narration) → narration wavs → pictures → render folder →
 
 | Tool | Use |
 |---|---|
-| `motionaudit.py <dir> <uid..>` | strips from the built page at 3 times with a red dot on every pivot |
+| `motionaudit.py <dir> <uid..>` | strips from the built page at 3 times with a red dot on every pivot (`SLUG=`) |
 | `motion_preview.py <out_dir> <uid>...` (`SLUG=`) | strip of one picture at several seconds with the same `motions.py` code, no full build |
 | `frogshot.py <out.png> <t1,t2,...>` (`SLUG=`, `VERT=1`) | contact strip of the built page at those seconds |
 | `labelshot.py <slug> <dir> <uid...>` | on-screen text preview |
@@ -137,6 +139,13 @@ Seeking a built page from Playwright: `tl.pause(); tl.seek(t, false)` and launch
 | `title_lint.py --title "..." [--thumb "..."]` | checks a title/thumbnail text pair against guideline 16-6 and 17-3 (advisory) |
 
 Both adapted from Jakeschincariol/youtube-agent-skill (MIT).
+
+### publish/
+
+| Tool | Use |
+|---|---|
+| `yt_upload.py` | called by `youtube-upload.yml` after miya's OK (`render/.upload`): downloads MP4 from Drive, schedules private upload (long + 5 shorts), sets short thumbnails (guideline 22) |
+| `yt_stats.py` | called by `yt-stats.yml` on `main` weekly: writes per-video stats and traffic CSVs into `stats/` |
 
 ## 5. Libraries (`tools/*.py`)
 

@@ -461,8 +461,8 @@ def obj_js(kind, g, at, t0, v0, sp, name='', spring=None):
     if kind == 'rack':
         return [f'miyaRack(tl,{g},{v0:.3f},{st:.3f},{f("dur", 1.2)},{f("r", 14)},{1 if at.get("data-dir", "in") == "in" else 0});']
     if kind == 'shake':
-        amp = f('amp', 3); dd = f('dur', .25)   # 2026-10-29: CustomWiggle (a hit that calms down) instead of a flat yoyo
-        return [f'tl.fromTo({g},{{x:0}},{{x:{amp},duration:{max(dd, .2):.2f},ease:"wiggle({{wiggles:{max(int(dd / .04), 4)},type:{chr(39)}easeOut{chr(39)}}})",immediateRender:false}},{st:.3f});']
+        amp = f('amp', 3); dd = f('dur', .25)   # 2026-10-29: miyaW (a hit that calms down) instead of a flat yoyo
+        return [f'tl.fromTo({g},{{x:0}},{{x:{amp},duration:{max(dd, .2):.2f},ease:miyaW({max(int(dd / .04), 4)},\'easeOut\'),immediateRender:false}},{st:.3f});']
     if kind == 'dash':
         sel = f'Array.prototype.slice.call({g}.querySelectorAll("path,line,polyline,polygon,circle,ellipse,rect"))'
         return [f'tl.fromTo({sel},{{strokeDashoffset:0}},{{strokeDashoffset:{-f("speed", 40) * sp:.0f},duration:{sp:.3f},ease:"none",immediateRender:false}},{v0:.3f});']
@@ -487,19 +487,19 @@ def obj_js(kind, g, at, t0, v0, sp, name='', spring=None):
     if kind == 'pendulum': # steady swing about data-pivot (default top centre), never dies out: clock pendulums, hanging lamps that keep swinging, a swing
         amp, per = f('amp', 18), f('per', 1.2)
         return [f'tl.fromTo({g},{{rotation:{-amp:.1f},{org("50% 0%")}}},{{rotation:{amp:.1f},duration:{per:.3f},{yo(per)}}},{v0:.3f});']
-    if kind == 'wiggle':   # quick jelly-like squash and stretch (data-amp .06, data-per .35): jellyfish bells, blobs, puddings, soft creatures
-        amp, per = f('amp', .06), f('per', .35)
+    if kind == 'wiggle':   # quick jelly-like squash and stretch (data-amp .06, data-per 1.0): jellyfish bells, blobs, puddings, soft creatures
+        amp, per = f('amp', .06), f('per', 1.0)
         return [f'tl.fromTo({g},{{scaleX:{1 + amp:.3f},scaleY:{1 - amp:.3f},{org("50% 100%")}}},{{scaleX:{1 - amp:.3f},scaleY:{1 + amp:.3f},duration:{per:.3f},{yo(per)}}},{v0:.3f});']
     if kind == 'disc':     # (2026-10-30 miya: a tilted galaxy must spin about its own centre axis, not turn as a flat picture) a disc seen at an angle turns IN ITS OWN PLANE:
         # the drawing is un-squashed along its minor axis, rotated, squashed back (data-tilt deg of the major axis, data-ratio minor/major, data-cx/data-cy centre, data-per s per turn, data-dir 1 = clockwise)
         a, r, cx, cy, per, dr = f('tilt', 0), max(f('ratio', 1), .25), f('cx', 0), f('cy', 0), f('per', 24), f('dir', 1)
         n = max(int(math.ceil(sp / per)), 1)
-        return [f'(function(P,e){{tl.fromTo(P,{{t:0}},{{t:{360 * dr:.0f},duration:{per:.3f},ease:"none",repeat:{n},onUpdate:function(){{e.setAttribute("transform","translate({cx:.1f} {cy:.1f}) rotate({a:.2f}) scale(1 {r:.4f}) rotate("+P.t.toFixed(3)+") scale(1 {1 / r:.4f}) rotate({-a:.2f}) translate({-cx:.1f} {-cy:.1f})");}}}},{v0:.3f});}})({{t:0}},{g});']
+        return [f'(function(P,e){{tl.fromTo(P,{{t:0}},{{t:{360 * dr:.0f},duration:{per:.3f},ease:"none",repeat:{n},immediateRender:false,modifiers:{{t:function(v){{e.setAttribute("transform","translate({cx:.1f} {cy:.1f}) rotate({a:.2f}) scale(1 {r:.4f}) rotate("+(+v).toFixed(3)+") scale(1 {1 / r:.4f}) rotate({-a:.2f}) translate({-cx:.1f} {-cy:.1f})");return v;}}}}}},{v0:.3f});}})({{t:0}},{g});']
     if kind == 'tilt':     # see-saw: slow rock by data-deg (6) about data-pivot (default centre): balance scales, rafts, teeter boards, a tipping stone
         deg, per = f('deg', 6), f('per', 2.8)
         out = [f'tl.fromTo({g},{{rotation:{-deg:.1f},{org("50% 50%")}}},{{rotation:{deg:.1f},duration:{per:.3f},{yo(per)}}},{v0:.3f});']
         # (2026-10-30 miya: balance scale, only the beam moved) everything that hangs from the beam (a child with data-hang="x y" = its hanging point, drawing coords) rides the beam ends and turns the opposite way, so pans and strings stay upright while the beam tips
-        out.append(f'Array.prototype.slice.call({g}.querySelectorAll("[data-hang]")).forEach(function(e){{var h=e.getAttribute("data-hang").split(/[ ,]+/),b=e.getBBox();tl.fromTo(e,{{rotation:{deg:.1f},transformOrigin:(h[0]-b.x)+"px "+(h[1]-b.y)+"px"}},{{rotation:{-deg:.1f},duration:{per:.3f},{yo(per)}}},{v0:.3f});}});')
+        out.append(f'Array.prototype.slice.call({g}.querySelectorAll("[data-hang]")).forEach(function(e){{var h=e.getAttribute("data-hang").split(/[ ,]+/);tl.fromTo(e,{{rotation:{deg:.1f},svgOrigin:miyaPv(e,+h[0],+h[1]),smoothOrigin:false}},{{rotation:{-deg:.1f},duration:{per:.3f},{yo(per)}}},{v0:.3f});}});')
         return out
     if kind == 'crumble':  # falls apart: each child drops (data-fall 120 px), turns a little and fades, one after another (collapse, erosion, extinction, a wall coming down)
         fall, step = f('fall', 120), f('step', .08)
@@ -515,6 +515,7 @@ def obj_js(kind, g, at, t0, v0, sp, name='', spring=None):
     if kind == 'rollby':   # rolls across by data-dist px (600) turning as it goes, about the CENTRE (balls, barrels, tumbleweed, boulders); data-dur (3)
         dist, d_ = f('dist', 600), f('dur', 3)
         return [f'tl.fromTo({g},{{x:0,rotation:0,{org("50% 50%")}}},{{x:{dist:.0f},rotation:{dist / 1.2:.0f},duration:{d_},ease:"power1.inOut",immediateRender:false}},{st:.3f});']
+    if kind == 'circle' and len(pv) != 2: kind = 'float'   # no orbit centre given: an orbit about its own centre would tear the object apart, so it floats instead
     if kind == 'float':    # slow up-down only, no tilt (balloons, lanterns in air, jellyfish bodies, moons); data-amp 12, data-per 3
         amp, per = f('amp', 12), f('per', 3)
         return [f'tl.fromTo({g},{{y:{-amp:.0f}}},{{y:{amp:.0f},duration:{per:.3f},{yo(per)}}},{v0:.3f});']
@@ -526,7 +527,7 @@ def obj_js(kind, g, at, t0, v0, sp, name='', spring=None):
         return [f'tl.fromTo({g},{{x:0}},{{x:{dist:.0f},duration:{sp:.3f},ease:"sine.inOut",immediateRender:false}},{v0:.3f});',
                 f'tl.fromTo({g},{{rotation:{-deg:.1f},{org("50% 50%")}}},{{rotation:{deg:.1f},duration:{per:.3f},{yo(per)}}},{v0:.3f});']
     if kind == 'hop':      # little hops about the FEET (bottom centre): squash, jump data-h (40), land; every data-per 1.4 s (small creatures, rabbits, grasshoppers)
-        hgt, per = f('h', 40), f('per', 1.4); outl = []; tt = st
+        hgt, per = f('h', 40), max(f('per', 1.4), .2); outl = []; tt = st
         while tt < v0 + sp - .9:
             outl.append(f'tl.to({g},{{scaleY:.9,scaleX:1.06,duration:.12,{org("50% 100%")}}},{tt:.3f});tl.to({g},{{scaleY:1,scaleX:1,y:{-hgt:.0f},duration:.26,ease:"power2.out",{org("50% 100%")}}},{tt + .12:.3f});tl.to({g},{{y:0,duration:.26,ease:"power2.in"}},{tt + .38:.3f});tl.to({g},{{scaleY:.94,duration:.08,yoyo:true,repeat:1,{org("50% 100%")}}},{tt + .64:.3f});'); tt += per
         return outl
@@ -547,7 +548,6 @@ def obj_js(kind, g, at, t0, v0, sp, name='', spring=None):
     if kind == 'sparkle':  # the group's children twinkle one after another about their own centres (gems, stars on a map, dew): scale 1 -> 1.5 + opacity, staggered by index
         ch = f'Array.prototype.slice.call({g}.children)'; per = f('per', 1.2); rep = max(int((sp - per) / (per / 2)) - 1, 1)
         return [f'tl.fromTo({ch},{{scale:1,opacity:.6,{org("50% 50%")}}},{{scale:1.5,opacity:1,duration:{per / 2:.2f},ease:"sine.inOut",stagger:{{each:{per / 4:.2f},repeat:{rep},yoyo:true}},immediateRender:false}},{v0:.3f});']
-    if kind == 'circle' and len(pv) != 2: kind = 'float'   # no orbit centre given: an orbit about its own centre would tear the object apart, so it floats instead
     if kind == 'circle':   # goes round a point: data-pivot = the ORBIT CENTRE (picture coords, REQUIRED), data-per s per lap (8), data-dir; the object keeps upright (moons, satellites, bees round a flower)
         per = max(f('per', 8), .5); dr = -1 if at.get('data-dir', '1').startswith('-') else 1; cnt = f'Array.prototype.slice.call({g}.children)'
         return [f'tl.fromTo({g},{{rotation:0,{org("50% 50%")}}},{{rotation:{dr * 360 * sp / per:.1f},duration:{sp:.3f},ease:"none",immediateRender:false}},{v0:.3f});',
@@ -558,8 +558,8 @@ def obj_js(kind, g, at, t0, v0, sp, name='', spring=None):
     if kind == 'neon':     # switches on with a flicker (neon signs, old lamps, screens): opacity 0, 1, .2, 1, .4, 1 over .9 s at data-delay
         return [f'tl.set({g},{{opacity:0}},{v0:.3f});', f'tl.to({g},{{keyframes:[{{opacity:1,duration:.08}},{{opacity:.2,duration:.1}},{{opacity:1,duration:.08}},{{opacity:.4,duration:.14}},{{opacity:1,duration:.1}}],ease:"none",immediateRender:false}},{st:.3f});']
     if kind == 'shiver':   # fine continuous tremble about the CENTRE, ±data-amp 1.5 px at .06 s (cold, fear, strain, an engine idling)
-        amp = f('amp', 1.5)   # 2026-10-29: one CustomWiggle tween (uniform) over the whole stay instead of hundreds of yoyo repeats
-        return [f'tl.fromTo({g},{{x:0}},{{x:{amp},duration:{sp:.3f},ease:"wiggle({{wiggles:{max(int(sp / .12), 4)},type:{chr(39)}uniform{chr(39)}}})",immediateRender:false}},{v0:.3f});']
+        amp = f('amp', 1.5)   # 2026-10-29: one miyaW tween (uniform) over the whole stay instead of hundreds of yoyo repeats
+        return [f'tl.fromTo({g},{{x:0}},{{x:{amp},duration:{sp:.3f},ease:miyaW({max(int(sp / .12), 4)},\'uniform\'),immediateRender:false}},{v0:.3f});']
     if kind == 'beat':     # heart beat for any object about its CENTRE: 1 -> 1.12 -> 1 -> 1.06 -> 1 then rest, every data-per 1.0 s
         per = f('per', 1.0); rep = max(int(math.ceil(sp / per)) - 1, 0)
         return [f'tl.fromTo({g},{{scale:1,{org("50% 50%")}}},{{keyframes:[{{scale:1.12,duration:.12}},{{scale:1,duration:.14}},{{scale:1.06,duration:.1}},{{scale:1,duration:.14}},{{scale:1,duration:{max(per - .5, .1):.2f}}}],ease:"power1.out",repeat:{rep},immediateRender:false}},{v0:.3f});']
@@ -584,7 +584,7 @@ def obj_js(kind, g, at, t0, v0, sp, name='', spring=None):
         return [f'tl.fromTo({g},{{y:0}},{{y:{-dist:.0f},duration:{sp:.3f},ease:"sine.out",immediateRender:false}},{v0:.3f});',
                 f'tl.fromTo({g},{{rotation:-3,{org("50% 50%")}}},{{rotation:3,duration:2.2,{yo(2.2)}}},{v0:.3f});']
     if kind == 'tick':     # steps round about data-pivot (default CENTRE) by data-deg 6 every data-step 1 s (second hands, ratchets, counters)
-        deg, step = f('deg', 6), f('step', 1.0); outl = [f'tl.set({g},{{rotation:0,{org("50% 50%")}}},{v0:.3f});']; tt = v0 + step; k = 1
+        deg, step = f('deg', 6), max(f('step', 1.0), .1); outl = [f'tl.set({g},{{rotation:0,{org("50% 50%")}}},{v0:.3f});']; tt = v0 + step; k = 1
         while tt < v0 + sp:
             outl.append(f'tl.to({g},{{rotation:{deg * k:.1f},duration:.12,ease:"back.out(3)"}},{tt:.3f});'); tt += step; k += 1
         return outl
@@ -621,7 +621,7 @@ def obj_js(kind, g, at, t0, v0, sp, name='', spring=None):
         cx, cy, turns, dd, end = f('cx', 960), f('cy', 540), f('turns', 2), f('dur', 3.0), f('end', .15)
         return [f'miyaSpiral(tl,{g},{cx:.0f},{cy:.0f},{turns:.2f},{st:.3f},{dd:.2f},{end:.2f});']
     if kind == 'zigzag':   # falls / flies in a zigzag (a leaf, a lightning path, a moth, a sinking coin): data-dx 90 sideways swings, data-dy 320 total travel, data-n 4 legs, data-dur 2.4
-        dx, dy, n, dd = f('dx', 90), f('dy', 320), int(f('n', 4)), f('dur', 2.4)
+        dx, dy, n, dd = f('dx', 90), f('dy', 320), max(int(f('n', 4)), 1), f('dur', 2.4)
         kf = ','.join(f'{{x:{dx * (1 if i % 2 == 0 else -1):.0f},y:{dy * (i + 1) / n:.0f},duration:{dd / n:.3f},ease:"sine.inOut"}}' for i in range(n))
         return [f'tl.fromTo({g},{{x:0,y:0}},{{keyframes:[{kf}],immediateRender:false}},{st:.3f});']
     if kind == 'lift':     # lifted straight up by data-dy (-160) over data-dur 1.2 after data-delay, then hangs there with a slow 6 px hover (a crane load, a hot-air balloon, a levitating thing)
@@ -828,7 +828,7 @@ FX_AMBIENT = {
 }
 NIGHT_ONLY = {'twinkle', 'fireflies', 'bats', 'meteors', 'aurora', 'lanterns', 'searchlight', 'spotlight', 'bokeh'}
 # legacy names kept for build3 (flash word timing)
-FLASHW = FX_WORDS[0][1]
+FLASHW = next(rx for k, rx, _ in FX_WORDS if k == 'flash')
 
 
 HEAVY_FX = {'burst', 'vignette', 'tint', 'spotlight', 'letterbox', 'scanlines', 'flash', 'glitch', 'shockwave', 'bolt', 'starburst', 'frost'}
@@ -1038,7 +1038,7 @@ def fx_js(nn, kind, v0, t1, H, flash_t=None, W=1920, wind=1, travel=0):
                 op1 = f',opacity:{P["op"] * (1 - fr):.2f}' if P['fade'] else ''; opE = ',opacity:0' if P['fade'] else ''
                 rot1 = f',rotation:{P["spin"] * (-1 if i % 2 else 1) * fr:.0f}' if P['spin'] else ''; rotE = f',rotation:{P["spin"] * (-1 if i % 2 else 1)}' if P['spin'] else ''
                 ez = "sine.in" if kind == 'bubbles' else "none"; d1 = per * (1 - fr); q = min(1, sp / d1); d1 = d1 * q   # first pass never runs past the cut
-                fE = fr + (1 - fr) * q; op1 = op1 if q == 1 else f',opacity:{P["op"] * (1 - fr):.2f}'; opE = opE if q == 1 else f',opacity:{P["op"] * (1 - fE):.2f}'
+                fE = fr + (1 - fr) * q; op1 = op1 if q == 1 or not P['fade'] else f',opacity:{P["op"] * (1 - fr):.2f}'; opE = opE if q == 1 or not P['fade'] else f',opacity:{P["op"] * (1 - fE):.2f}'
                 rotE = rotE if q == 1 else (f',rotation:{P["spin"] * (-1 if i % 2 else 1) * fE:.0f}' if P['spin'] else '')
                 js.append(f'tl.fromTo({S},{{y:{dy * fr:.0f},x:{x0 + dx * fr:.0f}{op1}{rot1},transformOrigin:"50% 50%"}},{{y:{dy * fE:.0f},x:{x0 + dx * fE:.0f}{opE}{rotE},duration:{d1:.2f},ease:"{ez}",immediateRender:false}},{v0:.3f});')
                 rem = sp - d1; full = int(rem / per); tail = rem - full * per; opF = ',opacity:0' if P['fade'] else ''; rotF = f',rotation:{P["spin"] * (-1 if i % 2 else 1)}' if P['spin'] else ''
@@ -1261,7 +1261,7 @@ function miyaPath(tl,g,d,t0,dur,rot,rot0,ez){
 // 2026-11-05 (guideline 4-13) spiral: drawn into (cx,cy) on a shrinking spiral, turns full turns, scale -> end; proxy + modifier (seek-safe, like miyaPath)
 function miyaSpiral(tl,g,cx,cy,turns,st,du,end){var t=g.closest('.t'),pd=t?t.style.display:'',pv=t?t.style.visibility:'';if(t){t.style.display='block';t.style.visibility='hidden';}
  var bb=g.getBBox(),ox=bb.x+bb.width/2,oy=bb.y+bb.height/2,m=miyaM(g);if(t){t.style.display=pd;t.style.visibility=pv;}
- if(m){var det=m.a*m.d-m.b*m.c||1,px=cx-m.e,py=cy-m.f;cx=(m.d*px-m.c*py)/det;cy=(-m.b*px+m.a*py)/det;}
+ if(m){var nx=m.a*cx+m.c*cy+m.e,ny=m.b*cx+m.d*cy+m.f;cx=nx;cy=ny;}
  var dx=ox-cx,dy=oy-cy,R=Math.sqrt(dx*dx+dy*dy),a0=Math.atan2(dy,dx),o={k:0};gsap.set(g,{svgOrigin:ox+' '+oy});
  function ap(v){var k=Math.max(0,Math.min(1,v));k=k*k;var r=R*(1-k),a=a0+turns*2*Math.PI*k,s=1-(1-end)*k;gsap.set(g,{x:cx+r*Math.cos(a)-ox,y:cy+r*Math.sin(a)-oy,scale:s});}
  tl.to(o,{k:1,duration:du,ease:'none',immediateRender:false,modifiers:{k:function(v){ap(v);return v;}}},st);

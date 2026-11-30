@@ -1,6 +1,6 @@
 # Helpers for thumbnail pages (guideline 16-6): big stacked text top-left + one metaphor picture (SVG), 1920x1080.
 # usage in videos/<slug>/thumb/make.py:  from thumb_lib import *;  open('A.html','w').write(page(bg, svg, [(text, size, 'w'|'y'), ...]))
-import random, math
+import html as _html, random, math
 HEAD = '<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><style>%s</style></head><body><div class="stage">'
 
 
@@ -9,7 +9,7 @@ def page(bg, svg, lines, outline='#050b18', left=84, top=40):
     html = ''; y = top
     for k, (t, sz, c) in enumerate(lines):
         css += f'#t{k}{{left:{left}px;top:{y}px;font-size:{sz}px;letter-spacing:3px;line-height:1}}'
-        html += f'<div class="txt o{" g" if c == "y" else ""}" id="t{k}">{t}</div>'
+        html += f'<div class="txt o{" g" if c == "y" else ""}" id="t{k}">{_html.escape(str(t), quote=False)}</div>'
         y += int(sz * 0.97)
     return HEAD % css + svg + html + '</div></body></html>'
 
@@ -52,7 +52,7 @@ def vpage(bg, svg, lines, outline='#050b18', top=700):
     html = ''; y = top
     for k, (t, sz, c) in enumerate(lines):
         css += f'#t{k}{{left:0;width:1080px;text-align:center;top:{y}px;font-size:{sz}px;letter-spacing:3px;line-height:1}}'
-        html += f'<div class="txt o{" g" if c == "y" else ""}" id="t{k}">{t}</div>'
+        html += f'<div class="txt o{" g" if c == "y" else ""}" id="t{k}">{_html.escape(str(t), quote=False)}</div>'
         y += int(sz * 0.97)
     return HEAD % css + svg + html + '</div></body></html>'
 
@@ -64,11 +64,11 @@ def vsvg(defs, body):
 # --- Shorts "glow" helpers (miya 2026-11-07, guideline 16-9 B): dark scene + glowing focal object + light particles ---
 # defs needs a blur filter id "b6" and "b50" (FILTERS in videos/*/thumb/make.py) for fireflies() and darkband().
 def fireflies(n, y0=260, y1=1850, w=1080, col='#fff3a8', core='#fffbd0', seed=None):
-    """n glowing light dots (fireflies / plankton / dust). Call random.seed() first for a repeatable layout."""
-    if seed is not None: random.seed(seed)
+    """n glowing light dots (fireflies / plankton / dust). Pass seed for a repeatable layout."""
+    rng = random.Random(seed) if seed is not None else random
     out = ''
     for _ in range(n):
-        x, y, r = random.randint(0, w), random.randint(y0, y1), random.choice([3, 4, 6])
+        x, y, r = rng.randint(0, w), rng.randint(y0, y1), rng.choice([3, 4, 6])
         out += (f'<circle cx="{x}" cy="{y}" r="{r * 3}" fill="{col}" opacity=".18" filter="url(#b6)"/>'
                 f'<circle cx="{x}" cy="{y}" r="{r}" fill="{core}" opacity=".9"/>')
     return out

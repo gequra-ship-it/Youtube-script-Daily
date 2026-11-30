@@ -27,13 +27,18 @@ def check(slug, uids=None):
             if m.start() < seen_to or not PEOPLE.search(name) or SKIP.search(name):   # one report per outermost people group
                 continue
             # the group's own extent: up to its closing tag (depth count)
-            i = m.end(); depth = 1
-            for t in re.finditer(r'<g\b|</g>', s[i:]):
-                depth += 1 if t.group() == '<g' else -1
-                if depth == 0:
-                    j = i + t.start(); break
+            if m.group(0).rstrip().endswith('/>'):
+                j = m.end()
             else:
-                j = len(s)
+                i = m.end(); depth = 1
+                for t in re.finditer(r'<g\b[^>]*>|</g>', s[i:]):
+                    tok = t.group()
+                    if tok == '</g>': depth -= 1
+                    elif not tok.rstrip().endswith('/>'): depth += 1
+                    if depth == 0:
+                        j = i + t.start(); break
+                else:
+                    j = len(s)
             body = s[m.start():j]
             if 'data-fig=' in body:
                 seen_to = j; continue

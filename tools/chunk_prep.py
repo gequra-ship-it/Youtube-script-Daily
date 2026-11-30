@@ -5,10 +5,13 @@
 import os, re, sys, math, json, shutil
 
 FPS = 30
+if len(sys.argv) < 4: raise SystemExit('usage: chunk_prep.py <slug> <n> <i>')
 slug, n, i = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
+if n <= 0 or i < 0 or i >= n: raise SystemExit(f'invalid chunk args: n={n}, i={i}')
 src = f'render/{slug}'; dst = f'render/{slug}__c{i}'
 html = open(f'{src}/index.html', encoding='utf-8').read()
 m = re.search(r'id="root"[^>]*data-duration="([\d.]+)"', html)
+if not m: raise SystemExit(f'data-duration not found in {src}/index.html')
 total = float(m.group(1))
 F = round(total * FPS); f = math.ceil(F / n)
 t0 = i * f / FPS; frames = max(0, min(f, F - i * f)); L = frames / FPS
@@ -17,7 +20,7 @@ os.makedirs(dst, exist_ok=True)
 for name in os.listdir(src):
     if name in ('index.html', 'renders', 'deliver') or name.startswith('.') or name.endswith('.log'): continue
     p = f'{dst}/{name}'
-    if not os.path.exists(p): os.symlink(os.path.abspath(f'{src}/{name}'), p)
+    if not os.path.lexists(p): os.symlink(os.path.abspath(f'{src}/{name}'), p)
 # 2026-11-14: the assets every video shares (fonts, logo, grain, gsap, anime) are no longer committed under render/<slug>/; link them from tools/assets
 _A = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets')
 for name in ('Fredoka-700.woff2', 'PatrickHand-400.woff2', 'logo.png', 'grain.png', 'gsap.min.js', 'anime.min.js', 'gsap'):

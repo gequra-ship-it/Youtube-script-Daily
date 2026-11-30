@@ -649,7 +649,9 @@ n = 0; SERIOUS = False; PULL_STATE = {}
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=chrome(), args=['--no-sandbox']); pg = b.new_page()
     for slug in sys.argv[1:]:
-        vert = 'short' in slug; W, H = (1080, 1920) if vert else (1920, 1080)
+        LAST['word'] = None; LAST['k'].clear()
+        n = 0; globals()['cnt_calm'] = 0; globals()['cnt_cheer'] = 0; globals()['cnt_say'] = 0
+        vert = bool(re.search(r'-short\d+$', slug)); W, H = (1080, 1920) if vert else (1920, 1080)
         try: SERIOUS = getattr(load_config(slug), 'FROG_TONE', '') == 'serious'   # config.py FROG_TONE = 'serious' for grim topics (disease, death, war): no cheering, no Yay/Tada (miya 2026-10-26)
         except Exception: SERIOUS = False
         plan = {u['uid']: u for u in json.load(open(f'{REPO}/videos/{slug}/plan.json'))}
@@ -784,7 +786,7 @@ with sync_playwright() as p:
                 _, bx, by, bw, bh = big[0]; side = 1 if bx + bw / 2 < W / 2 else -1; s0 = round(1.0 if not vert else 1.2, 2)
                 px = bx + bw - 10 if side > 0 else bx + 10; py = max(min(by + bh, H - (460 if vert else 290)), 82 * s0 + 150)
                 keep.update(kind='bg', ride=None, behind=big[0][0], x=round(px), y=round(py), s=s0, flip=side, act='peek', moods=[{'mood': 'curious'}], bside=side); keep.pop('roam', None)
-            elif weak and HANGW.search(text) and any(HANGG.search(g) for g in gs):   # hangs under a branch / rope / beam / ring of the picture by both hands
+            elif weak and HANGW.search(text) and any(HANGG.search(g[0]) and g[3] >= 80 for g in gs.values()):   # hangs under a branch / rope / beam / ring of the picture by both hands
                 hg_ = sorted([g for g in gs.values() if HANGG.search(g[0]) and g[3] >= 80], key=lambda g: -g[3])[0]
                 _, hx_, hy_, hw_, hh_ = hg_; s0 = round(.95 if not vert else 1.15, 2); fx_ = hx_ + hw_ * (.35 if hx_ + hw_ / 2 > W / 2 else .65)
                 keep.update(kind='ride' if OK.match(hg_[0]) else 'bg', ride=hg_[0] if OK.match(hg_[0]) else None, x=round(fx_), y=round(hy_ + hh_ + 96 * s0), s=s0, flip=1 if fx_ < W / 2 else -1, act='hang', moods=[{'mood': 'excited'}]); keep.pop('roam', None)
@@ -858,10 +860,12 @@ with sync_playwright() as p:
                 elif LOVEW.search(text) and not SERIOUS: keep['moods'][0] = {'mood': 'love'}
             # ---- miya 2026-10-26 situation acts: heat -> dizzy, notebook/page -> doodle, hut doors -> huts + outfit steps, movable object (lens/crate) -> push by its handle ----
             doors = pg.evaluate(JSD)
-            if keep.get('act') not in ('pull',) and HEAT.search(text) and not ROLL.search(text):
+            _act_t = keep['act'].get('type') if isinstance(keep.get('act'), dict) else keep.get('act')
+            if _act_t != 'pull' and HEAT.search(text) and not ROLL.search(text):
                 keep['act'] = {'type': 'dizzy'}; keep['moods'] = [{'mood': 'dizzy'}]; keep.pop('outfit', None) if keep.get('outfit') == ['diver'] else None
             bk = [g for g in gs.values() if BOOK.search(g[0]) and g[3] >= 200]
-            if NOTE.search(text) and bk and keep.get('act') != 'dizzy' and not (isinstance(keep.get('act'), dict) and keep['act'].get('type') == 'pull'):
+            _act_t = keep['act'].get('type') if isinstance(keep.get('act'), dict) else keep.get('act')
+            if NOTE.search(text) and bk and _act_t not in ('dizzy', 'pull'):
                 bk.sort(key=lambda g: -g[3] * g[4]); _, bx, by, bw, bh = bk[0]
                 keep.update(kind='bg', x=round(bx + bw * .86), y=round(by + bh - 24), s=round(1.4 if vert else 1.5, 2), flip=-1, act={'type': 'doodle', 'from': 0.9}, moods=[{'mood': 'curious'}]); keep.pop('ride', None); keep.pop('roam', None)
             pg_ = [g for g in gs.values() if keep.get('ride') == g[0] and PUSHG.search(g[0]) and re.match(r'mv-(path|slide|glide)', g[0])]

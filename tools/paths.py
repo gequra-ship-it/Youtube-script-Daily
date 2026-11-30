@@ -3,7 +3,7 @@ import os, importlib.util
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS = REPO + '/tools/assets'
 TOOLS = REPO + '/tools'
-TOOL_DIRS = ('build', 'check', 'fix', 'preview', 'writing')   # 2026-11-14: command-line tools live in these folders, importable libraries stay in tools/
+TOOL_DIRS = ('build', 'check', 'fix', 'preview', 'publish', 'writing')   # 2026-11-14: command-line tools live in these folders, importable libraries stay in tools/
 SHARED = ['Fredoka-700.woff2', 'PatrickHand-400.woff2', 'logo.png', 'grain.png', 'gsap.min.js', 'anime.min.js', 'gsap']   # same for every video: not committed under render/<slug>/ since 2026-11-14
 
 
@@ -64,8 +64,11 @@ def load_config(slug=None):
 def chrome():
     """Chromium for playwright: $HYPERFRAMES_BROWSER_PATH / $PW_CHROME / $CHROME, else the newest /opt/pw-browsers/chromium-*/ (the version number changes between
     machines: 1194 on the old one, 1243 now), else None = playwright's own default."""
-    import glob
+    import glob, re
     for e in ('HYPERFRAMES_BROWSER_PATH', 'PW_CHROME', 'CHROME'):
         if os.environ.get(e): return os.environ[e]
-    c = sorted(glob.glob('/opt/pw-browsers/chromium-*/chrome-linux*/chrome'))
+    def _ver(p):
+        m = re.search(r'chromium-(\d+)', p)
+        return (int(m.group(1)) if m else -1, p)
+    c = sorted(glob.glob('/opt/pw-browsers/chromium-*/chrome-linux*/chrome'), key=_ver)
     return c[-1] if c else None

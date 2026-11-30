@@ -1,8 +1,9 @@
 import os
 import re
+import sys
 import time
 import multiprocessing
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
 from google import genai
 from googleapiclient.discovery import build
 from youtube_transcript_api import YouTubeTranscriptApi
@@ -11,11 +12,10 @@ YOUTUBE_API_KEY = os.environ.get("YOUTUBE_API_KEY")
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
 
 SAVE_DIR = "./scripts/daily"
-
-PUBLISHED_DATE = None  # 참고 영상의 게시일(참고용). 대본 파일명·날짜는 생성일(실행일)을 쓴다(2026-10-24 수정: 예전엔 게시일이 파일명에 들어갔음)
+KST = timezone(timedelta(hours=9))
 
 def script_date():
-    return datetime.now().strftime("%Y-%m-%d")
+    return datetime.now(KST).strftime("%Y-%m-%d")
 
 def video_title_of(script_text, fallback):
     """대본의 '[영상 제목]: 영어 / 한국어'에서 영어 제목만 뽑는다(없으면 fallback)."""
@@ -54,16 +54,22 @@ def get_unprocessed_top_video():
     try:
         youtube = build("youtube", "v3", developerKey=YOUTUBE_API_KEY)
         
-        channel_request = youtube.search().list(
-            part="id", q="@sciencedream", type="channel", maxResults=1
-        )
-        channel_response = channel_request.execute()
-        
-        if not channel_response.get("items"):
-            print("❌ 채널을 찾을 수 없습니다.", flush=True)
-            return None, None
-            
-        channel_id = channel_response["items"][0]["id"]["channelId"]
+        channel_id = None
+        try:
+            ch_res = youtube.channels().list(part="id", forHandle="@sciencedream").execute()
+            if ch_res.get("items"):
+                channel_id = ch_res["items"][0]["id"]
+        except Exception:
+            pass
+        if not channel_id:
+            channel_request = youtube.search().list(
+                part="id", q="@sciencedream", type="channel", maxResults=1
+            )
+            channel_response = channel_request.execute()
+            if not channel_response.get("items"):
+                print("❌ 채널을 찾을 수 없습니다.", flush=True)
+                return None, None
+            channel_id = channel_response["items"][0]["id"]["channelId"]
         
         processed_videos = []
         if os.path.exists(HISTORY_FILE):
@@ -81,8 +87,6 @@ def get_unprocessed_top_video():
             
             if video_id not in processed_videos:
                 print(f"✅ 새로운 타겟 영상 발견: {video_title}", flush=True)
-                global PUBLISHED_DATE
-                PUBLISHED_DATE = item["snippet"].get("publishedAt", "")[:10] or None
                 return video_title, video_id
                 
         print("⚠️ 상위 50개 영상을 모두 처리했습니다!", flush=True)
@@ -167,6 +171,8 @@ def fetch_gemini_response(api_key, prompt, return_dict):
 
 def count_narration_words(script_text):
     """[1부] TTS 입력용 전문의 영어 단어 수를 센다."""
+    if not script_text:
+        return None
     try:
         start = script_text.index("=== 1부")
         body = script_text[start:].split("\n", 1)[1]
@@ -178,7 +184,7 @@ def count_narration_words(script_text):
         return None
 
 def log_hook_score(script_text):
-    """[1부] 첫 약 40단어(첫 15초)의 훅 점수를 로그로만 남긴다(참고용, tools/hookscore.py; 재생성하지 않음)."""
+    """[1부] 첫 약 40단어(첫 15초)의 훅 점수를 로그로만 남긴다(참고용, tools/writing/hookscore.py; 재생성하지 않음)."""
     try:
         import sys as _sys
         _sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools", "writing"))
@@ -205,6 +211,7 @@ def log_word_count(script_text, low, high):
 def create_ai_studio_script(youtube_title, transcript_text):
     print("🤖 제미나이 영어 내레이션 대본 기획 시작...", flush=True)
     if not GEMINI_API_KEY:
+        print("❌ 에러: GEMINI_API_KEY가 없습니다.", flush=True)
         return None
         
     if transcript_text and TRANSCRIPT_SOURCE == "auto":
@@ -273,55 +280,58 @@ def create_ai_studio_script(youtube_title, transcript_text):
     max_retries = 5
     best_text, best_words, short_tries = None, 0, 0
     for attempt in range(max_retries):
-        manager = multiprocessing.Manager()
-        return_dict = manager.dict()
-        
-        p = multiprocessing.Process(target=fetch_gemini_response, args=(GEMINI_API_KEY, prompt, return_dict))
-        p.start()
-        
-        p.join(300)
-        
-        if p.is_alive():
-            print(f"❌ 제미나이 통신 에러 (시도 {attempt+1}/{max_retries}): 300초 무응답, 연결 강제 절단(Kill)!", flush=True)
-            p.terminate()
-            p.join() 
+        with multiprocessing.Manager() as manager:
+            return_dict = manager.dict()
             
-            if attempt < max_retries - 1:
-                print("⏳ 30초 후 다시 시도합니다...", flush=True)
-                time.sleep(30)
-            else:
-                print("⚠ 5번 연속 무응답으로 대본 생성을 포기합니다.", flush=True)
-        else:
-            status = return_dict.get('status')
-            text = return_dict.get('text')
+            p = multiprocessing.Process(target=fetch_gemini_response, args=(GEMINI_API_KEY, prompt, return_dict))
+            p.start()
             
-            if status == 'SUCCESS':
-                print("✅ 대본 생성 성공!", flush=True)
-                log_word_count(text, 1900, 2200)
-                log_hook_score(text)
-                words = count_narration_words(text) or 0
-                if best_text is None or abs(words - 2150) < abs(best_words - 2150):
-                    best_text, best_words = text, words
-                if (words < 1900 or words > 2200) and short_tries < 3 and attempt < max_retries - 1:
-                    short_tries += 1
-                    print(f"🔁 분량 범위(1,900~2,200) 밖({words}단어): 재생성합니다 ({short_tries}/3).", flush=True)
-                    continue
-                return best_text
-            else:
-                # 💡 제미나이 API 한도 초과 감지 기능 추가
-                error_msg_lower = text.lower()
-                if "429" in error_msg_lower or "quota" in error_msg_lower or "resource_exhausted" in error_msg_lower:
-                    print(f"\n🚨 [경고: 제미나이 API 한도 초과] (시도 {attempt+1}/{max_retries}) 무료 할당량을 모두 소진했거나 1분당 요청 한도를 넘었습니다!", flush=True)
-                    print("💡 해결책: 구글 AI 스튜디오에서 결제 수단(신용카드)을 연동해 제한을 해제하거나, 할당량이 초기화될 때까지 기다리세요.\n", flush=True)
-                else:
-                    print(f"❌ 제미나이 내부 에러 (시도 {attempt+1}/{max_retries}): {text}", flush=True)
+            p.join(300)
+            
+            if p.is_alive():
+                print(f"❌ 제미나이 통신 에러 (시도 {attempt+1}/{max_retries}): 300초 무응답, 연결 강제 절단(Kill)!", flush=True)
+                p.terminate()
+                p.join(5)
+                if p.is_alive():
+                    p.kill()
+                    p.join(5)
                 
                 if attempt < max_retries - 1:
                     print("⏳ 30초 후 다시 시도합니다...", flush=True)
                     time.sleep(30)
                 else:
-                    print("⚠ 5번 연속 에러로 대본 생성을 포기합니다.", flush=True)
+                    print("⚠ 5번 연속 무응답으로 대본 생성을 포기합니다.", flush=True)
+            else:
+                status = return_dict.get('status')
+                text = return_dict.get('text') or ''
+                
+                if status == 'SUCCESS' and text:
+                    print("✅ 대본 생성 성공!", flush=True)
+                    log_word_count(text, 1900, 2200)
+                    log_hook_score(text)
+                    words = count_narration_words(text) or 0
+                    if best_text is None or abs(words - 2050) < abs(best_words - 2050):
+                        best_text, best_words = text, words
+                    if (words < 1900 or words > 2200) and short_tries < 3 and attempt < max_retries - 1:
+                        short_tries += 1
+                        print(f"🔁 분량 범위(1,900~2,200) 밖({words}단어): 재생성합니다 ({short_tries}/3).", flush=True)
+                        continue
+                    return best_text
+                else:
+                    # 💡 제미나이 API 한도 초과 감지 기능 추가
+                    error_msg_lower = text.lower()
+                    if "429" in error_msg_lower or "quota" in error_msg_lower or "resource_exhausted" in error_msg_lower:
+                        print(f"\n🚨 [경고: 제미나이 API 한도 초과] (시도 {attempt+1}/{max_retries}) 무료 할당량을 모두 소진했거나 1분당 요청 한도를 넘었습니다!", flush=True)
+                        print("💡 해결책: 구글 AI 스튜디오에서 결제 수단(신용카드)을 연동해 제한을 해제하거나, 할당량이 초기화될 때까지 기다리세요.\n", flush=True)
+                    else:
+                        print(f"❌ 제미나이 내부 에러 (시도 {attempt+1}/{max_retries}): {text}", flush=True)
                     
+                    if attempt < max_retries - 1:
+                        print("⏳ 30초 후 다시 시도합니다...", flush=True)
+                        time.sleep(30)
+                    else:
+                        print("⚠ 5번 연속 에러로 대본 생성을 포기합니다.", flush=True)
+                        
     return best_text
 
 def create_korean_summary(script_text, label=""):
@@ -356,20 +366,26 @@ def create_korean_summary(script_text, label=""):
 {script_text}
 """
     for attempt in range(3):
-        manager = multiprocessing.Manager()
-        return_dict = manager.dict()
-        p = multiprocessing.Process(target=fetch_gemini_response, args=(GEMINI_API_KEY, prompt, return_dict))
-        p.start()
-        p.join(180)
-        if p.is_alive():
-            p.terminate()
-            p.join()
-            print(f"❌ 요약 생성 무응답 (시도 {attempt+1}/3)", flush=True)
-        elif return_dict.get('status') == 'SUCCESS':
-            print("✅ 한국어 요약본 생성 성공!", flush=True)
-            return return_dict.get('text')
-        else:
-            print(f"❌ 요약 생성 에러 (시도 {attempt+1}/3): {return_dict.get('text')}", flush=True)
+        with multiprocessing.Manager() as manager:
+            return_dict = manager.dict()
+            p = multiprocessing.Process(target=fetch_gemini_response, args=(GEMINI_API_KEY, prompt, return_dict))
+            p.start()
+            p.join(180)
+            if p.is_alive():
+                p.terminate()
+                p.join(5)
+                if p.is_alive():
+                    p.kill()
+                    p.join(5)
+                print(f"❌ 요약 생성 무응답 (시도 {attempt+1}/3)", flush=True)
+            else:
+                status = return_dict.get('status')
+                text = return_dict.get('text') or ''
+                if status == 'SUCCESS' and text:
+                    print("✅ 한국어 요약본 생성 성공!", flush=True)
+                    return text
+                else:
+                    print(f"❌ 요약 생성 에러 (시도 {attempt+1}/3): {text}", flush=True)
         if attempt < 2:
             time.sleep(20)
     print("⚠ 한국어 요약본 생성 실패 (대본 파일은 요약 없이 저장합니다).", flush=True)
@@ -405,5 +421,7 @@ if __name__ == "__main__":
             print(f"🎉 모든 작업 성공! 파일 저장 완료: {text_file_path}", flush=True)
         else:
             print("⚠ 대본 생성 실패로 파일을 저장하지 못했습니다.", flush=True)
+            sys.exit(1)
     else:
-         print("⚠ 처리할 영상을 찾지 못해 작업을 종료합니다.", flush=True)
+        print("⚠ 처리할 영상을 찾지 못해 작업을 종료합니다.", flush=True)
+        sys.exit(1)

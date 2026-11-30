@@ -156,6 +156,8 @@ def split_atom(i, c0, c1):
     pts = [c0 + m.end() for m in re.finditer(r'[,;:](?=\s)|\s—\s', seg) if 0 < m.end() < len(seg) - 6]
     if not pts:
         pts = [c0 + m.end() for m in re.finditer(r'\s', seg) if 8 < m.end() < len(seg) - 8]
+    if not pts:
+        return [(c0, c1)]
     half = (tchar(i, c0) + tchar(i, c1)) / 2
     p = min(pts, key=lambda q: abs(tchar(i, q) - half))
     return split_atom(i, c0, p) + split_atom(i, p, c1)
@@ -403,9 +405,12 @@ if os.environ.get('PLAN') == '1':
 
 os.makedirs(OUT, exist_ok=True)
 import sfx_lib, sfx_pick, bgm_lib, facing, picev, fxlib, svg_opt
+if os.path.islink(f'{OUT}/gsap'): os.unlink(f'{OUT}/gsap')
 os.makedirs(f'{OUT}/gsap', exist_ok=True)
 for name in ['Fredoka-700.woff2', 'PatrickHand-400.woff2', 'logo.png', 'grain.png'] + fxlib.COPY:   # 2026-10-29: gsap 3.15 + 14 plugins + anime.js
-    shutil.copy(f'{ASSETS}/{name}', f'{OUT}/{name}')
+    dst = f'{OUT}/{name}'
+    if os.path.islink(dst): os.unlink(dst)
+    shutil.copy(f'{ASSETS}/{name}', dst)
 sfx_lib.make_all(OUT)
 # music style for the whole video (2026-10-27, guideline 9-4): config STYLE, else palette + script words (bgm_lib.style_for); 'cosmic' also switches
 # the transition sounds, speed streaks and the sfx word table to the space family
@@ -609,19 +614,25 @@ SPEED_RE = re.compile(r"\b(speed\w*|fast\w*|accelerat\w*|racing|races?|rush\w*|l
 NSPD = 30
 def is_cosmic(u):
     """a night-sky picture of a space palette: gets the occasional shooting star (round 3, 2026-10-26; deterministic by unit index, no randomness)"""
-    return u['kind'] != 'chalk' and u.get('bg') == 'night' and (u.get('pal') or {}).get('palette') in ('space', 'deepfield')
+    if u['kind'] == 'chalk': return False
+    th = SCENES[u['scene'] - 1][3]
+    return BGMODE.get(th, 'paper') == 'night' and palettes.for_theme(CFG, th) in ('space', 'deepfield')
 def is_speed(u, sc0):
     if 'speed' in sc0: return bool(sc0['speed'])
     return COSMIC and bool(SPEED_RE.search(u['text']))
 DRIFT = getattr(CFG, 'DRIFT', True)   # slow continuous camera move on every picture without a focus target (guideline 20-1)
 _af = subprocess.run([sys.executable, tool('armfix.py'), SLUG], capture_output=True, text=True)   # (2026-11-01 miya) a raised arm curves down (elbow low), repaired before anything reads the art
+if _af.returncode != 0: print('WARNING: armfix failed (exit', _af.returncode, '):', _af.stderr.strip()[-200:])
 print('armfix:', (_af.stdout.strip().splitlines() or [_af.stderr.strip()[-200:]])[-1])
+_cf = subprocess.run([sys.executable, tool('corefix.py'), SLUG], capture_output=True, text=True)   # 2026-11-05 (miya) event centre motions (heartbeat / swell / tremble / ping ...) only with a word or name, <= 15 % of the units; else the least-used calm kind
+if _cf.returncode != 0: print('WARNING: corefix failed (exit', _cf.returncode, '):', _cf.stderr.strip()[-200:])
+print('corefix:', (_cf.stdout.strip().splitlines() or [_cf.stderr.strip()[-200:]])[-1])
 _ax = subprocess.run([sys.executable, tool('axisfix.py'), SLUG], capture_output=True, text=True)   # axis catalogue (2026-10-29): missing data-pivot written from the thing's name before anything reads the art
+if _ax.returncode != 0: print('WARNING: axisfix failed (exit', _ax.returncode, '):', _ax.stderr.strip()[-200:])
 print('axisfix:', (_ax.stdout.strip().splitlines() or [_ax.stderr.strip()[-200:]])[-1], '| problems:', [l for l in _ax.stdout.splitlines() if 'PROBLEM' in l][:6] if 'PROBLEM' in _ax.stdout else 'none')
 _gf = subprocess.run([sys.executable, tool('galaxyfix.py'), SLUG], capture_output=True, text=True)   # (2026-10-30 miya) tilted galaxies spin in their own plane about the centre axis (galaxyfix.py -> mv-disc-galaxy, motions 'disc')
+if _gf.returncode != 0: print('WARNING: galaxyfix failed (exit', _gf.returncode, '):', _gf.stderr.strip()[-200:])
 print('galaxyfix:', (_gf.stdout.strip().splitlines() or [_gf.stderr.strip()[-200:]])[-1])
-_cf = subprocess.run([sys.executable, tool('corefix.py'), SLUG], capture_output=True, text=True)   # 2026-11-05 (miya) event centre motions (heartbeat / swell / tremble / ping ...) only with a word or name, <= 15 % of the units; else the least-used calm kind
-print('corefix:', (_cf.stdout.strip().splitlines() or [_cf.stderr.strip()[-200:]])[-1])
 OPT, SVGO_STAT = svg_opt.optimize_dir(ART3, B, names=[f'{u["uid"]}.svg' for u in units if u['kind'] != 'chalk' and os.path.exists(f'{ART3}/{u["uid"]}.svg')])
 print('svgo', f"{SVGO_STAT['files']} files {SVGO_STAT['before'] // 1024} -> {SVGO_STAT['after'] // 1024} KB" if SVGO_STAT['files'] else 'skipped', SVGO_STAT.get('reason', ''))
 FACE = facing.compute(sorted({art_path(u)[0] for u in units if u['kind'] != 'chalk'}), W, H, cache=f'{B}/facing.json')
@@ -995,35 +1006,40 @@ for k, u in enumerate(units):
             if ok2 in ('draw', 'morph', 'toss', 'skid', 'coast', 'regroup'): fxlib.LOG[ok2] += 1
             js.extend(motions.settle_js(ok2, g, at, t0, v0, sp))   # round 3: a one-shot motion that ends early is followed by a soft breathe, never a frozen object
             continue
+        def _pv_org(pv_, fallback_):
+            if len(pv_) == 2:
+                try: return f'svgOrigin:miyaPv({g},{float(pv_[0]):g},{float(pv_[1]):g}),smoothOrigin:false'
+                except ValueError: pass
+            return fallback_
         if nm.startswith('mv-rotor-'):  # (2026-10-19) a part that turns round and round about data-pivot (clock hand, turbine blades, fan, wheel); data-per = seconds per turn, data-dir = 1 / -1
             at = (JT.get(nm) or [{}])[min(kk, len(JT.get(nm) or [{}]) - 1)]
             pv = at.get('data-pivot', '').replace(',', ' ').split()
-            org = f'svgOrigin:miyaPv({g},{pv[0]},{pv[1]}),smoothOrigin:false' if len(pv) == 2 else 'transformOrigin:"50% 50%"'
+            org = _pv_org(pv, 'transformOrigin:"50% 50%"')
             pr = max(float(at.get('data-per', 8)), 0.5); dr = -1 if at.get('data-dir', '1').startswith('-') else 1
             js.append(f'tl.fromTo({g},{{rotation:0,{org}}},{{rotation:{dr * 360 * sp / pr:.1f},duration:{sp:.3f},ease:"none",immediateRender:false}},{v0:.3f});')
             continue
         if nm.startswith('mv-limb-'):   # human arm/leg links from tools/body.py (2026-10-17): small, IN STEP, no growth toward the tip
             at = (JT.get(nm) or [{}])[min(kk, len(JT.get(nm) or [{}]) - 1)]
             pv = at.get('data-pivot', '').replace(',', ' ').split()
-            org = f'svgOrigin:miyaPv({g},{pv[0]},{pv[1]}),smoothOrigin:false' if len(pv) == 2 else 'transformOrigin:"50% 0%"'
+            org = _pv_org(pv, 'transformOrigin:"50% 0%"')
             dep = at.get('_dep', 0)
             amp = min(float(at.get('data-amp', 2.5 if dep == 0 else 2.0)), 6.0)
-            pj = float(at.get('data-per', 2.4)); lag = float(at.get('data-phase', 0.12 * dep)) * pj / math.pi
-            st = max(0.0, v0 - lag); rj = int(math.ceil((t1 + 0.2 - st) / pj)) - 1
+            pj = max(float(at.get('data-per', 2.4)), 0.1); lag = float(at.get('data-phase', 0.12 * dep)) * pj / math.pi
+            st = max(0.0, v0 - lag); rj = max(0, int(math.ceil((t1 + 0.2 - st) / pj)) - 1)
             js.append(f'tl.fromTo({g},{{rotation:{-amp:.2f},{org}}},{{rotation:{amp:.2f},duration:{pj:.3f},ease:"sine.inOut",yoyo:true,repeat:{rj},immediateRender:false}},{st:.3f});')
             continue
         if nm.startswith('mv-chain-') or nm.startswith('mv-joint-'):   # creature joints (guideline 20-6): hinge rotation about data-pivot
             at = (JT.get(nm) or [{}])[min(kk, len(JT.get(nm) or [{}]) - 1)]; chain = nm.startswith('mv-chain-')
             pv = at.get('data-pivot', '').replace(',', ' ').split()
-            org = f'svgOrigin:miyaPv({g},{pv[0]},{pv[1]}),smoothOrigin:false' if len(pv) == 2 else 'transformOrigin:"0% 50%"'
+            org = _pv_org(pv, 'transformOrigin:"0% 50%"')
             dep = at.get('_dep', kk) if chain else 0
             amp = float(at.get('data-amp', 7 if chain else 12)) * (1 + 0.35 * dep)   # the tip of a chain bends more
-            pj = float(at.get('data-per', 1.5 if chain else 1.1))
+            pj = max(float(at.get('data-per', 1.5 if chain else 1.1)), 0.1)
             lag = float(at.get('data-phase', 0.55 * dep)) * pj / math.pi             # each link lags its parent -> travelling wave
-            st = max(0.0, v0 - lag); rj = int(math.ceil((t1 + 0.2 - st) / pj)) - 1
+            st = max(0.0, v0 - lag); rj = max(0, int(math.ceil((t1 + 0.2 - st) / pj)) - 1)
             js.append(f'tl.fromTo({g},{{rotation:{-amp:.2f},{org}}},{{rotation:{amp:.2f},duration:{pj:.3f},ease:"sine.inOut",yoyo:true,repeat:{rj},immediateRender:false}},{st:.3f});')
             continue
-        per = per * (1 + 0.13 * (kk % 3)); rep = int(math.ceil(sp / per)) - 1
+        per = per * (1 + 0.13 * (kk % 3)); rep = max(0, int(math.ceil(sp / per)) - 1)
         ease = f'ease:"sine.inOut",yoyo:true,repeat:{rep},immediateRender:false'
         if kind == 'pulse': js.append(f'tl.fromTo({g},{{scaleY:1,scaleX:1,transformOrigin:"50% 100%"}},{{scaleY:1.14,scaleX:.92,duration:{per:.3f},{ease}}},{v0:.3f});')
         elif kind == 'drift': js.append(f'tl.fromTo({g},{{y:0,x:0}},{{y:-14,x:6,duration:{per:.3f},{ease}}},{v0:.3f});')
@@ -1042,7 +1058,7 @@ for k, u in enumerate(units):
         elif kind == 'hand':    # small turn around the hand's own centre, no lift, so it stays on the wrist
             js.append(f'tl.fromTo({g},{{rotation:-5,transformOrigin:"50% 50%"}},{{rotation:5,duration:{per:.3f},{ease}}},{v0:.3f});')
         elif kind == 'walk':
-            pb = 0.5; rb = int(math.ceil(sp / pb)) - 1
+            pb = 0.5; rb = max(0, int(math.ceil(sp / pb)) - 1)
             js.append(f'tl.fromTo({g},{{x:-60}},{{x:60,duration:{per:.3f},{ease}}},{v0:.3f});')
             js.append(f'tl.fromTo({g},{{y:0}},{{y:-9,duration:{pb},ease:"sine.inOut",yoyo:true,repeat:{rb},immediateRender:false}},{v0:.3f});')
         elif kind == 'twinkle': js.append(f'tl.fromTo({g},{{opacity:1}},{{opacity:.35,duration:{per:.3f},{ease}}},{v0:.3f});')
@@ -1058,8 +1074,7 @@ if CORE_USED:
     cc = Counter(CORE_USED); rep_pairs = sum(1 for a, b in zip(CORE_USED, CORE_USED[1:]) if a == b)
     print('centre motions:', dict(cc), '| distinct', len(cc), '| same type twice in a row:', rep_pairs)
     if len(cc) < min(10, len(CORE_USED)): print('WARNING: fewer than 10 centre-motion types used (guideline 4-1)')
-    if rep_pairs: print('WARNING: the same centre motion appears in consecutive pictures:', [(CORE_UIDS[i], CORE_UIDS[i + 1], a) for i, (a, b) in enumerate(zip(CORE_USED, CORE_USED[1:])) if a == b])
-    if max(cc.values()) > .2 * len(CORE_USED) + 1: print('WARNING: one centre motion is over 20% of the pictures')
+    if max(cc.values()) > .15 * len(CORE_USED) + 1: print('WARNING: one centre motion is over 15% of the pictures')
 UEND = {u['n']: u['t1'] for u in units}; USC = {u['n']: u['scene'] for u in units}
 SCEND = {i: (starts[SEL[SEL.index(i) + 1]] if i != SEL[-1] else TOTAL) for i in SEL}
 NUMT = sorted(tt for (_n, ty, _l, _g, tt) in label_t if ty == 'num')
@@ -1122,7 +1137,7 @@ for k, c in enumerate(caps):
 # Tweens created after the measuring are first rendered during real playback, when the picture is shown. tools/check/pivotlive.py proves it on the built page.
 # 2026-10-29 (2): the same freeze hit every tween that turns about a PERCENT origin (transformOrigin:"50% 50%", core spin/turn/roll, obj spin/coast/flip): short3 U009 black hole turned about the bbox corner and swung across the frame. They are deferred too.
 _PCT_ORG = re.compile(r'transformOrigin:"-?[\d.]+% -?[\d.]+%"')
-HINGE_JS = [l for l in js if l.startswith('tl.') and ('miyaPv(' in l or _PCT_ORG.search(l))]; _hid = {id(l) for l in HINGE_JS}; js = [l for l in js if id(l) not in _hid]
+HINGE_JS = [l for l in js if l.startswith('tl.') and ('miyaPv(' in l or 'miyaBO(' in l or _PCT_ORG.search(l))]; _hid = {id(l) for l in HINGE_JS}; js = [l for l in js if id(l) not in _hid]
 js.append('miyaFollowInit(tl);'); js.extend(HINGE_JS); print('hinge tweens added after the follow measuring:', len(HINGE_JS))
 js.append('window.__timelines=window.__timelines||{};window.__timelines["main"]=tl;</script>')
 h.append('\n'.join(js)); h.append('</div></body></html>')

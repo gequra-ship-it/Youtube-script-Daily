@@ -25,3 +25,4 @@ with sync_playwright() as pw:
             bad+=1;print(slug,s,x,y,r)
     print(slug,'pivots',len(pv),'bad',bad)
     b.close()
+sys.exit(1 if bad else 0)
