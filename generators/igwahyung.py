@@ -329,7 +329,7 @@ def create_ai_studio_script(youtube_title, transcript_text):
                     
                     if attempt < max_retries - 1:
                         print("⏳ 30초 후 다시 시도합니다...", flush=True)
-                        time.sleep(30)
+                        time.sleep(30 * (2 ** attempt))  # 503 과부하 대비 30·60·120·240초
                     else:
                         print("⚠ 5번 연속 에러로 대본 생성을 포기합니다.", flush=True)
                         
@@ -425,4 +425,3 @@ if __name__ == "__main__":
             sys.exit(1)
     else:
         print("⚠ 처리할 영상을 찾지 못해 작업을 종료합니다.", flush=True)
-        sys.exit(1)
