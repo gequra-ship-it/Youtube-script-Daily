@@ -50,6 +50,9 @@ for k in range(0, len(vids), 50):
     for v in res.get("items", []):
         st = v.get("status", {})
         pa = st.get("publishAt")
+        _find = os.environ.get("FIND", "").strip().lower()
+        if _find and _find in v["snippet"]["title"].lower():
+            print("FOUND", v["id"], "|", v["snippet"]["title"], "| privacy:", st.get("privacyStatus"), "| publishAt:", pa, "| uploadStatus:", st.get("uploadStatus"), "| dur:", v.get("contentDetails", {}).get("duration"), "| publishedAt:", v["snippet"].get("publishedAt"))
         diag["total"] += 1
         diag["privacy=" + str(st.get("privacyStatus"))] += 1
         if pa:

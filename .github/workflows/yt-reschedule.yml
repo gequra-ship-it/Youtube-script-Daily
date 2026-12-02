@@ -9,6 +9,10 @@ on:
         description: 'true = only print the plan'
         required: false
         default: 'false'
+      find:
+        description: 'optional: print status of videos whose title contains this text'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -25,6 +29,7 @@ jobs:
       YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
       YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
       YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      FIND: ${{ github.event.inputs.find }}
       DRY_RUN: ${{ github.event.inputs.dry_run == 'true' && '1' || '0' }}
     steps:
       - uses: actions/checkout@v5
