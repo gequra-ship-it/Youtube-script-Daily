@@ -1,5 +1,5 @@
-"""Reschedule already-uploaded PRIVATE future-scheduled Shorts on the channel to 3-hour KST slots
-(08:00, 11:00, 14:00, 17:00, 20:00 KST) grouped by their existing scheduled KST date.
+"""Reschedule already-uploaded PRIVATE future-scheduled Shorts on the channel to 2-hour KST slots
+(08:00, 10:00, 12:00, 14:00, 16:00 KST) grouped by their existing scheduled KST date.
 Env: YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN, optional DRY_RUN=1. Never prints secrets."""
 import os, re, sys, collections, datetime as dt
 from google.oauth2.credentials import Credentials
@@ -8,7 +8,7 @@ from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 
 KST = dt.timezone(dt.timedelta(hours=9))
-SLOTS = [(8, 0), (11, 0), (14, 0), (17, 0), (20, 0)]
+SLOTS = [(8, 0), (10, 0), (12, 0), (14, 0), (16, 0)]
 DRY = os.environ.get("DRY_RUN") == "1"
 
 
@@ -64,7 +64,7 @@ for day in sorted(by_day):
     items = sorted(by_day[day], key=lambda x: (x[0], x[1]["id"]))
     print(f"=== {day.isoformat()} ({len(items)} scheduled short(s)) ===")
     for idx, (old_kst, v) in enumerate(items):
-        h, mi = SLOTS[idx] if idx < len(SLOTS) else (20, 30 * (idx - len(SLOTS) + 1))
+        h, mi = SLOTS[idx] if idx < len(SLOTS) else (16, 30 * (idx - len(SLOTS) + 1))
         new_kst = dt.datetime(day.year, day.month, day.day, h, mi, tzinfo=KST)
         if new_kst.astimezone(dt.timezone.utc) <= now_utc + dt.timedelta(minutes=5):
             print(f"  skip (target in past): {v['id']} {v['snippet']['title']} ({old_kst.strftime('%H:%M')} -> {new_kst.strftime('%H:%M')})")
