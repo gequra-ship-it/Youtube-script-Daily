@@ -144,8 +144,8 @@ Both adapted from Jakeschincariol/youtube-agent-skill (MIT).
 
 | Tool | Use |
 |---|---|
-| `yt_upload.py` | called by `youtube-upload.yml` after miya's OK (`render/.upload`): downloads MP4 from Drive, schedules private upload (long 07:00 + 5 shorts 08:00/11:00/14:00/17:00/20:00 KST), sets short thumbnails (guideline 22) |
-| `yt_reschedule_shorts.py` | reschedules already-uploaded private future Shorts on the channel to 3-hour KST slots (08:00/11:00/14:00/17:00/20:00); `DRY_RUN=1` previews without changing |
+| `yt_upload.py` | called by `youtube-upload.yml` after miya's OK (`render/.upload`): downloads MP4 from Drive, schedules private upload (long 07:00 + 5 shorts 08:00/10:00/12:00/14:00/16:00 KST), sets short thumbnails (guideline 22) |
+| `yt_reschedule_shorts.py` | reschedules already-uploaded private future Shorts on the channel to 2-hour KST slots (08:00/10:00/12:00/14:00/16:00); `DRY_RUN=1` previews without changing |
 | `yt_stats.py` | called by `yt-stats.yml` on `main` weekly: writes per-video stats (`kind` + rounded metrics), traffic CSV, and `yt_summary_<date>.md` into `stats/` (skips duplicate snapshots) |
 
 ## 5. Libraries (`tools/*.py`)
