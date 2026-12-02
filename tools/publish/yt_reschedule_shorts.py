@@ -43,11 +43,21 @@ while True:
 
 now_utc = dt.datetime.now(dt.timezone.utc)
 by_day = collections.defaultdict(list)
+diag = collections.Counter()
+diag_days = collections.defaultdict(lambda: [0, 0])
 for k in range(0, len(vids), 50):
     res = yt.videos().list(part="snippet,contentDetails,status", id=",".join(vids[k:k+50])).execute()
     for v in res.get("items", []):
         st = v.get("status", {})
         pa = st.get("publishAt")
+        diag["total"] += 1
+        diag["privacy=" + str(st.get("privacyStatus"))] += 1
+        if pa:
+            _t = dt.datetime.fromisoformat(pa.replace("Z", "+00:00")).astimezone(KST)
+            diag["with_publishAt"] += 1
+            if _t.astimezone(dt.timezone.utc) > now_utc:
+                _long = parse_dur(v.get("contentDetails", {}).get("duration", "")) >= 300
+                diag_days[_t.date()][1 if _long else 0] += 1
         if st.get("privacyStatus") != "private" or not pa:
             continue
         t_utc = dt.datetime.fromisoformat(pa.replace("Z", "+00:00"))
@@ -59,6 +69,8 @@ for k in range(0, len(vids), 50):
         t_kst = t_utc.astimezone(KST)
         by_day[t_kst.date()].append((t_kst, v))
 
+print("DIAG uploads playlist:", dict(diag))
+print("DIAG future scheduled per KST day (shorts, longs):", {str(k): tuple(v) for k, v in sorted(diag_days.items())})
 updated, skipped, failed = 0, 0, 0
 for day in sorted(by_day):
     items = sorted(by_day[day], key=lambda x: (x[0], x[1]["id"]))
