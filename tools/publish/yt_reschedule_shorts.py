@@ -41,6 +41,33 @@ while True:
     if not tok:
         break
 
+# The uploads playlist can miss videos: add every channel playlist and a search over the channel's own videos.
+n_up = len(vids)
+tok = None
+while True:
+    r = yt.playlists().list(part="id", mine=True, maxResults=50, pageToken=tok).execute()
+    for pl in r.get("items", []):
+        t2 = None
+        while True:
+            q = yt.playlistItems().list(part="snippet", playlistId=pl["id"], maxResults=50, pageToken=t2).execute()
+            vids += [i["snippet"]["resourceId"]["videoId"] for i in q.get("items", [])]
+            t2 = q.get("nextPageToken")
+            if not t2:
+                break
+    tok = r.get("nextPageToken")
+    if not tok:
+        break
+n_pl = len(set(vids))
+tok = None
+while True:
+    r = yt.search().list(part="id", forMine=True, type="video", maxResults=50, order="date", pageToken=tok).execute()
+    vids += [i["id"]["videoId"] for i in r.get("items", [])]
+    tok = r.get("nextPageToken")
+    if not tok:
+        break
+vids = list(dict.fromkeys(vids))
+print("DIAG ids: uploads", n_up, "| + playlists", n_pl, "| + search", len(vids))
+
 now_utc = dt.datetime.now(dt.timezone.utc)
 by_day = collections.defaultdict(list)
 diag = collections.Counter()
