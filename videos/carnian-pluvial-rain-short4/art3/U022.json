@@ -1,0 +1,32 @@
+{
+ "centre": "rhynchosaur and dicynodont fading away from a fern patch while a long-necked dinosaur arrives",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "happy"
+   }
+  ],
+  "act": "eat",
+  "ride": "mv-path-arrive-prosauropod",
+  "kind": "ride",
+  "x": 762,
+  "y": 1000,
+  "s": 1.44,
+  "flip": -1,
+  "bside": -1,
+  "outfit": [
+   "lab",
+   "hardhat"
+  ],
+  "says": [
+   {
+    "text": "Nom nom.",
+    "shout": false
+   }
+  ]
+ }
+}

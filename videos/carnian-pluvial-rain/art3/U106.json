@@ -1,0 +1,38 @@
+{
+ "centre": "a magnifying lens glides over a three-toed fossil footprint on a study desk beside a field notebook",
+ "focus": [
+  1180,
+  470,
+  1.6
+ ],
+ "focus_word": "interesting to study",
+ "sfx": [],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "proud"
+   }
+  ],
+  "act": {
+   "type": "present"
+  },
+  "ride": "mv-core-glide-magnifier-lens",
+  "kind": "ride",
+  "x": 1112,
+  "y": 634,
+  "s": 1.25,
+  "flip": -1,
+  "bside": -1,
+  "outfit": [
+   "lab",
+   "turban"
+  ],
+  "says": [
+   {
+    "text": "Ta-da!",
+    "shout": true
+   }
+  ]
+ }
+}

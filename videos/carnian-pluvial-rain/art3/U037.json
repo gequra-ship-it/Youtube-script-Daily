@@ -1,0 +1,50 @@
+{
+ "centre": "puzzle pieces, a cloud model and a rock-layer piece, clicking together",
+ "focus": [
+  960,
+  470,
+  1.8
+ ],
+ "focus_word": "fits the rocks",
+ "sfx": [
+  {
+   "name": "click",
+   "word": "fits",
+   "vol": 0.6
+  }
+ ],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "determined"
+   }
+  ],
+  "act": {
+   "type": "chase",
+   "obj": "mv-slide-rock-puzzle-piece",
+   "dist": 272
+  },
+  "ride": null,
+  "kind": "bg",
+  "x": 1517,
+  "y": 620,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "behind": null,
+  "enter": "cut",
+  "delay": 0.02,
+  "outfit": [
+   "umbrella",
+   "sunglasses"
+  ],
+  "says": [
+   {
+    "text": "Wait!",
+    "shout": true
+   }
+  ]
+ }
+}

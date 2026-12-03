@@ -1,0 +1,63 @@
+{
+ "centre": "ocean volcano with lava fountain",
+ "focus": [
+  960,
+  440,
+  1.6
+ ],
+ "focus_word": "Wrangellia",
+ "sfx": [
+  {
+   "name": "stone",
+   "word": "erupting",
+   "vol": 0.5
+  }
+ ],
+ "labels": [
+  {
+   "type": "name",
+   "text": "Wrangellia",
+   "x": 1400,
+   "y": 420,
+   "to": [
+    1060,
+    520
+   ],
+   "word": "Wrangellia"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "worried"
+   },
+   {
+    "word": "Out in",
+    "mood": "happy"
+   }
+  ],
+  "act": {
+   "type": "bracehold",
+   "obj": "mv-core-tremble-volcano"
+  },
+  "outfit": [
+   "goggles",
+   "raincoat"
+  ],
+  "kind": "bg",
+  "ride": null,
+  "behind": null,
+  "x": 1398,
+  "y": 720,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "says": [
+   {
+    "text": "Steady...!",
+    "shout": true
+   }
+  ]
+ }
+}

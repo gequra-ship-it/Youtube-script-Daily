@@ -1,0 +1,34 @@
+{
+ "centre": "lava flows spreading across a dark plain",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [
+  {
+   "name": "crackle",
+   "word": "lava",
+   "vol": 0.5
+  }
+ ],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "dizzy"
+   }
+  ],
+  "act": {
+   "type": "dizzy"
+  },
+  "x": 260,
+  "y": 420,
+  "s": 0.88,
+  "flip": 1,
+  "kind": "bg",
+  "outfit": [
+   "umbrella",
+   "headlamp"
+  ],
+  "says": [],
+  "bside": 1
+ }
+}

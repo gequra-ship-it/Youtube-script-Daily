@@ -1,0 +1,35 @@
+{
+ "centre": "a tiny early dinosaur between a big armoured aetosaur and a huge rauisuchian: the underdog",
+ "focus": [
+  960,
+  730,
+  1.8
+ ],
+ "focus_word": "underdogs",
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "aetosaurs",
+   "x": 700,
+   "y": 610,
+   "to": [
+    600,
+    700
+   ],
+   "word": "aetosaurs"
+  },
+  {
+   "type": "name",
+   "text": "rauisuchians",
+   "x": 1220,
+   "y": 580,
+   "to": [
+    1300,
+    680
+   ],
+   "word": "rauisuchians"
+  }
+ ],
+ "motion": "creatures breathe; the camera pushes onto the small dinosaur at 'underdogs'"
+}

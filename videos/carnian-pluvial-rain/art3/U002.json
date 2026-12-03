@@ -1,0 +1,34 @@
+{
+ "centre": "huge dark rain cloud hovering over one small early dinosaur standing in a soft patch of light",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [],
+ "motion": "storm cloud glides over the plain",
+ "frog": {
+  "moods": [
+   {
+    "mood": "proud"
+   }
+  ],
+  "act": "clap",
+  "ride": "mv-core-glide-storm-cloud",
+  "kind": "ride",
+  "x": 1455,
+  "y": 437,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "umbrella",
+   "explorer"
+  ],
+  "says": [
+   {
+    "text": "Bravo!",
+    "shout": false
+   }
+  ]
+ }
+}

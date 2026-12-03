@@ -1,0 +1,36 @@
+{
+ "centre": "dry cracked ground and a lone seed fern as water creeps in",
+ "focus": null,
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": {
+   "type": "launched",
+   "obj": "mv-popin-dry-leaf",
+   "h": 38
+  },
+  "outfit": [
+   "goggles",
+   "scarf"
+  ],
+  "ride": null,
+  "kind": "bg",
+  "x": 355,
+  "y": 1092,
+  "s": 1.09,
+  "flip": 1,
+  "bside": 1,
+  "behind": null,
+  "enter": "cut",
+  "delay": 0.02,
+  "says": [
+   {
+    "text": "Whoa!",
+    "shout": true
+   }
+  ]
+ }
+}

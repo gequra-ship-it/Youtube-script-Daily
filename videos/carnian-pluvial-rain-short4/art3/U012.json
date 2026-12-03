@@ -1,0 +1,41 @@
+{
+ "centre": "bird anatomy chart: lung with front and rear air sacs and a one-way dashed airflow loop",
+ "focus": [
+  540,
+  860,
+  1.5
+ ],
+ "focus_word": "air sacs",
+ "sfx": [],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "surprised"
+   }
+  ],
+  "act": {
+   "type": "backstep",
+   "obj": "mv-core-swell-lung"
+  },
+  "kind": "bg",
+  "ride": null,
+  "behind": null,
+  "x": 665,
+  "y": 940,
+  "s": 1.09,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "umbrella",
+   "bee"
+  ],
+  "says": [
+   {
+    "text": "Whoa, it grows!",
+    "shout": true
+   }
+  ]
+ }
+}

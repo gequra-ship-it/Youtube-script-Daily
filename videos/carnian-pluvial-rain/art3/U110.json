@@ -1,0 +1,44 @@
+{
+ "centre": "storm clouds part to reveal a warm sun; old ruler's bones lie in the dark, a small dinosaur stands in the light",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [],
+ "wind": "right",
+ "frog": {
+  "moods": [
+   {
+    "mood": "determined"
+   },
+   {
+    "word": "It was",
+    "mood": "happy"
+   }
+  ],
+  "act": {
+   "type": "chase",
+   "obj": "mv-slide-cloud-storm-left",
+   "dist": 368
+  },
+  "ride": null,
+  "kind": "bg",
+  "x": 1097,
+  "y": 626,
+  "s": 0.95,
+  "flip": -1,
+  "bside": -1,
+  "behind": null,
+  "enter": "cut",
+  "delay": 0.02,
+  "outfit": [
+   "umbrella",
+   "raincoat"
+  ],
+  "says": [
+   {
+    "text": "Wait!",
+    "shout": true
+   }
+  ]
+ }
+}

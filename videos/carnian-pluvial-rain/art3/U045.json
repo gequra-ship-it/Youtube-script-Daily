@@ -1,0 +1,47 @@
+{
+ "centre": "big magnifying lens held over a cliff face of red and grey layers",
+ "focus": [
+  960,
+  500,
+  1.9
+ ],
+ "focus_word": "the rocks",
+ "sfx": [
+  {
+   "name": "click",
+   "word": "Look at the rocks",
+   "vol": 0.5
+  }
+ ],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   },
+   {
+    "word": "Look at",
+    "mood": "happy"
+   }
+  ],
+  "act": "write",
+  "ride": "mv-core-approach-lens",
+  "kind": "ride",
+  "x": 1219,
+  "y": 721,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "lab",
+   "laurel"
+  ],
+  "says": [
+   {
+    "text": "Noted.",
+    "shout": false
+   }
+  ]
+ }
+}

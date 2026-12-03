@@ -1,0 +1,45 @@
+{
+ "centre": "a big five-toed crocodile-line footprint in a round mud hole, the crocodile-line predator above it",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "crocodile line",
+   "x": 700,
+   "y": 460,
+   "to": [
+    520,
+    590
+   ],
+   "word": "crocodile line"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "happy"
+   }
+  ],
+  "act": "lean",
+  "ride": "mv-core-approach-footprint",
+  "kind": "ride",
+  "x": 688,
+  "y": 964,
+  "s": 1.09,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "umbrella",
+   "explorer"
+  ],
+  "says": [
+   {
+    "text": "Here we go!",
+    "shout": false
+   }
+  ]
+ }
+}

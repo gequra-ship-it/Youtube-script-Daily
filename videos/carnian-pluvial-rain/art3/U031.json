@@ -1,0 +1,39 @@
+{
+ "centre": "carbon dioxide molecule model",
+ "focus": [
+  960,
+  500,
+  1.5
+ ],
+ "focus_word": "carbon dioxide",
+ "sfx": [],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "scared"
+   }
+  ],
+  "act": {
+   "type": "duck"
+  },
+  "ride": "mv-core-glide-co2-molecule",
+  "kind": "ride",
+  "x": 1206,
+  "y": 576,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "umbrella",
+   "sunglasses"
+  ],
+  "says": [
+   {
+    "text": "Look out!",
+    "shout": true
+   }
+  ]
+ }
+}

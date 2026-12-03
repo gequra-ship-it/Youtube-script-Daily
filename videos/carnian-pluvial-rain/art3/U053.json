@@ -1,0 +1,45 @@
+{
+ "centre": "Large seed fern bush on dry ground",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [
+  {
+   "name": "wind",
+   "word": "drought-hardy plants",
+   "vol": 0.5
+  }
+ ],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "happy"
+   },
+   {
+    "word": "Before the",
+    "mood": "happy"
+   }
+  ],
+  "act": {
+   "type": "flap"
+  },
+  "ride": "mv-core-glide-seed-fern",
+  "kind": "ride",
+  "x": 1366,
+  "y": 790,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "strawhat",
+   "backpack"
+  ],
+  "says": [
+   {
+    "text": "Flap flap!",
+    "shout": true
+   }
+  ]
+ }
+}

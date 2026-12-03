@@ -1,0 +1,56 @@
+{
+ "centre": "cutaway bird showing lungs and a swelling air sac with one-way airflow",
+ "focus": [
+  1030,
+  520,
+  1.6
+ ],
+ "focus_word": "air sacs",
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "air sacs",
+   "x": 1450,
+   "y": 420,
+   "to": [
+    1090,
+    540
+   ],
+   "word": "air sacs"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "surprised"
+   },
+   {
+    "word": "Birds the",
+    "mood": "happy"
+   }
+  ],
+  "act": {
+   "type": "backstep",
+   "obj": "mv-core-swell-air-sac"
+  },
+  "kind": "bg",
+  "ride": null,
+  "behind": null,
+  "x": 1192,
+  "y": 646,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "dino"
+  ],
+  "says": [
+   {
+    "text": "Whoa, it grows!",
+    "shout": true
+   }
+  ]
+ }
+}

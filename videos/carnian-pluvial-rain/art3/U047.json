@@ -1,0 +1,47 @@
+{
+ "centre": "cut rock section: marine layer on top, grey mudstone with plant remains, red sandstone, dune sand below",
+ "focus": [
+  960,
+  400,
+  1.7
+ ],
+ "focus_word": "plant remains",
+ "sfx": [
+  {
+   "name": "stone",
+   "word": "mudstones",
+   "vol": 0.5
+  }
+ ],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   },
+   {
+    "word": "Similar signals",
+    "mood": "happy"
+   }
+  ],
+  "act": "listen",
+  "outfit": [
+   "goggles",
+   "shield"
+  ],
+  "ride": "mv-core-glide-wet-band",
+  "kind": "ride",
+  "x": 1258,
+  "y": 670,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "says": [
+   {
+    "text": "Shh... listen.",
+    "shout": false
+   }
+  ]
+ }
+}

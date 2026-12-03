@@ -1,0 +1,35 @@
+{
+ "centre": "flooded brown river pouring mud and sand into a basin and sea where the bed rises",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [
+  {
+   "name": "splash",
+   "word": "floods",
+   "vol": 0.55
+  }
+ ],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "shock"
+   }
+  ],
+  "act": {
+   "type": "gasp"
+  },
+  "outfit": [
+   "diver"
+  ],
+  "ride": "mv-core-glide-mud-load",
+  "kind": "ride",
+  "x": 1198,
+  "y": 700,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "says": []
+ }
+}

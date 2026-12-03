@@ -1,0 +1,37 @@
+{
+ "centre": "Plant-eater between a plant and a hunter in a chain",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   },
+   {
+    "word": "Plants feed",
+    "mood": "happy"
+   },
+   {
+    "word": "Change the",
+    "mood": "happy"
+   }
+  ],
+  "act": {
+   "type": "binocs"
+  },
+  "ride": "mv-core-glide-dicynodont-medal",
+  "kind": "ride",
+  "x": 1071,
+  "y": 422,
+  "s": 1.25,
+  "flip": -1,
+  "bside": -1,
+  "outfit": [
+   "strawhat",
+   "backpack"
+  ],
+  "says": []
+ }
+}

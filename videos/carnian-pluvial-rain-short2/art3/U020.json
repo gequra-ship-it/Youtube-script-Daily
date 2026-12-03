@@ -1,0 +1,34 @@
+{
+ "centre": "muddy flood washing thin soil down a slope into the sea",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [
+  {
+   "name": "splash",
+   "word": "floods",
+   "vol": 0.5
+  }
+ ],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": {
+   "type": "measure"
+  },
+  "outfit": [
+   "goggles"
+  ],
+  "ride": "mv-path-mud-flow",
+  "kind": "ride",
+  "x": 525,
+  "y": 994,
+  "s": 1.37,
+  "flip": 1,
+  "bside": 1,
+  "says": []
+ }
+}

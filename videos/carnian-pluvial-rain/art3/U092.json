@@ -1,0 +1,39 @@
+{
+ "centre": "fading crocodile-line rival above its bones in a dark extinction layer while dinosaurs walk on",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "crocodile-line rivals",
+   "x": 560,
+   "y": 260,
+   "to": [
+    560,
+    440
+   ],
+   "word": "crocodile-line"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "surprised"
+   }
+  ],
+  "act": {
+   "type": "shrinkdown"
+  },
+  "x": 260,
+  "y": 340,
+  "s": 0.8,
+  "flip": 1,
+  "kind": "bg",
+  "outfit": [
+   "bee"
+  ],
+  "says": [],
+  "bside": 1
+ }
+}

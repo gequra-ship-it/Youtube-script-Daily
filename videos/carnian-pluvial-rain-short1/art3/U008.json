@@ -1,0 +1,43 @@
+{
+ "centre": "rain cloud sitting in the middle of a long timeline bar",
+ "focus": [
+  540,
+  880,
+  1.6
+ ],
+ "focus_word": "in the middle of it",
+ "frog": {
+  "moods": [
+   {
+    "mood": "happy"
+   }
+  ],
+  "act": {
+   "type": "dodge",
+   "obj": "mv-slide-end-flag",
+   "h": 100,
+   "pass": 0.493
+  },
+  "ride": null,
+  "kind": "bg",
+  "x": 395,
+  "y": 440,
+  "s": 1.09,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "behind": null,
+  "enter": "cut",
+  "delay": 0.02,
+  "outfit": [
+   "umbrella",
+   "raincoat"
+  ],
+  "says": [
+   {
+    "text": "Whoa!",
+    "shout": true
+   }
+  ]
+ }
+}

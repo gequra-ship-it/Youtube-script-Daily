@@ -1,0 +1,38 @@
+{
+ "centre": "cloud above the warm sea carried inland by monsoon wind",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [
+  {
+   "name": "wind",
+   "word": "monsoons",
+   "vol": 0.5
+  }
+ ],
+ "labels": [],
+ "wind": "right",
+ "frog": {
+  "moods": [
+   {
+    "mood": "proud"
+   }
+  ],
+  "act": "flex",
+  "x": 1660,
+  "y": 340,
+  "s": 0.81,
+  "flip": -1,
+  "kind": "bg",
+  "outfit": [
+   "umbrella",
+   "explorer"
+  ],
+  "says": [
+   {
+    "text": "So strong!",
+    "shout": false
+   }
+  ],
+  "bside": -1
+ }
+}

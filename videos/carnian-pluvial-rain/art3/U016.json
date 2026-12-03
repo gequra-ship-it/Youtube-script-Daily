@@ -1,0 +1,45 @@
+{
+ "centre": "clock with hands turning backwards, seven modern continents scattered around it fading away",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [
+  {
+   "name": "tick",
+   "word": "travel back",
+   "vol": 0.5
+  }
+ ],
+ "labels": [
+  {
+   "type": "num",
+   "text": "7 CONTINENTS",
+   "word": "seven continents"
+  }
+ ],
+ "motion": "clock hands rotate backwards; modern continents fade (there were no seven continents)",
+ "frog": {
+  "moods": [
+   {
+    "mood": "squint"
+   },
+   {
+    "word": "There were",
+    "mood": "happy"
+   }
+  ],
+  "act": {
+   "type": "leanback"
+  },
+  "x": 260,
+  "y": 890,
+  "s": 0.8,
+  "flip": 1,
+  "kind": "bg",
+  "outfit": [
+   "backpack",
+   "hardhat"
+  ],
+  "says": [],
+  "bside": 1
+ }
+}

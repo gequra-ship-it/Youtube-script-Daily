@@ -1,0 +1,47 @@
+{
+ "centre": "dinosaur hip diagram: open hip socket with the thigh bone hanging straight down and swinging",
+ "focus": [
+  960,
+  470,
+  1.7
+ ],
+ "focus_word": "hip socket",
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "Hip socket",
+   "x": 1380,
+   "y": 250,
+   "to": [
+    1000,
+    400
+   ],
+   "word": "hip socket"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": "magnify",
+  "x": 1660,
+  "y": 890,
+  "s": 0.76,
+  "flip": -1,
+  "kind": "bg",
+  "outfit": [
+   "headband",
+   "backpack"
+  ],
+  "says": [
+   {
+    "text": "Hmm, interesting.",
+    "shout": false
+   }
+  ],
+  "bside": -1
+ }
+}

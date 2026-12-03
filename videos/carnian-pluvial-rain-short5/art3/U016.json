@@ -1,0 +1,42 @@
+{
+ "centre": "a staircase of rock layers that a small dinosaur slowly climbs, while a crocodile-line animal holds its low ground on the right",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "millions of years",
+   "x": 330,
+   "y": 560,
+   "to": [
+    500,
+    900
+   ],
+   "word": "millions of years"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "surprised"
+   }
+  ],
+  "act": {
+   "type": "leanback"
+  },
+  "ride": "mv-path-climb-dinosaur",
+  "kind": "ride",
+  "x": 339,
+  "y": 1332,
+  "s": 1.09,
+  "flip": 1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "umbrella",
+   "headlamp"
+  ],
+  "says": []
+ }
+}

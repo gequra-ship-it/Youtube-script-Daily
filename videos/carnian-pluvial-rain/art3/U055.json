@@ -1,0 +1,39 @@
+{
+ "centre": "Tall wet-forest conifer rising by a flooded lowland",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [
+  {
+   "name": "drip",
+   "word": "wetter forests",
+   "vol": 0.5
+  }
+ ],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": "look",
+  "ride": "mv-core-glide-conifer-tree",
+  "kind": "ride",
+  "x": 1124,
+  "y": 790,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "strawhat",
+   "backpack"
+  ],
+  "says": [
+   {
+    "text": "Ooh!",
+    "shout": false
+   }
+  ]
+ }
+}

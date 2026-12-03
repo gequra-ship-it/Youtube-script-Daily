@@ -1,0 +1,36 @@
+{
+ "centre": "one small dinosaur among a big herd of rhynchosaurs in wet grey weather",
+ "focus": [
+  560,
+  1240,
+  1.8
+ ],
+ "focus_word": "not yet common",
+ "sfx": [],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "shock"
+   },
+   {
+    "word": "They were",
+    "mood": "curious"
+   }
+  ],
+  "act": {
+   "type": "gasp"
+  },
+  "x": 260,
+  "y": 720,
+  "s": 1.05,
+  "flip": 1,
+  "kind": "bg",
+  "outfit": [
+   "umbrella",
+   "raincoat"
+  ],
+  "says": [],
+  "bside": 1
+ }
+}

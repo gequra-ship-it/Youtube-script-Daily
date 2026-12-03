@@ -1,0 +1,28 @@
+{
+ "centre": "excavation pit with an early dinosaur skeleton, a dashed ghost outline of possible fuzz",
+ "focus": [
+  560,
+  900,
+  1.5
+ ],
+ "focus_word": "hypothesis",
+ "sfx": [
+  {
+   "name": "sand",
+   "word": "evidence",
+   "vol": 0.5
+  }
+ ],
+ "labels": [
+  {
+   "type": "say",
+   "text": "No fuzz found yet",
+   "x": 330,
+   "y": 520,
+   "to": [
+    560,
+    820
+   ]
+  }
+ ]
+}

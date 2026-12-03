@@ -1,0 +1,41 @@
+{
+ "centre": "round hand lens over the gray mudstone band in a red sandstone cliff, a geologist pointing",
+ "focus": [
+  1010,
+  520,
+  1.7
+ ],
+ "focus_word": "read it in the rocks",
+ "sfx": [],
+ "labels": [
+  {
+   "type": "num",
+   "text": "1-2 MILLION YEARS",
+   "word": "one and two million years"
+  }
+ ],
+ "motion": "lens glides over the gray band",
+ "frog": {
+  "moods": [
+   {
+    "mood": "shock"
+   }
+  ],
+  "act": {
+   "type": "gasp"
+  },
+  "ride": "mv-core-glide-magnifier-lens",
+  "kind": "ride",
+  "x": 1208,
+  "y": 690,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "umbrella",
+   "raincoat"
+  ],
+  "says": []
+ }
+}

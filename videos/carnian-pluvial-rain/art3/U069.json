@@ -1,0 +1,51 @@
+{
+ "centre": "Herrerasaurus and a smaller Eoraptor in a wet river valley under rain clouds",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "Herrerasaurus",
+   "x": 460,
+   "y": 340,
+   "to": [
+    620,
+    600
+   ],
+   "word": "Herrerasaurus"
+  },
+  {
+   "type": "name",
+   "text": "Eoraptor",
+   "x": 1480,
+   "y": 470,
+   "to": [
+    1440,
+    740
+   ],
+   "word": "Eoraptor"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "surprised"
+   }
+  ],
+  "act": {
+   "type": "leanback"
+  },
+  "x": 260,
+  "y": 380,
+  "s": 0.88,
+  "flip": 1,
+  "kind": "bg",
+  "outfit": [
+   "umbrella",
+   "strawhat"
+  ],
+  "says": [],
+  "bside": 1
+ }
+}

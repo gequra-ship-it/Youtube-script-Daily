@@ -1,0 +1,39 @@
+{
+ "centre": "grove of conifers oozing amber resin, fungus shelves and a beetle at the foot",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [
+  {
+   "name": "creak",
+   "word": "stress",
+   "vol": 0.45
+  }
+ ],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "worried"
+   }
+  ],
+  "act": "nervous",
+  "ride": "mv-core-glide-resin-glow",
+  "kind": "ride",
+  "x": 1198,
+  "y": 720,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "lab",
+   "leafhat"
+  ],
+  "says": [
+   {
+    "text": "Uh-oh...",
+    "shout": false
+   }
+  ]
+ }
+}

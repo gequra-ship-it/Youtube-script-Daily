@@ -1,0 +1,39 @@
+{
+ "centre": "erupting volcano with lava and ash cloud",
+ "focus": [
+  540,
+  860,
+  1.6
+ ],
+ "focus_word": "volcanoes",
+ "frog": {
+  "moods": [
+   {
+    "mood": "worried"
+   }
+  ],
+  "act": {
+   "type": "bracehold",
+   "obj": "mv-core-tremble-volcano"
+  },
+  "kind": "bg",
+  "ride": null,
+  "behind": null,
+  "x": 894,
+  "y": 1300,
+  "s": 1.09,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "umbrella",
+   "explorer"
+  ],
+  "says": [
+   {
+    "text": "Steady...!",
+    "shout": true
+   }
+  ]
+ }
+}

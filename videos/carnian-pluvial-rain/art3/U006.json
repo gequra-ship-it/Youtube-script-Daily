@@ -1,0 +1,35 @@
+{
+ "centre": "Pangaea globe covered in many cloud patches everywhere, over a long ribbon of time with storm marks",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [],
+ "motion": "time ribbon unrolls (stretch across a million years); globe approaches",
+ "frog": {
+  "moods": [
+   {
+    "mood": "surprised"
+   },
+   {
+    "word": "This was",
+    "mood": "happy"
+   }
+  ],
+  "act": {
+   "type": "shrinkdown"
+  },
+  "outfit": [
+   "helmet",
+   "scarf"
+  ],
+  "ride": "mv-core-approach-globe",
+  "kind": "ride",
+  "x": 1263,
+  "y": 720,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "says": []
+ }
+}
