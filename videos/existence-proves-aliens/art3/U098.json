@@ -1,9 +1,34 @@
 {
- "centre": "ice-age night tundra: an early modern human and a Neanderthal with upright spears by a campfire, a woolly mammoth walking past, a stone hand axe on a rock",
- "focus": [
-  960,
-  760,
-  1.6
- ],
- "focus_word": "stone tools"
+ "centre": "an early guest (humanity) waves just inside the open door of an empty party hall whose great window opens onto the stars; empty table and chairs, a mirror ball",
+ "focus": null,
+ "focus_word": null,
+ "frog": {
+  "moods": [
+   {
+    "mood": "excited"
+   }
+  ],
+  "act": {
+   "type": "balloonride",
+   "obj": "mv-ascend-balloon"
+  },
+  "ride": "mv-ascend-balloon",
+  "kind": "ride",
+  "x": 1530,
+  "y": 643,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "behind": null,
+  "outfit": [
+   "bowler"
+  ],
+  "says": [
+   {
+    "text": "Up, up!",
+    "shout": true
+   }
+  ]
+ }
 }

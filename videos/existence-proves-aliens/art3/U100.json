@@ -1,39 +1,28 @@
 {
- "centre": "the universe's history as a widening cone from the Big Bang point at left to now at right, with a pocket watch swinging above",
- "focus": null,
- "focus_word": null,
- "labels": [
-  {
-   "type": "num",
-   "text": "13.8 BILLION YEARS",
-   "word": "thirteen point eight billion years"
-  }
+ "centre": "a row of star life stages (cloud, young blue star, yellow star, swelling red giant, white dwarf, new cloud) with a dashed loop back to the start; fainter generations repeat below",
+ "focus": [
+  960,
+  500,
+  1.6
  ],
+ "focus_word": "lived, died",
  "frog": {
   "moods": [
    {
-    "mood": "shock"
-   },
-   {
-    "word": "The universe",
-    "mood": "curious"
+    "mood": "sad"
    }
   ],
-  "act": {
-   "type": "gasp"
-  },
+  "act": "float",
   "outfit": [
    "helmet",
    "goldvisor"
   ],
-  "ride": "mv-swing-pocket-watch",
-  "kind": "ride",
-  "x": 1054,
-  "y": 284,
-  "s": 0.95,
+  "x": 1660,
+  "y": 660,
+  "s": 0.77,
   "flip": -1,
-  "bside": 1,
-  "gaze": 1,
-  "says": []
+  "kind": "bg",
+  "says": [],
+  "bside": -1
  }
 }

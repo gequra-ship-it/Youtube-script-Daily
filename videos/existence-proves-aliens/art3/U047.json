@@ -1,22 +1,56 @@
 {
- "centre": "magnifying lens over the sand showing one tiny glowing sea creature",
+ "centre": "big glass jar glowing with six coloured ingredient dots on a space-kitchen shelf",
  "focus": [
-  930,
+  960,
   520,
-  1.9
+  1.8
  ],
- "focus_word": "one creature",
+ "focus_word": "cosmic kitchen",
  "labels": [
   {
    "type": "say",
-   "text": "Hello!",
-   "x": 730,
-   "y": 330,
+   "text": "Well stocked!",
+   "x": 1140,
+   "y": 360,
    "to": [
-    865,
-    505
+    1010,
+    440
    ],
-   "word": "one creature"
+   "word": "well stocked"
   }
- ]
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "excited"
+   },
+   {
+    "word": "The cosmic",
+    "mood": "happy"
+   }
+  ],
+  "act": {
+   "type": "swingride",
+   "obj": "mv-swing-whisk"
+  },
+  "outfit": [
+   "helmet",
+   "moonboots"
+  ],
+  "ride": "mv-swing-whisk",
+  "kind": "ride",
+  "x": 600,
+  "y": 435,
+  "s": 0.95,
+  "flip": 1,
+  "bside": -1,
+  "gaze": 1,
+  "behind": null,
+  "says": [
+   {
+    "text": "Wheee!",
+    "shout": true
+   }
+  ]
+ }
 }

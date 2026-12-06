@@ -12,7 +12,9 @@
     "mood": "curious"
    }
   ],
-  "act": "magnify",
+  "act": {
+   "type": "crouchlook"
+  },
   "ride": "mv-core-sway-earth-jar",
   "kind": "ride",
   "x": 1090,
@@ -22,13 +24,12 @@
   "bside": 1,
   "gaze": 1,
   "outfit": [
-   "gradcap",
-   "bowtie"
+   "gradcap"
   ],
   "says": [
    {
-    "text": "Hmm, interesting.",
-    "shout": false
+    "text": "Found it!",
+    "shout": true
    }
   ]
  }

@@ -1,9 +1,52 @@
 {
- "centre": "Earth globe floating above a cupped hand like a handful of sand",
- "focus": [
-  960,
-  500,
-  1.7
+ "centre": "tiny glowing carbon molecule inside a giant gas cloud, radio dish listening from a ridge",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [
+  {
+   "name": "radio",
+   "word": "Radio telescopes",
+   "vol": 0.5
+  }
  ],
- "focus_word": "Earth"
+ "labels": [
+  {
+   "type": "name",
+   "text": "Radio telescope",
+   "x": 330,
+   "y": 410,
+   "to": [
+    345,
+    590
+   ],
+   "word": "Radio telescopes"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": "scope",
+  "kind": "bg",
+  "ride": null,
+  "behind": null,
+  "x": 1221,
+  "y": 566,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "headphones",
+   "glasses"
+  ],
+  "says": [
+   {
+    "text": "Beep... beep.",
+    "shout": false
+   }
+  ]
+ }
 }

@@ -1,32 +1,18 @@
 {
- "centre": "a small lonely Earth spinning in a vast dark void above a flat signal line",
+ "centre": "the whole Milky Way face-on with a tiny cyan speck half way out; a magnifying lens shows the speck",
  "focus": null,
  "focus_word": null,
- "frog": {
-  "moods": [
-   {
-    "mood": "scared"
-   }
-  ],
-  "act": "shiver",
-  "x": 1660,
-  "y": 700,
-  "s": 0.76,
-  "flip": -1,
-  "kind": "bg",
-  "roam": {
-   "kind": "walk",
-   "dist": 288
-  },
-  "outfit": [
-   "beanie"
-  ],
-  "says": [
-   {
-    "text": "Brrrr...",
-    "shout": false
-   }
-  ],
-  "bside": -1
- }
+ "labels": [
+  {
+   "type": "name",
+   "text": "Milky Way",
+   "x": 520,
+   "y": 190,
+   "to": [
+    760,
+    330
+   ],
+   "word": "Milky Way"
+  }
+ ]
 }

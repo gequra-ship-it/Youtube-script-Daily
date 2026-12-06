@@ -1,9 +1,18 @@
 {
- "centre": "large ordinary rock asteroid in the open, many more scattered, dark empty corner on the left",
- "focus": [
-  960,
-  500,
-  1.6
- ],
- "focus_word": "obscure corners"
+ "centre": "round cutaway of solid rock with glowing microbe-filled pores, beside a black smoker vent on the seabed",
+ "focus": null,
+ "focus_word": null,
+ "labels": [
+  {
+   "type": "name",
+   "text": "Hydrothermal vent",
+   "x": 430,
+   "y": 840,
+   "to": [
+    425,
+    700
+   ],
+   "word": "hydrothermal vents"
+  }
+ ]
 }

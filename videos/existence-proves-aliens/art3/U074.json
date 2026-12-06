@@ -1,52 +1,25 @@
 {
- "centre": "cutaway of an icy moon: ice crust, hidden ocean, warm rock core, with Saturn's pull arrows",
- "focus": [
-  860,
-  500,
-  1.6
- ],
- "focus_word": "oceans of liquid water",
- "labels": [
-  {
-   "type": "name",
-   "text": "Enceladus",
-   "x": 620,
-   "y": 260,
-   "to": [
-    720,
-    340
-   ],
-   "word": "Enceladus"
-  }
- ],
+ "centre": "a small lonely Earth spinning in a vast dark void above a flat signal line",
+ "focus": null,
+ "focus_word": null,
  "frog": {
   "moods": [
    {
-    "mood": "excited"
+    "mood": "scared"
    }
   ],
   "act": {
-   "type": "swingride",
-   "obj": "mv-swing-friction-arrows"
+   "type": "duck"
   },
-  "outfit": [
-   "goggles",
-   "lifering"
-  ],
-  "ride": "mv-swing-friction-arrows",
-  "kind": "ride",
-  "x": 1285,
-  "y": 623,
-  "s": 0.95,
+  "x": 1660,
+  "y": 700,
+  "s": 0.76,
   "flip": -1,
-  "bside": -1,
-  "gaze": 1,
-  "behind": null,
-  "says": [
-   {
-    "text": "Wheee!",
-    "shout": true
-   }
-  ]
+  "kind": "bg",
+  "outfit": [
+   "glasses"
+  ],
+  "says": [],
+  "bside": -1
  }
 }

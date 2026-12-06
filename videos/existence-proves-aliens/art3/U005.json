@@ -1,8 +1,35 @@
 {
- "centre": "a magnifying glass held up in space; inside the lens a living, city-lit Earth; dashed clue strings link it to distant star systems with question-mark ghost planets",
+ "centre": "a pantry shelf at night: two identical jars of glowing star dust, one holding a human outline, one a spiral galaxy; a scoop of the same dust swings between them",
  "focus": [
   960,
   500,
-  1.6
- ]
+  1.5
+ ],
+ "focus_word": "same raw material",
+ "spot": false,
+ "frog": {
+  "moods": [
+   {
+    "mood": "happy"
+   }
+  ],
+  "act": "rest",
+  "ride": "mv-swing-measuring-scoop",
+  "kind": "ride",
+  "x": 1058,
+  "y": 500,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "bowler"
+  ],
+  "says": [
+   {
+    "text": "Ahh...",
+    "shout": false
+   }
+  ]
+ }
 }

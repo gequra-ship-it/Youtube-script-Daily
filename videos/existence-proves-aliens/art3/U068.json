@@ -1,18 +1,41 @@
 {
- "centre": "round window on a split frame: waste-barrel vault on the left, Antarctic ice lake on the right, glowing microbes inside",
- "focus": null,
- "focus_word": null,
- "labels": [
-  {
-   "type": "name",
-   "text": "Antarctic",
-   "x": 1530,
-   "y": 790,
-   "to": [
-    1500,
-    580
-   ],
-   "word": "Antarctic ice"
-  }
- ]
+ "centre": "a probe flying through a haze plume with a tray showing a salt crystal, an organic molecule and a hydrogen pair",
+ "focus": [
+  960,
+  740,
+  1.5
+ ],
+ "focus_word": "salts, organic molecules, and hydrogen",
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": {
+   "type": "launched",
+   "obj": "mv-popin-hydrogen-pair",
+   "h": 68
+  },
+  "ride": null,
+  "kind": "bg",
+  "x": 1322,
+  "y": 784,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "behind": null,
+  "enter": "cut",
+  "delay": 0.02,
+  "outfit": [
+   "headband"
+  ],
+  "says": [
+   {
+    "text": "Whoa!",
+    "shout": true
+   }
+  ]
+ }
 }

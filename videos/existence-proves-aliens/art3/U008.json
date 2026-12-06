@@ -1,33 +1,31 @@
 {
- "centre": "inside an observatory dome: a colossal truss telescope scans up through the open slit toward a distant star system, a tiny astronomer below for scale",
- "focus": [
-  900,
-  520,
-  1.5
- ],
- "focus_word": "colossal telescopes",
+ "centre": "two cupped hands lifting a single wet handful of sand from a night beach",
+ "focus": null,
+ "focus_word": null,
  "frog": {
   "moods": [
    {
-    "mood": "curious"
+    "mood": "excited"
    }
   ],
-  "act": "float",
-  "outfit": [
-   "helmet",
-   "goldvisor"
-  ],
-  "x": 1660,
-  "y": 340,
-  "s": 0.77,
+  "act": "dance",
+  "ride": "mv-core-approach-sand-scoop",
+  "kind": "ride",
+  "x": 1308,
+  "y": 750,
+  "s": 0.95,
   "flip": -1,
-  "kind": "bg",
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "umbrella",
+   "beanie"
+  ],
   "says": [
    {
-    "text": "Wheee!",
+    "text": "La la la~",
     "shout": false
    }
-  ],
-  "bside": -1
+  ]
  }
 }

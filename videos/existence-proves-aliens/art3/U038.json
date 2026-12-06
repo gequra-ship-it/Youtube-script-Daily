@@ -18,15 +18,13 @@
  "frog": {
   "moods": [
    {
-    "mood": "happy"
+    "mood": "curious"
    }
   ],
-  "act": {
-   "type": "starcatch"
-  },
+  "act": "look",
   "outfit": [
    "helmet",
-   "moonboots"
+   "goldvisor"
   ],
   "ride": "mv-path-earth-globe",
   "kind": "ride",
@@ -38,8 +36,8 @@
   "gaze": 1,
   "says": [
    {
-    "text": "Gotcha!",
-    "shout": true
+    "text": "Ooh!",
+    "shout": false
    }
   ]
  }

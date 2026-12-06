@@ -1,46 +1,50 @@
 {
- "centre": "tiny glowing carbon molecule inside a giant gas cloud, radio dish listening from a ridge",
- "focus": null,
- "focus_word": null,
- "sfx": [
-  {
-   "name": "radio",
-   "word": "Radio telescopes",
-   "vol": 0.5
-  }
+ "centre": "a microbe floating in a dark deep-rock cavern with sulfur crystals, hydrogen bubbles and a heat glow",
+ "focus": [
+  1000,
+  720,
+  1.6
  ],
+ "focus_word": "sulfur and hydrogen",
  "labels": [
   {
    "type": "name",
-   "text": "Radio telescope",
-   "x": 330,
-   "y": 410,
+   "text": "Sulfur",
+   "x": 600,
+   "y": 850,
    "to": [
-    345,
-    590
+    570,
+    740
    ],
-   "word": "Radio telescopes"
+   "word": "sulfur"
   }
  ],
  "frog": {
   "moods": [
    {
-    "mood": "surprised"
+    "mood": "dizzy"
    }
   ],
   "act": {
-   "type": "leanback"
+   "type": "dizzy"
   },
-  "x": 260,
-  "y": 340,
-  "s": 0.88,
+  "ride": "mv-core-glide-microbe",
+  "kind": "ride",
+  "x": 766,
+  "y": 570,
+  "s": 0.95,
   "flip": 1,
-  "kind": "bg",
+  "bside": -1,
+  "gaze": 1,
   "outfit": [
-   "headphones",
-   "headband"
+   "sunglasses",
+   "bowtie"
   ],
-  "says": [],
-  "bside": 1
+  "says": [
+   {
+    "text": "Wooo-ooo...",
+    "shout": false
+   }
+  ]
  }
 }

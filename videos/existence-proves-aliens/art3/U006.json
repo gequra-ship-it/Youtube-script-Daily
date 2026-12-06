@@ -1,28 +1,25 @@
 {
- "centre": "a magnifying glass held up in space; inside the lens a living, city-lit Earth; dashed clue strings link it to distant star systems with question-mark ghost planets",
- "focus": [
-  960,
-  500,
-  1.6
+ "centre": "Earth seen from space at dawn, its night side sprinkled with warm lights; a ringing alarm clock floats on the left, dim dashed-outline worlds wait around",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [
+  {
+   "name": "clock",
+   "word": "woke up",
+   "vol": 0.5
+  }
  ],
- "frog": {
-  "moods": [
-   {
-    "mood": "chilly"
-   }
-  ],
-  "act": {
-   "type": "hug"
-  },
-  "x": 260,
-  "y": 340,
-  "s": 0.8,
-  "flip": 1,
-  "kind": "bg",
-  "outfit": [
-   "detective"
-  ],
-  "says": [],
-  "bside": 1
- }
+ "labels": [
+  {
+   "type": "name",
+   "text": "Earth",
+   "x": 1190,
+   "y": 330,
+   "to": [
+    1050,
+    430
+   ],
+   "word": "Earth"
+  }
+ ]
 }

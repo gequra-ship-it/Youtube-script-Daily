@@ -1,31 +1,45 @@
 {
- "centre": "round cutaway of solid rock with glowing microbe-filled pores, beside a black smoker vent on the seabed",
- "focus": null,
- "focus_word": null,
- "sfx": [],
- "labels": [],
+ "centre": "ball-and-stick organic molecule floating in the dark",
+ "focus": [
+  960,
+  500,
+  1.8
+ ],
+ "focus_word": "organic molecules",
+ "labels": [
+  {
+   "type": "name",
+   "text": "Organic molecule",
+   "x": 1330,
+   "y": 380,
+   "to": [
+    1090,
+    480
+   ],
+   "word": "organic molecules"
+  }
+ ],
  "frog": {
   "moods": [
    {
-    "mood": "curious"
+    "mood": "excited"
    }
   ],
-  "act": "magnify",
-  "ride": "mv-core-glide-rock-cutaway",
-  "kind": "ride",
-  "x": 1258,
-  "y": 720,
-  "s": 0.95,
-  "flip": -1,
-  "bside": 1,
-  "gaze": 1,
+  "act": "idea",
   "outfit": [
-   "lab",
-   "bowler"
+   "diver"
   ],
+  "ride": "mv-core-glide-organic-molecule",
+  "kind": "ride",
+  "x": 708,
+  "y": 670,
+  "s": 0.95,
+  "flip": 1,
+  "bside": -1,
+  "gaze": 1,
   "says": [
    {
-    "text": "Look closer...",
+    "text": "Aha!",
     "shout": false
    }
   ]

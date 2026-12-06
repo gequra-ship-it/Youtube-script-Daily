@@ -1,30 +1,22 @@
 {
- "centre": "night beach: a lone walker on an endless shoreline curving to the horizon under a low full moon",
- "focus": null,
- "focus_word": null,
- "wind": "right",
- "frog": {
-  "moods": [
-   {
-    "mood": "curious"
-   }
-  ],
-  "act": "think",
-  "x": 1660,
-  "y": 890,
-  "s": 0.72,
-  "flip": -1,
-  "kind": "bg",
-  "outfit": [
-   "goggles",
-   "bowtie"
-  ],
-  "says": [
-   {
-    "text": "Let me think.",
-    "shout": false
-   }
-  ],
-  "bside": -1
- }
+ "centre": "cooking pot with six glowing ingredient orbs gathering above it",
+ "focus": [
+  960,
+  400,
+  1.6
+ ],
+ "focus_word": "ingredients",
+ "labels": [
+  {
+   "type": "say",
+   "text": "Yum!",
+   "x": 1250,
+   "y": 470,
+   "to": [
+    1075,
+    560
+   ],
+   "word": "ingredients"
+  }
+ ]
 }

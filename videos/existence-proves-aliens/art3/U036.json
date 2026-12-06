@@ -18,10 +18,12 @@
  "frog": {
   "moods": [
    {
-    "mood": "wink"
+    "mood": "curious"
    }
   ],
-  "act": "lean",
+  "act": {
+   "type": "binocs"
+  },
   "ride": "mv-path-cell-ball",
   "kind": "ride",
   "x": 818,
@@ -32,12 +34,12 @@
   "gaze": 1,
   "outfit": [
    "lab",
-   "bee"
+   "cap"
   ],
   "says": [
    {
-    "text": "Steady...",
-    "shout": false
+    "text": "Ooh!",
+    "shout": true
    }
   ]
  }

@@ -1,38 +1,22 @@
 {
- "centre": "split frame: left, a radio dish beams a dashed search far into empty deep space; right, a person sits in an armchair in a lamp-lit room, an evidence tag dangling from the chair",
+ "centre": "magnifying lens over the sand showing one tiny glowing sea creature",
  "focus": [
-  1400,
-  640,
-  1.6
+  930,
+  520,
+  1.9
  ],
- "focus_word": "sitting right in your chair",
- "frog": {
-  "moods": [
-   {
-    "mood": "curious"
-   },
-   {
-    "word": "It may",
-    "mood": "happy"
-   }
-  ],
-  "act": "magnify",
-  "outfit": [
-   "diver"
-  ],
-  "ride": "mv-swing-evidence-tag",
-  "kind": "ride",
-  "x": 1700,
-  "y": 790,
-  "s": 0.95,
-  "flip": -1,
-  "bside": 1,
-  "gaze": 1,
-  "says": [
-   {
-    "text": "A clue!",
-    "shout": false
-   }
-  ]
- }
+ "focus_word": "one creature",
+ "labels": [
+  {
+   "type": "say",
+   "text": "Hello!",
+   "x": 730,
+   "y": 330,
+   "to": [
+    865,
+    505
+   ],
+   "word": "one creature"
+  }
+ ]
 }

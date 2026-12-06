@@ -12,7 +12,9 @@
     "mood": "happy"
    }
   ],
-  "act": "lean",
+  "act": {
+   "type": "zerogroll"
+  },
   "ride": "mv-core-glide-microbe-cluster",
   "kind": "ride",
   "x": 1123,
@@ -26,7 +28,7 @@
   ],
   "says": [
    {
-    "text": "Here we go!",
+    "text": "Wheee...",
     "shout": false
    }
   ]

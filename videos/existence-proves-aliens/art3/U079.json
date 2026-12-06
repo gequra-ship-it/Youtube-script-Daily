@@ -1,16 +1,23 @@
 {
- "centre": "Europa Clipper spacecraft with wide solar panels travelling from Earth toward Jupiter's moon Europa",
- "focus": [
-  960,
-  500,
-  1.5
- ],
- "focus_word": "Europa Clipper",
+ "centre": "the Milky Way seen face-on with a beam of light crossing its full width",
+ "focus": null,
+ "focus_word": null,
  "labels": [
   {
    "type": "num",
-   "text": "2024",
-   "word": "2024"
+   "text": "100,000 YEARS",
+   "word": "one hundred thousand years"
+  },
+  {
+   "type": "name",
+   "text": "our galaxy",
+   "x": 760,
+   "y": 840,
+   "to": [
+    820,
+    760
+   ],
+   "word": "our galaxy"
   }
  ]
 }

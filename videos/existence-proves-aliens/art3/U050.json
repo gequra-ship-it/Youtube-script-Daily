@@ -1,9 +1,25 @@
 {
- "centre": "balance scale with one glowing marble on one pan and an empty pan",
- "focus": [
-  640,
-  550,
-  1.8
- ],
- "focus_word": "sample size of one"
+ "centre": "tiny glowing carbon molecule inside a giant gas cloud, radio dish listening from a ridge",
+ "focus": null,
+ "focus_word": null,
+ "frog": {
+  "moods": [
+   {
+    "mood": "surprised"
+   }
+  ],
+  "act": {
+   "type": "leanback"
+  },
+  "x": 260,
+  "y": 780,
+  "s": 0.88,
+  "flip": 1,
+  "kind": "bg",
+  "outfit": [
+   "beanie"
+  ],
+  "says": [],
+  "bside": 1
+ }
 }

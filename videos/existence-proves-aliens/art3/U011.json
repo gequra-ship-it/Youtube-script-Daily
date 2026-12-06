@@ -1,32 +1,9 @@
 {
- "centre": "jigsaw table seen from above: scattered starry puzzle pieces; the central piece, showing Earth, turns around to face the other way",
+ "centre": "cupped hand holding a pinch of sand with one tiny glowing creature",
  "focus": [
   960,
-  500,
-  1.6
+  560,
+  1.8
  ],
- "focus_word": "the puzzle",
- "frog": {
-  "moods": [
-   {
-    "mood": "curious"
-   }
-  ],
-  "act": "think",
-  "x": 1660,
-  "y": 460,
-  "s": 0.81,
-  "flip": -1,
-  "kind": "bg",
-  "outfit": [
-   "bowler"
-  ],
-  "says": [
-   {
-    "text": "Hmm...",
-    "shout": false
-   }
-  ],
-  "bside": -1
- }
+ "focus_word": "hand"
 }

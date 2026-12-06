@@ -70,380 +70,6 @@
  {
   "uid": "U003",
   "scene": 2,
-  "title": "Look Down",
-  "art_theme": "p01b",
-  "bg": "night",
-  "pal": {
-   "palette": "nebula",
-   "paper_base": "#e4e2ec",
-   "paper_ink": "#17142e",
-   "night_top": "#050314",
-   "night_bottom": "#160a33",
-   "night_line": "#ffd0f0",
-   "night_glow": "#ff5fc8",
-   "dusk_stops": [
-    "#ffd2b8",
-    "#c0509a",
-    "#2a1b6e"
-   ],
-   "dusk_ink": "#17142e",
-   "accents": [
-    "#ff5fc8",
-    "#36d6d0",
-    "#8a6bff",
-    "#ffd27a"
-   ]
-  },
-  "text": "Look down at your hands for a moment. Feel the warmth of your skin and the steady rhythm of your breathing.",
-  "dur": 6.74,
-  "transition_in": "fade",
-  "prev": "",
-  "nxt": "Right now, you are sitting on a spinning ball of rock, hurtling through a cold and silent void.",
-  "frog_hint": false
- },
- {
-  "uid": "U004",
-  "scene": 2,
-  "title": "Look Down",
-  "art_theme": "p01b",
-  "bg": "night",
-  "pal": {
-   "palette": "nebula",
-   "paper_base": "#e4e2ec",
-   "paper_ink": "#17142e",
-   "night_top": "#050314",
-   "night_bottom": "#160a33",
-   "night_line": "#ffd0f0",
-   "night_glow": "#ff5fc8",
-   "dusk_stops": [
-    "#ffd2b8",
-    "#c0509a",
-    "#2a1b6e"
-   ],
-   "dusk_ink": "#17142e",
-   "accents": [
-    "#ff5fc8",
-    "#36d6d0",
-    "#8a6bff",
-    "#ffd27a"
-   ]
-  },
-  "text": "Right now, you are sitting on a spinning ball of rock, hurtling through a cold and silent void.",
-  "dur": 6.74,
-  "transition_in": "page",
-  "prev": "Look down at your hands for a moment. Feel the warmth of your skin and the steady rhythm of your breathing.",
-  "nxt": "",
-  "frog_hint": true
- },
- {
-  "uid": "U005",
-  "scene": 3,
-  "title": "Look Down",
-  "art_theme": "p01c",
-  "bg": "night",
-  "pal": {
-   "palette": "nebula",
-   "paper_base": "#e4e2ec",
-   "paper_ink": "#17142e",
-   "night_top": "#050314",
-   "night_bottom": "#160a33",
-   "night_line": "#ffd0f0",
-   "night_glow": "#ff5fc8",
-   "dusk_stops": [
-    "#ffd2b8",
-    "#c0509a",
-    "#2a1b6e"
-   ],
-   "dusk_ink": "#17142e",
-   "accents": [
-    "#ff5fc8",
-    "#36d6d0",
-    "#8a6bff",
-    "#ffd27a"
-   ]
-  },
-  "text": "It feels completely normal because it is the only reality you have ever known.",
-  "dur": 6.15,
-  "transition_in": "slide",
-  "prev": "",
-  "nxt": "But the simple fact that you are alive right now is a powerful clue that we are not alone.",
-  "frog_hint": false
- },
- {
-  "uid": "U006",
-  "scene": 3,
-  "title": "Look Down",
-  "art_theme": "p01c",
-  "bg": "night",
-  "pal": {
-   "palette": "nebula",
-   "paper_base": "#e4e2ec",
-   "paper_ink": "#17142e",
-   "night_top": "#050314",
-   "night_bottom": "#160a33",
-   "night_line": "#ffd0f0",
-   "night_glow": "#ff5fc8",
-   "dusk_stops": [
-    "#ffd2b8",
-    "#c0509a",
-    "#2a1b6e"
-   ],
-   "dusk_ink": "#17142e",
-   "accents": [
-    "#ff5fc8",
-    "#36d6d0",
-    "#8a6bff",
-    "#ffd27a"
-   ]
-  },
-  "text": "But the simple fact that you are alive right now is a powerful clue that we are not alone.",
-  "dur": 6.15,
-  "transition_in": "match",
-  "prev": "It feels completely normal because it is the only reality you have ever known.",
-  "nxt": "",
-  "frog_hint": true
- },
- {
-  "uid": "U007",
-  "scene": 4,
-  "title": "The Quiet Sky",
-  "art_theme": "p02a",
-  "bg": "night",
-  "pal": {
-   "palette": "nebula",
-   "paper_base": "#e4e2ec",
-   "paper_ink": "#17142e",
-   "night_top": "#050314",
-   "night_bottom": "#160a33",
-   "night_line": "#ffd0f0",
-   "night_glow": "#ff5fc8",
-   "dusk_stops": [
-    "#ffd2b8",
-    "#c0509a",
-    "#2a1b6e"
-   ],
-   "dusk_ink": "#17142e",
-   "accents": [
-    "#ff5fc8",
-    "#36d6d0",
-    "#8a6bff",
-    "#ffd27a"
-   ]
-  },
-  "text": "Most people look up at the night sky and search for distant radio signals or mysterious lights.",
-  "dur": 5.7,
-  "transition_in": "diamond",
-  "prev": "",
-  "nxt": "We build colossal telescopes, scan distant star systems, and wonder why the universe seems so quiet.",
-  "frog_hint": false
- },
- {
-  "uid": "U008",
-  "scene": 4,
-  "title": "The Quiet Sky",
-  "art_theme": "p02a",
-  "bg": "night",
-  "pal": {
-   "palette": "nebula",
-   "paper_base": "#e4e2ec",
-   "paper_ink": "#17142e",
-   "night_top": "#050314",
-   "night_bottom": "#160a33",
-   "night_line": "#ffd0f0",
-   "night_glow": "#ff5fc8",
-   "dusk_stops": [
-    "#ffd2b8",
-    "#c0509a",
-    "#2a1b6e"
-   ],
-   "dusk_ink": "#17142e",
-   "accents": [
-    "#ff5fc8",
-    "#36d6d0",
-    "#8a6bff",
-    "#ffd27a"
-   ]
-  },
-  "text": "We build colossal telescopes, scan distant star systems, and wonder why the universe seems so quiet.",
-  "dur": 5.7,
-  "transition_in": "whip",
-  "prev": "Most people look up at the night sky and search for distant radio signals or mysterious lights.",
-  "nxt": "It looks like a frustrating paradox.",
-  "frog_hint": true
- },
- {
-  "uid": "U009",
-  "scene": 4,
-  "title": "The Quiet Sky",
-  "art_theme": "p02a",
-  "bg": "night",
-  "pal": {
-   "palette": "nebula",
-   "paper_base": "#e4e2ec",
-   "paper_ink": "#17142e",
-   "night_top": "#050314",
-   "night_bottom": "#160a33",
-   "night_line": "#ffd0f0",
-   "night_glow": "#ff5fc8",
-   "dusk_stops": [
-    "#ffd2b8",
-    "#c0509a",
-    "#2a1b6e"
-   ],
-   "dusk_ink": "#17142e",
-   "accents": [
-    "#ff5fc8",
-    "#36d6d0",
-    "#8a6bff",
-    "#ffd27a"
-   ]
-  },
-  "text": "It looks like a frustrating paradox.",
-  "dur": 5.7,
-  "transition_in": "push",
-  "prev": "We build colossal telescopes, scan distant star systems, and wonder why the universe seems so quiet.",
-  "nxt": "",
-  "frog_hint": false
- },
- {
-  "uid": "U010",
-  "scene": 5,
-  "title": "The Quiet Sky",
-  "art_theme": "p02b",
-  "bg": "night",
-  "pal": {
-   "palette": "nebula",
-   "paper_base": "#e4e2ec",
-   "paper_ink": "#17142e",
-   "night_top": "#050314",
-   "night_bottom": "#160a33",
-   "night_line": "#ffd0f0",
-   "night_glow": "#ff5fc8",
-   "dusk_stops": [
-    "#ffd2b8",
-    "#c0509a",
-    "#2a1b6e"
-   ],
-   "dusk_ink": "#17142e",
-   "accents": [
-    "#ff5fc8",
-    "#36d6d0",
-    "#8a6bff",
-    "#ffd27a"
-   ]
-  },
-  "text": "The cosmos is so vast, and yet we have never found a single confirmed trace of alien life.",
-  "dur": 5.42,
-  "transition_in": "tilt",
-  "prev": "",
-  "nxt": "Perhaps we have been looking at the puzzle completely backward.",
-  "frog_hint": true
- },
- {
-  "uid": "U011",
-  "scene": 5,
-  "title": "The Quiet Sky",
-  "art_theme": "p02b",
-  "bg": "night",
-  "pal": {
-   "palette": "nebula",
-   "paper_base": "#e4e2ec",
-   "paper_ink": "#17142e",
-   "night_top": "#050314",
-   "night_bottom": "#160a33",
-   "night_line": "#ffd0f0",
-   "night_glow": "#ff5fc8",
-   "dusk_stops": [
-    "#ffd2b8",
-    "#c0509a",
-    "#2a1b6e"
-   ],
-   "dusk_ink": "#17142e",
-   "accents": [
-    "#ff5fc8",
-    "#36d6d0",
-    "#8a6bff",
-    "#ffd27a"
-   ]
-  },
-  "text": "Perhaps we have been looking at the puzzle completely backward.",
-  "dur": 5.42,
-  "transition_in": "iris",
-  "prev": "The cosmos is so vast, and yet we have never found a single confirmed trace of alien life.",
-  "nxt": "",
-  "frog_hint": false
- },
- {
-  "uid": "U012",
-  "scene": 6,
-  "title": "The Quiet Sky",
-  "art_theme": "p02c",
-  "bg": "night",
-  "pal": {
-   "palette": "nebula",
-   "paper_base": "#e4e2ec",
-   "paper_ink": "#17142e",
-   "night_top": "#050314",
-   "night_bottom": "#160a33",
-   "night_line": "#ffd0f0",
-   "night_glow": "#ff5fc8",
-   "dusk_stops": [
-    "#ffd2b8",
-    "#c0509a",
-    "#2a1b6e"
-   ],
-   "dusk_ink": "#17142e",
-   "accents": [
-    "#ff5fc8",
-    "#36d6d0",
-    "#8a6bff",
-    "#ffd27a"
-   ]
-  },
-  "text": "The most convincing piece of evidence for extraterrestrial life may not be out there in deep space. It may be sitting right in your chair.",
-  "dur": 9.61,
-  "transition_in": "eye",
-  "prev": "",
-  "nxt": "",
-  "frog_hint": true
- },
- {
-  "uid": "U013",
-  "scene": 7,
-  "title": "Made of Stars",
-  "art_theme": "p03a",
-  "bg": "night",
-  "pal": {
-   "palette": "nebula",
-   "paper_base": "#e4e2ec",
-   "paper_ink": "#17142e",
-   "night_top": "#050314",
-   "night_bottom": "#160a33",
-   "night_line": "#ffd0f0",
-   "night_glow": "#ff5fc8",
-   "dusk_stops": [
-    "#ffd2b8",
-    "#c0509a",
-    "#2a1b6e"
-   ],
-   "dusk_ink": "#17142e",
-   "accents": [
-    "#ff5fc8",
-    "#36d6d0",
-    "#8a6bff",
-    "#ffd27a"
-   ]
-  },
-  "text": "Think about what your existence actually means. You are not an outside observer looking into the universe; you are a piece of it.",
-  "dur": 8.78,
-  "transition_in": "seam",
-  "prev": "",
-  "nxt": "",
-  "frog_hint": false
- },
- {
-  "uid": "U014",
-  "scene": 8,
   "title": "Made of Stars",
   "art_theme": "p03b",
   "bg": "night",
@@ -470,14 +96,14 @@
   },
   "text": "The hydrogen in your body dates back to the Big Bang, and nearly every heavier atom,",
   "dur": 6.97,
-  "transition_in": "wipe",
+  "transition_in": "fade",
   "prev": "",
   "nxt": "from the calcium in your bones to the iron in your blood, was forged inside stars or scattered by their explosions.",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U015",
-  "scene": 8,
+  "uid": "U004",
+  "scene": 2,
   "title": "Made of Stars",
   "art_theme": "p03b",
   "bg": "night",
@@ -504,14 +130,14 @@
   },
   "text": "from the calcium in your bones to the iron in your blood, was forged inside stars or scattered by their explosions.",
   "dur": 6.97,
-  "transition_in": "wash",
+  "transition_in": "page",
   "prev": "The hydrogen in your body dates back to the Big Bang, and nearly every heavier atom,",
   "nxt": "",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U016",
-  "scene": 9,
+  "uid": "U005",
+  "scene": 3,
   "title": "Made of Stars",
   "art_theme": "p03c",
   "bg": "night",
@@ -541,11 +167,11 @@
   "transition_in": "zigzag",
   "prev": "",
   "nxt": "If ordinary cosmic matter woke up and became conscious here on Earth, there is no reason to assume it could only happen once.",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U017",
-  "scene": 9,
+  "uid": "U006",
+  "scene": 3,
   "title": "Made of Stars",
   "art_theme": "p03c",
   "bg": "night",
@@ -574,6 +200,380 @@
   "dur": 6.86,
   "transition_in": "eye",
   "prev": "You are made of the same raw material that fills the rest of the cosmos.",
+  "nxt": "",
+  "frog_hint": true
+ },
+ {
+  "uid": "U007",
+  "scene": 4,
+  "title": "The Handful of Sand",
+  "art_theme": "p08a",
+  "bg": "night",
+  "pal": {
+   "palette": "nebula",
+   "paper_base": "#e4e2ec",
+   "paper_ink": "#17142e",
+   "night_top": "#050314",
+   "night_bottom": "#160a33",
+   "night_line": "#ffd0f0",
+   "night_glow": "#ff5fc8",
+   "dusk_stops": [
+    "#ffd2b8",
+    "#c0509a",
+    "#2a1b6e"
+   ],
+   "dusk_ink": "#17142e",
+   "accents": [
+    "#ff5fc8",
+    "#36d6d0",
+    "#8a6bff",
+    "#ffd27a"
+   ]
+  },
+  "text": "Imagine walking along an endless sandy shoreline that stretches for thousands of miles.",
+  "dur": 5.19,
+  "transition_in": "slide",
+  "prev": "",
+  "nxt": "You bend down, scoop up a single handful of wet sand,",
+  "frog_hint": false
+ },
+ {
+  "uid": "U008",
+  "scene": 4,
+  "title": "The Handful of Sand",
+  "art_theme": "p08a",
+  "bg": "night",
+  "pal": {
+   "palette": "nebula",
+   "paper_base": "#e4e2ec",
+   "paper_ink": "#17142e",
+   "night_top": "#050314",
+   "night_bottom": "#160a33",
+   "night_line": "#ffd0f0",
+   "night_glow": "#ff5fc8",
+   "dusk_stops": [
+    "#ffd2b8",
+    "#c0509a",
+    "#2a1b6e"
+   ],
+   "dusk_ink": "#17142e",
+   "accents": [
+    "#ff5fc8",
+    "#36d6d0",
+    "#8a6bff",
+    "#ffd27a"
+   ]
+  },
+  "text": "You bend down, scoop up a single handful of wet sand,",
+  "dur": 5.19,
+  "transition_in": "iris",
+  "prev": "Imagine walking along an endless sandy shoreline that stretches for thousands of miles.",
+  "nxt": "and discover a tiny living sea creature wriggling inside your palm.",
+  "frog_hint": true
+ },
+ {
+  "uid": "U009",
+  "scene": 4,
+  "title": "The Handful of Sand",
+  "art_theme": "p08a",
+  "bg": "night",
+  "pal": {
+   "palette": "nebula",
+   "paper_base": "#e4e2ec",
+   "paper_ink": "#17142e",
+   "night_top": "#050314",
+   "night_bottom": "#160a33",
+   "night_line": "#ffd0f0",
+   "night_glow": "#ff5fc8",
+   "dusk_stops": [
+    "#ffd2b8",
+    "#c0509a",
+    "#2a1b6e"
+   ],
+   "dusk_ink": "#17142e",
+   "accents": [
+    "#ff5fc8",
+    "#36d6d0",
+    "#8a6bff",
+    "#ffd27a"
+   ]
+  },
+  "text": "and discover a tiny living sea creature wriggling inside your palm.",
+  "dur": 5.19,
+  "transition_in": "fade",
+  "prev": "You bend down, scoop up a single handful of wet sand,",
+  "nxt": "",
+  "frog_hint": false
+ },
+ {
+  "uid": "U010",
+  "scene": 5,
+  "title": "The Handful of Sand",
+  "art_theme": "p08b",
+  "bg": "night",
+  "pal": {
+   "palette": "nebula",
+   "paper_base": "#e4e2ec",
+   "paper_ink": "#17142e",
+   "night_top": "#050314",
+   "night_bottom": "#160a33",
+   "night_line": "#ffd0f0",
+   "night_glow": "#ff5fc8",
+   "dusk_stops": [
+    "#ffd2b8",
+    "#c0509a",
+    "#2a1b6e"
+   ],
+   "dusk_ink": "#17142e",
+   "accents": [
+    "#ff5fc8",
+    "#36d6d0",
+    "#8a6bff",
+    "#ffd27a"
+   ]
+  },
+  "text": "Would you stand up, look out at the thousands of miles of identical coast,",
+  "dur": 6.45,
+  "transition_in": "whip",
+  "prev": "",
+  "nxt": "and conclude that your hand holds the only living organism on the entire planet? Of course you wouldn't.",
+  "frog_hint": true
+ },
+ {
+  "uid": "U011",
+  "scene": 5,
+  "title": "The Handful of Sand",
+  "art_theme": "p08b",
+  "bg": "night",
+  "pal": {
+   "palette": "nebula",
+   "paper_base": "#e4e2ec",
+   "paper_ink": "#17142e",
+   "night_top": "#050314",
+   "night_bottom": "#160a33",
+   "night_line": "#ffd0f0",
+   "night_glow": "#ff5fc8",
+   "dusk_stops": [
+    "#ffd2b8",
+    "#c0509a",
+    "#2a1b6e"
+   ],
+   "dusk_ink": "#17142e",
+   "accents": [
+    "#ff5fc8",
+    "#36d6d0",
+    "#8a6bff",
+    "#ffd27a"
+   ]
+  },
+  "text": "and conclude that your hand holds the only living organism on the entire planet? Of course you wouldn't.",
+  "dur": 6.45,
+  "transition_in": "push",
+  "prev": "Would you stand up, look out at the thousands of miles of identical coast,",
+  "nxt": "",
+  "frog_hint": false
+ },
+ {
+  "uid": "U012",
+  "scene": 6,
+  "title": "The Handful of Sand",
+  "art_theme": "p08c",
+  "bg": "night",
+  "pal": {
+   "palette": "nebula",
+   "paper_base": "#e4e2ec",
+   "paper_ink": "#17142e",
+   "night_top": "#050314",
+   "night_bottom": "#160a33",
+   "night_line": "#ffd0f0",
+   "night_glow": "#ff5fc8",
+   "dusk_stops": [
+    "#ffd2b8",
+    "#c0509a",
+    "#2a1b6e"
+   ],
+   "dusk_ink": "#17142e",
+   "accents": [
+    "#ff5fc8",
+    "#36d6d0",
+    "#8a6bff",
+    "#ffd27a"
+   ]
+  },
+  "text": "That one creature is a strong hint that the shoreline naturally supports life.",
+  "dur": 5.81,
+  "transition_in": "tilt",
+  "prev": "",
+  "nxt": "",
+  "frog_hint": true
+ },
+ {
+  "uid": "U013",
+  "scene": 7,
+  "title": "Zero or One",
+  "art_theme": "p09a",
+  "bg": "night",
+  "pal": {
+   "palette": "nebula",
+   "paper_base": "#e4e2ec",
+   "paper_ink": "#17142e",
+   "night_top": "#050314",
+   "night_bottom": "#160a33",
+   "night_line": "#ffd0f0",
+   "night_glow": "#ff5fc8",
+   "dusk_stops": [
+    "#ffd2b8",
+    "#c0509a",
+    "#2a1b6e"
+   ],
+   "dusk_ink": "#17142e",
+   "accents": [
+    "#ff5fc8",
+    "#36d6d0",
+    "#8a6bff",
+    "#ffd27a"
+   ]
+  },
+  "text": "Earth is that single handful of sand.",
+  "dur": 5.54,
+  "transition_in": "seam",
+  "prev": "",
+  "nxt": "We are a sample size of one, but a sample size of one is infinitely greater than a sample size of zero.",
+  "frog_hint": false
+ },
+ {
+  "uid": "U014",
+  "scene": 7,
+  "title": "Zero or One",
+  "art_theme": "p09a",
+  "bg": "night",
+  "pal": {
+   "palette": "nebula",
+   "paper_base": "#e4e2ec",
+   "paper_ink": "#17142e",
+   "night_top": "#050314",
+   "night_bottom": "#160a33",
+   "night_line": "#ffd0f0",
+   "night_glow": "#ff5fc8",
+   "dusk_stops": [
+    "#ffd2b8",
+    "#c0509a",
+    "#2a1b6e"
+   ],
+   "dusk_ink": "#17142e",
+   "accents": [
+    "#ff5fc8",
+    "#36d6d0",
+    "#8a6bff",
+    "#ffd27a"
+   ]
+  },
+  "text": "We are a sample size of one, but a sample size of one is infinitely greater than a sample size of zero.",
+  "dur": 5.54,
+  "transition_in": "wash",
+  "prev": "Earth is that single handful of sand.",
+  "nxt": "",
+  "frog_hint": true
+ },
+ {
+  "uid": "U015",
+  "scene": 8,
+  "title": "Zero or One",
+  "art_theme": "p09b",
+  "bg": "night",
+  "pal": {
+   "palette": "nebula",
+   "paper_base": "#e4e2ec",
+   "paper_ink": "#17142e",
+   "night_top": "#050314",
+   "night_bottom": "#160a33",
+   "night_line": "#ffd0f0",
+   "night_glow": "#ff5fc8",
+   "dusk_stops": [
+    "#ffd2b8",
+    "#c0509a",
+    "#2a1b6e"
+   ],
+   "dusk_ink": "#17142e",
+   "accents": [
+    "#ff5fc8",
+    "#36d6d0",
+    "#8a6bff",
+    "#ffd27a"
+   ]
+  },
+  "text": "In probability, zero means an event is impossible, and once an event has happened even one time, it is clearly possible.",
+  "dur": 7.16,
+  "transition_in": "wipe",
+  "prev": "",
+  "nxt": "Of course, one example cannot tell us exactly how common life is.",
+  "frog_hint": false
+ },
+ {
+  "uid": "U016",
+  "scene": 8,
+  "title": "Zero or One",
+  "art_theme": "p09b",
+  "bg": "night",
+  "pal": {
+   "palette": "nebula",
+   "paper_base": "#e4e2ec",
+   "paper_ink": "#17142e",
+   "night_top": "#050314",
+   "night_bottom": "#160a33",
+   "night_line": "#ffd0f0",
+   "night_glow": "#ff5fc8",
+   "dusk_stops": [
+    "#ffd2b8",
+    "#c0509a",
+    "#2a1b6e"
+   ],
+   "dusk_ink": "#17142e",
+   "accents": [
+    "#ff5fc8",
+    "#36d6d0",
+    "#8a6bff",
+    "#ffd27a"
+   ]
+  },
+  "text": "Of course, one example cannot tell us exactly how common life is.",
+  "dur": 7.16,
+  "transition_in": "diamond",
+  "prev": "In probability, zero means an event is impossible, and once an event has happened even one time, it is clearly possible.",
+  "nxt": "",
+  "frog_hint": true
+ },
+ {
+  "uid": "U017",
+  "scene": 9,
+  "title": "Zero or One",
+  "art_theme": "p09c",
+  "bg": "night",
+  "pal": {
+   "palette": "nebula",
+   "paper_base": "#e4e2ec",
+   "paper_ink": "#17142e",
+   "night_top": "#050314",
+   "night_bottom": "#160a33",
+   "night_line": "#ffd0f0",
+   "night_glow": "#ff5fc8",
+   "dusk_stops": [
+    "#ffd2b8",
+    "#c0509a",
+    "#2a1b6e"
+   ],
+   "dusk_ink": "#17142e",
+   "accents": [
+    "#ff5fc8",
+    "#36d6d0",
+    "#8a6bff",
+    "#ffd27a"
+   ]
+  },
+  "text": "But a natural process that has worked once, in a universe governed by the same laws everywhere, is very likely to happen again.",
+  "dur": 9.06,
+  "transition_in": "slide",
+  "prev": "",
   "nxt": "",
   "frog_hint": false
  },
@@ -606,7 +606,7 @@
   },
   "text": "Consider the sheer scale of the playground we inhabit.",
   "dur": 5.35,
-  "transition_in": "fade",
+  "transition_in": "wash",
   "prev": "",
   "nxt": "Our home galaxy, the Milky Way, contains somewhere between one hundred billion and four hundred billion stars.",
   "frog_hint": true
@@ -708,7 +708,7 @@
   },
   "text": "Estimates for the observable universe run from about two hundred billion to two trillion galaxies,",
   "dur": 7.47,
-  "transition_in": "zoom",
+  "transition_in": "zigzag",
   "prev": "",
   "nxt": "each with its own crowd of suns. How could an entire ocean of matter produce only one single drop of life?",
   "frog_hint": false
@@ -810,7 +810,7 @@
   },
   "text": "and that our solar system was a freak accident, never to be repeated. But modern science has shaken that belief.",
   "dur": 6.78,
-  "transition_in": "whip",
+  "transition_in": "eye",
   "prev": "For generations, skeptics argued that planets might be extraordinarily rare,",
   "nxt": "",
   "frog_hint": true
@@ -844,7 +844,7 @@
   },
   "text": "Space telescopes have discovered thousands of confirmed exoplanets orbiting distant stars,",
   "dur": 6.56,
-  "transition_in": "tilt",
+  "transition_in": "zoom",
   "prev": "",
   "nxt": "and surveys suggest that, on average, a star hosts at least one planet.",
   "frog_hint": false
@@ -946,7 +946,7 @@
   },
   "text": "NASA's Kepler space telescope alone found thousands of planets,",
   "dur": 5.14,
-  "transition_in": "seam",
+  "transition_in": "tilt",
   "prev": "",
   "nxt": "and some of them are roughly Earth-sized and orbit in their star's habitable zone.",
   "frog_hint": true
@@ -980,7 +980,7 @@
   },
   "text": "and some of them are roughly Earth-sized and orbit in their star's habitable zone.",
   "dur": 5.14,
-  "transition_in": "wash",
+  "transition_in": "match",
   "prev": "NASA's Kepler space telescope alone found thousands of planets,",
   "nxt": "",
   "frog_hint": false
@@ -1014,7 +1014,7 @@
   },
   "text": "Even more striking is the timeline of our own planet.",
   "dur": 6.12,
-  "transition_in": "zigzag",
+  "transition_in": "whip",
   "prev": "",
   "nxt": "Earth formed roughly four and a half billion years ago, amid violent collisions of molten rock and toxic air.",
   "frog_hint": true
@@ -1048,7 +1048,7 @@
   },
   "text": "Earth formed roughly four and a half billion years ago, amid violent collisions of molten rock and toxic air.",
   "dur": 6.12,
-  "transition_in": "slide",
+  "transition_in": "match",
   "prev": "Even more striking is the timeline of our own planet.",
   "nxt": "",
   "frog_hint": false
@@ -1150,7 +1150,7 @@
   },
   "text": "That suggests life arose fairly early, once conditions allowed.",
   "dur": 5.23,
-  "transition_in": "match",
+  "transition_in": "seam",
   "prev": "and some researchers argue for traces that are older still.",
   "nxt": "",
   "frog_hint": true
@@ -1184,7 +1184,7 @@
   },
   "text": "It does not prove that life is common, since we only have one example.",
   "dur": 4.73,
-  "transition_in": "fade",
+  "transition_in": "slide",
   "prev": "",
   "nxt": "But it is a hint that biology may not be a long shot.",
   "frog_hint": false
@@ -1396,414 +1396,6 @@
  {
   "uid": "U042",
   "scene": 21,
-  "title": "The Handful of Sand",
-  "art_theme": "p08a",
-  "bg": "night",
-  "pal": {
-   "palette": "nebula",
-   "paper_base": "#e4e2ec",
-   "paper_ink": "#17142e",
-   "night_top": "#050314",
-   "night_bottom": "#160a33",
-   "night_line": "#ffd0f0",
-   "night_glow": "#ff5fc8",
-   "dusk_stops": [
-    "#ffd2b8",
-    "#c0509a",
-    "#2a1b6e"
-   ],
-   "dusk_ink": "#17142e",
-   "accents": [
-    "#ff5fc8",
-    "#36d6d0",
-    "#8a6bff",
-    "#ffd27a"
-   ]
-  },
-  "text": "Imagine walking along an endless sandy shoreline that stretches for thousands of miles.",
-  "dur": 5.19,
-  "transition_in": "slide",
-  "prev": "",
-  "nxt": "You bend down, scoop up a single handful of wet sand,",
-  "frog_hint": true
- },
- {
-  "uid": "U043",
-  "scene": 21,
-  "title": "The Handful of Sand",
-  "art_theme": "p08a",
-  "bg": "night",
-  "pal": {
-   "palette": "nebula",
-   "paper_base": "#e4e2ec",
-   "paper_ink": "#17142e",
-   "night_top": "#050314",
-   "night_bottom": "#160a33",
-   "night_line": "#ffd0f0",
-   "night_glow": "#ff5fc8",
-   "dusk_stops": [
-    "#ffd2b8",
-    "#c0509a",
-    "#2a1b6e"
-   ],
-   "dusk_ink": "#17142e",
-   "accents": [
-    "#ff5fc8",
-    "#36d6d0",
-    "#8a6bff",
-    "#ffd27a"
-   ]
-  },
-  "text": "You bend down, scoop up a single handful of wet sand,",
-  "dur": 5.19,
-  "transition_in": "iris",
-  "prev": "Imagine walking along an endless sandy shoreline that stretches for thousands of miles.",
-  "nxt": "and discover a tiny living sea creature wriggling inside your palm.",
-  "frog_hint": false
- },
- {
-  "uid": "U044",
-  "scene": 21,
-  "title": "The Handful of Sand",
-  "art_theme": "p08a",
-  "bg": "night",
-  "pal": {
-   "palette": "nebula",
-   "paper_base": "#e4e2ec",
-   "paper_ink": "#17142e",
-   "night_top": "#050314",
-   "night_bottom": "#160a33",
-   "night_line": "#ffd0f0",
-   "night_glow": "#ff5fc8",
-   "dusk_stops": [
-    "#ffd2b8",
-    "#c0509a",
-    "#2a1b6e"
-   ],
-   "dusk_ink": "#17142e",
-   "accents": [
-    "#ff5fc8",
-    "#36d6d0",
-    "#8a6bff",
-    "#ffd27a"
-   ]
-  },
-  "text": "and discover a tiny living sea creature wriggling inside your palm.",
-  "dur": 5.19,
-  "transition_in": "eye",
-  "prev": "You bend down, scoop up a single handful of wet sand,",
-  "nxt": "",
-  "frog_hint": true
- },
- {
-  "uid": "U045",
-  "scene": 22,
-  "title": "The Handful of Sand",
-  "art_theme": "p08b",
-  "bg": "night",
-  "pal": {
-   "palette": "nebula",
-   "paper_base": "#e4e2ec",
-   "paper_ink": "#17142e",
-   "night_top": "#050314",
-   "night_bottom": "#160a33",
-   "night_line": "#ffd0f0",
-   "night_glow": "#ff5fc8",
-   "dusk_stops": [
-    "#ffd2b8",
-    "#c0509a",
-    "#2a1b6e"
-   ],
-   "dusk_ink": "#17142e",
-   "accents": [
-    "#ff5fc8",
-    "#36d6d0",
-    "#8a6bff",
-    "#ffd27a"
-   ]
-  },
-  "text": "Would you stand up, look out at the thousands of miles of identical coast,",
-  "dur": 6.45,
-  "transition_in": "push",
-  "prev": "",
-  "nxt": "and conclude that your hand holds the only living organism on the entire planet? Of course you wouldn't.",
-  "frog_hint": false
- },
- {
-  "uid": "U046",
-  "scene": 22,
-  "title": "The Handful of Sand",
-  "art_theme": "p08b",
-  "bg": "night",
-  "pal": {
-   "palette": "nebula",
-   "paper_base": "#e4e2ec",
-   "paper_ink": "#17142e",
-   "night_top": "#050314",
-   "night_bottom": "#160a33",
-   "night_line": "#ffd0f0",
-   "night_glow": "#ff5fc8",
-   "dusk_stops": [
-    "#ffd2b8",
-    "#c0509a",
-    "#2a1b6e"
-   ],
-   "dusk_ink": "#17142e",
-   "accents": [
-    "#ff5fc8",
-    "#36d6d0",
-    "#8a6bff",
-    "#ffd27a"
-   ]
-  },
-  "text": "and conclude that your hand holds the only living organism on the entire planet? Of course you wouldn't.",
-  "dur": 6.45,
-  "transition_in": "page",
-  "prev": "Would you stand up, look out at the thousands of miles of identical coast,",
-  "nxt": "",
-  "frog_hint": true
- },
- {
-  "uid": "U047",
-  "scene": 23,
-  "title": "The Handful of Sand",
-  "art_theme": "p08c",
-  "bg": "night",
-  "pal": {
-   "palette": "nebula",
-   "paper_base": "#e4e2ec",
-   "paper_ink": "#17142e",
-   "night_top": "#050314",
-   "night_bottom": "#160a33",
-   "night_line": "#ffd0f0",
-   "night_glow": "#ff5fc8",
-   "dusk_stops": [
-    "#ffd2b8",
-    "#c0509a",
-    "#2a1b6e"
-   ],
-   "dusk_ink": "#17142e",
-   "accents": [
-    "#ff5fc8",
-    "#36d6d0",
-    "#8a6bff",
-    "#ffd27a"
-   ]
-  },
-  "text": "That one creature is a strong hint that the shoreline naturally supports life.",
-  "dur": 6.34,
-  "transition_in": "wash",
-  "prev": "",
-  "nxt": "And the next clue is stranger: life has been found in places scientists once thought impossible.",
-  "frog_hint": false
- },
- {
-  "uid": "U048",
-  "scene": 23,
-  "title": "The Handful of Sand",
-  "art_theme": "p08c",
-  "bg": "night",
-  "pal": {
-   "palette": "nebula",
-   "paper_base": "#e4e2ec",
-   "paper_ink": "#17142e",
-   "night_top": "#050314",
-   "night_bottom": "#160a33",
-   "night_line": "#ffd0f0",
-   "night_glow": "#ff5fc8",
-   "dusk_stops": [
-    "#ffd2b8",
-    "#c0509a",
-    "#2a1b6e"
-   ],
-   "dusk_ink": "#17142e",
-   "accents": [
-    "#ff5fc8",
-    "#36d6d0",
-    "#8a6bff",
-    "#ffd27a"
-   ]
-  },
-  "text": "And the next clue is stranger: life has been found in places scientists once thought impossible.",
-  "dur": 6.34,
-  "transition_in": "seam",
-  "prev": "That one creature is a strong hint that the shoreline naturally supports life.",
-  "nxt": "",
-  "frog_hint": true
- },
- {
-  "uid": "U049",
-  "scene": 24,
-  "title": "Zero or One",
-  "art_theme": "p09a",
-  "bg": "night",
-  "pal": {
-   "palette": "nebula",
-   "paper_base": "#e4e2ec",
-   "paper_ink": "#17142e",
-   "night_top": "#050314",
-   "night_bottom": "#160a33",
-   "night_line": "#ffd0f0",
-   "night_glow": "#ff5fc8",
-   "dusk_stops": [
-    "#ffd2b8",
-    "#c0509a",
-    "#2a1b6e"
-   ],
-   "dusk_ink": "#17142e",
-   "accents": [
-    "#ff5fc8",
-    "#36d6d0",
-    "#8a6bff",
-    "#ffd27a"
-   ]
-  },
-  "text": "Earth is that single handful of sand.",
-  "dur": 5.54,
-  "transition_in": "wipe",
-  "prev": "",
-  "nxt": "We are a sample size of one, but a sample size of one is infinitely greater than a sample size of zero.",
-  "frog_hint": false
- },
- {
-  "uid": "U050",
-  "scene": 24,
-  "title": "Zero or One",
-  "art_theme": "p09a",
-  "bg": "night",
-  "pal": {
-   "palette": "nebula",
-   "paper_base": "#e4e2ec",
-   "paper_ink": "#17142e",
-   "night_top": "#050314",
-   "night_bottom": "#160a33",
-   "night_line": "#ffd0f0",
-   "night_glow": "#ff5fc8",
-   "dusk_stops": [
-    "#ffd2b8",
-    "#c0509a",
-    "#2a1b6e"
-   ],
-   "dusk_ink": "#17142e",
-   "accents": [
-    "#ff5fc8",
-    "#36d6d0",
-    "#8a6bff",
-    "#ffd27a"
-   ]
-  },
-  "text": "We are a sample size of one, but a sample size of one is infinitely greater than a sample size of zero.",
-  "dur": 5.54,
-  "transition_in": "whip",
-  "prev": "Earth is that single handful of sand.",
-  "nxt": "",
-  "frog_hint": true
- },
- {
-  "uid": "U051",
-  "scene": 25,
-  "title": "Zero or One",
-  "art_theme": "p09b",
-  "bg": "night",
-  "pal": {
-   "palette": "nebula",
-   "paper_base": "#e4e2ec",
-   "paper_ink": "#17142e",
-   "night_top": "#050314",
-   "night_bottom": "#160a33",
-   "night_line": "#ffd0f0",
-   "night_glow": "#ff5fc8",
-   "dusk_stops": [
-    "#ffd2b8",
-    "#c0509a",
-    "#2a1b6e"
-   ],
-   "dusk_ink": "#17142e",
-   "accents": [
-    "#ff5fc8",
-    "#36d6d0",
-    "#8a6bff",
-    "#ffd27a"
-   ]
-  },
-  "text": "In probability, zero means an event is impossible, and once an event has happened even one time, it is clearly possible.",
-  "dur": 7.16,
-  "transition_in": "fade",
-  "prev": "",
-  "nxt": "Of course, one example cannot tell us exactly how common life is.",
-  "frog_hint": false
- },
- {
-  "uid": "U052",
-  "scene": 25,
-  "title": "Zero or One",
-  "art_theme": "p09b",
-  "bg": "night",
-  "pal": {
-   "palette": "nebula",
-   "paper_base": "#e4e2ec",
-   "paper_ink": "#17142e",
-   "night_top": "#050314",
-   "night_bottom": "#160a33",
-   "night_line": "#ffd0f0",
-   "night_glow": "#ff5fc8",
-   "dusk_stops": [
-    "#ffd2b8",
-    "#c0509a",
-    "#2a1b6e"
-   ],
-   "dusk_ink": "#17142e",
-   "accents": [
-    "#ff5fc8",
-    "#36d6d0",
-    "#8a6bff",
-    "#ffd27a"
-   ]
-  },
-  "text": "Of course, one example cannot tell us exactly how common life is.",
-  "dur": 7.16,
-  "transition_in": "push",
-  "prev": "In probability, zero means an event is impossible, and once an event has happened even one time, it is clearly possible.",
-  "nxt": "",
-  "frog_hint": true
- },
- {
-  "uid": "U053",
-  "scene": 26,
-  "title": "Zero or One",
-  "art_theme": "p09c",
-  "bg": "night",
-  "pal": {
-   "palette": "nebula",
-   "paper_base": "#e4e2ec",
-   "paper_ink": "#17142e",
-   "night_top": "#050314",
-   "night_bottom": "#160a33",
-   "night_line": "#ffd0f0",
-   "night_glow": "#ff5fc8",
-   "dusk_stops": [
-    "#ffd2b8",
-    "#c0509a",
-    "#2a1b6e"
-   ],
-   "dusk_ink": "#17142e",
-   "accents": [
-    "#ff5fc8",
-    "#36d6d0",
-    "#8a6bff",
-    "#ffd27a"
-   ]
-  },
-  "text": "But a natural process that has worked once, in a universe governed by the same laws everywhere, is very likely to happen again.",
-  "dur": 9.06,
-  "transition_in": "zigzag",
-  "prev": "",
-  "nxt": "",
-  "frog_hint": false
- },
- {
-  "uid": "U054",
-  "scene": 27,
   "title": "The Ingredients",
   "art_theme": "p10a",
   "bg": "night",
@@ -1828,16 +1420,50 @@
     "#ffd27a"
    ]
   },
-  "text": "Think about the ingredients life needs. We rely on carbon, hydrogen, oxygen, nitrogen, phosphorus, and sulfur.",
-  "dur": 6.65,
-  "transition_in": "page",
+  "text": "Think about the ingredients life needs.",
+  "dur": 4.99,
+  "transition_in": "seam",
   "prev": "",
-  "nxt": "Hydrogen, oxygen, carbon, and nitrogen are among the most abundant elements in the entire universe,",
+  "nxt": "We rely on carbon, hydrogen, oxygen, nitrogen, phosphorus, and sulfur.",
   "frog_hint": true
  },
  {
-  "uid": "U055",
-  "scene": 27,
+  "uid": "U043",
+  "scene": 21,
+  "title": "The Ingredients",
+  "art_theme": "p10a",
+  "bg": "night",
+  "pal": {
+   "palette": "nebula",
+   "paper_base": "#e4e2ec",
+   "paper_ink": "#17142e",
+   "night_top": "#050314",
+   "night_bottom": "#160a33",
+   "night_line": "#ffd0f0",
+   "night_glow": "#ff5fc8",
+   "dusk_stops": [
+    "#ffd2b8",
+    "#c0509a",
+    "#2a1b6e"
+   ],
+   "dusk_ink": "#17142e",
+   "accents": [
+    "#ff5fc8",
+    "#36d6d0",
+    "#8a6bff",
+    "#ffd27a"
+   ]
+  },
+  "text": "We rely on carbon, hydrogen, oxygen, nitrogen, phosphorus, and sulfur.",
+  "dur": 4.99,
+  "transition_in": "fade",
+  "prev": "Think about the ingredients life needs.",
+  "nxt": "Hydrogen, oxygen, carbon, and nitrogen are among the most abundant elements in the entire universe,",
+  "frog_hint": false
+ },
+ {
+  "uid": "U044",
+  "scene": 21,
   "title": "The Ingredients",
   "art_theme": "p10a",
   "bg": "night",
@@ -1863,15 +1489,15 @@
    ]
   },
   "text": "Hydrogen, oxygen, carbon, and nitrogen are among the most abundant elements in the entire universe,",
-  "dur": 6.65,
-  "transition_in": "zoom",
-  "prev": "Think about the ingredients life needs. We rely on carbon, hydrogen, oxygen, nitrogen, phosphorus, and sulfur.",
+  "dur": 4.99,
+  "transition_in": "wash",
+  "prev": "We rely on carbon, hydrogen, oxygen, nitrogen, phosphorus, and sulfur.",
   "nxt": "and phosphorus and sulfur are widespread too.",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U056",
-  "scene": 27,
+  "uid": "U045",
+  "scene": 21,
   "title": "The Ingredients",
   "art_theme": "p10a",
   "bg": "night",
@@ -1897,15 +1523,15 @@
    ]
   },
   "text": "and phosphorus and sulfur are widespread too.",
-  "dur": 6.65,
-  "transition_in": "match",
+  "dur": 4.99,
+  "transition_in": "wipe",
   "prev": "Hydrogen, oxygen, carbon, and nitrogen are among the most abundant elements in the entire universe,",
   "nxt": "",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U057",
-  "scene": 28,
+  "uid": "U046",
+  "scene": 22,
   "title": "The Ingredients",
   "art_theme": "p10b",
   "bg": "night",
@@ -1932,14 +1558,14 @@
   },
   "text": "These are not rare, exotic materials hidden in obscure corners of space.",
   "dur": 7.47,
-  "transition_in": "zoom",
+  "transition_in": "page",
   "prev": "",
   "nxt": "The raw recipe for living cells turns up in nebulae, asteroids, and interstellar clouds. The cosmic kitchen is well stocked.",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U058",
-  "scene": 28,
+  "uid": "U047",
+  "scene": 22,
   "title": "The Ingredients",
   "art_theme": "p10b",
   "bg": "night",
@@ -1966,14 +1592,14 @@
   },
   "text": "The raw recipe for living cells turns up in nebulae, asteroids, and interstellar clouds. The cosmic kitchen is well stocked.",
   "dur": 7.47,
-  "transition_in": "tilt",
+  "transition_in": "match",
   "prev": "These are not rare, exotic materials hidden in obscure corners of space.",
   "nxt": "",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U059",
-  "scene": 29,
+  "uid": "U048",
+  "scene": 23,
   "title": "Building Blocks in Space",
   "art_theme": "p11a",
   "bg": "night",
@@ -1999,15 +1625,15 @@
    ]
   },
   "text": "We also find organic molecules floating freely in deep space.",
-  "dur": 7.64,
-  "transition_in": "slide",
+  "dur": 5.1,
+  "transition_in": "push",
   "prev": "",
-  "nxt": "Radio telescopes have detected complex carbon compounds, including precursors of amino acids, inside giant clouds of gas.",
-  "frog_hint": false
+  "nxt": "Radio telescopes have detected complex carbon compounds,",
+  "frog_hint": true
  },
  {
-  "uid": "U060",
-  "scene": 29,
+  "uid": "U049",
+  "scene": 23,
   "title": "Building Blocks in Space",
   "art_theme": "p11a",
   "bg": "night",
@@ -2032,16 +1658,50 @@
     "#ffd27a"
    ]
   },
-  "text": "Radio telescopes have detected complex carbon compounds, including precursors of amino acids, inside giant clouds of gas.",
-  "dur": 7.64,
-  "transition_in": "wipe",
+  "text": "Radio telescopes have detected complex carbon compounds,",
+  "dur": 5.1,
+  "transition_in": "zoom",
   "prev": "We also find organic molecules floating freely in deep space.",
+  "nxt": "including precursors of amino acids, inside giant clouds of gas.",
+  "frog_hint": false
+ },
+ {
+  "uid": "U050",
+  "scene": 23,
+  "title": "Building Blocks in Space",
+  "art_theme": "p11a",
+  "bg": "night",
+  "pal": {
+   "palette": "nebula",
+   "paper_base": "#e4e2ec",
+   "paper_ink": "#17142e",
+   "night_top": "#050314",
+   "night_bottom": "#160a33",
+   "night_line": "#ffd0f0",
+   "night_glow": "#ff5fc8",
+   "dusk_stops": [
+    "#ffd2b8",
+    "#c0509a",
+    "#2a1b6e"
+   ],
+   "dusk_ink": "#17142e",
+   "accents": [
+    "#ff5fc8",
+    "#36d6d0",
+    "#8a6bff",
+    "#ffd27a"
+   ]
+  },
+  "text": "including precursors of amino acids, inside giant clouds of gas.",
+  "dur": 5.1,
+  "transition_in": "iris",
+  "prev": "Radio telescopes have detected complex carbon compounds,",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U061",
-  "scene": 30,
+  "uid": "U051",
+  "scene": 24,
   "title": "Building Blocks in Space",
   "art_theme": "p11b",
   "bg": "night",
@@ -2068,14 +1728,14 @@
   },
   "text": "Amino acids, the building blocks of proteins, have been found in meteorites,",
   "dur": 6.58,
-  "transition_in": "wash",
+  "transition_in": "wipe",
   "prev": "",
   "nxt": "in samples from the comet Wild 2, and in material brought back from the asteroids Ryugu and Bennu.",
   "frog_hint": false
  },
  {
-  "uid": "U062",
-  "scene": 30,
+  "uid": "U052",
+  "scene": 24,
   "title": "Building Blocks in Space",
   "art_theme": "p11b",
   "bg": "night",
@@ -2102,14 +1762,14 @@
   },
   "text": "in samples from the comet Wild 2, and in material brought back from the asteroids Ryugu and Bennu.",
   "dur": 6.58,
-  "transition_in": "seam",
+  "transition_in": "page",
   "prev": "Amino acids, the building blocks of proteins, have been found in meteorites,",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U063",
-  "scene": 31,
+  "uid": "U053",
+  "scene": 25,
   "title": "Building Blocks in Space",
   "art_theme": "p11c",
   "bg": "night",
@@ -2136,14 +1796,14 @@
   },
   "text": "Scientists think many of these molecules formed out in space, in the freezing dark, with no planet needed at all.",
   "dur": 8.42,
-  "transition_in": "iris",
+  "transition_in": "slide",
   "prev": "",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U064",
-  "scene": 32,
+  "uid": "U054",
+  "scene": 26,
   "title": "Life Without Sunlight",
   "art_theme": "p12a",
   "bg": "night",
@@ -2170,14 +1830,14 @@
   },
   "text": "Now consider how tough life is right here on Earth.",
   "dur": 6.19,
-  "transition_in": "diamond",
+  "transition_in": "fade",
   "prev": "",
   "nxt": "For a long time, scientists assumed that living things could only survive in gentle places like sunlit meadows and calm seas.",
   "frog_hint": true
  },
  {
-  "uid": "U065",
-  "scene": 32,
+  "uid": "U055",
+  "scene": 26,
   "title": "Life Without Sunlight",
   "art_theme": "p12a",
   "bg": "night",
@@ -2210,8 +1870,8 @@
   "frog_hint": false
  },
  {
-  "uid": "U066",
-  "scene": 32,
+  "uid": "U056",
+  "scene": 26,
   "title": "Life Without Sunlight",
   "art_theme": "p12a",
   "bg": "night",
@@ -2244,8 +1904,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U067",
-  "scene": 33,
+  "uid": "U057",
+  "scene": 27,
   "title": "Life Without Sunlight",
   "art_theme": "p12b",
   "bg": "night",
@@ -2272,14 +1932,14 @@
   },
   "text": "These are microbes that live in scalding hydrothermal vents on the ocean floor, deep inside solid rock,",
   "dur": 6.53,
-  "transition_in": "wave",
+  "transition_in": "zoom",
   "prev": "",
   "nxt": "in radioactive waste, and in lakes buried beneath Antarctic ice.",
   "frog_hint": false
  },
  {
-  "uid": "U068",
-  "scene": 33,
+  "uid": "U058",
+  "scene": 27,
   "title": "Life Without Sunlight",
   "art_theme": "p12b",
   "bg": "night",
@@ -2306,14 +1966,14 @@
   },
   "text": "in radioactive waste, and in lakes buried beneath Antarctic ice.",
   "dur": 6.53,
-  "transition_in": "match",
+  "transition_in": "push",
   "prev": "These are microbes that live in scalding hydrothermal vents on the ocean floor, deep inside solid rock,",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U069",
-  "scene": 34,
+  "uid": "U059",
+  "scene": 28,
   "title": "Life Without Sunlight",
   "art_theme": "p12c",
   "bg": "night",
@@ -2340,14 +2000,14 @@
   },
   "text": "One microbe has even been grown in the lab at one hundred and twenty-two degrees Celsius, hotter than boiling water.",
   "dur": 8.1,
-  "transition_in": "wipe",
+  "transition_in": "wash",
   "prev": "",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U070",
-  "scene": 35,
+  "uid": "U060",
+  "scene": 29,
   "title": "Hidden Oceans",
   "art_theme": "p13a",
   "bg": "night",
@@ -2374,14 +2034,14 @@
   },
   "text": "Many of these microbes need no sunlight at all. They feed on chemicals like sulfur and hydrogen, powered by the heat of the Earth itself.",
   "dur": 7.44,
-  "transition_in": "wash",
+  "transition_in": "zigzag",
   "prev": "",
   "nxt": "Their existence rewrote our understanding of biological limits.",
   "frog_hint": true
  },
  {
-  "uid": "U071",
-  "scene": 35,
+  "uid": "U061",
+  "scene": 29,
   "title": "Hidden Oceans",
   "art_theme": "p13a",
   "bg": "night",
@@ -2408,14 +2068,14 @@
   },
   "text": "Their existence rewrote our understanding of biological limits.",
   "dur": 7.44,
-  "transition_in": "tilt",
+  "transition_in": "iris",
   "prev": "Many of these microbes need no sunlight at all. They feed on chemicals like sulfur and hydrogen, powered by the heat of the Earth itself.",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U072",
-  "scene": 36,
+  "uid": "U062",
+  "scene": 30,
   "title": "Hidden Oceans",
   "art_theme": "p13b",
   "bg": "night",
@@ -2442,14 +2102,14 @@
   },
   "text": "If microbes can flourish around vents on the bottom of our own oceans, the frozen moons of our solar system look much less barren.",
   "dur": 9.29,
-  "transition_in": "fade",
+  "transition_in": "diamond",
   "prev": "",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U073",
-  "scene": 37,
+  "uid": "U063",
+  "scene": 31,
   "title": "Hidden Oceans",
   "art_theme": "p13c",
   "bg": "night",
@@ -2476,14 +2136,14 @@
   },
   "text": "Evidence strongly suggests that Jupiter's moon Europa and Saturn's moon",
   "dur": 5.97,
-  "transition_in": "zoom",
+  "transition_in": "seam",
   "prev": "",
   "nxt": "Enceladus hide oceans of liquid water beneath their icy crusts, kept from freezing in part by tidal friction.",
   "frog_hint": false
  },
  {
-  "uid": "U074",
-  "scene": 37,
+  "uid": "U064",
+  "scene": 31,
   "title": "Hidden Oceans",
   "art_theme": "p13c",
   "bg": "night",
@@ -2510,14 +2170,14 @@
   },
   "text": "Enceladus hide oceans of liquid water beneath their icy crusts, kept from freezing in part by tidal friction.",
   "dur": 5.97,
-  "transition_in": "push",
+  "transition_in": "wave",
   "prev": "Evidence strongly suggests that Jupiter's moon Europa and Saturn's moon",
   "nxt": "Some scientists think life on Earth may have begun near similar vents.",
   "frog_hint": true
  },
  {
-  "uid": "U075",
-  "scene": 37,
+  "uid": "U065",
+  "scene": 31,
   "title": "Hidden Oceans",
   "art_theme": "p13c",
   "bg": "night",
@@ -2544,14 +2204,14 @@
   },
   "text": "Some scientists think life on Earth may have begun near similar vents.",
   "dur": 5.97,
-  "transition_in": "iris",
+  "transition_in": "match",
   "prev": "Enceladus hide oceans of liquid water beneath their icy crusts, kept from freezing in part by tidal friction.",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U076",
-  "scene": 38,
+  "uid": "U066",
+  "scene": 32,
   "title": "Hidden Oceans",
   "art_theme": "p13d",
   "bg": "night",
@@ -2578,14 +2238,14 @@
   },
   "text": "No one has found life on those moons yet, but they are exciting places to look.",
   "dur": 5.94,
-  "transition_in": "slide",
+  "transition_in": "whip",
   "prev": "",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U077",
-  "scene": 39,
+  "uid": "U067",
+  "scene": 33,
   "title": "Hidden Oceans",
   "art_theme": "p13e",
   "bg": "night",
@@ -2612,14 +2272,14 @@
   },
   "text": "In 2005, the Cassini spacecraft spotted jets of water vapor and ice erupting from Enceladus,",
   "dur": 6.94,
-  "transition_in": "fade",
+  "transition_in": "eye",
   "prev": "",
   "nxt": "and later flybys through those plumes found salts, organic molecules, and hydrogen.",
   "frog_hint": false
  },
  {
-  "uid": "U078",
-  "scene": 39,
+  "uid": "U068",
+  "scene": 33,
   "title": "Hidden Oceans",
   "art_theme": "p13e",
   "bg": "night",
@@ -2646,14 +2306,14 @@
   },
   "text": "and later flybys through those plumes found salts, organic molecules, and hydrogen.",
   "dur": 6.94,
-  "transition_in": "match",
+  "transition_in": "zoom",
   "prev": "In 2005, the Cassini spacecraft spotted jets of water vapor and ice erupting from Enceladus,",
   "nxt": "NASA's Europa Clipper, launched in 2024, is now on its way to study Europa.",
   "frog_hint": true
  },
  {
-  "uid": "U079",
-  "scene": 39,
+  "uid": "U069",
+  "scene": 33,
   "title": "Hidden Oceans",
   "art_theme": "p13e",
   "bg": "night",
@@ -2686,8 +2346,8 @@
   "frog_hint": false
  },
  {
-  "uid": "U080",
-  "scene": 40,
+  "uid": "U070",
+  "scene": 34,
   "title": "The Fermi Paradox",
   "art_theme": "p14a",
   "bg": "night",
@@ -2714,14 +2374,14 @@
   },
   "text": "So, if the ingredients are common and the physical laws are identical, why does the night sky seem so quiet?",
   "dur": 8.1,
-  "transition_in": "whip",
+  "transition_in": "tilt",
   "prev": "",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U081",
-  "scene": 41,
+  "uid": "U071",
+  "scene": 35,
   "title": "The Fermi Paradox",
   "art_theme": "p14b",
   "bg": "night",
@@ -2748,14 +2408,14 @@
   },
   "text": "This mystery is famously known as the Fermi Paradox, after the physicist Enrico Fermi,",
   "dur": 5.86,
-  "transition_in": "seam",
+  "transition_in": "diamond",
   "prev": "",
   "nxt": "who is said to have asked over lunch in 1950, where is everybody?",
   "frog_hint": false
  },
  {
-  "uid": "U082",
-  "scene": 41,
+  "uid": "U072",
+  "scene": 35,
   "title": "The Fermi Paradox",
   "art_theme": "p14b",
   "bg": "night",
@@ -2782,14 +2442,14 @@
   },
   "text": "who is said to have asked over lunch in 1950, where is everybody?",
   "dur": 5.86,
-  "transition_in": "diamond",
+  "transition_in": "fade",
   "prev": "This mystery is famously known as the Fermi Paradox, after the physicist Enrico Fermi,",
   "nxt": "If extraterrestrial civilizations are likely, why do we see no sign of them?",
   "frog_hint": true
  },
  {
-  "uid": "U083",
-  "scene": 41,
+  "uid": "U073",
+  "scene": 35,
   "title": "The Fermi Paradox",
   "art_theme": "p14b",
   "bg": "night",
@@ -2816,14 +2476,14 @@
   },
   "text": "If extraterrestrial civilizations are likely, why do we see no sign of them?",
   "dur": 5.86,
-  "transition_in": "page",
+  "transition_in": "zigzag",
   "prev": "who is said to have asked over lunch in 1950, where is everybody?",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U084",
-  "scene": 42,
+  "uid": "U074",
+  "scene": 36,
   "title": "The Fermi Paradox",
   "art_theme": "p14c",
   "bg": "night",
@@ -2850,14 +2510,14 @@
   },
   "text": "Many people read this eerie silence as proof that we must be alone.",
   "dur": 6.48,
-  "transition_in": "zigzag",
+  "transition_in": "whip",
   "prev": "",
   "nxt": "But there is a simpler, more humbling explanation that many scientists take seriously. The universe is not empty.",
   "frog_hint": true
  },
  {
-  "uid": "U085",
-  "scene": 42,
+  "uid": "U075",
+  "scene": 36,
   "title": "The Fermi Paradox",
   "art_theme": "p14c",
   "bg": "night",
@@ -2884,14 +2544,14 @@
   },
   "text": "But there is a simpler, more humbling explanation that many scientists take seriously. The universe is not empty.",
   "dur": 6.48,
-  "transition_in": "slide",
+  "transition_in": "page",
   "prev": "Many people read this eerie silence as proof that we must be alone.",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U086",
-  "scene": 43,
+  "uid": "U076",
+  "scene": 37,
   "title": "The Fermi Paradox",
   "art_theme": "p14d",
   "bg": "night",
@@ -2918,14 +2578,14 @@
   },
   "text": "It is simply incomprehensibly large, and our time in it is a momentary whisper.",
   "dur": 6.22,
-  "transition_in": "page",
+  "transition_in": "push",
   "prev": "",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U087",
-  "scene": 44,
+  "uid": "U077",
+  "scene": 38,
   "title": "Cosmic Distance",
   "art_theme": "p15a",
   "bg": "night",
@@ -2952,14 +2612,14 @@
   },
   "text": "Consider the reality of cosmic distance.",
   "dur": 6.01,
-  "transition_in": "diamond",
+  "transition_in": "tilt",
   "prev": "",
   "nxt": "Light travels at roughly three hundred thousand kilometers per second, the ultimate speed limit of the universe.",
   "frog_hint": false
  },
  {
-  "uid": "U088",
-  "scene": 44,
+  "uid": "U078",
+  "scene": 38,
   "title": "Cosmic Distance",
   "art_theme": "p15a",
   "bg": "night",
@@ -2992,8 +2652,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U089",
-  "scene": 44,
+  "uid": "U079",
+  "scene": 38,
   "title": "Cosmic Distance",
   "art_theme": "p15a",
   "bg": "night",
@@ -3026,8 +2686,8 @@
   "frog_hint": false
  },
  {
-  "uid": "U090",
-  "scene": 45,
+  "uid": "U080",
+  "scene": 39,
   "title": "Cosmic Distance",
   "art_theme": "p15b",
   "bg": "night",
@@ -3054,14 +2714,14 @@
   },
   "text": "By comparison, the nearest star beyond the sun is more than four light-years away, and Voyager 1,",
   "dur": 7.18,
-  "transition_in": "tilt",
+  "transition_in": "slide",
   "prev": "",
   "nxt": "the most distant spacecraft we have ever launched, would need roughly seventy thousand years to get there.",
   "frog_hint": true
  },
  {
-  "uid": "U091",
-  "scene": 45,
+  "uid": "U081",
+  "scene": 39,
   "title": "Cosmic Distance",
   "art_theme": "p15b",
   "bg": "night",
@@ -3094,8 +2754,8 @@
   "frog_hint": false
  },
  {
-  "uid": "U092",
-  "scene": 46,
+  "uid": "U082",
+  "scene": 40,
   "title": "Cosmic Distance",
   "art_theme": "p15c",
   "bg": "night",
@@ -3122,14 +2782,14 @@
   },
   "text": "Human beings have only been broadcasting radio signals into space for roughly one century.",
   "dur": 6.03,
-  "transition_in": "eye",
+  "transition_in": "iris",
   "prev": "",
   "nxt": "That means our technological signature is a bubble just a couple of hundred light-years across,",
   "frog_hint": true
  },
  {
-  "uid": "U093",
-  "scene": 46,
+  "uid": "U083",
+  "scene": 40,
   "title": "Cosmic Distance",
   "art_theme": "p15c",
   "bg": "night",
@@ -3156,14 +2816,14 @@
   },
   "text": "That means our technological signature is a bubble just a couple of hundred light-years across,",
   "dur": 6.03,
-  "transition_in": "fade",
+  "transition_in": "match",
   "prev": "Human beings have only been broadcasting radio signals into space for roughly one century.",
   "nxt": "a nearly invisible speck against the grand expanse of the Milky Way.",
   "frog_hint": false
  },
  {
-  "uid": "U094",
-  "scene": 46,
+  "uid": "U084",
+  "scene": 40,
   "title": "Cosmic Distance",
   "art_theme": "p15c",
   "bg": "night",
@@ -3190,14 +2850,14 @@
   },
   "text": "a nearly invisible speck against the grand expanse of the Milky Way.",
   "dur": 6.03,
-  "transition_in": "match",
+  "transition_in": "slide",
   "prev": "That means our technological signature is a bubble just a couple of hundred light-years across,",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U095",
-  "scene": 47,
+  "uid": "U085",
+  "scene": 41,
   "title": "What Aliens Would See",
   "art_theme": "p16a",
   "bg": "night",
@@ -3230,8 +2890,8 @@
   "frog_hint": false
  },
  {
-  "uid": "U096",
-  "scene": 47,
+  "uid": "U086",
+  "scene": 41,
   "title": "What Aliens Would See",
   "art_theme": "p16a",
   "bg": "night",
@@ -3264,8 +2924,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U097",
-  "scene": 48,
+  "uid": "U087",
+  "scene": 42,
   "title": "What Aliens Would See",
   "art_theme": "p16b",
   "bg": "night",
@@ -3292,14 +2952,14 @@
   },
   "text": "The light reaching them would have left Earth about one hundred thousand years ago, during the last ice age,",
   "dur": 6.3,
-  "transition_in": "push",
+  "transition_in": "diamond",
   "prev": "",
   "nxt": "when early modern humans and Neanderthals were still hunting with stone tools.",
   "frog_hint": false
  },
  {
-  "uid": "U098",
-  "scene": 48,
+  "uid": "U088",
+  "scene": 42,
   "title": "What Aliens Would See",
   "art_theme": "p16b",
   "bg": "night",
@@ -3326,14 +2986,14 @@
   },
   "text": "when early modern humans and Neanderthals were still hunting with stone tools.",
   "dur": 6.3,
-  "transition_in": "zigzag",
+  "transition_in": "page",
   "prev": "The light reaching them would have left Earth about one hundred thousand years ago, during the last ice age,",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U099",
-  "scene": 49,
+  "uid": "U089",
+  "scene": 43,
   "title": "What Aliens Would See",
   "art_theme": "p16c",
   "bg": "night",
@@ -3360,14 +3020,14 @@
   },
   "text": "To them, Earth would look like a world without technology, completely unaware of the digital society we have built.",
   "dur": 8.12,
-  "transition_in": "slide",
+  "transition_in": "tilt",
   "prev": "",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U100",
-  "scene": 50,
+  "uid": "U090",
+  "scene": 44,
   "title": "The Time Barrier",
   "art_theme": "p17a",
   "bg": "night",
@@ -3394,14 +3054,14 @@
   },
   "text": "Time is an even greater barrier than distance. The universe is about thirteen point eight billion years old.",
   "dur": 7.84,
-  "transition_in": "wave",
+  "transition_in": "fade",
   "prev": "",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U101",
-  "scene": 51,
+  "uid": "U091",
+  "scene": 45,
   "title": "The Time Barrier",
   "art_theme": "p17b",
   "bg": "night",
@@ -3434,8 +3094,8 @@
   "frog_hint": false
  },
  {
-  "uid": "U102",
-  "scene": 51,
+  "uid": "U092",
+  "scene": 45,
   "title": "The Time Barrier",
   "art_theme": "p17b",
   "bg": "night",
@@ -3468,8 +3128,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U103",
-  "scene": 52,
+  "uid": "U093",
+  "scene": 46,
   "title": "The Time Barrier",
   "art_theme": "p17c",
   "bg": "night",
@@ -3496,14 +3156,14 @@
   },
   "text": "How likely is it that two civilizations would flourish at the exact same cosmic moment, close enough to shake hands across the stars?",
   "dur": 9.38,
-  "transition_in": "diamond",
+  "transition_in": "eye",
   "prev": "",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U104",
-  "scene": 53,
+  "uid": "U094",
+  "scene": 47,
   "title": "The Silent Forest",
   "art_theme": "p18a",
   "bg": "night",
@@ -3530,14 +3190,14 @@
   },
   "text": "Other civilizations may have risen, built incredible wonders, and vanished long before our sun even formed.",
   "dur": 8.5,
-  "transition_in": "seam",
+  "transition_in": "wipe",
   "prev": "",
   "nxt": "Others might not begin their journey until long after our sun has burned out. The silence does not mean the cosmic forest is empty.",
   "frog_hint": true
  },
  {
-  "uid": "U105",
-  "scene": 53,
+  "uid": "U095",
+  "scene": 47,
   "title": "The Silent Forest",
   "art_theme": "p18a",
   "bg": "night",
@@ -3564,14 +3224,14 @@
   },
   "text": "Others might not begin their journey until long after our sun has burned out. The silence does not mean the cosmic forest is empty.",
   "dur": 8.79,
-  "transition_in": "tilt",
+  "transition_in": "push",
   "prev": "Other civilizations may have risen, built incredible wonders, and vanished long before our sun even formed.",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U106",
-  "scene": 54,
+  "uid": "U096",
+  "scene": 48,
   "title": "The Silent Forest",
   "art_theme": "p18b",
   "bg": "night",
@@ -3598,14 +3258,14 @@
   },
   "text": "When you walk through a dark, quiet forest at midnight, you do not assume you are the only living creature on Earth.",
   "dur": 7.9,
-  "transition_in": "zigzag",
+  "transition_in": "wash",
   "prev": "",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U107",
-  "scene": 55,
+  "uid": "U097",
+  "scene": 49,
   "title": "The Silent Forest",
   "art_theme": "p18c",
   "bg": "night",
@@ -3632,14 +3292,14 @@
   },
   "text": "You recognize that the forest is vast, the shadows are deep, and other creatures are simply minding their own lives out of sight.",
   "dur": 9.08,
-  "transition_in": "push",
+  "transition_in": "seam",
   "prev": "",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U108",
-  "scene": 56,
+  "uid": "U098",
+  "scene": 50,
   "title": "Too Early?",
   "art_theme": "p19a",
   "bg": "night",
@@ -3666,14 +3326,14 @@
   },
   "text": "Some thinkers propose an even deeper idea: that humanity might be among the earliest intelligent species to emerge.",
   "dur": 7.5,
-  "transition_in": "zoom",
+  "transition_in": "zigzag",
   "prev": "",
   "nxt": "The first stars after the Big Bang were made almost entirely of hydrogen and helium.",
   "frog_hint": true
  },
  {
-  "uid": "U109",
-  "scene": 56,
+  "uid": "U099",
+  "scene": 50,
   "title": "Too Early?",
   "art_theme": "p19a",
   "bg": "night",
@@ -3700,14 +3360,14 @@
   },
   "text": "The first stars after the Big Bang were made almost entirely of hydrogen and helium.",
   "dur": 7.5,
-  "transition_in": "wash",
+  "transition_in": "fade",
   "prev": "Some thinkers propose an even deeper idea: that humanity might be among the earliest intelligent species to emerge.",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U110",
-  "scene": 57,
+  "uid": "U100",
+  "scene": 51,
   "title": "Too Early?",
   "art_theme": "p19b",
   "bg": "night",
@@ -3734,14 +3394,14 @@
   },
   "text": "Over billions of years, generation after generation of stars lived, died,",
   "dur": 6.52,
-  "transition_in": "zoom",
+  "transition_in": "wave",
   "prev": "",
   "nxt": "and exploded, slowly enriching the cosmos with carbon, oxygen, and iron.",
   "frog_hint": true
  },
  {
-  "uid": "U111",
-  "scene": 57,
+  "uid": "U101",
+  "scene": 51,
   "title": "Too Early?",
   "art_theme": "p19b",
   "bg": "night",
@@ -3768,14 +3428,14 @@
   },
   "text": "and exploded, slowly enriching the cosmos with carbon, oxygen, and iron.",
   "dur": 6.52,
-  "transition_in": "match",
+  "transition_in": "zigzag",
   "prev": "Over billions of years, generation after generation of stars lived, died,",
   "nxt": "Rocky planets and complex life needed that chemical foundation. This is a hypothesis, not a fact.",
   "frog_hint": false
  },
  {
-  "uid": "U112",
-  "scene": 57,
+  "uid": "U102",
+  "scene": 51,
   "title": "Too Early?",
   "art_theme": "p19b",
   "bg": "night",
@@ -3802,14 +3462,14 @@
   },
   "text": "Rocky planets and complex life needed that chemical foundation. This is a hypothesis, not a fact.",
   "dur": 6.52,
-  "transition_in": "wipe",
+  "transition_in": "zoom",
   "prev": "and exploded, slowly enriching the cosmos with carbon, oxygen, and iron.",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U113",
-  "scene": 58,
+  "uid": "U103",
+  "scene": 52,
   "title": "Too Early?",
   "art_theme": "p19c",
   "bg": "night",
@@ -3836,14 +3496,14 @@
   },
   "text": "But if it is right, we might not be late to a crowded cosmic party. We might be walking into the room just as the music begins to play.",
   "dur": 9.31,
-  "transition_in": "iris",
+  "transition_in": "eye",
   "prev": "",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U114",
-  "scene": 59,
+  "uid": "U104",
+  "scene": 53,
   "title": "The Opening Note",
   "art_theme": "p20a",
   "bg": "night",
@@ -3876,8 +3536,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U115",
-  "scene": 59,
+  "uid": "U105",
+  "scene": 53,
   "title": "The Opening Note",
   "art_theme": "p20a",
   "bg": "night",
@@ -3904,14 +3564,14 @@
   },
   "text": "Stars could keep forming for trillions of years. If so, our existence is not a lonely miracle.",
   "dur": 7.43,
-  "transition_in": "zigzag",
+  "transition_in": "tilt",
   "prev": "Perhaps the universe is only now entering the era when intelligent life can awaken and look out at the stars.",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U116",
-  "scene": 60,
+  "uid": "U106",
+  "scene": 54,
   "title": "The Opening Note",
   "art_theme": "p20b",
   "bg": "night",
@@ -3944,8 +3604,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U117",
-  "scene": 61,
+  "uid": "U107",
+  "scene": 55,
   "title": "Stardust All Around",
   "art_theme": "p21a",
   "bg": "night",
@@ -3972,14 +3632,14 @@
   },
   "text": "Every breath you take connects you to the cosmos.",
   "dur": 5.21,
-  "transition_in": "wave",
+  "transition_in": "push",
   "prev": "",
   "nxt": "When you wake up tomorrow morning, pour your coffee, and step outside into the crisp air, look around you.",
   "frog_hint": false
  },
  {
-  "uid": "U118",
-  "scene": 61,
+  "uid": "U108",
+  "scene": 55,
   "title": "Stardust All Around",
   "art_theme": "p21a",
   "bg": "night",
@@ -4006,14 +3666,14 @@
   },
   "text": "When you wake up tomorrow morning, pour your coffee, and step outside into the crisp air, look around you.",
   "dur": 5.21,
-  "transition_in": "eye",
+  "transition_in": "seam",
   "prev": "Every breath you take connects you to the cosmos.",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U119",
-  "scene": 62,
+  "uid": "U109",
+  "scene": 56,
   "title": "Stardust All Around",
   "art_theme": "p21b",
   "bg": "night",
@@ -4040,14 +3700,14 @@
   },
   "text": "Notice the trees, the birds chirping on the branches, the dirt beneath your shoes, and the commuters hurrying down the street.",
   "dur": 8.5,
-  "transition_in": "diamond",
+  "transition_in": "iris",
   "prev": "",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U120",
-  "scene": 63,
+  "uid": "U110",
+  "scene": 57,
   "title": "Stardust All Around",
   "art_theme": "p21c",
   "bg": "night",
@@ -4074,14 +3734,14 @@
   },
   "text": "Every one of these living things is built from recycled stardust, shaped by the chemistry and physics that operate in every corner of space.",
   "dur": 9.5,
-  "transition_in": "seam",
+  "transition_in": "wipe",
   "prev": "",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U121",
-  "scene": 64,
+  "uid": "U111",
+  "scene": 58,
   "title": "The Clue Is You",
   "art_theme": "p22a",
   "bg": "night",
@@ -4107,15 +3767,15 @@
    ]
   },
   "text": "You are not an isolated accident. You are evidence of what the universe does when given enough time, energy, and matter.",
-  "dur": 8.06,
-  "transition_in": "tilt",
+  "dur": 8.07,
+  "transition_in": "wash",
   "prev": "",
   "nxt": "We are the cosmos waking up, growing eyes to see its own beauty, and a mind to ponder its own origins.",
   "frog_hint": false
  },
  {
-  "uid": "U122",
-  "scene": 64,
+  "uid": "U112",
+  "scene": 58,
   "title": "The Clue Is You",
   "art_theme": "p22a",
   "bg": "night",
@@ -4141,15 +3801,15 @@
    ]
   },
   "text": "We are the cosmos waking up, growing eyes to see its own beauty, and a mind to ponder its own origins.",
-  "dur": 8.06,
-  "transition_in": "push",
+  "dur": 8.07,
+  "transition_in": "slide",
   "prev": "You are not an isolated accident. You are evidence of what the universe does when given enough time, energy, and matter.",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U123",
-  "scene": 65,
+  "uid": "U113",
+  "scene": 59,
   "title": "The Clue Is You",
   "art_theme": "p22b",
   "bg": "night",
@@ -4176,14 +3836,14 @@
   },
   "text": "If the rules of nature allowed matter to think, feel, and dream here, those same rules make it very likely that someone else,",
   "dur": 7.02,
-  "transition_in": "wipe",
+  "transition_in": "diamond",
   "prev": "",
   "nxt": "on a world around a distant star, is doing the same thing right now.",
   "frog_hint": false
  },
  {
-  "uid": "U124",
-  "scene": 65,
+  "uid": "U114",
+  "scene": 59,
   "title": "The Clue Is You",
   "art_theme": "p22b",
   "bg": "night",
@@ -4210,14 +3870,14 @@
   },
   "text": "on a world around a distant star, is doing the same thing right now.",
   "dur": 7.02,
-  "transition_in": "iris",
+  "transition_in": "wave",
   "prev": "If the rules of nature allowed matter to think, feel, and dream here, those same rules make it very likely that someone else,",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U125",
-  "scene": 66,
+  "uid": "U115",
+  "scene": 60,
   "title": "The Clue Is You",
   "art_theme": "p22c",
   "bg": "night",
@@ -4244,7 +3904,7 @@
   },
   "text": "The clue was never hidden in a mysterious radio signal from deep space. The clue is you.",
   "dur": 6.58,
-  "transition_in": "whip",
+  "transition_in": "zoom",
   "prev": "",
   "nxt": "",
   "frog_hint": false

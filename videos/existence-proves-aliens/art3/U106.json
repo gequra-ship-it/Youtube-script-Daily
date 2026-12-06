@@ -1,31 +1,32 @@
 {
- "centre": "a small walker with a lantern on a path through a dark pine forest at midnight under the moon",
- "focus": null,
- "focus_word": null,
+ "centre": "a single glowing music note on an empty staff stretched across a cosmic stage",
+ "focus": [
+  960,
+  500,
+  1.6
+ ],
+ "focus_word": "opening note",
  "frog": {
   "moods": [
    {
-    "mood": "happy"
+    "mood": "surprised"
    }
   ],
-  "act": "float",
+  "act": {
+   "type": "shrinkdown"
+  },
   "outfit": [
    "helmet",
-   "pocketwatch"
+   "moonboots"
   ],
-  "x": 1153,
-  "y": 790,
+  "ride": "mv-core-glide-music-note",
+  "kind": "ride",
+  "x": 1133,
+  "y": 645,
   "s": 0.95,
   "flip": -1,
-  "kind": "bg",
-  "ride": null,
   "bside": 1,
   "gaze": 1,
-  "says": [
-   {
-    "text": "Wheee!",
-    "shout": false
-   }
-  ]
+  "says": []
  }
 }

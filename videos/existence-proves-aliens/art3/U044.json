@@ -1,9 +1,32 @@
 {
- "centre": "an open palm seen from above with a smear of wet sand and a tiny pink sea worm wriggling on it",
+ "centre": "face-on spiral galaxy sprinkled with four colours of atoms",
  "focus": [
-  975,
-  742,
-  1.9
+  960,
+  500,
+  1.5
  ],
- "focus_word": "tiny living sea creature"
+ "focus_word": "most abundant",
+ "frog": {
+  "moods": [
+   {
+    "mood": "shock"
+   }
+  ],
+  "act": {
+   "type": "gasp"
+  },
+  "outfit": [
+   "helmet",
+   "antenna"
+  ],
+  "ride": "mv-path-comet",
+  "kind": "ride",
+  "x": 318,
+  "y": 290,
+  "s": 0.95,
+  "flip": 1,
+  "bside": 1,
+  "gaze": 1,
+  "says": []
+ }
 }

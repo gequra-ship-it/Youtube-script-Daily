@@ -1,32 +1,29 @@
 {
- "centre": "night meadow: a stargazer points up at a strange light while a radio dish on the right listens to a dashed signal from a far star; a small satellite crosses the sky",
+ "centre": "night beach: a lone walker on an endless shoreline curving to the horizon under a low full moon",
  "focus": null,
  "focus_word": null,
+ "wind": "right",
  "frog": {
   "moods": [
    {
     "mood": "curious"
    }
   ],
-  "act": "peek",
+  "act": "think",
+  "x": 260,
+  "y": 890,
+  "s": 0.8,
+  "flip": 1,
   "kind": "bg",
-  "ride": null,
-  "behind": "mv-core-ping-radio-dish",
-  "x": 1340,
-  "y": 612,
-  "s": 1.0,
-  "flip": -1,
-  "bside": -1,
-  "gaze": 1,
   "outfit": [
-   "headphones",
    "goggles"
   ],
   "says": [
    {
-    "text": "Beep... beep.",
+    "text": "Hmm...",
     "shout": false
    }
-  ]
+  ],
+  "bside": 1
  }
 }

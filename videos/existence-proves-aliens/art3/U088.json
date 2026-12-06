@@ -1,35 +1,9 @@
 {
- "centre": "a glowing photon racing down a space highway past a speed limit sign",
- "focus": null,
- "focus_word": null,
- "labels": [
-  {
-   "type": "num",
-   "text": "300,000 KM/S",
-   "word": "three hundred thousand kilometers"
-  }
+ "centre": "ice-age night tundra: an early modern human and a Neanderthal with upright spears by a campfire, a woolly mammoth walking past, a stone hand axe on a rock",
+ "focus": [
+  960,
+  760,
+  1.6
  ],
- "frog": {
-  "moods": [
-   {
-    "mood": "squint"
-   }
-  ],
-  "act": {
-   "type": "helmetwipe"
-  },
-  "outfit": [
-   "helmet",
-   "jetpack"
-  ],
-  "ride": "mv-path-light-beam-photon",
-  "kind": "ride",
-  "x": 1038,
-  "y": 520,
-  "s": 0.95,
-  "flip": -1,
-  "bside": 1,
-  "gaze": 1,
-  "says": []
- }
+ "focus_word": "stone tools"
 }

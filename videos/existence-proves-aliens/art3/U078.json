@@ -1,41 +1,35 @@
 {
- "centre": "a probe flying through a haze plume with a tray showing a salt crystal, an organic molecule and a hydrogen pair",
- "focus": [
-  960,
-  740,
-  1.5
+ "centre": "a glowing photon racing down a space highway past a speed limit sign",
+ "focus": null,
+ "focus_word": null,
+ "labels": [
+  {
+   "type": "num",
+   "text": "300,000 KM/S",
+   "word": "three hundred thousand kilometers"
+  }
  ],
- "focus_word": "salts, organic molecules, and hydrogen",
  "frog": {
   "moods": [
    {
-    "mood": "curious"
+    "mood": "excited"
    }
   ],
   "act": {
-   "type": "launched",
-   "obj": "mv-popin-hydrogen-pair",
-   "h": 68
+   "type": "pointfar"
   },
-  "ride": null,
-  "kind": "bg",
-  "x": 1322,
-  "y": 784,
+  "outfit": [
+   "helmet",
+   "antenna"
+  ],
+  "ride": "mv-path-light-beam-photon",
+  "kind": "ride",
+  "x": 1038,
+  "y": 520,
   "s": 0.95,
   "flip": -1,
   "bside": 1,
   "gaze": 1,
-  "behind": null,
-  "enter": "cut",
-  "delay": 0.02,
-  "outfit": [
-   "cap"
-  ],
-  "says": [
-   {
-    "text": "Whoa!",
-    "shout": true
-   }
-  ]
+  "says": []
  }
 }

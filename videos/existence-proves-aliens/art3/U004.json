@@ -1,30 +1,29 @@
 {
- "centre": "a gold pocket watch hanging from the ceiling, paused, gently swinging in a dark hall with tall starry windows; a person thinks beside it",
+ "centre": "split frame: an exploding star scattering glowing fragments (left) linked by dotted trails to an X-ray lightbox with a bone and a blood drop (right)",
  "focus": null,
  "focus_word": null,
- "frog": {
-  "moods": [
-   {
-    "mood": "squint"
-   }
-  ],
-  "act": "wind",
-  "ride": "mv-swing-pocket-watch-pendulum",
-  "kind": "ride",
-  "x": 1050,
-  "y": 385,
-  "s": 1.25,
-  "flip": -1,
-  "bside": -1,
-  "outfit": [
-   "scarf",
-   "cap"
-  ],
-  "says": [
-   {
-    "text": "Whooosh!",
-    "shout": true
-   }
-  ]
- }
+ "labels": [
+  {
+   "type": "name",
+   "text": "calcium",
+   "x": 1300,
+   "y": 650,
+   "to": [
+    1330,
+    450
+   ],
+   "word": "calcium"
+  },
+  {
+   "type": "name",
+   "text": "iron",
+   "x": 1590,
+   "y": 640,
+   "to": [
+    1590,
+    500
+   ],
+   "word": "iron"
+  }
+ ]
 }

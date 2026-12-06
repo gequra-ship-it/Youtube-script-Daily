@@ -29,22 +29,29 @@
  "frog": {
   "moods": [
    {
-    "mood": "excited"
+    "mood": "squint"
    }
   ],
-  "act": {
-   "type": "pointfar"
-  },
+  "act": "wind",
   "outfit": [
    "helmet",
-   "antenna"
+   "moonboots"
   ],
-  "x": 260,
+  "x": 1660,
   "y": 890,
-  "s": 0.8,
-  "flip": 1,
+  "s": 0.72,
+  "flip": -1,
   "kind": "bg",
-  "says": [],
-  "bside": 1
+  "roam": {
+   "kind": "moonhop",
+   "dist": 288
+  },
+  "says": [
+   {
+    "text": "Boing!",
+    "shout": true
+   }
+  ],
+  "bside": -1
  }
 }

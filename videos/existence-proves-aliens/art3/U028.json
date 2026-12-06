@@ -9,15 +9,13 @@
  "frog": {
   "moods": [
    {
-    "mood": "chilly"
+    "mood": "scared"
    }
   ],
-  "act": {
-   "type": "rubhands"
-  },
+  "act": "shiver",
   "outfit": [
    "helmet",
-   "patch"
+   "antenna"
   ],
   "ride": "mv-core-approach-space-telescope",
   "kind": "ride",
@@ -26,6 +24,11 @@
   "s": 1.25,
   "flip": 1,
   "bside": 1,
-  "says": []
+  "says": [
+   {
+    "text": "Brrrr...",
+    "shout": false
+   }
+  ]
  }
 }

@@ -1,9 +1,18 @@
 {
- "centre": "edge-on Milky Way diagram: bright bulge in the middle, tiny Earth at left; a dashed ghost telescope inside a thought cloud on the far side",
- "focus": [
-  1590,
-  500,
-  1.7
- ],
- "focus_word": "giant telescope"
+ "centre": "our sun as one glowing point on a long time river; faded dashed markers before it, dashed future markers after it, a forest of star-trees below",
+ "focus": null,
+ "focus_word": null,
+ "labels": [
+  {
+   "type": "name",
+   "text": "our sun",
+   "x": 960,
+   "y": 300,
+   "to": [
+    960,
+    420
+   ],
+   "word": "our sun"
+  }
+ ]
 }

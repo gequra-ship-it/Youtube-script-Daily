@@ -1,56 +1,18 @@
 {
- "centre": "big glass jar glowing with six coloured ingredient dots on a space-kitchen shelf",
- "focus": [
-  960,
-  520,
-  1.8
- ],
- "focus_word": "cosmic kitchen",
+ "centre": "round window on a split frame: waste-barrel vault on the left, Antarctic ice lake on the right, glowing microbes inside",
+ "focus": null,
+ "focus_word": null,
  "labels": [
   {
-   "type": "say",
-   "text": "Well stocked!",
-   "x": 1140,
-   "y": 360,
+   "type": "name",
+   "text": "Antarctic",
+   "x": 1530,
+   "y": 790,
    "to": [
-    1010,
-    440
+    1500,
+    580
    ],
-   "word": "well stocked"
+   "word": "Antarctic ice"
   }
- ],
- "frog": {
-  "moods": [
-   {
-    "mood": "excited"
-   },
-   {
-    "word": "The cosmic",
-    "mood": "curious"
-   }
-  ],
-  "act": {
-   "type": "swingride",
-   "obj": "mv-swing-ladle"
-  },
-  "outfit": [
-   "helmet",
-   "goldvisor"
-  ],
-  "ride": "mv-swing-ladle",
-  "kind": "ride",
-  "x": 420,
-  "y": 429,
-  "s": 0.95,
-  "flip": 1,
-  "bside": -1,
-  "gaze": 1,
-  "behind": null,
-  "says": [
-   {
-    "text": "Wheee!",
-    "shout": true
-   }
-  ]
- }
+ ]
 }
