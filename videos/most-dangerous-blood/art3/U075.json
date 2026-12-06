@@ -1,18 +1,45 @@
 {
- "centre": "a green check badge between a blue-flag red cell and a blue-flag gold bag",
+ "centre": "a golden blood bag on a drip stand, with a crossed-out ordinary red bag and warning sign beside it",
  "focus": null,
  "focus_word": null,
  "labels": [
   {
    "type": "name",
-   "text": "ABO type",
+   "text": "Rh-null blood",
    "x": 960,
-   "y": 300,
+   "y": 790,
    "to": [
-    470,
-    470
+    960,
+    600
    ],
-   "word": "ABO type"
+   "word": "Rh-null blood"
   }
- ]
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "happy"
+   }
+  ],
+  "act": {
+   "type": "rubbelly"
+  },
+  "ride": "mv-swing-gold-bag",
+  "kind": "ride",
+  "x": 1093,
+  "y": 790,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "facemask"
+  ],
+  "says": [
+   {
+    "text": "Yum!",
+    "shout": true
+   }
+  ]
+ }
 }

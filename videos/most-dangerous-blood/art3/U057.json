@@ -1,29 +1,27 @@
 {
- "centre": "a smiling expecting mother at home beside a bubble with her curled-up baby; her red cell has no D flag, the baby's cell waves a green D flag",
+ "centre": "red warning triangle glowing in a hospital corridor",
  "focus": null,
  "focus_word": null,
- "labels": [
-  {
-   "type": "name",
-   "text": "Rh-negative",
-   "x": 300,
-   "y": 200,
-   "to": [
-    440,
-    310
-   ],
-   "word": "Rh-negative mother"
-  },
-  {
-   "type": "name",
-   "text": "Rh-positive",
-   "x": 1560,
-   "y": 790,
-   "to": [
-    1560,
-    680
-   ],
-   "word": "Rh-positive baby"
-  }
- ]
+ "frog": {
+  "moods": [
+   {
+    "mood": "worried"
+   }
+  ],
+  "act": "facepalm",
+  "ride": "mv-swing-blood-bag",
+  "kind": "ride",
+  "x": 367,
+  "y": 370,
+  "s": 0.95,
+  "flip": 1,
+  "bside": -1,
+  "gaze": 1,
+  "says": [
+   {
+    "text": "Oh no...",
+    "shout": false
+   }
+  ]
+ }
 }

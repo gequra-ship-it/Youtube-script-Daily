@@ -1,29 +1,46 @@
 {
- "centre": "top view of a red cell with a pressed-in centre, a side cross-section and a glazed doughnut beside it",
+ "centre": "big red cell packed with tiny hemoglobin molecules",
  "focus": null,
  "focus_word": null,
  "labels": [
   {
    "type": "name",
-   "text": "Iron",
-   "x": 410,
-   "y": 330,
+   "text": "Hemoglobin",
+   "x": 1450,
+   "y": 250,
    "to": [
-    350,
-    470
+    1450,
+    380
    ],
-   "word": "iron"
-  },
-  {
-   "type": "name",
-   "text": "Doughnut",
-   "x": 1500,
-   "y": 290,
-   "to": [
-    1500,
-    400
-   ],
-   "word": "doughnut"
+   "word": "hemoglobin"
   }
- ]
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "determined"
+   }
+  ],
+  "act": {
+   "type": "hammer"
+  },
+  "ride": "mv-core-glide-red-cell",
+  "kind": "ride",
+  "x": 1156,
+  "y": 655,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "hardhat",
+   "lab"
+  ],
+  "says": [
+   {
+    "text": "Bang! Bang!",
+    "shout": true
+   }
+  ]
+ }
 }

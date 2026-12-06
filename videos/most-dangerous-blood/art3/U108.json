@@ -1,44 +1,18 @@
 {
- "centre": "glowing golden blood vial studied by a magnifier, with a dashed empty copy that cannot be filled",
+ "centre": "DNA double helix with many coloured rungs and one golden rung glowing; varied flagged cells on the left, a golden cell under a glass dome on the right",
  "focus": null,
  "focus_word": null,
  "labels": [
   {
    "type": "name",
-   "text": "Blood type",
-   "x": 1480,
-   "y": 260,
+   "text": "human genome",
+   "x": 1300,
+   "y": 220,
    "to": [
-    1480,
-    340
+    1060,
+    260
    ],
-   "word": "blood type"
+   "word": "human genome"
   }
- ],
- "frog": {
-  "moods": [
-   {
-    "mood": "curious"
-   }
-  ],
-  "act": "magnify",
-  "ride": "mv-swing-magnifier",
-  "kind": "ride",
-  "x": 382,
-  "y": 590,
-  "s": 0.95,
-  "flip": 1,
-  "bside": -1,
-  "gaze": 1,
-  "outfit": [
-   "lab",
-   "headlamp"
-  ],
-  "says": [
-   {
-    "text": "Hmm, interesting.",
-    "shout": false
-   }
-  ]
- }
+ ]
 }

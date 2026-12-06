@@ -1,18 +1,22 @@
 {
- "centre": "a puzzled patient shrugging beside a hanging bag of type O blood, thinking of two identical bare cells clashing",
- "focus": null,
- "focus_word": null,
+ "centre": "narrow vessel jammed with clumped red cells and one cell tearing apart",
+ "focus": [
+  960,
+  510,
+  1.7
+ ],
+ "focus_word": "smallest vessels",
  "labels": [
   {
    "type": "name",
-   "text": "Type O blood",
-   "x": 1560,
-   "y": 400,
+   "text": "Vessels",
+   "x": 740,
+   "y": 330,
    "to": [
-    1385,
-    410
+    800,
+    470
    ],
-   "word": "type O blood"
+   "word": "vessels"
   }
  ]
 }

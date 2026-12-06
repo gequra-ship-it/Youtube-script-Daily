@@ -1,22 +1,51 @@
 {
- "centre": "red blood cell with a white scaffold mesh inside (structural proteins)",
+ "centre": "a magnifier showing antigen poles holding a red cell membrane together while a decorative flag falls away",
  "focus": [
   960,
   500,
-  1.9
+  1.8
  ],
- "focus_word": "red cell",
+ "focus_word": "the cell itself",
  "labels": [
   {
    "type": "name",
-   "text": "Red cell",
-   "x": 1260,
-   "y": 520,
+   "text": "Antigens",
+   "x": 1180,
+   "y": 300,
    "to": [
-    1070,
-    500
+    1100,
+    420
    ],
-   "word": "red cell"
+   "word": "Antigens"
   }
- ]
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   },
+   {
+    "word": "Antigens are",
+    "mood": "happy"
+   }
+  ],
+  "act": "tilt",
+  "ride": "mv-core-approach-magnifier-lens",
+  "kind": "ride",
+  "x": 1368,
+  "y": 790,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "doctor"
+  ],
+  "says": [
+   {
+    "text": "Hmm?",
+    "shout": false
+   }
+  ]
+ }
 }

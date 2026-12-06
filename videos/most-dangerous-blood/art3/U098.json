@@ -1,41 +1,18 @@
 {
- "centre": "cracked red cell leaking drops through its fragile membrane",
- "focus": [
-  960,
-  500,
-  1.8
- ],
- "focus_word": "leaky",
- "frog": {
-  "moods": [
-   {
-    "mood": "curious"
-   }
-  ],
-  "act": {
-   "type": "dripped",
-   "obj": "mv-drip-leak-drop-1",
-   "serious": false
-  },
-  "ride": null,
-  "kind": "bg",
-  "x": 1060,
-  "y": 546,
-  "s": 0.95,
-  "flip": -1,
-  "bside": 1,
-  "gaze": 1,
-  "behind": null,
-  "enter": "cut",
-  "delay": 0.02,
-  "outfit": [
-   "glasses"
-  ],
-  "says": [
-   {
-    "text": "Drip...",
-    "shout": false
-   }
-  ]
- }
+ "centre": "cup-shaped red cell (stomatocyte) being pointed at by a hematologist",
+ "focus": null,
+ "focus_word": null,
+ "labels": [
+  {
+   "type": "name",
+   "text": "Stomatocytes",
+   "x": 1400,
+   "y": 520,
+   "to": [
+    1050,
+    500
+   ],
+   "word": "stomatocytes"
+  }
+ ]
 }

@@ -1,30 +1,40 @@
 {
- "centre": "red cell covered in bare H poles with teal antibodies closing in",
+ "centre": "a glass test tube in a rack where the patient's sample and type O blood clump into a cluster",
  "focus": null,
  "focus_word": null,
- "frog": {
-  "moods": [
-   {
-    "mood": "angry"
-   }
-  ],
-  "act": "lean",
-  "ride": "mv-path-antibody-3",
-  "kind": "ride",
-  "x": 1293,
-  "y": 504,
-  "s": 0.95,
-  "flip": -1,
-  "bside": -1,
-  "gaze": 1,
-  "outfit": [
-   "doctor"
-  ],
-  "says": [
-   {
-    "text": "Off we go!",
-    "shout": false
-   }
-  ]
- }
+ "labels": [
+  {
+   "type": "name",
+   "text": "Ordinary type O",
+   "x": 430,
+   "y": 470,
+   "to": [
+    430,
+    620
+   ],
+   "word": "ordinary type O"
+  },
+  {
+   "type": "name",
+   "text": "Patient's blood",
+   "x": 1490,
+   "y": 470,
+   "to": [
+    1490,
+    620
+   ],
+   "word": "patient's blood"
+  },
+  {
+   "type": "name",
+   "text": "Clumps",
+   "x": 1180,
+   "y": 330,
+   "to": [
+    975,
+    630
+   ],
+   "word": "clump together"
+  }
+ ]
 }

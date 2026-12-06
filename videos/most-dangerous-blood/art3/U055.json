@@ -1,22 +1,43 @@
 {
- "centre": "red cell with purple Rh flags and an empty dashed slot where the green D flag would stand",
- "focus": [
-  960,
-  470,
-  1.5
- ],
- "focus_word": "lacks only the D protein",
+ "centre": "two pinned charts: a small crowd in India with one golden person, and a huge dense crowd in Europe with one tiny golden dot",
+ "focus": null,
+ "focus_word": null,
  "labels": [
   {
+   "type": "num",
+   "text": "1 IN 10,000",
+   "word": "one in ten thousand"
+  },
+  {
    "type": "name",
-   "text": "D protein",
-   "x": 1330,
-   "y": 300,
+   "text": "Europe",
+   "x": 1640,
+   "y": 250,
    "to": [
-    1040,
-    330
+    1470,
+    260
    ],
-   "word": "D protein"
+   "word": "Europe"
   }
- ]
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "surprised"
+   }
+  ],
+  "act": {
+   "type": "shrinkdown"
+  },
+  "x": 260,
+  "y": 340,
+  "s": 0.8,
+  "flip": 1,
+  "kind": "bg",
+  "outfit": [
+   "headlamp"
+  ],
+  "says": [],
+  "bside": 1
+ }
 }

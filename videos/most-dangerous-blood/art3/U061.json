@@ -1,5 +1,49 @@
 {
- "centre": "red cell whose whole family of Rh flags is fading away",
+ "centre": "a calm cute rhesus monkey sitting on a stool in a 1940 lab, holding a banana",
  "focus": null,
- "focus_word": null
+ "focus_word": null,
+ "labels": [
+  {
+   "type": "num",
+   "text": "1940",
+   "word": "1940"
+  },
+  {
+   "type": "name",
+   "text": "Rhesus monkey",
+   "x": 1250,
+   "y": 470,
+   "to": [
+    1030,
+    560
+   ],
+   "word": "rhesus monkeys"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": "tap",
+  "ride": "mv-swing-lantern",
+  "kind": "ride",
+  "x": 1518,
+  "y": 286,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "lab",
+   "glasses"
+  ],
+  "says": [
+   {
+    "text": "Knock knock!",
+    "shout": false
+   }
+  ]
+ }
 }

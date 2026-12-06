@@ -1,22 +1,29 @@
 {
- "centre": "hanging gold Nobel medal with a blue ribbon, scientist with round glasses beside it",
- "focus": [
-  960,
-  470,
-  1.7
- ],
- "focus_word": "Nobel Prize",
+ "centre": "a type B red cell with yellow flags and a type AB cell with blue and yellow flags; antibodies lie relaxed below",
  "labels": [
   {
    "type": "name",
-   "text": "Nobel Prize",
-   "x": 1280,
-   "y": 560,
+   "text": "type B",
+   "x": 260,
+   "y": 220,
    "to": [
-    1060,
-    500
+    440,
+    420
    ],
-   "word": "Nobel Prize"
+   "word": "type B"
+  },
+  {
+   "type": "name",
+   "text": "type AB",
+   "x": 1140,
+   "y": 230,
+   "to": [
+    1320,
+    420
+   ],
+   "word": "Type AB"
   }
- ]
+ ],
+ "focus": null,
+ "focus_word": null
 }

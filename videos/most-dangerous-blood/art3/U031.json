@@ -1,18 +1,22 @@
 {
- "centre": "a patient walking toward a hospital entrance with a swinging round red-cross sign; a window shows an empty dashed blood-bag outline",
+ "centre": "hanging gold Nobel medal with a blue ribbon, scientist with round glasses beside it",
+ "focus": [
+  960,
+  470,
+  1.7
+ ],
+ "focus_word": "Nobel Prize",
  "labels": [
   {
    "type": "name",
-   "text": "hospital",
-   "x": 1000,
-   "y": 150,
+   "text": "Nobel Prize",
+   "x": 1280,
+   "y": 560,
    "to": [
-    960,
-    260
+    1060,
+    500
    ],
-   "word": "hospital"
+   "word": "Nobel Prize"
   }
- ],
- "focus": null,
- "focus_word": null
+ ]
 }

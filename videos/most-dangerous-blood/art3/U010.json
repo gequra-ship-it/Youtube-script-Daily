@@ -1,22 +1,56 @@
 {
- "centre": "a red blood cell as a little ship covered in many coloured antigen flags; a catalogue drawer of flag cards",
- "focus": [
-  870,
-  400,
-  1.5
+ "centre": "notebook page with a golden smooth red cell and a golden stamp",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [
+  {
+   "name": "pencil",
+   "word": "named",
+   "vol": 0.55
+  }
  ],
- "focus_word": "antigens",
  "labels": [
   {
    "type": "name",
-   "text": "antigens",
-   "x": 560,
-   "y": 170,
+   "text": "Rh-null",
+   "x": 960,
+   "y": 790,
    "to": [
-    867,
-    330
+    960,
+    555
    ],
-   "word": "antigens"
+   "word": "Rh-null"
   }
- ]
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": {
+   "type": "shockwave",
+   "obj": "mv-slam-stamp"
+  },
+  "ride": null,
+  "kind": "bg",
+  "x": 1386,
+  "y": 728,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "behind": null,
+  "enter": "cut",
+  "delay": 0.02,
+  "outfit": [
+   "lab"
+  ],
+  "says": [
+   {
+    "text": "Yikes!",
+    "shout": true
+   }
+  ]
+ }
 }

@@ -1,33 +1,18 @@
 {
- "centre": "a golden lifebuoy tied to a dock by a lifeline, bobbing beside a small boat where a patient reaches for it; a faded, struck-through magic wand above",
+ "centre": "a green check badge between a blue-flag red cell and a blue-flag gold bag",
  "focus": null,
  "focus_word": null,
  "labels": [
   {
    "type": "name",
-   "text": "Rh-null",
-   "x": 700,
-   "y": 420,
+   "text": "ABO type",
+   "x": 960,
+   "y": 300,
    "to": [
-    900,
-    600
+    470,
+    470
    ],
-   "word": "Rh-null"
-  },
-  {
-   "type": "name",
-   "text": "Magic cure",
-   "x": 1120,
-   "y": 200,
-   "to": [
-    1360,
-    280
-   ],
-   "word": "magic cure"
+   "word": "ABO type"
   }
- ],
- "iris": [
-  960,
-  660
  ]
 }

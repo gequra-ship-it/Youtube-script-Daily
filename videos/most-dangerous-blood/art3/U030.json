@@ -1,34 +1,51 @@
 {
- "centre": "a simple map of India with a red pin popping in on the west coast at Bombay (Mumbai); an inset of a harbour city with an arch and a palm",
+ "centre": "a cute early-1900s scientist with round glasses and a moustache raising a finger beside a lab bench with test tubes",
  "labels": [
   {
    "type": "num",
-   "text": "1952",
-   "word": "1952"
+   "text": "1901",
+   "word": "1901"
   },
   {
    "type": "name",
-   "text": "Mumbai",
-   "x": 300,
-   "y": 300,
+   "text": "Karl Landsteiner",
+   "x": 330,
+   "y": 420,
    "to": [
-    470,
-    515
+    600,
+    500
    ],
-   "word": "Mumbai"
-  },
-  {
-   "type": "name",
-   "text": "India",
-   "x": 740,
-   "y": 820,
-   "to": [
-    660,
-    600
-   ],
-   "word": "India"
+   "word": "Karl Landsteiner"
   }
  ],
  "focus": null,
- "focus_word": null
+ "focus_word": null,
+ "frog": {
+  "moods": [
+   {
+    "mood": "surprised"
+   }
+  ],
+  "act": {
+   "type": "gasp"
+  },
+  "ride": "mv-swing-hanging-lamp",
+  "kind": "ride",
+  "x": 1048,
+  "y": 250,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "lab",
+   "shield"
+  ],
+  "says": [
+   {
+    "text": "Aha!",
+    "shout": true
+   }
+  ]
+ }
 }

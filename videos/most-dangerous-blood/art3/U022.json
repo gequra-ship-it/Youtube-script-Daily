@@ -1,51 +1,29 @@
 {
- "centre": "a cute early-1900s scientist with round glasses and a moustache raising a finger beside a lab bench with test tubes",
+ "centre": "type A red cell with blue A flags; beside it a beaker of plasma with teal Y antibodies aimed at a yellow B flag",
  "labels": [
   {
-   "type": "num",
-   "text": "1901",
-   "word": "1901"
+   "type": "name",
+   "text": "A flags",
+   "x": 360,
+   "y": 210,
+   "to": [
+    639,
+    377
+   ],
+   "word": "A flags"
   },
   {
    "type": "name",
-   "text": "Karl Landsteiner",
-   "x": 330,
-   "y": 420,
+   "text": "antibodies",
+   "x": 1660,
+   "y": 760,
    "to": [
-    600,
-    500
+    1540,
+    610
    ],
-   "word": "Karl Landsteiner"
+   "word": "antibodies"
   }
  ],
  "focus": null,
- "focus_word": null,
- "frog": {
-  "moods": [
-   {
-    "mood": "surprised"
-   }
-  ],
-  "act": {
-   "type": "gasp"
-  },
-  "ride": "mv-swing-hanging-lamp",
-  "kind": "ride",
-  "x": 1048,
-  "y": 250,
-  "s": 0.95,
-  "flip": -1,
-  "bside": 1,
-  "gaze": 1,
-  "outfit": [
-   "lab",
-   "shield"
-  ],
-  "says": [
-   {
-    "text": "Aha!",
-    "shout": true
-   }
-  ]
- }
+ "focus_word": null
 }

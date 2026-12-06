@@ -1,23 +1,18 @@
 {
- "centre": "a calm cute rhesus monkey sitting on a stool in a 1940 lab, holding a banana",
+ "centre": "smooth Bombay-donor red cell beside a hanging blood bag and a green tick",
  "focus": null,
  "focus_word": null,
  "labels": [
   {
-   "type": "num",
-   "text": "1940",
-   "word": "1940"
-  },
-  {
    "type": "name",
-   "text": "Rhesus monkey",
-   "x": 1250,
-   "y": 470,
+   "text": "Bombay donor",
+   "x": 960,
+   "y": 790,
    "to": [
-    1030,
-    560
+    960,
+    600
    ],
-   "word": "rhesus monkeys"
+   "word": "Bombay donor"
   }
  ],
  "frog": {
@@ -26,23 +21,29 @@
     "mood": "curious"
    }
   ],
-  "act": "tap",
-  "ride": "mv-swing-lantern",
-  "kind": "ride",
-  "x": 1518,
-  "y": 286,
+  "act": {
+   "type": "launched",
+   "obj": "mv-popin-check-badge",
+   "h": 112
+  },
+  "ride": null,
+  "kind": "bg",
+  "x": 1280,
+  "y": 576,
   "s": 0.95,
   "flip": -1,
-  "bside": 1,
+  "bside": -1,
   "gaze": 1,
+  "behind": null,
+  "enter": "cut",
+  "delay": 0.02,
   "outfit": [
-   "lab",
-   "glasses"
+   "lab"
   ],
   "says": [
    {
-    "text": "Knock knock!",
-    "shout": false
+    "text": "Whoa!",
+    "shout": true
    }
   ]
  }

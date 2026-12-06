@@ -1,33 +1,31 @@
 {
- "centre": "a red cell bristling with small purple Rh flags and one green D flag, surrounded by teal antibodies closing in on nearly every flag; a patient watches",
- "focus": [
-  960,
-  440,
-  1.5
- ],
- "focus_word": "nearly every Rh antigen",
- "labels": [
-  {
-   "type": "name",
-   "text": "Rh antigens",
-   "x": 1460,
-   "y": 300,
-   "to": [
-    1060,
-    410
-   ],
-   "word": "Rh antigen"
-  },
-  {
-   "type": "name",
-   "text": "Antibodies",
-   "x": 1460,
-   "y": 640,
-   "to": [
-    1150,
-    560
-   ],
-   "word": "antibodies"
-  }
- ]
+ "centre": "a glittering gold vial wearing a small crown beside a plain grey rack of tubes",
+ "focus": null,
+ "focus_word": null,
+ "frog": {
+  "moods": [
+   {
+    "mood": "starry"
+   }
+  ],
+  "act": "think",
+  "ride": "mv-core-glide-gold-vial",
+  "kind": "ride",
+  "x": 1092,
+  "y": 696,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "strawhat",
+   "doctor"
+  ],
+  "says": [
+   {
+    "text": "Let me think.",
+    "shout": false
+   }
+  ]
+ }
 }

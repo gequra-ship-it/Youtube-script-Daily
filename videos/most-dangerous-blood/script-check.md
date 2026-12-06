@@ -27,3 +27,4 @@
 | 적혈구 "hundreds of antigens", 성인 약 5 L, 수조 개 | 원문/추가 | A | 유지 |
 | 의료 콘텐츠 정책 | - | - | 치료·응급 행동 지시 없음, 진단·권고 표현 없음 |
 확인 못한 것: Lancet 1952·Vos 1961 원문, Bhatia & Sathe 1974, Rh-null 활동 헌혈자 수의 원출처, 렌더 영상 시청. 검색 출처: Bhende 1952 Lancet(PMC·위키 계열 2차), Mosaic·BigThink·Freethink(Rh-null 인원).
+- 2026-12-06 훅 재제작(10-2A 6·7): Rh-null 발견·golden blood 결과 장면을 약 250단어 지점으로 이동(S34~S37 → N01~N04), 중복 질문·설명 삭제, 새 사실 없음. 재TTS 61장면.

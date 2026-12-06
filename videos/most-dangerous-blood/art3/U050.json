@@ -1,12 +1,30 @@
 {
- "centre": "petri dish with clumped red cells, test tube and a green tick",
+ "centre": "red cell covered in bare H poles with teal antibodies closing in",
  "focus": null,
  "focus_word": null,
- "sfx": [
-  {
-   "name": "drip",
-   "word": "tests",
-   "vol": 0.5
-  }
- ]
+ "frog": {
+  "moods": [
+   {
+    "mood": "angry"
+   }
+  ],
+  "act": "lean",
+  "ride": "mv-path-antibody-3",
+  "kind": "ride",
+  "x": 1293,
+  "y": 504,
+  "s": 0.95,
+  "flip": -1,
+  "bside": -1,
+  "gaze": 1,
+  "outfit": [
+   "doctor"
+  ],
+  "says": [
+   {
+    "text": "Off we go!",
+    "shout": false
+   }
+  ]
+ }
 }

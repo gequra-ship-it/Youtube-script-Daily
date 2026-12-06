@@ -1,22 +1,47 @@
 {
- "centre": "patient asleep in a hospital bed under a bag of type O blood; a magnified inset glowing red shows the donor cells clumping in Y-shaped antibodies",
+ "centre": "blood bag on an IV pole next to a covered floor pit in a hospital room (a hidden trap)",
  "focus": [
-  1400,
-  480,
+  1300,
+  880,
   1.6
  ],
- "focus_word": "immune reaction",
+ "focus_word": "hidden trap",
  "labels": [
   {
    "type": "name",
-   "text": "type O blood",
-   "x": 1080,
-   "y": 240,
+   "text": "Bombay phenotype",
+   "x": 1360,
+   "y": 720,
    "to": [
-    915,
-    320
+    1330,
+    850
    ],
-   "word": "type O blood"
+   "word": "Bombay phenotype"
   }
- ]
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "worried"
+   }
+  ],
+  "act": "nervous",
+  "ride": "mv-swing-blood-bag",
+  "kind": "ride",
+  "x": 1139,
+  "y": 700,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "doctor"
+  ],
+  "says": [
+   {
+    "text": "Uh-oh...",
+    "shout": false
+   }
+  ]
+ }
 }

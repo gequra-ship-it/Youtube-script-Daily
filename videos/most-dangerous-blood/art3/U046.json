@@ -1,22 +1,40 @@
 {
- "centre": "stylised map of India with a glowing red map pin",
+ "centre": "red cell with a bare white H pole between a blue A flag and a yellow B flag",
  "focus": [
-  930,
-  470,
+  960,
+  420,
   1.5
  ],
- "focus_word": "India",
+ "focus_word": "pole",
+ "sfx": [
+  {
+   "name": "pop",
+   "word": "add",
+   "vol": 0.55
+  }
+ ],
  "labels": [
   {
    "type": "name",
-   "text": "India",
-   "x": 1300,
-   "y": 560,
+   "text": "A flag",
+   "x": 520,
+   "y": 250,
    "to": [
-    1060,
-    450
+    740,
+    375
    ],
-   "word": "India"
+   "word": "A flag"
+  },
+  {
+   "type": "name",
+   "text": "B flag",
+   "x": 1400,
+   "y": 250,
+   "to": [
+    1290,
+    375
+   ],
+   "word": "B flag"
   }
  ]
 }

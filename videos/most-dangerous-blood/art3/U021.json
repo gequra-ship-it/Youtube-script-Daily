@@ -1,16 +1,23 @@
 {
- "centre": "magnifying glass over a half-finished notebook sketch of bacteria and sugars",
- "focus": [
-  960,
-  500,
-  1.7
- ],
- "focus_word": "still being studied",
- "sfx": [
+ "centre": "stream of tiny red cells flowing along a winding channel, five bottles on a shelf",
+ "focus": null,
+ "focus_word": null,
+ "labels": [
   {
-   "name": "pencil",
-   "word": "studied",
-   "vol": 0.6
+   "type": "num",
+   "text": "5 LITERS",
+   "word": "five liters"
+  },
+  {
+   "type": "name",
+   "text": "Tiny ships",
+   "x": 1400,
+   "y": 760,
+   "to": [
+    1300,
+    560
+   ],
+   "word": "tiny ships"
   }
  ]
 }

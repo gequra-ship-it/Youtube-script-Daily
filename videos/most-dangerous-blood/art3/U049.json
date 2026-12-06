@@ -1,27 +1,29 @@
 {
- "centre": "red warning triangle glowing in a hospital corridor",
+ "centre": "an immune cell on the left making a stream of teal Y antibodies aimed at a type O red cell covered in bare H poles",
  "focus": null,
  "focus_word": null,
- "frog": {
-  "moods": [
-   {
-    "mood": "worried"
-   }
-  ],
-  "act": "facepalm",
-  "ride": "mv-swing-blood-bag",
-  "kind": "ride",
-  "x": 367,
-  "y": 370,
-  "s": 0.95,
-  "flip": 1,
-  "bside": -1,
-  "gaze": 1,
-  "says": [
-   {
-    "text": "Oh no...",
-    "shout": false
-   }
-  ]
- }
+ "labels": [
+  {
+   "type": "name",
+   "text": "H antigen",
+   "x": 1700,
+   "y": 300,
+   "to": [
+    1557,
+    425
+   ],
+   "word": "H antigen"
+  },
+  {
+   "type": "name",
+   "text": "Antibodies",
+   "x": 880,
+   "y": 300,
+   "to": [
+    880,
+    410
+   ],
+   "word": "antibodies"
+  }
+ ]
 }

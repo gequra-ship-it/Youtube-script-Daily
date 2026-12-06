@@ -1,40 +1,51 @@
 {
- "centre": "a glass test tube in a rack where the patient's sample and type O blood clump into a cluster",
- "focus": null,
- "focus_word": null,
+ "centre": "three red cells with yellow flags clumped together by teal Y antibodies",
+ "focus": [
+  960,
+  470,
+  1.6
+ ],
+ "focus_word": "molecular handcuffs",
  "labels": [
   {
    "type": "name",
-   "text": "Ordinary type O",
-   "x": 430,
-   "y": 470,
+   "text": "Antibodies",
+   "x": 1470,
+   "y": 380,
    "to": [
-    430,
-    620
+    1050,
+    415
    ],
-   "word": "ordinary type O"
-  },
-  {
-   "type": "name",
-   "text": "Patient's blood",
-   "x": 1490,
-   "y": 470,
-   "to": [
-    1490,
-    620
-   ],
-   "word": "patient's blood"
-  },
-  {
-   "type": "name",
-   "text": "Clumps",
-   "x": 1180,
-   "y": 330,
-   "to": [
-    975,
-    630
-   ],
-   "word": "clump together"
+   "word": "Antibodies"
   }
- ]
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": {
+   "type": "launched",
+   "obj": "mv-popin-antibody-1",
+   "h": 97
+  },
+  "ride": null,
+  "kind": "bg",
+  "x": 875,
+  "y": 464,
+  "s": 0.95,
+  "flip": 1,
+  "bside": -1,
+  "gaze": 1,
+  "behind": null,
+  "enter": "cut",
+  "delay": 0.02,
+  "says": [
+   {
+    "text": "Whoa!",
+    "shout": true
+   }
+  ]
+ }
 }

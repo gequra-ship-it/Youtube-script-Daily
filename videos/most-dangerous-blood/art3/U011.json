@@ -1,23 +1,43 @@
 {
- "centre": "tall blue flag among many antigen flags on the cell membrane",
- "focus": [
-  960,
-  470,
-  1.5
- ],
- "focus_word": "flags",
+ "centre": "a child red cell receiving a purple gene bead from each of two parent cells",
+ "focus": null,
+ "focus_word": null,
  "labels": [
   {
    "type": "name",
-   "text": "Identification flags",
-   "x": 560,
-   "y": 300,
+   "text": "both parents",
+   "x": 960,
+   "y": 790,
    "to": [
-    960,
-    430
+    1130,
+    560
    ],
-   "word": "identification flags"
+   "word": "both parents"
   }
  ],
- "wind": "right"
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": "think",
+  "ride": "mv-core-approach-child-cell",
+  "kind": "ride",
+  "x": 1110,
+  "y": 652,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "propcap"
+  ],
+  "says": [
+   {
+    "text": "Hmm...",
+    "shout": false
+   }
+  ]
+ }
 }

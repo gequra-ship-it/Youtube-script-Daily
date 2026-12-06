@@ -1,30 +1,29 @@
 {
- "centre": "one lone golden blood cell above an empty long road with a distant ambulance light",
+ "centre": "green cartoon germ crossed out, between a toxin flask and a shark fin also crossed out",
  "focus": null,
  "focus_word": null,
- "frog": {
-  "moods": [
-   {
-    "mood": "worried"
-   }
-  ],
-  "act": "nervous",
-  "ride": "mv-core-glide-golden-cell",
-  "kind": "ride",
-  "x": 1158,
-  "y": 590,
-  "s": 0.95,
-  "flip": -1,
-  "bside": 1,
-  "gaze": 1,
-  "outfit": [
-   "doctor"
-  ],
-  "says": [
-   {
-    "text": "Gulp.",
-    "shout": false
-   }
-  ]
- }
+ "labels": [
+  {
+   "type": "name",
+   "text": "Toxin",
+   "x": 420,
+   "y": 260,
+   "to": [
+    420,
+    360
+   ],
+   "word": "toxin"
+  },
+  {
+   "type": "name",
+   "text": "Predator",
+   "x": 1550,
+   "y": 440,
+   "to": [
+    1550,
+    540
+   ],
+   "word": "predator"
+  }
+ ]
 }

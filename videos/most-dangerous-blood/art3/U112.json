@@ -1,38 +1,22 @@
 {
- "centre": "a winding river of tiny flagged red cells running through a valley, people of many kinds standing along both banks",
- "focus": null,
- "focus_word": null,
+ "centre": "close-up of a forearm and open hand with faint blue veins flowing beneath the skin of the wrist",
+ "focus": [
+  1050,
+  500,
+  1.6
+ ],
+ "focus_word": "faint blue lines",
  "labels": [
   {
    "type": "name",
-   "text": "hidden river",
-   "x": 640,
-   "y": 330,
+   "text": "wrist",
+   "x": 1150,
+   "y": 300,
    "to": [
-    640,
-    700
+    1170,
+    470
    ],
-   "word": "hidden river"
+   "word": "wrist"
   }
- ],
- "frog": {
-  "moods": [
-   {
-    "mood": "surprised"
-   }
-  ],
-  "act": {
-   "type": "leanback"
-  },
-  "x": 1660,
-  "y": 340,
-  "s": 0.72,
-  "flip": -1,
-  "kind": "bg",
-  "outfit": [
-   "facemask"
-  ],
-  "says": [],
-  "bside": -1
- }
+ ]
 }

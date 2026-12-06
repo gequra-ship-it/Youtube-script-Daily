@@ -1,18 +1,22 @@
 {
- "centre": "stranger red cell with a yellow flag arriving among cells with blue flags, red warning glow, drawn question mark",
- "focus": null,
- "focus_word": null,
+ "centre": "emergency stopwatch beside a cooler box and a plain red cell with bare poles",
+ "focus": [
+  1500,
+  520,
+  1.7
+ ],
+ "focus_word": "type O red cells",
  "labels": [
   {
    "type": "name",
-   "text": "Wrong blood",
-   "x": 1300,
-   "y": 280,
+   "text": "Type O red cells",
+   "x": 1480,
+   "y": 300,
    "to": [
-    1010,
-    420
+    1500,
+    470
    ],
-   "word": "wrong blood"
+   "word": "type O red cells"
   }
  ]
 }

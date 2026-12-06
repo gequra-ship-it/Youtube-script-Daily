@@ -1,43 +1,22 @@
 {
- "centre": "a golden-glowing red cell above a hospital bed, with gold blood coming from a donor silhouette and from the patient's own fridge",
- "focus": null,
- "focus_word": null,
+ "centre": "a purple-flag foreign cell caught in a lighthouse beam while teal antibodies pop up",
+ "focus": [
+  1250,
+  500,
+  1.7
+ ],
+ "focus_word": "antibodies",
  "labels": [
   {
    "type": "name",
-   "text": "Rh-null blood",
-   "x": 960,
-   "y": 300,
+   "text": "antibodies",
+   "x": 1500,
+   "y": 330,
    "to": [
-    960,
-    380
+    1470,
+    540
    ],
-   "word": "Rh-null blood"
+   "word": "antibodies"
   }
- ],
- "frog": {
-  "moods": [
-   {
-    "mood": "starry"
-   }
-  ],
-  "act": "rest",
-  "ride": "mv-core-glide-gold-cell",
-  "kind": "ride",
-  "x": 1158,
-  "y": 630,
-  "s": 0.95,
-  "flip": -1,
-  "bside": 1,
-  "gaze": 1,
-  "outfit": [
-   "headlamp"
-  ],
-  "says": [
-   {
-    "text": "Ahh...",
-    "shout": false
-   }
-  ]
- }
+ ]
 }

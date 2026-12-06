@@ -1,43 +1,29 @@
 {
- "centre": "a child red cell receiving a purple gene bead from each of two parent cells",
+ "centre": "a smiling expecting mother at home beside a bubble with her curled-up baby; her red cell has no D flag, the baby's cell waves a green D flag",
  "focus": null,
  "focus_word": null,
  "labels": [
   {
    "type": "name",
-   "text": "both parents",
-   "x": 960,
+   "text": "Rh-negative",
+   "x": 300,
+   "y": 200,
+   "to": [
+    440,
+    310
+   ],
+   "word": "Rh-negative mother"
+  },
+  {
+   "type": "name",
+   "text": "Rh-positive",
+   "x": 1560,
    "y": 790,
    "to": [
-    1130,
-    560
+    1560,
+    680
    ],
-   "word": "both parents"
+   "word": "Rh-positive baby"
   }
- ],
- "frog": {
-  "moods": [
-   {
-    "mood": "curious"
-   }
-  ],
-  "act": "think",
-  "ride": "mv-core-approach-child-cell",
-  "kind": "ride",
-  "x": 1110,
-  "y": 652,
-  "s": 0.95,
-  "flip": -1,
-  "bside": 1,
-  "gaze": 1,
-  "outfit": [
-   "propcap"
-  ],
-  "says": [
-   {
-    "text": "Hmm...",
-    "shout": false
-   }
-  ]
- }
+ ]
 }

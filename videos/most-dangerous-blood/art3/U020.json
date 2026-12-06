@@ -1,29 +1,45 @@
 {
- "centre": "a toddler in a garden reaching toward friendly bacteria that carry sugar chains; a thought bubble pops an antibody",
+ "centre": "a lighthouse with a little round immune-cell guard scanning a row of red-cell ships and their flags",
  "labels": [
   {
    "type": "name",
-   "text": "bacteria",
-   "x": 1700,
-   "y": 420,
+   "text": "coastal patrol",
+   "x": 330,
+   "y": 140,
    "to": [
-    1540,
-    520
+    325,
+    250
    ],
-   "word": "bacteria"
-  },
-  {
-   "type": "name",
-   "text": "sugars",
-   "x": 1060,
-   "y": 260,
-   "to": [
-    1170,
-    362
-   ],
-   "word": "sugars"
+   "word": "coastal patrol"
   }
  ],
  "focus": null,
- "focus_word": null
+ "focus_word": null,
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": "magnify",
+  "kind": "bg",
+  "ride": null,
+  "behind": null,
+  "x": 217,
+  "y": 338,
+  "s": 0.95,
+  "flip": 1,
+  "bside": -1,
+  "gaze": 1,
+  "outfit": [
+   "police",
+   "lab"
+  ],
+  "says": [
+   {
+    "text": "Beep... beep.",
+    "shout": false
+   }
+  ]
+ }
 }

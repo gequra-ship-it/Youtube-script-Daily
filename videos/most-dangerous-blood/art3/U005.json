@@ -1,22 +1,44 @@
 {
- "centre": "a glowing vial of golden blood on a museum pedestal under a glass dome",
- "focus": [
-  960,
-  480,
-  1.7
- ],
- "focus_word": "golden",
+ "centre": "a glowing golden blood bag on a world map sending dashed routes to hospitals; one empty bag outline waits for a return that never comes",
  "labels": [
   {
    "type": "name",
-   "text": "golden",
-   "x": 1300,
-   "y": 300,
+   "text": "patients",
+   "x": 600,
+   "y": 160,
    "to": [
-    1000,
-    470
+    880,
+    230
    ],
-   "word": "golden"
+   "word": "patients"
   }
- ]
+ ],
+ "focus": null,
+ "focus_word": null,
+ "frog": {
+  "moods": [
+   {
+    "mood": "sleepy"
+   }
+  ],
+  "act": "yawn",
+  "ride": "mv-core-glide-golden-blood-bag",
+  "kind": "ride",
+  "x": 1168,
+  "y": 640,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "doctor",
+   "facemask"
+  ],
+  "says": [
+   {
+    "text": "Yaaawn...",
+    "shout": false
+   }
+  ]
+ }
 }

@@ -1,46 +1,22 @@
 {
- "centre": "big red cell packed with tiny hemoglobin molecules",
- "focus": null,
- "focus_word": null,
+ "centre": "red blood cell with a white scaffold mesh inside (structural proteins)",
+ "focus": [
+  960,
+  500,
+  1.9
+ ],
+ "focus_word": "red cell",
  "labels": [
   {
    "type": "name",
-   "text": "Hemoglobin",
-   "x": 1450,
-   "y": 250,
+   "text": "Red cell",
+   "x": 1260,
+   "y": 520,
    "to": [
-    1450,
-    380
+    1070,
+    500
    ],
-   "word": "hemoglobin"
+   "word": "red cell"
   }
- ],
- "frog": {
-  "moods": [
-   {
-    "mood": "determined"
-   }
-  ],
-  "act": {
-   "type": "hammer"
-  },
-  "ride": "mv-core-glide-red-cell",
-  "kind": "ride",
-  "x": 1156,
-  "y": 655,
-  "s": 0.95,
-  "flip": -1,
-  "bside": 1,
-  "gaze": 1,
-  "outfit": [
-   "hardhat",
-   "lab"
-  ],
-  "says": [
-   {
-    "text": "Bang! Bang!",
-    "shout": true
-   }
-  ]
- }
+ ]
 }

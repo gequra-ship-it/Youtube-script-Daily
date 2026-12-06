@@ -1,30 +1,48 @@
 {
- "centre": "a gauge dial whose needle wavers over a wide band, with three different tally sheets",
- "focus": null,
- "focus_word": null,
+ "centre": "a clean syringe icon inside a soft teal shield between a smiling expecting mother and a doctor offering it",
+ "focus": [
+  960,
+  470,
+  1.6
+ ],
+ "focus_word": "anti-D immunoglobulin",
+ "labels": [
+  {
+   "type": "name",
+   "text": "Anti-D immunoglobulin",
+   "x": 960,
+   "y": 200,
+   "to": [
+    960,
+    330
+   ],
+   "word": "anti-D immunoglobulin"
+  }
+ ],
  "frog": {
   "moods": [
    {
-    "mood": "curious"
+    "mood": "squint"
    }
   ],
   "act": {
-   "type": "countfingers"
+   "type": "peer"
   },
-  "ride": "mv-core-glide-gauge-dial",
+  "ride": "mv-slide-syringe",
   "kind": "ride",
-  "x": 1176,
-  "y": 595,
+  "x": 882,
+  "y": 634,
   "s": 0.95,
-  "flip": -1,
-  "bside": 1,
+  "flip": 1,
+  "bside": -1,
   "gaze": 1,
   "outfit": [
-   "facemask"
+   "doctor",
+   "headlamp"
   ],
   "says": [
    {
-    "text": "One, two...",
+    "text": "Hmm?",
     "shout": false
    }
   ]

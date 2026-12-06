@@ -1,33 +1,12 @@
 {
- "centre": "teal antibodies from the mother's immune cell drifting across a soft boundary toward the baby's red cell with its green D flag, under a red warning glow",
+ "centre": "petri dish with clumped red cells, test tube and a green tick",
  "focus": null,
  "focus_word": null,
- "labels": [
+ "sfx": [
   {
-   "type": "name",
-   "text": "Antibodies",
-   "x": 560,
-   "y": 260,
-   "to": [
-    560,
-    380
-   ],
-   "word": "antibodies"
-  },
-  {
-   "type": "name",
-   "text": "D antigen",
-   "x": 1180,
-   "y": 220,
-   "to": [
-    1450,
-    320
-   ],
-   "word": "D antigen"
+   "name": "drip",
+   "word": "tests",
+   "vol": 0.5
   }
- ],
- "attractor": [
-  1400,
-  540
  ]
 }

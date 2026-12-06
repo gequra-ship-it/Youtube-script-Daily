@@ -1,9 +1,22 @@
 {
- "centre": "a bare Bombay red cell and a glowing golden Rh-null cell float calmly beside three unharmed, smiling neighbours",
- "focus": null,
- "focus_word": null,
- "iris": [
+ "centre": "one glowing golden blood bag alone on a long empty blood-bank shelf, a golden drop slipping from its tube",
+ "focus": [
+  960,
   400,
-  450
+  1.5
+ ],
+ "focus_word": "Rh-null blood",
+ "labels": [
+  {
+   "type": "name",
+   "text": "Rh-null blood",
+   "x": 1300,
+   "y": 260,
+   "to": [
+    1010,
+    380
+   ],
+   "word": "Rh-null blood"
+  }
  ]
 }

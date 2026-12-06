@@ -1,18 +1,25 @@
 {
- "centre": "open fridge of the carrier's own labelled blood bags; a new bag slides into its slot while the carrier points at it",
+ "centre": "wall clock with fast-turning hands between an empty regional blood fridge and a cross-border network of blood services",
  "focus": null,
  "focus_word": null,
+ "sfx": [
+  {
+   "name": "tick",
+   "word": "every hour",
+   "vol": 0.5
+  }
+ ],
  "labels": [
   {
    "type": "name",
-   "text": "own blood",
-   "x": 1250,
-   "y": 150,
+   "text": "rare-blood networks",
+   "x": 1440,
+   "y": 170,
    "to": [
-    1200,
-    300
+    1470,
+    245
    ],
-   "word": "own blood"
+   "word": "rare-blood networks"
   }
  ]
 }

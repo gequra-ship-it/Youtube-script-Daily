@@ -1,22 +1,70 @@
 {
- "centre": "smooth Bombay red cell with only a dashed ghost pole",
+ "centre": "a bare red blood cell with dashed ghost outlines where the A and B flags would be",
  "focus": [
-  1420,
+  960,
   430,
-  1.4
+  1.5
  ],
- "focus_word": "never built at all",
+ "focus_word": "no A flags",
  "labels": [
   {
    "type": "name",
-   "text": "FUT1",
-   "x": 1180,
-   "y": 180,
+   "text": "No A flags",
+   "x": 720,
+   "y": 250,
    "to": [
-    1330,
-    275
+    915,
+    330
    ],
-   "word": "FUT1"
+   "word": "no A flags"
+  },
+  {
+   "type": "name",
+   "text": "No B flags",
+   "x": 1200,
+   "y": 250,
+   "to": [
+    1012,
+    330
+   ],
+   "word": "no B flags"
   }
- ]
+ ],
+ "iris": [
+  420,
+  500
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": {
+   "type": "launched",
+   "obj": "mv-popin-cross-mark-1",
+   "h": 28
+  },
+  "ride": null,
+  "kind": "bg",
+  "x": 1438,
+  "y": 524,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "behind": null,
+  "enter": "cut",
+  "delay": 0.02,
+  "outfit": [
+   "doctor",
+   "facemask"
+  ],
+  "says": [
+   {
+    "text": "Whoa!",
+    "shout": true
+   }
+  ]
+ }
 }

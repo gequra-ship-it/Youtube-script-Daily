@@ -1,29 +1,32 @@
 {
- "centre": "a type B red cell with yellow flags and a type AB cell with blue and yellow flags; antibodies lie relaxed below",
- "labels": [
-  {
-   "type": "name",
-   "text": "type B",
-   "x": 260,
-   "y": 220,
-   "to": [
-    440,
-    420
-   ],
-   "word": "type B"
-  },
-  {
-   "type": "name",
-   "text": "type AB",
-   "x": 1140,
-   "y": 230,
-   "to": [
-    1320,
-    420
-   ],
-   "word": "Type AB"
-  }
- ],
+ "centre": "a gauge dial whose needle wavers over a wide band, with three different tally sheets",
  "focus": null,
- "focus_word": null
+ "focus_word": null,
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": {
+   "type": "countfingers"
+  },
+  "ride": "mv-core-glide-gauge-dial",
+  "kind": "ride",
+  "x": 1176,
+  "y": 595,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "facemask"
+  ],
+  "says": [
+   {
+    "text": "One, two...",
+    "shout": false
+   }
+  ]
+ }
 }
