@@ -5,33 +5,34 @@
   500,
   1.8
  ],
- "focus_word": "kitchen counter",
  "frog": {
   "moods": [
    {
-    "mood": "scared"
-   },
-   {
-    "word": "It does",
-    "mood": "happy"
+    "mood": "curious"
    }
   ],
-  "act": "shiver",
-  "ride": "mv-core-glide-magnifier-lens",
-  "kind": "ride",
-  "x": 1074,
-  "y": 491,
-  "s": 1.23,
-  "flip": -1,
-  "bside": -1,
+  "act": {
+   "type": "knocked",
+   "obj": "mv-pendulum-hanging-lamp"
+  },
+  "ride": null,
+  "kind": "bg",
+  "x": 471,
+  "y": 337,
+  "s": 0.95,
+  "flip": 1,
+  "bside": 1,
+  "gaze": 1,
+  "behind": null,
+  "enter": "cut",
+  "delay": 0.02,
   "outfit": [
-   "scarf",
-   "doctor"
+   "lab"
   ],
   "says": [
    {
-    "text": "Brrrr...",
-    "shout": false
+    "text": "Bonk!",
+    "shout": true
    }
   ]
  }

@@ -71,40 +71,6 @@
   "uid": "U003",
   "scene": 2,
   "title": "Invisible Drifters",
-  "art_theme": "p01b",
-  "bg": "paper",
-  "pal": {
-   "palette": "lab",
-   "paper_base": "#e6e8e6",
-   "paper_ink": "#1c2326",
-   "night_top": "#0a1214",
-   "night_bottom": "#14262b",
-   "night_line": "#8fe3d0",
-   "night_glow": "#f2c14e",
-   "dusk_stops": [
-    "#eae4d0",
-    "#9ec3c0",
-    "#4c7c80"
-   ],
-   "dusk_ink": "#1c2326",
-   "accents": [
-    "#3f9a96",
-    "#e0a84a",
-    "#d9694a",
-    "#6b7c85"
-   ]
-  },
-  "text": "Take a deep breath and look at the palm of your hand: they are there, and across every ocean on Earth, drifting in complete silence.",
-  "dur": 9.08,
-  "transition_in": "fade",
-  "prev": "",
-  "nxt": "",
-  "frog_hint": false
- },
- {
-  "uid": "U004",
-  "scene": 3,
-  "title": "Invisible Drifters",
   "art_theme": "p01c",
   "bg": "paper",
   "pal": {
@@ -130,14 +96,14 @@
   },
   "text": "They cannot move on their own.",
   "dur": 4.98,
-  "transition_in": "zoom",
+  "transition_in": "fade",
   "prev": "",
   "nxt": "Yet they can rewrite the code of life and shape the destiny of entire ecosystems. We call them viruses.",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U005",
-  "scene": 3,
+  "uid": "U004",
+  "scene": 2,
   "title": "Invisible Drifters",
   "art_theme": "p01c",
   "bg": "paper",
@@ -164,14 +130,14 @@
   },
   "text": "Yet they can rewrite the code of life and shape the destiny of entire ecosystems. We call them viruses.",
   "dur": 4.98,
-  "transition_in": "diamond",
+  "transition_in": "page",
   "prev": "They cannot move on their own.",
   "nxt": "",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U006",
-  "scene": 4,
+  "uid": "U005",
+  "scene": 3,
   "title": "Invisible Drifters",
   "art_theme": "p01d",
   "bg": "paper",
@@ -198,6 +164,40 @@
   },
   "text": "But what exactly are they, and where on Earth did they come from?",
   "dur": 4.43,
+  "transition_in": "zoom",
+  "prev": "",
+  "nxt": "",
+  "frog_hint": false
+ },
+ {
+  "uid": "U006",
+  "scene": 4,
+  "title": "Breaking the Rules",
+  "art_theme": "p02c",
+  "bg": "paper",
+  "pal": {
+   "palette": "lab",
+   "paper_base": "#e6e8e6",
+   "paper_ink": "#1c2326",
+   "night_top": "#0a1214",
+   "night_bottom": "#14262b",
+   "night_line": "#8fe3d0",
+   "night_glow": "#f2c14e",
+   "dusk_stops": [
+    "#eae4d0",
+    "#9ec3c0",
+    "#4c7c80"
+   ],
+   "dusk_ink": "#1c2326",
+   "accents": [
+    "#3f9a96",
+    "#e0a84a",
+    "#d9694a",
+    "#6b7c85"
+   ]
+  },
+  "text": "Outside of a living host cell, a virus is as inert as dust. It has no metabolism. It generates no energy.",
+  "dur": 9.16,
   "transition_in": "zigzag",
   "prev": "",
   "nxt": "",
@@ -206,176 +206,6 @@
  {
   "uid": "U007",
   "scene": 5,
-  "title": "Breaking the Rules",
-  "art_theme": "p02a",
-  "bg": "paper",
-  "pal": {
-   "palette": "lab",
-   "paper_base": "#e6e8e6",
-   "paper_ink": "#1c2326",
-   "night_top": "#0a1214",
-   "night_bottom": "#14262b",
-   "night_line": "#8fe3d0",
-   "night_glow": "#f2c14e",
-   "dusk_stops": [
-    "#eae4d0",
-    "#9ec3c0",
-    "#4c7c80"
-   ],
-   "dusk_ink": "#1c2326",
-   "accents": [
-    "#3f9a96",
-    "#e0a84a",
-    "#d9694a",
-    "#6b7c85"
-   ]
-  },
-  "text": "To understand why this question keeps scientists awake at night, you first have to realize how strange viruses truly are.",
-  "dur": 8.57,
-  "transition_in": "eye",
-  "prev": "",
-  "nxt": "",
-  "frog_hint": false
- },
- {
-  "uid": "U008",
-  "scene": 6,
-  "title": "Breaking the Rules",
-  "art_theme": "p02b",
-  "bg": "paper",
-  "pal": {
-   "palette": "lab",
-   "paper_base": "#e6e8e6",
-   "paper_ink": "#1c2326",
-   "night_top": "#0a1214",
-   "night_bottom": "#14262b",
-   "night_line": "#8fe3d0",
-   "night_glow": "#f2c14e",
-   "dusk_stops": [
-    "#eae4d0",
-    "#9ec3c0",
-    "#4c7c80"
-   ],
-   "dusk_ink": "#1c2326",
-   "accents": [
-    "#3f9a96",
-    "#e0a84a",
-    "#d9694a",
-    "#6b7c85"
-   ]
-  },
-  "text": "If you look at a simple bacterium through a microscope, you see a living creature.",
-  "dur": 5.91,
-  "transition_in": "seam",
-  "prev": "",
-  "nxt": "It consumes nutrients, produces energy, expels waste, and divides into two.",
-  "frog_hint": true
- },
- {
-  "uid": "U009",
-  "scene": 6,
-  "title": "Breaking the Rules",
-  "art_theme": "p02b",
-  "bg": "paper",
-  "pal": {
-   "palette": "lab",
-   "paper_base": "#e6e8e6",
-   "paper_ink": "#1c2326",
-   "night_top": "#0a1214",
-   "night_bottom": "#14262b",
-   "night_line": "#8fe3d0",
-   "night_glow": "#f2c14e",
-   "dusk_stops": [
-    "#eae4d0",
-    "#9ec3c0",
-    "#4c7c80"
-   ],
-   "dusk_ink": "#1c2326",
-   "accents": [
-    "#3f9a96",
-    "#e0a84a",
-    "#d9694a",
-    "#6b7c85"
-   ]
-  },
-  "text": "It consumes nutrients, produces energy, expels waste, and divides into two.",
-  "dur": 5.91,
-  "transition_in": "push",
-  "prev": "If you look at a simple bacterium through a microscope, you see a living creature.",
-  "nxt": "",
-  "frog_hint": false
- },
- {
-  "uid": "U010",
-  "scene": 7,
-  "title": "Breaking the Rules",
-  "art_theme": "p02c",
-  "bg": "paper",
-  "pal": {
-   "palette": "lab",
-   "paper_base": "#e6e8e6",
-   "paper_ink": "#1c2326",
-   "night_top": "#0a1214",
-   "night_bottom": "#14262b",
-   "night_line": "#8fe3d0",
-   "night_glow": "#f2c14e",
-   "dusk_stops": [
-    "#eae4d0",
-    "#9ec3c0",
-    "#4c7c80"
-   ],
-   "dusk_ink": "#1c2326",
-   "accents": [
-    "#3f9a96",
-    "#e0a84a",
-    "#d9694a",
-    "#6b7c85"
-   ]
-  },
-  "text": "But a virus breaks every one of those rules. Outside of a living host cell, a virus is as inert as dust.",
-  "dur": 6.18,
-  "transition_in": "tilt",
-  "prev": "",
-  "nxt": "It has no metabolism. It generates no energy.",
-  "frog_hint": true
- },
- {
-  "uid": "U011",
-  "scene": 7,
-  "title": "Breaking the Rules",
-  "art_theme": "p02c",
-  "bg": "paper",
-  "pal": {
-   "palette": "lab",
-   "paper_base": "#e6e8e6",
-   "paper_ink": "#1c2326",
-   "night_top": "#0a1214",
-   "night_bottom": "#14262b",
-   "night_line": "#8fe3d0",
-   "night_glow": "#f2c14e",
-   "dusk_stops": [
-    "#eae4d0",
-    "#9ec3c0",
-    "#4c7c80"
-   ],
-   "dusk_ink": "#1c2326",
-   "accents": [
-    "#3f9a96",
-    "#e0a84a",
-    "#d9694a",
-    "#6b7c85"
-   ]
-  },
-  "text": "It has no metabolism. It generates no energy.",
-  "dur": 6.18,
-  "transition_in": "iris",
-  "prev": "But a virus breaks every one of those rules. Outside of a living host cell, a virus is as inert as dust.",
-  "nxt": "",
-  "frog_hint": false
- },
- {
-  "uid": "U012",
-  "scene": 8,
   "title": "Breaking the Rules",
   "art_theme": "p03a",
   "bg": "paper",
@@ -402,14 +232,14 @@
   },
   "text": "A virus is essentially a fragment of genetic instructions, either DNA or RNA,",
   "dur": 5.56,
-  "transition_in": "whip",
+  "transition_in": "slide",
   "prev": "",
   "nxt": "wrapped inside a protective protein coat called a capsid.",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U013",
-  "scene": 8,
+  "uid": "U008",
+  "scene": 5,
   "title": "Breaking the Rules",
   "art_theme": "p03a",
   "bg": "paper",
@@ -436,82 +266,14 @@
   },
   "text": "wrapped inside a protective protein coat called a capsid.",
   "dur": 5.56,
-  "transition_in": "wash",
+  "transition_in": "whip",
   "prev": "A virus is essentially a fragment of genetic instructions, either DNA or RNA,",
   "nxt": "",
-  "frog_hint": false
- },
- {
-  "uid": "U014",
-  "scene": 9,
-  "title": "Breaking the Rules",
-  "art_theme": "p03b",
-  "bg": "paper",
-  "pal": {
-   "palette": "lab",
-   "paper_base": "#e6e8e6",
-   "paper_ink": "#1c2326",
-   "night_top": "#0a1214",
-   "night_bottom": "#14262b",
-   "night_line": "#8fe3d0",
-   "night_glow": "#f2c14e",
-   "dusk_stops": [
-    "#eae4d0",
-    "#9ec3c0",
-    "#4c7c80"
-   ],
-   "dusk_ink": "#1c2326",
-   "accents": [
-    "#3f9a96",
-    "#e0a84a",
-    "#d9694a",
-    "#6b7c85"
-   ]
-  },
-  "text": "Left on a kitchen counter or floating through a cold winter breeze, it is completely lifeless. It does not grow.",
-  "dur": 5.84,
-  "transition_in": "page",
-  "prev": "",
-  "nxt": "It does not repair itself. It just waits.",
   "frog_hint": true
  },
  {
-  "uid": "U015",
-  "scene": 9,
-  "title": "Breaking the Rules",
-  "art_theme": "p03b",
-  "bg": "paper",
-  "pal": {
-   "palette": "lab",
-   "paper_base": "#e6e8e6",
-   "paper_ink": "#1c2326",
-   "night_top": "#0a1214",
-   "night_bottom": "#14262b",
-   "night_line": "#8fe3d0",
-   "night_glow": "#f2c14e",
-   "dusk_stops": [
-    "#eae4d0",
-    "#9ec3c0",
-    "#4c7c80"
-   ],
-   "dusk_ink": "#1c2326",
-   "accents": [
-    "#3f9a96",
-    "#e0a84a",
-    "#d9694a",
-    "#6b7c85"
-   ]
-  },
-  "text": "It does not repair itself. It just waits.",
-  "dur": 5.84,
-  "transition_in": "slide",
-  "prev": "Left on a kitchen counter or floating through a cold winter breeze, it is completely lifeless. It does not grow.",
-  "nxt": "",
-  "frog_hint": false
- },
- {
-  "uid": "U016",
-  "scene": 10,
+  "uid": "U009",
+  "scene": 6,
   "title": "Breaking the Rules",
   "art_theme": "p03c",
   "bg": "paper",
@@ -538,14 +300,14 @@
   },
   "text": "But the moment that particle bumps into the surface of a compatible living cell, something extraordinary happens.",
   "dur": 6.7,
-  "transition_in": "wipe",
+  "transition_in": "tilt",
   "prev": "",
   "nxt": "A biological key fits into a lock, and the ghost suddenly comes to life.",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U017",
-  "scene": 10,
+  "uid": "U010",
+  "scene": 6,
   "title": "Breaking the Rules",
   "art_theme": "p03c",
   "bg": "paper",
@@ -572,14 +334,14 @@
   },
   "text": "A biological key fits into a lock, and the ghost suddenly comes to life.",
   "dur": 6.7,
-  "transition_in": "whip",
+  "transition_in": "eye",
   "prev": "But the moment that particle bumps into the surface of a compatible living cell, something extraordinary happens.",
   "nxt": "",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U018",
-  "scene": 11,
+  "uid": "U011",
+  "scene": 7,
   "title": "The Hijack",
   "art_theme": "p04a",
   "bg": "paper",
@@ -606,14 +368,14 @@
   },
   "text": "Once inside, the virus hijacks the cellular machinery of the host.",
   "dur": 6.52,
-  "transition_in": "fade",
+  "transition_in": "seam",
   "prev": "",
   "nxt": "It commands the cell to stop its normal work and turn entirely toward printing copies of the viral code.",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U019",
-  "scene": 11,
+  "uid": "U012",
+  "scene": 7,
   "title": "The Hijack",
   "art_theme": "p04a",
   "bg": "paper",
@@ -640,82 +402,14 @@
   },
   "text": "It commands the cell to stop its normal work and turn entirely toward printing copies of the viral code.",
   "dur": 6.52,
-  "transition_in": "match",
+  "transition_in": "wipe",
   "prev": "Once inside, the virus hijacks the cellular machinery of the host.",
   "nxt": "",
-  "frog_hint": false
- },
- {
-  "uid": "U020",
-  "scene": 12,
-  "title": "The Hijack",
-  "art_theme": "p04b",
-  "bg": "paper",
-  "pal": {
-   "palette": "lab",
-   "paper_base": "#e6e8e6",
-   "paper_ink": "#1c2326",
-   "night_top": "#0a1214",
-   "night_bottom": "#14262b",
-   "night_line": "#8fe3d0",
-   "night_glow": "#f2c14e",
-   "dusk_stops": [
-    "#eae4d0",
-    "#9ec3c0",
-    "#4c7c80"
-   ],
-   "dusk_ink": "#1c2326",
-   "accents": [
-    "#3f9a96",
-    "#e0a84a",
-    "#d9694a",
-    "#6b7c85"
-   ]
-  },
-  "text": "Thousands of identical copies can burst forth, ready to seek out new hosts.",
-  "dur": 6.34,
-  "transition_in": "wave",
-  "prev": "",
-  "nxt": "This bizarre existence places viruses in a shadowy twilight zone of science.",
   "frog_hint": true
  },
  {
-  "uid": "U021",
-  "scene": 12,
-  "title": "The Hijack",
-  "art_theme": "p04b",
-  "bg": "paper",
-  "pal": {
-   "palette": "lab",
-   "paper_base": "#e6e8e6",
-   "paper_ink": "#1c2326",
-   "night_top": "#0a1214",
-   "night_bottom": "#14262b",
-   "night_line": "#8fe3d0",
-   "night_glow": "#f2c14e",
-   "dusk_stops": [
-    "#eae4d0",
-    "#9ec3c0",
-    "#4c7c80"
-   ],
-   "dusk_ink": "#1c2326",
-   "accents": [
-    "#3f9a96",
-    "#e0a84a",
-    "#d9694a",
-    "#6b7c85"
-   ]
-  },
-  "text": "This bizarre existence places viruses in a shadowy twilight zone of science.",
-  "dur": 6.34,
-  "transition_in": "tilt",
-  "prev": "Thousands of identical copies can burst forth, ready to seek out new hosts.",
-  "nxt": "Scientists still argue about whether they are living organisms or merely complex chemical packages.",
-  "frog_hint": false
- },
- {
-  "uid": "U022",
-  "scene": 12,
+  "uid": "U013",
+  "scene": 8,
   "title": "The Hijack",
   "art_theme": "p04b",
   "bg": "paper",
@@ -741,151 +435,15 @@
    ]
   },
   "text": "Scientists still argue about whether they are living organisms or merely complex chemical packages.",
-  "dur": 6.34,
-  "transition_in": "seam",
-  "prev": "This bizarre existence places viruses in a shadowy twilight zone of science.",
-  "nxt": "",
-  "frog_hint": true
- },
- {
-  "uid": "U023",
-  "scene": 13,
-  "title": "The Hijack",
-  "art_theme": "p04c",
-  "bg": "paper",
-  "pal": {
-   "palette": "lab",
-   "paper_base": "#e6e8e6",
-   "paper_ink": "#1c2326",
-   "night_top": "#0a1214",
-   "night_bottom": "#14262b",
-   "night_line": "#8fe3d0",
-   "night_glow": "#f2c14e",
-   "dusk_stops": [
-    "#eae4d0",
-    "#9ec3c0",
-    "#4c7c80"
-   ],
-   "dusk_ink": "#1c2326",
-   "accents": [
-    "#3f9a96",
-    "#e0a84a",
-    "#d9694a",
-    "#6b7c85"
-   ]
-  },
-  "text": "For more than a century, biologists have debated this without reaching a universal agreement.",
-  "dur": 7.01,
-  "transition_in": "diamond",
+  "dur": 7.88,
+  "transition_in": "push",
   "prev": "",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U024",
-  "scene": 14,
-  "title": "Three Hypotheses",
-  "art_theme": "p05a",
-  "bg": "paper",
-  "pal": {
-   "palette": "lab",
-   "paper_base": "#e6e8e6",
-   "paper_ink": "#1c2326",
-   "night_top": "#0a1214",
-   "night_bottom": "#14262b",
-   "night_line": "#8fe3d0",
-   "night_glow": "#f2c14e",
-   "dusk_stops": [
-    "#eae4d0",
-    "#9ec3c0",
-    "#4c7c80"
-   ],
-   "dusk_ink": "#1c2326",
-   "accents": [
-    "#3f9a96",
-    "#e0a84a",
-    "#d9694a",
-    "#6b7c85"
-   ]
-  },
-  "text": "And if viruses are not fully alive today, how could they have originated billions of years ago?",
-  "dur": 6.75,
-  "transition_in": "page",
-  "prev": "",
-  "nxt": "Perhaps they emerged before the first cellular life, floating in the primordial soup of early Earth.",
-  "frog_hint": true
- },
- {
-  "uid": "U025",
-  "scene": 14,
-  "title": "Three Hypotheses",
-  "art_theme": "p05a",
-  "bg": "paper",
-  "pal": {
-   "palette": "lab",
-   "paper_base": "#e6e8e6",
-   "paper_ink": "#1c2326",
-   "night_top": "#0a1214",
-   "night_bottom": "#14262b",
-   "night_line": "#8fe3d0",
-   "night_glow": "#f2c14e",
-   "dusk_stops": [
-    "#eae4d0",
-    "#9ec3c0",
-    "#4c7c80"
-   ],
-   "dusk_ink": "#1c2326",
-   "accents": [
-    "#3f9a96",
-    "#e0a84a",
-    "#d9694a",
-    "#6b7c85"
-   ]
-  },
-  "text": "Perhaps they emerged before the first cellular life, floating in the primordial soup of early Earth.",
-  "dur": 6.75,
-  "transition_in": "iris",
-  "prev": "And if viruses are not fully alive today, how could they have originated billions of years ago?",
-  "nxt": "",
-  "frog_hint": false
- },
- {
-  "uid": "U026",
-  "scene": 15,
-  "title": "Three Hypotheses",
-  "art_theme": "p05b",
-  "bg": "paper",
-  "pal": {
-   "palette": "lab",
-   "paper_base": "#e6e8e6",
-   "paper_ink": "#1c2326",
-   "night_top": "#0a1214",
-   "night_bottom": "#14262b",
-   "night_line": "#8fe3d0",
-   "night_glow": "#f2c14e",
-   "dusk_stops": [
-    "#eae4d0",
-    "#9ec3c0",
-    "#4c7c80"
-   ],
-   "dusk_ink": "#1c2326",
-   "accents": [
-    "#3f9a96",
-    "#e0a84a",
-    "#d9694a",
-    "#6b7c85"
-   ]
-  },
-  "text": "Or perhaps they arose much later, as parasitic fragments that escaped from complex organisms.",
-  "dur": 7.05,
-  "transition_in": "zigzag",
-  "prev": "",
-  "nxt": "",
-  "frog_hint": true
- },
- {
-  "uid": "U027",
-  "scene": 16,
+  "uid": "U014",
+  "scene": 9,
   "title": "Three Hypotheses",
   "art_theme": "p05c",
   "bg": "paper",
@@ -912,14 +470,14 @@
   },
   "text": "While no single answer has been proven,",
   "dur": 4.65,
-  "transition_in": "push",
+  "transition_in": "iris",
   "prev": "",
   "nxt": "three compelling hypotheses have emerged to explain where the very first virus came from.",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U028",
-  "scene": 16,
+  "uid": "U015",
+  "scene": 9,
   "title": "Three Hypotheses",
   "art_theme": "p05c",
   "bg": "paper",
@@ -946,14 +504,14 @@
   },
   "text": "three compelling hypotheses have emerged to explain where the very first virus came from.",
   "dur": 4.65,
-  "transition_in": "slide",
+  "transition_in": "match",
   "prev": "While no single answer has been proven,",
   "nxt": "",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U029",
-  "scene": 17,
+  "uid": "U016",
+  "scene": 10,
   "title": "Virus First",
   "art_theme": "p06a",
   "bg": "paper",
@@ -980,14 +538,14 @@
   },
   "text": "The first major idea is known as the virus-first hypothesis.",
   "dur": 5.41,
-  "transition_in": "eye",
+  "transition_in": "wash",
   "prev": "",
   "nxt": "",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U030",
-  "scene": 18,
+  "uid": "U017",
+  "scene": 11,
   "title": "Virus First",
   "art_theme": "p06b",
   "bg": "paper",
@@ -1014,14 +572,14 @@
   },
   "text": "To grasp it, we have to travel back more than three and a half billion years,",
   "dur": 5.11,
-  "transition_in": "wipe",
+  "transition_in": "diamond",
   "prev": "",
   "nxt": "to a young Earth that was a violent, boiling cauldron of rock and water.",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U031",
-  "scene": 18,
+  "uid": "U018",
+  "scene": 11,
   "title": "Virus First",
   "art_theme": "p06b",
   "bg": "paper",
@@ -1051,11 +609,11 @@
   "transition_in": "wave",
   "prev": "To grasp it, we have to travel back more than three and a half billion years,",
   "nxt": "",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U032",
-  "scene": 19,
+  "uid": "U019",
+  "scene": 12,
   "title": "Virus First",
   "art_theme": "p06c",
   "bg": "paper",
@@ -1082,14 +640,14 @@
   },
   "text": "Long before modern cells or bacteria existed, the oceans were rich in organic molecules.",
   "dur": 7.11,
-  "transition_in": "wash",
+  "transition_in": "zoom",
   "prev": "",
   "nxt": "",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U033",
-  "scene": 20,
+  "uid": "U020",
+  "scene": 13,
   "title": "Virus First",
   "art_theme": "p06d",
   "bg": "paper",
@@ -1119,11 +677,11 @@
   "transition_in": "fade",
   "prev": "",
   "nxt": "a molecule capable of both storing genetic information and catalyzing chemical reactions.",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U034",
-  "scene": 20,
+  "uid": "U021",
+  "scene": 13,
   "title": "Virus First",
   "art_theme": "p06d",
   "bg": "paper",
@@ -1150,14 +708,14 @@
   },
   "text": "a molecule capable of both storing genetic information and catalyzing chemical reactions.",
   "dur": 6.29,
-  "transition_in": "zoom",
+  "transition_in": "tilt",
   "prev": "Many scientists suspect that life began in a world dominated by RNA,",
   "nxt": "",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U035",
-  "scene": 21,
+  "uid": "U022",
+  "scene": 14,
   "title": "Virus First",
   "art_theme": "p07a",
   "bg": "paper",
@@ -1184,14 +742,14 @@
   },
   "text": "According to this view, self-replicating molecular chains may have existed independently in that ancient chemical soup.",
   "dur": 8.5,
-  "transition_in": "slide",
+  "transition_in": "page",
   "prev": "",
   "nxt": "Some of these early RNA molecules might have developed protective protein shells to shield themselves from harsh conditions.",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U036",
-  "scene": 21,
+  "uid": "U023",
+  "scene": 14,
   "title": "Virus First",
   "art_theme": "p07a",
   "bg": "paper",
@@ -1218,14 +776,14 @@
   },
   "text": "Some of these early RNA molecules might have developed protective protein shells to shield themselves from harsh conditions.",
   "dur": 9.02,
-  "transition_in": "whip",
+  "transition_in": "push",
   "prev": "According to this view, self-replicating molecular chains may have existed independently in that ancient chemical soup.",
   "nxt": "",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U037",
-  "scene": 22,
+  "uid": "U024",
+  "scene": 15,
   "title": "Virus First",
   "art_theme": "p07b",
   "bg": "paper",
@@ -1252,14 +810,14 @@
   },
   "text": "If this hypothesis is correct, then viruses did not descend from cellular life at all.",
   "dur": 6.62,
-  "transition_in": "push",
+  "transition_in": "seam",
   "prev": "",
   "nxt": "",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U038",
-  "scene": 23,
+  "uid": "U025",
+  "scene": 16,
   "title": "Virus First",
   "art_theme": "p07c",
   "bg": "paper",
@@ -1286,14 +844,14 @@
   },
   "text": "Instead, they might be the direct descendants of the earliest self-copying entities on Earth,",
   "dur": 5.52,
-  "transition_in": "push",
+  "transition_in": "diamond",
   "prev": "",
   "nxt": "older than every bacterium, plant, and animal that has ever lived.",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U039",
-  "scene": 23,
+  "uid": "U026",
+  "scene": 16,
   "title": "Virus First",
   "art_theme": "p07c",
   "bg": "paper",
@@ -1320,14 +878,14 @@
   },
   "text": "older than every bacterium, plant, and animal that has ever lived.",
   "dur": 5.52,
-  "transition_in": "iris",
+  "transition_in": "wipe",
   "prev": "Instead, they might be the direct descendants of the earliest self-copying entities on Earth,",
   "nxt": "",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U040",
-  "scene": 24,
+  "uid": "U027",
+  "scene": 17,
   "title": "Virus First",
   "art_theme": "p08a",
   "bg": "paper",
@@ -1354,14 +912,14 @@
   },
   "text": "Yet this idea faces a glaring problem. If viruses came first, how could they replicate?",
   "dur": 7.18,
-  "transition_in": "seam",
+  "transition_in": "whip",
   "prev": "",
   "nxt": "",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U041",
-  "scene": 25,
+  "uid": "U028",
+  "scene": 18,
   "title": "Virus First",
   "art_theme": "p08b",
   "bg": "paper",
@@ -1388,14 +946,14 @@
   },
   "text": "Every virus we observe today relies on the intricate machinery of",
   "dur": 5.25,
-  "transition_in": "tilt",
+  "transition_in": "eye",
   "prev": "",
   "nxt": "a host cell to copy its genome and build its protein shell.",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U042",
-  "scene": 25,
+  "uid": "U029",
+  "scene": 18,
   "title": "Virus First",
   "art_theme": "p08b",
   "bg": "paper",
@@ -1422,14 +980,14 @@
   },
   "text": "a host cell to copy its genome and build its protein shell.",
   "dur": 5.25,
-  "transition_in": "wash",
+  "transition_in": "slide",
   "prev": "Every virus we observe today relies on the intricate machinery of",
   "nxt": "It is hard to see how a parasite could exist before there was anything to parasitize.",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U043",
-  "scene": 25,
+  "uid": "U030",
+  "scene": 18,
   "title": "Virus First",
   "art_theme": "p08b",
   "bg": "paper",
@@ -1456,14 +1014,14 @@
   },
   "text": "It is hard to see how a parasite could exist before there was anything to parasitize.",
   "dur": 5.25,
-  "transition_in": "wipe",
+  "transition_in": "wash",
   "prev": "a host cell to copy its genome and build its protein shell.",
   "nxt": "",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U044",
-  "scene": 26,
+  "uid": "U031",
+  "scene": 19,
   "title": "Virus First",
   "art_theme": "p08c",
   "bg": "paper",
@@ -1490,14 +1048,14 @@
   },
   "text": "Proponents suggest that primitive self-replicating systems may have vanished once true cells evolved,",
   "dur": 5.38,
-  "transition_in": "eye",
+  "transition_in": "iris",
   "prev": "",
   "nxt": "but concrete physical evidence remains elusive.",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U045",
-  "scene": 26,
+  "uid": "U032",
+  "scene": 19,
   "title": "Virus First",
   "art_theme": "p08c",
   "bg": "paper",
@@ -1527,11 +1085,11 @@
   "transition_in": "zigzag",
   "prev": "Proponents suggest that primitive self-replicating systems may have vanished once true cells evolved,",
   "nxt": "",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U046",
-  "scene": 27,
+  "uid": "U033",
+  "scene": 20,
   "title": "Shrinking Parasites",
   "art_theme": "p09a",
   "bg": "paper",
@@ -1558,14 +1116,14 @@
   },
   "text": "This paradox led other researchers to propose a different path: the reduction hypothesis, sometimes called the regressive theory.",
   "dur": 9.18,
-  "transition_in": "diamond",
+  "transition_in": "fade",
   "prev": "",
   "nxt": "",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U047",
-  "scene": 28,
+  "uid": "U034",
+  "scene": 21,
   "title": "Shrinking Parasites",
   "art_theme": "p09b",
   "bg": "paper",
@@ -1592,14 +1150,14 @@
   },
   "text": "Instead of starting simple and staying simple, viruses may have started as complex living cells that degenerated over time.",
   "dur": 8.64,
-  "transition_in": "page",
+  "transition_in": "wash",
   "prev": "",
   "nxt": "In nature, organisms that adopt a parasitic lifestyle often shed unnecessary biological systems.",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U048",
-  "scene": 28,
+  "uid": "U035",
+  "scene": 21,
   "title": "Shrinking Parasites",
   "art_theme": "p09b",
   "bg": "paper",
@@ -1626,14 +1184,14 @@
   },
   "text": "In nature, organisms that adopt a parasitic lifestyle often shed unnecessary biological systems.",
   "dur": 8.57,
-  "transition_in": "seam",
+  "transition_in": "tilt",
   "prev": "Instead of starting simple and staying simple, viruses may have started as complex living cells that degenerated over time.",
   "nxt": "",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U049",
-  "scene": 29,
+  "uid": "U036",
+  "scene": 22,
   "title": "Shrinking Parasites",
   "art_theme": "p09c",
   "bg": "paper",
@@ -1658,16 +1216,50 @@
     "#6b7c85"
    ]
   },
-  "text": "If another creature provides food, shelter, and energy, there is little reason to spend precious resources making those things yourself.",
-  "dur": 9.55,
-  "transition_in": "fade",
+  "text": "If another creature provides food, shelter, and energy,",
+  "dur": 4.77,
+  "transition_in": "wave",
   "prev": "",
+  "nxt": "there is little reason to spend precious resources making those things yourself.",
+  "frog_hint": true
+ },
+ {
+  "uid": "U037",
+  "scene": 22,
+  "title": "Shrinking Parasites",
+  "art_theme": "p09c",
+  "bg": "paper",
+  "pal": {
+   "palette": "lab",
+   "paper_base": "#e6e8e6",
+   "paper_ink": "#1c2326",
+   "night_top": "#0a1214",
+   "night_bottom": "#14262b",
+   "night_line": "#8fe3d0",
+   "night_glow": "#f2c14e",
+   "dusk_stops": [
+    "#eae4d0",
+    "#9ec3c0",
+    "#4c7c80"
+   ],
+   "dusk_ink": "#1c2326",
+   "accents": [
+    "#3f9a96",
+    "#e0a84a",
+    "#d9694a",
+    "#6b7c85"
+   ]
+  },
+  "text": "there is little reason to spend precious resources making those things yourself.",
+  "dur": 4.77,
+  "transition_in": "push",
+  "prev": "If another creature provides food, shelter, and energy,",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U050",
-  "scene": 30,
+  "uid": "U038",
+  "scene": 23,
   "title": "Shrinking Parasites",
   "art_theme": "p10a",
   "bg": "paper",
@@ -1694,14 +1286,14 @@
   },
   "text": "Imagine a primitive single-celled organism, billions of years ago, that began living inside a larger cell.",
   "dur": 7.05,
-  "transition_in": "slide",
+  "transition_in": "eye",
   "prev": "",
   "nxt": "At first, it might have had its own metabolism and its own energy production.",
   "frog_hint": true
  },
  {
-  "uid": "U051",
-  "scene": 30,
+  "uid": "U039",
+  "scene": 23,
   "title": "Shrinking Parasites",
   "art_theme": "p10a",
   "bg": "paper",
@@ -1734,8 +1326,8 @@
   "frog_hint": false
  },
  {
-  "uid": "U052",
-  "scene": 31,
+  "uid": "U040",
+  "scene": 24,
   "title": "Shrinking Parasites",
   "art_theme": "p10b",
   "bg": "paper",
@@ -1762,14 +1354,14 @@
   },
   "text": "But over millions of generations, as it became dependent on its host,",
   "dur": 5.58,
-  "transition_in": "wave",
+  "transition_in": "seam",
   "prev": "",
   "nxt": "it may have discarded its genes one by one, keeping only the bare minimum code needed to reproduce.",
   "frog_hint": true
  },
  {
-  "uid": "U053",
-  "scene": 31,
+  "uid": "U041",
+  "scene": 24,
   "title": "Shrinking Parasites",
   "art_theme": "p10b",
   "bg": "paper",
@@ -1796,14 +1388,14 @@
   },
   "text": "it may have discarded its genes one by one, keeping only the bare minimum code needed to reproduce.",
   "dur": 5.58,
-  "transition_in": "eye",
+  "transition_in": "wipe",
   "prev": "But over millions of generations, as it became dependent on its host,",
   "nxt": "But a shocking discovery would soon turn this debate on its head.",
   "frog_hint": false
  },
  {
-  "uid": "U054",
-  "scene": 31,
+  "uid": "U042",
+  "scene": 24,
   "title": "Shrinking Parasites",
   "art_theme": "p10b",
   "bg": "paper",
@@ -1836,8 +1428,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U055",
-  "scene": 32,
+  "uid": "U043",
+  "scene": 25,
   "title": "Shrinking Parasites",
   "art_theme": "p10c",
   "bg": "paper",
@@ -1864,14 +1456,14 @@
   },
   "text": "Under this hypothesis, viruses are not primitive precursors to life.",
   "dur": 6.58,
-  "transition_in": "diamond",
+  "transition_in": "whip",
   "prev": "",
   "nxt": "They are evolutionary runaways, the ultimate minimalist survivors: pure information wrapped in armor.",
   "frog_hint": false
  },
  {
-  "uid": "U056",
-  "scene": 32,
+  "uid": "U044",
+  "scene": 25,
   "title": "Shrinking Parasites",
   "art_theme": "p10c",
   "bg": "paper",
@@ -1898,14 +1490,14 @@
   },
   "text": "They are evolutionary runaways, the ultimate minimalist survivors: pure information wrapped in armor.",
   "dur": 6.58,
-  "transition_in": "wash",
+  "transition_in": "slide",
   "prev": "Under this hypothesis, viruses are not primitive precursors to life.",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U057",
-  "scene": 33,
+  "uid": "U045",
+  "scene": 26,
   "title": "Giant Viruses",
   "art_theme": "p11a",
   "bg": "paper",
@@ -1932,14 +1524,14 @@
   },
   "text": "For many years, critics dismissed this idea,",
   "dur": 5.34,
-  "transition_in": "tilt",
+  "transition_in": "diamond",
   "prev": "",
   "nxt": "arguing that the gap between a cellular organism and a tiny virus was simply too vast to cross.",
   "frog_hint": false
  },
  {
-  "uid": "U058",
-  "scene": 33,
+  "uid": "U046",
+  "scene": 26,
   "title": "Giant Viruses",
   "art_theme": "p11a",
   "bg": "paper",
@@ -1966,14 +1558,14 @@
   },
   "text": "arguing that the gap between a cellular organism and a tiny virus was simply too vast to cross.",
   "dur": 5.34,
-  "transition_in": "wipe",
+  "transition_in": "page",
   "prev": "For many years, critics dismissed this idea,",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U059",
-  "scene": 34,
+  "uid": "U047",
+  "scene": 27,
   "title": "Giant Viruses",
   "art_theme": "p11b",
   "bg": "paper",
@@ -2000,14 +1592,14 @@
   },
   "text": "But in the early two thousands, a shocking discovery turned the debate on its head.",
   "dur": 6.6,
-  "transition_in": "whip",
+  "transition_in": "zigzag",
   "prev": "",
   "nxt": "In a water cooling tower and in sediments off the coast of Chile, researchers found colossal viruses.",
   "frog_hint": false
  },
  {
-  "uid": "U060",
-  "scene": 34,
+  "uid": "U048",
+  "scene": 27,
   "title": "Giant Viruses",
   "art_theme": "p11b",
   "bg": "paper",
@@ -2040,8 +1632,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U061",
-  "scene": 35,
+  "uid": "U049",
+  "scene": 28,
   "title": "Giant Viruses",
   "art_theme": "p11c",
   "bg": "paper",
@@ -2068,14 +1660,14 @@
   },
   "text": "These giants, called Mimivirus and Pandoravirus, were larger than some species of bacteria.",
   "dur": 8.07,
-  "transition_in": "page",
+  "transition_in": "fade",
   "prev": "",
   "nxt": "Under a standard light microscope, where ordinary viruses remain invisible, they appeared as distinct, massive entities.",
   "frog_hint": false
  },
  {
-  "uid": "U062",
-  "scene": 35,
+  "uid": "U050",
+  "scene": 28,
   "title": "Giant Viruses",
   "art_theme": "p11c",
   "bg": "paper",
@@ -2102,14 +1694,14 @@
   },
   "text": "Under a standard light microscope, where ordinary viruses remain invisible, they appeared as distinct, massive entities.",
   "dur": 8.07,
-  "transition_in": "match",
+  "transition_in": "whip",
   "prev": "These giants, called Mimivirus and Pandoravirus, were larger than some species of bacteria.",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U063",
-  "scene": 36,
+  "uid": "U051",
+  "scene": 29,
   "title": "Giant Viruses",
   "art_theme": "p12a",
   "bg": "paper",
@@ -2136,14 +1728,14 @@
   },
   "text": "Even more shocking was what researchers found in their genomes.",
   "dur": 4.64,
-  "transition_in": "zoom",
+  "transition_in": "slide",
   "prev": "",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U065",
-  "scene": 38,
+  "uid": "U053",
+  "scene": 31,
   "title": "Giant Viruses",
   "art_theme": "p12c",
   "bg": "paper",
@@ -2176,8 +1768,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U066",
-  "scene": 38,
+  "uid": "U054",
+  "scene": 31,
   "title": "Giant Viruses",
   "art_theme": "p12c",
   "bg": "paper",
@@ -2204,14 +1796,14 @@
   },
   "text": "Some scientists suspect they are relics caught halfway between a cellular ancestor and a stripped-down parasite.",
   "dur": 6.38,
-  "transition_in": "zigzag",
+  "transition_in": "wipe",
   "prev": "Could these behemoths be the smoking gun for the reduction hypothesis?",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U067",
-  "scene": 39,
+  "uid": "U055",
+  "scene": 32,
   "title": "Giant Viruses",
   "art_theme": "p13a",
   "bg": "paper",
@@ -2238,14 +1830,14 @@
   },
   "text": "However, nature rarely settles for simple answers. Other genomic studies suggest that giant viruses may simply be master thieves.",
   "dur": 10.31,
-  "transition_in": "fade",
+  "transition_in": "diamond",
   "prev": "",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U068",
-  "scene": 40,
+  "uid": "U056",
+  "scene": 33,
   "title": "Giant Viruses",
   "art_theme": "p13b",
   "bg": "paper",
@@ -2272,14 +1864,14 @@
   },
   "text": "Over hundreds of millions of years, they might have collected fragments of genetic code from the countless hosts they infected,",
   "dur": 5.81,
-  "transition_in": "slide",
+  "transition_in": "seam",
   "prev": "",
   "nxt": "growing like a snowball rolling down a mountain.",
   "frog_hint": false
  },
  {
-  "uid": "U069",
-  "scene": 40,
+  "uid": "U057",
+  "scene": 33,
   "title": "Giant Viruses",
   "art_theme": "p13b",
   "bg": "paper",
@@ -2312,8 +1904,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U070",
-  "scene": 41,
+  "uid": "U058",
+  "scene": 34,
   "title": "Giant Viruses",
   "art_theme": "p13c",
   "bg": "paper",
@@ -2346,8 +1938,8 @@
   "frog_hint": false
  },
  {
-  "uid": "U071",
-  "scene": 41,
+  "uid": "U059",
+  "scene": 34,
   "title": "Giant Viruses",
   "art_theme": "p13c",
   "bg": "paper",
@@ -2374,14 +1966,14 @@
   },
   "text": "Which brings us to the third major perspective: the escape hypothesis, often called the progressive theory.",
   "dur": 6.86,
-  "transition_in": "wipe",
+  "transition_in": "zigzag",
   "prev": "The debate is still open, and no one knows for sure which story fits the giants best.",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U072",
-  "scene": 42,
+  "uid": "U060",
+  "scene": 35,
   "title": "Escaped Genes",
   "art_theme": "p14a",
   "bg": "paper",
@@ -2414,8 +2006,8 @@
   "frog_hint": false
  },
  {
-  "uid": "U073",
-  "scene": 42,
+  "uid": "U061",
+  "scene": 35,
   "title": "Escaped Genes",
   "art_theme": "p14a",
   "bg": "paper",
@@ -2442,14 +2034,14 @@
   },
   "text": "Deep inside every living cell, genetic material is constantly moving, copying, and rearranging.",
   "dur": 5.79,
-  "transition_in": "zigzag",
+  "transition_in": "page",
   "prev": "What if the first virus was born from within life itself?",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U074",
-  "scene": 43,
+  "uid": "U062",
+  "scene": 36,
   "title": "Escaped Genes",
   "art_theme": "p14b",
   "bg": "paper",
@@ -2476,14 +2068,14 @@
   },
   "text": "Certain segments of DNA, known as mobile genetic elements or jumping genes,",
   "dur": 7.61,
-  "transition_in": "whip",
+  "transition_in": "iris",
   "prev": "",
   "nxt": "can cut and paste themselves into different places in a genome. They are restless travelers inside our own cellular blueprints.",
   "frog_hint": false
  },
  {
-  "uid": "U075",
-  "scene": 43,
+  "uid": "U063",
+  "scene": 36,
   "title": "Escaped Genes",
   "art_theme": "p14b",
   "bg": "paper",
@@ -2510,14 +2102,14 @@
   },
   "text": "can cut and paste themselves into different places in a genome. They are restless travelers inside our own cellular blueprints.",
   "dur": 7.61,
-  "transition_in": "diamond",
+  "transition_in": "match",
   "prev": "Certain segments of DNA, known as mobile genetic elements or jumping genes,",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U076",
-  "scene": 44,
+  "uid": "U064",
+  "scene": 37,
   "title": "Escaped Genes",
   "art_theme": "p15a",
   "bg": "paper",
@@ -2544,14 +2136,14 @@
   },
   "text": "The escape hypothesis suggests that, eons ago, a rogue piece of genetic code slipped free of its host cell.",
   "dur": 8.33,
-  "transition_in": "push",
+  "transition_in": "zoom",
   "prev": "",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U077",
-  "scene": 45,
+  "uid": "U065",
+  "scene": 38,
   "title": "Escaped Genes",
   "art_theme": "p15b",
   "bg": "paper",
@@ -2578,14 +2170,14 @@
   },
   "text": "Perhaps a mobile DNA segment or an RNA message gained the instructions to build a protein capsule around itself.",
   "dur": 9.46,
-  "transition_in": "iris",
+  "transition_in": "push",
   "prev": "",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U078",
-  "scene": 46,
+  "uid": "U066",
+  "scene": 39,
   "title": "Escaped Genes",
   "art_theme": "p15c",
   "bg": "paper",
@@ -2612,14 +2204,14 @@
   },
   "text": "Packaged in a protective container, this escaped fragment could survive outside its parent cell,",
   "dur": 5.62,
-  "transition_in": "seam",
+  "transition_in": "fade",
   "prev": "",
   "nxt": "drift through the environment, and infect a different organism.",
   "frog_hint": false
  },
  {
-  "uid": "U079",
-  "scene": 46,
+  "uid": "U067",
+  "scene": 39,
   "title": "Escaped Genes",
   "art_theme": "p15c",
   "bg": "paper",
@@ -2646,14 +2238,14 @@
   },
   "text": "drift through the environment, and infect a different organism.",
   "dur": 5.62,
-  "transition_in": "page",
+  "transition_in": "iris",
   "prev": "Packaged in a protective container, this escaped fragment could survive outside its parent cell,",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U080",
-  "scene": 47,
+  "uid": "U068",
+  "scene": 40,
   "title": "Escaped Genes",
   "art_theme": "p15d",
   "bg": "paper",
@@ -2680,14 +2272,14 @@
   },
   "text": "It would have evolved from an internal cellular message into an infectious, independent voyager.",
   "dur": 6.92,
-  "transition_in": "slide",
+  "transition_in": "wave",
   "prev": "",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U081",
-  "scene": 48,
+  "uid": "U069",
+  "scene": 41,
   "title": "Escaped Genes",
   "art_theme": "p16a",
   "bg": "paper",
@@ -2714,14 +2306,14 @@
   },
   "text": "This idea helps explain why viruses are so closely tailored to their hosts.",
   "dur": 5.9,
-  "transition_in": "fade",
+  "transition_in": "zigzag",
   "prev": "",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U082",
-  "scene": 49,
+  "uid": "U070",
+  "scene": 42,
   "title": "Escaped Genes",
   "art_theme": "p16b",
   "bg": "paper",
@@ -2748,14 +2340,14 @@
   },
   "text": "A plant virus often uses the molecular language of plants, while a human virus exploits the specific surface receptors of human cells.",
   "dur": 10.06,
-  "transition_in": "wash",
+  "transition_in": "page",
   "prev": "",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U083",
-  "scene": 50,
+  "uid": "U071",
+  "scene": 43,
   "title": "Escaped Genes",
   "art_theme": "p16c",
   "bg": "paper",
@@ -2782,14 +2374,14 @@
   },
   "text": "Many proteins that viruses use to replicate resemble enzymes found inside their hosts.",
   "dur": 6.86,
-  "transition_in": "wipe",
+  "transition_in": "diamond",
   "prev": "",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U084",
-  "scene": 51,
+  "uid": "U072",
+  "scene": 44,
   "title": "Escaped Genes",
   "art_theme": "p16d",
   "bg": "paper",
@@ -2822,8 +2414,8 @@
   "frog_hint": false
  },
  {
-  "uid": "U085",
-  "scene": 52,
+  "uid": "U073",
+  "scene": 45,
   "title": "Many Origins",
   "art_theme": "p17a",
   "bg": "paper",
@@ -2856,8 +2448,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U086",
-  "scene": 52,
+  "uid": "U074",
+  "scene": 45,
   "title": "Many Origins",
   "art_theme": "p17a",
   "bg": "paper",
@@ -2884,14 +2476,14 @@
   },
   "text": "The viral world is unimaginably diverse.",
   "dur": 6.63,
-  "transition_in": "wave",
+  "transition_in": "slide",
   "prev": "So which of these three stories is true? Today, many evolutionary virologists suspect that the answer is not a single choice.",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U087",
-  "scene": 53,
+  "uid": "U075",
+  "scene": 46,
   "title": "Many Origins",
   "art_theme": "p17b",
   "bg": "paper",
@@ -2924,8 +2516,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U088",
-  "scene": 53,
+  "uid": "U076",
+  "scene": 46,
   "title": "Many Origins",
   "art_theme": "p17b",
   "bg": "paper",
@@ -2958,8 +2550,8 @@
   "frog_hint": false
  },
  {
-  "uid": "U089",
-  "scene": 54,
+  "uid": "U077",
+  "scene": 47,
   "title": "Many Origins",
   "art_theme": "p17c",
   "bg": "paper",
@@ -2986,14 +2578,14 @@
   },
   "text": "It is entirely possible that viruses do not share a single common ancestor.",
   "dur": 5.31,
-  "transition_in": "tilt",
+  "transition_in": "push",
   "prev": "",
   "nxt": "Nature may have arrived at the viral lifestyle many times.",
   "frog_hint": true
  },
  {
-  "uid": "U090",
-  "scene": 54,
+  "uid": "U078",
+  "scene": 47,
   "title": "Many Origins",
   "art_theme": "p17c",
   "bg": "paper",
@@ -3020,14 +2612,14 @@
   },
   "text": "Nature may have arrived at the viral lifestyle many times.",
   "dur": 5.31,
-  "transition_in": "diamond",
+  "transition_in": "whip",
   "prev": "It is entirely possible that viruses do not share a single common ancestor.",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U091",
-  "scene": 55,
+  "uid": "U079",
+  "scene": 48,
   "title": "Many Origins",
   "art_theme": "p17d",
   "bg": "paper",
@@ -3060,8 +2652,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U092",
-  "scene": 56,
+  "uid": "U080",
+  "scene": 49,
   "title": "Many Origins",
   "art_theme": "p17e",
   "bg": "paper",
@@ -3088,14 +2680,14 @@
   },
   "text": "The word virus may describe an evolutionary strategy, not a single family tree.",
   "dur": 6.35,
-  "transition_in": "push",
+  "transition_in": "wash",
   "prev": "",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U093",
-  "scene": 57,
+  "uid": "U081",
+  "scene": 50,
   "title": "Fossils in DNA",
   "art_theme": "p18a",
   "bg": "paper",
@@ -3128,8 +2720,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U094",
-  "scene": 57,
+  "uid": "U082",
+  "scene": 50,
   "title": "Fossils in DNA",
   "art_theme": "p18a",
   "bg": "paper",
@@ -3156,14 +2748,14 @@
   },
   "text": "Bones, shells, and tree trunks leave clear impressions in stone that last hundreds of millions of years.",
   "dur": 7.64,
-  "transition_in": "whip",
+  "transition_in": "wipe",
   "prev": "How do you find a fossil of something with no bones? To make the mystery deeper, consider the viral fossil record.",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U095",
-  "scene": 58,
+  "uid": "U083",
+  "scene": 51,
   "title": "Fossils in DNA",
   "art_theme": "p18b",
   "bg": "paper",
@@ -3190,14 +2782,14 @@
   },
   "text": "But most viruses are far smaller than a thousandth of a millimeter,",
   "dur": 5.95,
-  "transition_in": "iris",
+  "transition_in": "tilt",
   "prev": "",
   "nxt": "made of delicate protein and nucleic acid, and they almost never leave a mineral fossil behind.",
   "frog_hint": true
  },
  {
-  "uid": "U096",
-  "scene": 58,
+  "uid": "U084",
+  "scene": 51,
   "title": "Fossils in DNA",
   "art_theme": "p18b",
   "bg": "paper",
@@ -3224,14 +2816,14 @@
   },
   "text": "made of delicate protein and nucleic acid, and they almost never leave a mineral fossil behind.",
   "dur": 5.95,
-  "transition_in": "wipe",
+  "transition_in": "slide",
   "prev": "But most viruses are far smaller than a thousandth of a millimeter,",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U097",
-  "scene": 59,
+  "uid": "U085",
+  "scene": 52,
   "title": "Fossils in DNA",
   "art_theme": "p18c",
   "bg": "paper",
@@ -3264,8 +2856,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U098",
-  "scene": 60,
+  "uid": "U086",
+  "scene": 53,
   "title": "Fossils in DNA",
   "art_theme": "p19a",
   "bg": "paper",
@@ -3292,14 +2884,14 @@
   },
   "text": "Even so, scientists have not given up.",
   "dur": 3.32,
-  "transition_in": "slide",
+  "transition_in": "wash",
   "prev": "",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U099",
-  "scene": 61,
+  "uid": "U087",
+  "scene": 54,
   "title": "Fossils in DNA",
   "art_theme": "p20a",
   "bg": "paper",
@@ -3326,14 +2918,14 @@
   },
   "text": "Fortunately, modern molecular biology has found a different kind of fossil record, one written directly inside living DNA.",
   "dur": 9.67,
-  "transition_in": "page",
+  "transition_in": "diamond",
   "prev": "",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U100",
-  "scene": 62,
+  "uid": "U088",
+  "scene": 55,
   "title": "Fossils in DNA",
   "art_theme": "p20b",
   "bg": "paper",
@@ -3360,14 +2952,14 @@
   },
   "text": "When certain viruses, known as retroviruses, infect an organism,",
   "dur": 5.22,
-  "transition_in": "zoom",
+  "transition_in": "seam",
   "prev": "",
   "nxt": "they stitch their own genetic code into the chromosomes of the host cell.",
   "frog_hint": false
  },
  {
-  "uid": "U101",
-  "scene": 62,
+  "uid": "U089",
+  "scene": 55,
   "title": "Fossils in DNA",
   "art_theme": "p20b",
   "bg": "paper",
@@ -3394,14 +2986,14 @@
   },
   "text": "they stitch their own genetic code into the chromosomes of the host cell.",
   "dur": 5.22,
-  "transition_in": "wash",
+  "transition_in": "wipe",
   "prev": "When certain viruses, known as retroviruses, infect an organism,",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U102",
-  "scene": 63,
+  "uid": "U090",
+  "scene": 56,
   "title": "Fossils in DNA",
   "art_theme": "p20c",
   "bg": "paper",
@@ -3428,14 +3020,14 @@
   },
   "text": "If that happens inside a sperm or an egg cell,",
   "dur": 5.39,
-  "transition_in": "iris",
+  "transition_in": "whip",
   "prev": "",
   "nxt": "the viral sequence is passed to the host's offspring and becomes a permanent part of the species' heritage.",
   "frog_hint": false
  },
  {
-  "uid": "U103",
-  "scene": 63,
+  "uid": "U091",
+  "scene": 56,
   "title": "Fossils in DNA",
   "art_theme": "p20c",
   "bg": "paper",
@@ -3462,14 +3054,14 @@
   },
   "text": "the viral sequence is passed to the host's offspring and becomes a permanent part of the species' heritage.",
   "dur": 5.39,
-  "transition_in": "match",
+  "transition_in": "tilt",
   "prev": "If that happens inside a sperm or an egg cell,",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U104",
-  "scene": 64,
+  "uid": "U092",
+  "scene": 57,
   "title": "Eight Percent",
   "art_theme": "p21a",
   "bg": "paper",
@@ -3496,14 +3088,14 @@
   },
   "text": "Scientists call these ancient sequences endogenous retroviruses.",
   "dur": 5.56,
-  "transition_in": "zoom",
+  "transition_in": "eye",
   "prev": "",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U106",
-  "scene": 66,
+  "uid": "U094",
+  "scene": 59,
   "title": "Eight Percent",
   "art_theme": "p21c",
   "bg": "paper",
@@ -3536,8 +3128,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U107",
-  "scene": 66,
+  "uid": "U095",
+  "scene": 59,
   "title": "Eight Percent",
   "art_theme": "p21c",
   "bg": "paper",
@@ -3564,14 +3156,14 @@
   },
   "text": "and silenced, yet they remain readable to anyone who knows how to look.",
   "dur": 5.64,
-  "transition_in": "match",
+  "transition_in": "iris",
   "prev": "Over millions of years, many of these inserted sequences have been copied, shuffled,",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U108",
-  "scene": 67,
+  "uid": "U096",
+  "scene": 60,
   "title": "Eight Percent",
   "art_theme": "p21d",
   "bg": "paper",
@@ -3604,8 +3196,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U109",
-  "scene": 67,
+  "uid": "U097",
+  "scene": 60,
   "title": "Eight Percent",
   "art_theme": "p21d",
   "bg": "paper",
@@ -3632,14 +3224,14 @@
   },
   "text": "Viruses are not merely enemies that attack us from outside; their footprints are woven into our biological identity.",
   "dur": 7.11,
-  "transition_in": "match",
+  "transition_in": "push",
   "prev": "We carry a museum of viral history inside every cell of our bodies.",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U110",
-  "scene": 68,
+  "uid": "U098",
+  "scene": 61,
   "title": "Eight Percent",
   "art_theme": "p22a",
   "bg": "paper",
@@ -3666,14 +3258,14 @@
   },
   "text": "Even more remarkably, evolution repurposed some of these fragments.",
   "dur": 5.24,
-  "transition_in": "zoom",
+  "transition_in": "fade",
   "prev": "",
   "nxt": "Scientists suspect that an ancient viral gene, absorbed by distant mammalian ancestors,",
   "frog_hint": true
  },
  {
-  "uid": "U111",
-  "scene": 68,
+  "uid": "U099",
+  "scene": 61,
   "title": "Eight Percent",
   "art_theme": "p22a",
   "bg": "paper",
@@ -3700,14 +3292,14 @@
   },
   "text": "Scientists suspect that an ancient viral gene, absorbed by distant mammalian ancestors,",
   "dur": 5.24,
-  "transition_in": "match",
+  "transition_in": "slide",
   "prev": "Even more remarkably, evolution repurposed some of these fragments.",
   "nxt": "was recycled into a protein called syncytin.",
   "frog_hint": false
  },
  {
-  "uid": "U112",
-  "scene": 68,
+  "uid": "U100",
+  "scene": 61,
   "title": "Eight Percent",
   "art_theme": "p22a",
   "bg": "paper",
@@ -3734,14 +3326,14 @@
   },
   "text": "was recycled into a protein called syncytin.",
   "dur": 5.24,
-  "transition_in": "eye",
+  "transition_in": "wave",
   "prev": "Scientists suspect that an ancient viral gene, absorbed by distant mammalian ancestors,",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U113",
-  "scene": 69,
+  "uid": "U101",
+  "scene": 62,
   "title": "Eight Percent",
   "art_theme": "p22b",
   "bg": "paper",
@@ -3774,8 +3366,8 @@
   "frog_hint": false
  },
  {
-  "uid": "U114",
-  "scene": 69,
+  "uid": "U102",
+  "scene": 62,
   "title": "Eight Percent",
   "art_theme": "p22b",
   "bg": "paper",
@@ -3802,14 +3394,14 @@
   },
   "text": "Different groups of mammals appear to have captured different viral genes for the same job.",
   "dur": 7.01,
-  "transition_in": "push",
+  "transition_in": "wash",
   "prev": "This protein helps form the placenta, the organ that lets nutrients flow from a mother to an unborn child.",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U115",
-  "scene": 70,
+  "uid": "U103",
+  "scene": 63,
   "title": "Eight Percent",
   "art_theme": "p22c",
   "bg": "paper",
@@ -3836,14 +3428,14 @@
   },
   "text": "An ancient infection helped shape the way we are born.",
   "dur": 4.23,
-  "transition_in": "whip",
+  "transition_in": "diamond",
   "prev": "",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U116",
-  "scene": 71,
+  "uid": "U104",
+  "scene": 64,
   "title": "Viruses of the Sea",
   "art_theme": "p23a",
   "bg": "paper",
@@ -3870,14 +3462,14 @@
   },
   "text": "What are viruses doing beyond our own bodies? They act as invisible puppet masters of global ecology.",
   "dur": 8.12,
-  "transition_in": "tilt",
+  "transition_in": "zoom",
   "prev": "",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U118",
-  "scene": 73,
+  "uid": "U106",
+  "scene": 66,
   "title": "Viruses of the Sea",
   "art_theme": "p23c",
   "bg": "paper",
@@ -3910,8 +3502,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U119",
-  "scene": 74,
+  "uid": "U107",
+  "scene": 67,
   "title": "Viruses of the Sea",
   "art_theme": "p23d",
   "bg": "paper",
@@ -3944,8 +3536,8 @@
   "frog_hint": false
  },
  {
-  "uid": "U120",
-  "scene": 75,
+  "uid": "U108",
+  "scene": 68,
   "title": "Viruses of the Sea",
   "art_theme": "p24a",
   "bg": "paper",
@@ -3972,14 +3564,14 @@
   },
   "text": "Scientists call this recycling the viral shunt.",
   "dur": 6.14,
-  "transition_in": "seam",
+  "transition_in": "zoom",
   "prev": "",
   "nxt": "Nutrients locked inside living microbes are released again, so other plankton can use them, and the cycle starts over.",
   "frog_hint": true
  },
  {
-  "uid": "U121",
-  "scene": 75,
+  "uid": "U109",
+  "scene": 68,
   "title": "Viruses of the Sea",
   "art_theme": "p24a",
   "bg": "paper",
@@ -4006,14 +3598,14 @@
   },
   "text": "Nutrients locked inside living microbes are released again, so other plankton can use them, and the cycle starts over.",
   "dur": 6.14,
-  "transition_in": "diamond",
+  "transition_in": "match",
   "prev": "Scientists call this recycling the viral shunt.",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U122",
-  "scene": 76,
+  "uid": "U110",
+  "scene": 69,
   "title": "Viruses of the Sea",
   "art_theme": "p24b",
   "bg": "paper",
@@ -4046,8 +3638,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U123",
-  "scene": 76,
+  "uid": "U111",
+  "scene": 69,
   "title": "Viruses of the Sea",
   "art_theme": "p24b",
   "bg": "paper",
@@ -4074,14 +3666,14 @@
   },
   "text": "Without them, the flow of nutrients through the sea would look very different.",
   "dur": 6.15,
-  "transition_in": "wave",
+  "transition_in": "match",
   "prev": "By culling microbes and recycling nutrients, viruses help keep the chemistry of the ocean in motion.",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U124",
-  "scene": 77,
+  "uid": "U112",
+  "scene": 70,
   "title": "Viruses of the Sea",
   "art_theme": "p24c",
   "bg": "paper",
@@ -4114,8 +3706,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U125",
-  "scene": 77,
+  "uid": "U113",
+  "scene": 70,
   "title": "Viruses of the Sea",
   "art_theme": "p24c",
   "bg": "paper",
@@ -4142,14 +3734,14 @@
   },
   "text": "Far from being only agents of disease, viruses are deeply embedded architects of planetary life.",
   "dur": 7.85,
-  "transition_in": "zoom",
+  "transition_in": "match",
   "prev": "They also drive evolutionary innovation, carrying genes between species like messengers swapping secrets.",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U126",
-  "scene": 78,
+  "uid": "U114",
+  "scene": 71,
   "title": "Still a Mystery",
   "art_theme": "p25a",
   "bg": "paper",
@@ -4176,14 +3768,14 @@
   },
   "text": "The next time you catch a winter cold, or watch ocean waves crash against a rocky shore,",
   "dur": 5.25,
-  "transition_in": "fade",
+  "transition_in": "wipe",
   "prev": "",
   "nxt": "pause for a moment to consider what is happening around you.",
   "frog_hint": true
  },
  {
-  "uid": "U127",
-  "scene": 78,
+  "uid": "U115",
+  "scene": 71,
   "title": "Still a Mystery",
   "art_theme": "p25a",
   "bg": "paper",
@@ -4210,14 +3802,14 @@
   },
   "text": "pause for a moment to consider what is happening around you.",
   "dur": 5.25,
-  "transition_in": "match",
+  "transition_in": "iris",
   "prev": "The next time you catch a winter cold, or watch ocean waves crash against a rocky shore,",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U128",
-  "scene": 79,
+  "uid": "U116",
+  "scene": 72,
   "title": "Still a Mystery",
   "art_theme": "p25b",
   "bg": "paper",
@@ -4250,8 +3842,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U129",
-  "scene": 80,
+  "uid": "U117",
+  "scene": 73,
   "title": "Still a Mystery",
   "art_theme": "p25c",
   "bg": "paper",
@@ -4278,14 +3870,14 @@
   },
   "text": "These ghostly entities may have witnessed the dawn of the first organic molecules,",
   "dur": 5.91,
-  "transition_in": "slide",
+  "transition_in": "push",
   "prev": "",
   "nxt": "or they may be rebellious fragments of our own ancestral code, wandering the Earth.",
   "frog_hint": false
  },
  {
-  "uid": "U130",
-  "scene": 80,
+  "uid": "U118",
+  "scene": 73,
   "title": "Still a Mystery",
   "art_theme": "p25c",
   "bg": "paper",
@@ -4312,14 +3904,14 @@
   },
   "text": "or they may be rebellious fragments of our own ancestral code, wandering the Earth.",
   "dur": 5.91,
-  "transition_in": "zigzag",
+  "transition_in": "seam",
   "prev": "These ghostly entities may have witnessed the dawn of the first organic molecules,",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U131",
-  "scene": 81,
+  "uid": "U119",
+  "scene": 74,
   "title": "Still a Mystery",
   "art_theme": "p26a",
   "bg": "paper",
@@ -4346,14 +3938,14 @@
   },
   "text": "We may never pinpoint the warm hydrothermal vent or ancient shoreline where the very first virus flickered into being.",
   "dur": 8.59,
-  "transition_in": "zoom",
+  "transition_in": "whip",
   "prev": "",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U132",
-  "scene": 82,
+  "uid": "U120",
+  "scene": 75,
   "title": "Still a Mystery",
   "art_theme": "p26b",
   "bg": "paper",
@@ -4386,8 +3978,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U133",
-  "scene": 82,
+  "uid": "U121",
+  "scene": 75,
   "title": "Still a Mystery",
   "art_theme": "p26b",
   "bg": "paper",
@@ -4420,8 +4012,8 @@
   "frog_hint": false
  },
  {
-  "uid": "U134",
-  "scene": 83,
+  "uid": "U122",
+  "scene": 76,
   "title": "Still a Mystery",
   "art_theme": "p26c",
   "bg": "paper",
@@ -4448,7 +4040,7 @@
   },
   "text": "They are woven into the fabric of life itself, standing silently at the boundary where non-living matter learned how to endure.",
   "dur": 8.86,
-  "transition_in": "wash",
+  "transition_in": "tilt",
   "prev": "",
   "nxt": "",
   "frog_hint": true

@@ -1,37 +1,35 @@
 {
- "centre": "a golden pocket watch whose hands spin backwards above a winding road that leads into the distant past",
- "focus": [
-  960,
-  470,
-  1.6
- ],
- "focus_word": "travel back",
- "labels": [
-  {
-   "type": "num",
-   "text": "3.5 BILLION YEARS",
-   "word": "three and a half billion years"
-  }
- ],
+ "centre": "a young volcanic Earth: a trembling volcano spitting a lava rock over a boiling, steaming sea under a lightning storm",
+ "focus": null,
+ "focus_word": null,
+ "motion": "volcano trembles, lava rock tossed on an arc, sea bubbles boil, steam and ash rise, lightning flickers",
  "frog": {
   "moods": [
    {
-    "mood": "squint"
+    "mood": "worried"
    }
   ],
   "act": {
-   "type": "leanback"
+   "type": "bracehold",
+   "obj": "mv-core-tremble-volcano"
   },
   "outfit": [
-   "diver",
-   "flippers"
+   "diver"
   ],
-  "x": 260,
-  "y": 890,
-  "s": 0.8,
-  "flip": 1,
   "kind": "bg",
-  "says": [],
-  "bside": 1
+  "ride": null,
+  "behind": null,
+  "x": 1327,
+  "y": 670,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "says": [
+   {
+    "text": "Steady...!",
+    "shout": true
+   }
+  ]
  }
 }

@@ -1,9 +1,21 @@
 {
- "centre": "lifeless grey-teal virus capsid on a lab card, flat energy gauge beside it",
+ "centre": "a grey lifeless virus resting on a kitchen counter like dust",
  "focus": [
   960,
-  500,
-  1.8
+  470,
+  1.6
  ],
- "focus_word": "metabolism"
+ "labels": [
+  {
+   "type": "name",
+   "text": "Virus",
+   "x": 780,
+   "y": 330,
+   "to": [
+    900,
+    420
+   ],
+   "word": "virus"
+  }
+ ]
 }

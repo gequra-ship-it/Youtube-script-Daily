@@ -1,17 +1,9 @@
 {
- "centre": "curled roll of genetic instruction tape between a DNA helix and an RNA strand on a notebook page",
+ "centre": "lifeless grey-teal virus capsid on a lab card, flat energy gauge beside it",
  "focus": [
   960,
   500,
-  1.6
- ],
- "focus_word": "genetic instructions",
- "sfx": [
-  {
-   "name": "page",
-   "word": "genetic instructions",
-   "vol": 0.5
-  }
+  1.8
  ],
  "frog": {
   "moods": [
@@ -19,30 +11,22 @@
     "mood": "curious"
    }
   ],
-  "act": {
-   "type": "unrolled",
-   "obj": "mv-unroll-genetic-tape",
-   "frac": 0.7
-  },
-  "ride": null,
-  "kind": "bg",
-  "x": 1254,
-  "y": 650,
-  "s": 0.95,
-  "flip": 1,
-  "bside": 1,
-  "gaze": 1,
-  "behind": null,
-  "enter": "cut",
-  "delay": 0.02,
+  "act": "listen",
+  "ride": "mv-core-approach-virus-capsid",
+  "kind": "ride",
+  "x": 1047,
+  "y": 439,
+  "s": 1.25,
+  "flip": -1,
+  "bside": -1,
   "outfit": [
-   "doctor",
-   "headlamp"
+   "lab",
+   "glasses"
   ],
   "says": [
    {
-    "text": "Whoa!",
-    "shout": true
+    "text": "Shh... listen.",
+    "shout": false
    }
   ]
  }

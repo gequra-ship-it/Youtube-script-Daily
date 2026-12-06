@@ -1,29 +1,32 @@
 {
- "centre": "a host cell on a deep-time strata backdrop; a rogue gene fragment slips out through a gap in the membrane",
+ "centre": "the teal virus drifts along a stream current from the faded parent cell to a green single-celled organism",
  "focus": null,
  "focus_word": null,
- "labels": [
-  {
-   "type": "name",
-   "text": "Rogue piece",
-   "x": 1180,
-   "y": 640,
-   "to": [
-    990,
-    478
-   ],
-   "word": "rogue piece"
+ "frog": {
+  "moods": [
+   {
+    "mood": "squint"
+   }
+  ],
+  "act": {
+   "type": "peer"
   },
-  {
-   "type": "name",
-   "text": "Host cell",
-   "x": 420,
-   "y": 820,
-   "to": [
-    620,
-    650
-   ],
-   "word": "host cell"
-  }
- ]
+  "outfit": [
+   "goggles",
+   "lab"
+  ],
+  "ride": "mv-path-drift-virus",
+  "kind": "ride",
+  "x": 878,
+  "y": 441,
+  "s": 1.18,
+  "flip": 1,
+  "bside": 1,
+  "says": [
+   {
+    "text": "Hmm?",
+    "shout": false
+   }
+  ]
+ }
 }

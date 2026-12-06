@@ -1,41 +1,29 @@
 {
- "centre": "folded coral protein blob coming out of a small molecular machine",
+ "centre": "a warm round womb with a sleeping curled baby, a golden gene thread rising from a grey ancient virus deep in time strata",
  "focus": null,
  "focus_word": null,
- "labels": [
-  {
-   "type": "name",
-   "text": "Syncytin",
-   "x": 1240,
-   "y": 380,
-   "to": [
-    1050,
-    470
-   ],
-   "word": "syncytin"
-  }
- ],
  "frog": {
   "moods": [
    {
     "mood": "curious"
    }
   ],
-  "act": "write",
-  "ride": "mv-path-gene-ribbon",
-  "kind": "ride",
-  "x": 388,
-  "y": 660,
-  "s": 0.95,
-  "flip": 1,
-  "bside": 1,
-  "gaze": 1,
+  "act": "peek",
   "outfit": [
-   "lab"
+   "diver"
   ],
+  "ride": null,
+  "kind": "bg",
+  "x": 770,
+  "y": 700,
+  "s": 1.0,
+  "flip": -1,
+  "bside": -1,
+  "gaze": 1,
+  "behind": "mv-core-approach-womb",
   "says": [
    {
-    "text": "Noted!",
+    "text": "Psst...",
     "shout": false
    }
   ]

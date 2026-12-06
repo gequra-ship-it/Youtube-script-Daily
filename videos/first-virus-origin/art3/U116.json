@@ -5,25 +5,16 @@
   230,
   1.5
  ],
- "focus_word": "puppet masters",
  "frog": {
   "moods": [
    {
     "mood": "curious"
-   },
-   {
-    "word": "They act",
-    "mood": "happy"
    }
   ],
   "act": {
    "type": "knocked",
    "obj": "mv-swing-fish-puppet"
   },
-  "outfit": [
-   "diver",
-   "flippers"
-  ],
   "ride": null,
   "kind": "bg",
   "x": 567,
@@ -35,6 +26,10 @@
   "behind": null,
   "enter": "cut",
   "delay": 0.02,
+  "outfit": [
+   "lab",
+   "facemask"
+  ],
   "says": [
    {
     "text": "Bonk!",

@@ -1,5 +1,39 @@
 {
- "centre": "a rabbit at the centre branch of a mammal family tree, a mouse left and a sheep right, each with a different viral gene ribbon above and dashed links to one shared placenta disc",
- "focus": null,
- "focus_word": null
+ "centre": "a faint dashed virus capsid above the globe holding a puppet bar, strings to a fish, a plankton cell and a whale in the ocean",
+ "focus": [
+  960,
+  230,
+  1.5
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": {
+   "type": "knocked",
+   "obj": "mv-swing-fish-puppet"
+  },
+  "outfit": [
+   "goggles",
+   "lifering"
+  ],
+  "ride": null,
+  "kind": "bg",
+  "x": 567,
+  "y": 736,
+  "s": 0.95,
+  "flip": 1,
+  "bside": -1,
+  "behind": null,
+  "enter": "cut",
+  "delay": 0.02,
+  "says": [
+   {
+    "text": "Bonk!",
+    "shout": true
+   }
+  ]
+ }
 }

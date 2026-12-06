@@ -1,29 +1,33 @@
 {
- "centre": "self-copying RNA chains fading in an ancient pool while a true cell pops up, over time strata",
+ "centre": "ribosome copier reading the genome ribbon, protein shells assembled on a conveyor belt",
  "focus": null,
  "focus_word": null,
- "labels": [
-  {
-   "type": "name",
-   "text": "self-replicating systems",
-   "x": 470,
-   "y": 250,
-   "to": [
-    460,
-    450
-   ],
-   "word": "self-replicating"
+ "frog": {
+  "moods": [
+   {
+    "mood": "scared"
+   }
+  ],
+  "act": {
+   "type": "coverears"
   },
-  {
-   "type": "name",
-   "text": "true cells",
-   "x": 1430,
-   "y": 230,
-   "to": [
-    1430,
-    360
-   ],
-   "word": "true cells"
-  }
- ]
+  "ride": "mv-path-virus-capsid",
+  "kind": "ride",
+  "x": 917,
+  "y": 677,
+  "s": 0.95,
+  "flip": 1,
+  "bside": -1,
+  "gaze": 1,
+  "outfit": [
+   "knight",
+   "lab"
+  ],
+  "says": [
+   {
+    "text": "Too loud!",
+    "shout": true
+   }
+  ]
+ }
 }

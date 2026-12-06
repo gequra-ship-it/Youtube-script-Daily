@@ -2,18 +2,26 @@
  "centre": "a lineage along an unrolling timeline: a bare self-copying RNA on the far left, then a half-shelled one, an early capsid, and a modern virus on the right",
  "focus": null,
  "focus_word": null,
- "labels": [
-  {
-   "type": "name",
-   "text": "Self-copying entities",
-   "x": 330,
-   "y": 380,
-   "to": [
-    300,
-    540
-   ],
-   "word": "self-copying entities"
-  }
- ],
- "motion": "the timeline tape unrolls from the left, then each generation appears in turn (descendants)"
+ "motion": "the timeline tape unrolls from the left, then each generation appears in turn (descendants)",
+ "frog": {
+  "moods": [
+   {
+    "mood": "shock"
+   }
+  ],
+  "act": {
+   "type": "gasp"
+  },
+  "x": 260,
+  "y": 340,
+  "s": 0.8,
+  "flip": 1,
+  "kind": "bg",
+  "outfit": [
+   "lab",
+   "headlamp"
+  ],
+  "says": [],
+  "bside": 1
+ }
 }

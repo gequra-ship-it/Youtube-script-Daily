@@ -1,5 +1,32 @@
 {
- "centre": "three critics behind a long table; the centre one raises a dismissing palm while the idea sheet is pushed away across the table",
+ "centre": "a big cell on one cliff and a tiny virus on the far cliff across a deep chasm; a short plank cannot reach and a pebble falls into the gap",
  "focus": null,
- "focus_word": null
+ "focus_word": null,
+ "track": false,
+ "frog": {
+  "moods": [
+   {
+    "mood": "happy"
+   }
+  ],
+  "act": {
+   "type": "logroll",
+   "dist": 461
+  },
+  "outfit": [
+   "diver"
+  ],
+  "x": 260,
+  "y": 660,
+  "s": 0.85,
+  "flip": 1,
+  "kind": "bg",
+  "says": [
+   {
+    "text": "Waaah!",
+    "shout": true
+   }
+  ],
+  "bside": 1
+ }
 }

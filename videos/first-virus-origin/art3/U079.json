@@ -1,42 +1,39 @@
 {
- "centre": "the teal virus drifts along a stream current from the faded parent cell to a green single-celled organism",
- "focus": null,
- "focus_word": null,
- "labels": [
-  {
-   "type": "name",
-   "text": "Different organism",
-   "x": 1500,
-   "y": 860,
-   "to": [
-    1590,
-    700
-   ],
-   "word": "different organism"
-  }
+ "centre": "a teal virus with a triangle key descends onto the matching triangle receptor of a host cell; a tailor's tape swings",
+ "focus": [
+  960,
+  600,
+  1.6
  ],
  "frog": {
   "moods": [
    {
-    "mood": "happy"
+    "mood": "curious"
    }
   ],
-  "act": "lean",
-  "ride": "mv-path-drift-virus",
-  "kind": "ride",
-  "x": 878,
-  "y": 441,
-  "s": 1.18,
+  "act": {
+   "type": "knocked",
+   "obj": "mv-swing-tape-measure"
+  },
+  "ride": null,
+  "kind": "bg",
+  "x": 1390,
+  "y": 640,
+  "s": 0.95,
   "flip": 1,
-  "bside": 1,
+  "bside": -1,
+  "gaze": 1,
+  "behind": null,
+  "enter": "cut",
+  "delay": 0.02,
   "outfit": [
-   "goggles",
-   "lab"
+   "laurel",
+   "doctor"
   ],
   "says": [
    {
-    "text": "Steady...",
-    "shout": false
+    "text": "Bonk!",
+    "shout": true
    }
   ]
  }

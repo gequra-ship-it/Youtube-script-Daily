@@ -1,36 +1,31 @@
 {
- "centre": "broken teal virus shell reused as a flowerpot with a sprout",
- "focus": [
-  960,
-  520,
-  1.7
- ],
- "focus_word": "repurposed",
+ "centre": "unborn child in a soft amniotic sac connected by a cord to the placenta, nutrient dots flowing in",
+ "focus": null,
+ "focus_word": null,
  "frog": {
   "moods": [
    {
-    "mood": "love"
+    "mood": "surprised"
    }
   ],
   "act": {
-   "type": "sniff"
+   "type": "shrinkdown"
   },
-  "ride": "mv-swing-wrench",
-  "kind": "ride",
-  "x": 1268,
-  "y": 382,
-  "s": 0.95,
-  "flip": -1,
-  "bside": 1,
-  "gaze": 1,
   "outfit": [
-   "chef",
-   "backpack"
+   "diver",
+   "flippers"
   ],
+  "ride": "mv-core-glide-baby-sac",
+  "kind": "ride",
+  "x": 1074,
+  "y": 353,
+  "s": 1.25,
+  "flip": -1,
+  "bside": -1,
   "says": [
    {
-    "text": "Ahh~",
-    "shout": false
+    "text": "Small!",
+    "shout": true
    }
   ]
  }

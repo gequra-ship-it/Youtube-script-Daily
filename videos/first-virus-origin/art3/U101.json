@@ -1,44 +1,5 @@
 {
- "centre": "teal viral gene segment being stitched by a needle into a grey chromosome",
+ "centre": "retrovirus capsid with amber spikes approaching the receptors of a big host cell",
  "focus": null,
- "focus_word": null,
- "labels": [
-  {
-   "type": "name",
-   "text": "Chromosome",
-   "x": 420,
-   "y": 720,
-   "to": [
-    420,
-    560
-   ],
-   "word": "chromosomes"
-  }
- ],
- "frog": {
-  "moods": [
-   {
-    "mood": "happy"
-   }
-  ],
-  "act": "lean",
-  "ride": "mv-core-glide-viral-segment",
-  "kind": "ride",
-  "x": 1112,
-  "y": 604,
-  "s": 0.95,
-  "flip": -1,
-  "bside": 1,
-  "gaze": 1,
-  "outfit": [
-   "lab",
-   "facemask"
-  ],
-  "says": [
-   {
-    "text": "Off we go!",
-    "shout": false
-   }
-  ]
- }
+ "focus_word": null
 }

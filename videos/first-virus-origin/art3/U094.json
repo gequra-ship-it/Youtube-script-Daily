@@ -1,40 +1,34 @@
 {
- "centre": "ammonite shell fossil in a cliff cross-section between a bone and a petrified tree trunk",
+ "centre": "lantern swinging on a rope over a deep dark shaft, faint lost virus traces in the deep strata",
  "focus": null,
  "focus_word": null,
- "labels": [
-  {
-   "type": "name",
-   "text": "Bones",
-   "x": 420,
-   "y": 330,
-   "to": [
-    420,
-    470
-   ],
-   "word": "Bones"
-  },
-  {
-   "type": "name",
-   "text": "Shells",
-   "x": 960,
-   "y": 340,
-   "to": [
-    960,
-    410
-   ],
-   "word": "shells"
-  },
-  {
-   "type": "name",
-   "text": "Tree trunks",
-   "x": 1480,
-   "y": 300,
-   "to": [
-    1470,
-    440
-   ],
-   "word": "tree trunks"
-  }
- ]
+ "iris": [
+  670,
+  450
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": "think",
+  "ride": "mv-swing-lantern",
+  "kind": "ride",
+  "x": 512,
+  "y": 570,
+  "s": 0.95,
+  "flip": 1,
+  "bside": -1,
+  "gaze": 1,
+  "outfit": [
+   "lab"
+  ],
+  "says": [
+   {
+    "text": "Let me think.",
+    "shout": false
+   }
+  ]
+ }
 }

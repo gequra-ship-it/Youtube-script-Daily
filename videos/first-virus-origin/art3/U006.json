@@ -5,21 +5,21 @@
   500,
   1.7
  ],
- "focus_word": "where on Earth",
- "sfx": [
-  {
-   "name": "hush",
-   "word": "where on Earth",
-   "vol": 0.5
-  }
- ],
  "frog": {
   "moods": [
    {
-    "mood": "curious"
+    "mood": "squint"
+   },
+   {
+    "word": "It has",
+    "mood": "happy"
+   },
+   {
+    "word": "It generates",
+    "mood": "happy"
    }
   ],
-  "act": "listen",
+  "act": "sneeze",
   "ride": "mv-core-sway-magnifier-lens",
   "kind": "ride",
   "x": 1168,
@@ -29,12 +29,12 @@
   "bside": 1,
   "gaze": 1,
   "outfit": [
-   "lab",
-   "glasses"
+   "doctor",
+   "facemask"
   ],
   "says": [
    {
-    "text": "Shh... listen.",
+    "text": "Achoo!",
     "shout": false
    }
   ]

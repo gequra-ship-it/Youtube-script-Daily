@@ -1,54 +1,35 @@
 {
- "centre": "ribosome copier reading the genome ribbon, protein shells assembled on a conveyor belt",
+ "centre": "a single virus alone in a petri dish on a lab bench under a swinging lamp; a dashed ghost of the missing host cell beside it",
  "focus": null,
  "focus_word": null,
- "labels": [
-  {
-   "type": "name",
-   "text": "genome",
-   "x": 340,
-   "y": 300,
-   "to": [
-    380,
-    410
-   ],
-   "word": "genome"
-  },
-  {
-   "type": "name",
-   "text": "protein shell",
-   "x": 1390,
-   "y": 250,
-   "to": [
-    1390,
-    380
-   ],
-   "word": "protein shell"
-  }
- ],
+ "motion": "lamp swings, virus approaches, an empty test tube teeters (no copier anywhere)",
  "frog": {
   "moods": [
    {
-    "mood": "determined"
+    "mood": "curious"
    }
   ],
   "act": {
-   "type": "hammer"
+   "type": "knocked",
+   "obj": "mv-swing-hanging-lamp"
   },
-  "outfit": [
-   "diver"
-  ],
-  "ride": "mv-path-virus-capsid",
-  "kind": "ride",
-  "x": 917,
-  "y": 677,
+  "ride": null,
+  "kind": "bg",
+  "x": 321,
+  "y": 426,
   "s": 0.95,
   "flip": 1,
   "bside": -1,
-  "gaze": 1,
+  "behind": null,
+  "enter": "cut",
+  "delay": 0.02,
+  "outfit": [
+   "lab",
+   "headlamp"
+  ],
   "says": [
    {
-    "text": "Bang! Bang!",
+    "text": "Bonk!",
     "shout": true
    }
   ]

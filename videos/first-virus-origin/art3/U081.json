@@ -1,41 +1,5 @@
 {
- "centre": "a teal virus with a triangle key descends onto the matching triangle receptor of a host cell; a tailor's tape swings",
- "focus": [
-  960,
-  600,
-  1.6
- ],
- "focus_word": "closely tailored",
- "frog": {
-  "moods": [
-   {
-    "mood": "curious"
-   }
-  ],
-  "act": {
-   "type": "knocked",
-   "obj": "mv-swing-tape-measure"
-  },
-  "ride": null,
-  "kind": "bg",
-  "x": 1390,
-  "y": 640,
-  "s": 0.95,
-  "flip": 1,
-  "bside": -1,
-  "gaze": 1,
-  "behind": null,
-  "enter": "cut",
-  "delay": 0.02,
-  "outfit": [
-   "doctor",
-   "glasses"
-  ],
-  "says": [
-   {
-    "text": "Bonk!",
-    "shout": true
-   }
-  ]
- }
+ "centre": "two petri dishes: a host cell's amber enzyme and the same-shaped enzyme beside a virus, linked by a dashed match line",
+ "focus": null,
+ "focus_word": null
 }

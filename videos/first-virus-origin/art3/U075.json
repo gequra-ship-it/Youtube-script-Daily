@@ -1,48 +1,27 @@
 {
- "centre": "a genome blueprint unrolls on a desk; an amber gene block is cut out and pasted into a new slot",
+ "centre": "the finished teal virus capsid with its gene inside, floating outside the parent cell wall",
  "focus": null,
  "focus_word": null,
- "labels": [
-  {
-   "type": "name",
-   "text": "Genome",
-   "x": 960,
-   "y": 740,
-   "to": [
-    1000,
-    650
-   ],
-   "word": "genome"
-  }
- ],
  "frog": {
   "moods": [
    {
-    "mood": "squint"
-   },
-   {
-    "word": "They are",
-    "mood": "happy"
+    "mood": "chilly"
    }
   ],
-  "act": "wind",
-  "ride": "mv-path-jumping-gene",
+  "act": {
+   "type": "hug"
+  },
+  "ride": "mv-core-glide-virus-capsid",
   "kind": "ride",
-  "x": 603,
-  "y": 408,
-  "s": 0.95,
-  "flip": 1,
-  "bside": 1,
-  "gaze": 1,
+  "x": 1046,
+  "y": 436,
+  "s": 1.25,
+  "flip": -1,
+  "bside": -1,
   "outfit": [
-   "backpack",
+   "scarf",
    "doctor"
   ],
-  "says": [
-   {
-    "text": "Whooosh!",
-    "shout": true
-   }
-  ]
+  "says": []
  }
 }

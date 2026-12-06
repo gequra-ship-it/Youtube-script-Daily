@@ -5,27 +5,17 @@
   440,
   1.7
  ],
- "focus_word": "living cell",
- "labels": [
-  {
-   "type": "name",
-   "text": "Living cell",
-   "x": 1200,
-   "y": 600,
-   "to": [
-    1130,
-    690
-   ],
-   "word": "living cell"
-  }
- ],
  "frog": {
   "moods": [
    {
-    "mood": "curious"
+    "mood": "excited"
    }
   ],
-  "act": "lean",
+  "act": "idea",
+  "outfit": [
+   "diver",
+   "flippers"
+  ],
   "ride": "mv-path-virus-capsid",
   "kind": "ride",
   "x": 849,
@@ -34,12 +24,9 @@
   "flip": 1,
   "bside": 1,
   "gaze": 1,
-  "outfit": [
-   "lab"
-  ],
   "says": [
    {
-    "text": "Steady...",
+    "text": "Aha!",
     "shout": false
    }
   ]

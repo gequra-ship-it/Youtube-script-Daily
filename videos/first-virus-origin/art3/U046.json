@@ -1,25 +1,26 @@
 {
- "centre": "map with a forked road: faded old route vs a bright new path to nested shrinking cells, a pin travelling it",
+ "centre": "self-copying RNA chains fading in an ancient pool while a true cell pops up, over time strata",
  "focus": null,
  "focus_word": null,
- "sfx": [
-  {
-   "name": "page",
-   "word": "different path",
-   "vol": 0.5
-  }
- ],
- "labels": [
-  {
-   "type": "name",
-   "text": "reduction hypothesis",
-   "x": 1350,
-   "y": 640,
-   "to": [
-    1430,
-    470
-   ],
-   "word": "reduction hypothesis"
-  }
- ]
+ "frog": {
+  "moods": [
+   {
+    "mood": "surprised"
+   }
+  ],
+  "act": {
+   "type": "leanback"
+  },
+  "x": 1660,
+  "y": 780,
+  "s": 0.72,
+  "flip": -1,
+  "kind": "bg",
+  "outfit": [
+   "doctor",
+   "facemask"
+  ],
+  "says": [],
+  "bside": -1
+ }
 }

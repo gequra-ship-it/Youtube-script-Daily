@@ -1,9 +1,40 @@
 {
- "centre": "cracked lifeless virus capsid waiting on a dusty shelf, unrepaired",
+ "centre": "magnifying glass over a lifeless virus speck on a kitchen counter",
  "focus": [
   960,
   500,
-  1.7
+  1.8
  ],
- "focus_word": "repair"
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": {
+   "type": "knocked",
+   "obj": "mv-pendulum-hanging-lamp"
+  },
+  "ride": null,
+  "kind": "bg",
+  "x": 471,
+  "y": 337,
+  "s": 0.95,
+  "flip": 1,
+  "bside": 1,
+  "gaze": 1,
+  "behind": null,
+  "enter": "cut",
+  "delay": 0.02,
+  "outfit": [
+   "doctor",
+   "facemask"
+  ],
+  "says": [
+   {
+    "text": "Bonk!",
+    "shout": true
+   }
+  ]
+ }
 }

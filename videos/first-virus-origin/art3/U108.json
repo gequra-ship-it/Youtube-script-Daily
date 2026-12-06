@@ -1,18 +1,35 @@
 {
- "centre": "glass display dome with a teal virus capsid on a pedestal in a museum hall",
- "focus": null,
- "focus_word": null,
- "labels": [
-  {
-   "type": "name",
-   "text": "Viral history",
-   "x": 1160,
-   "y": 200,
-   "to": [
-    1070,
-    420
-   ],
-   "word": "viral history"
-  }
- ]
+ "centre": "broken teal virus shell reused as a flowerpot with a sprout",
+ "focus": [
+  960,
+  520,
+  1.7
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "happy"
+   }
+  ],
+  "act": {
+   "type": "wavebig"
+  },
+  "outfit": [
+   "diver"
+  ],
+  "ride": "mv-swing-wrench",
+  "kind": "ride",
+  "x": 1268,
+  "y": 382,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "says": [
+   {
+    "text": "Hi!",
+    "shout": true
+   }
+  ]
+ }
 }

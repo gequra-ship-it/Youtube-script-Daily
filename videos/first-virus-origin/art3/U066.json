@@ -1,29 +1,9 @@
 {
- "centre": "museum display: a giant virus relic on the middle plinth between a cell and a small virus, a cell outline morphing into the shell",
+ "centre": "a giant virus stealing gene pieces from a host cell, a stolen pile at its foot",
  "focus": null,
  "focus_word": null,
- "labels": [
-  {
-   "type": "name",
-   "text": "Cellular ancestor",
-   "x": 400,
-   "y": 300,
-   "to": [
-    400,
-    470
-   ],
-   "word": "cellular ancestor"
-  },
-  {
-   "type": "name",
-   "text": "Stripped-down parasite",
-   "x": 1500,
-   "y": 330,
-   "to": [
-    1500,
-    520
-   ],
-   "word": "stripped-down parasite"
-  }
+ "attractor": [
+  600,
+  460
  ]
 }

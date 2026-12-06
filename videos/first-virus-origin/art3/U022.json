@@ -1,29 +1,31 @@
 {
- "centre": "a brass balance scale weighing a living cell against a wrapped chemical package, a virus hovering above the hub",
+ "centre": "cross-section of rock layers: a grey virus at today's surface travels down a dashed route to a glowing ancient pool deep below",
  "focus": null,
  "focus_word": null,
- "labels": [
-  {
-   "type": "name",
-   "text": "Living organism",
-   "x": 400,
-   "y": 720,
-   "to": [
-    560,
-    560
-   ],
-   "word": "living organisms"
-  },
-  {
-   "type": "name",
-   "text": "Chemical package",
-   "x": 1520,
-   "y": 720,
-   "to": [
-    1360,
-    560
-   ],
-   "word": "chemical packages"
-  }
- ]
+ "frog": {
+  "moods": [
+   {
+    "mood": "happy"
+   }
+  ],
+  "act": "lean",
+  "outfit": [
+   "diver",
+   "flippers"
+  ],
+  "ride": "mv-path-descend-virus",
+  "kind": "ride",
+  "x": 859,
+  "y": 302,
+  "s": 0.95,
+  "flip": 1,
+  "bside": -1,
+  "gaze": 1,
+  "says": [
+   {
+    "text": "Here we go!",
+    "shout": false
+   }
+  ]
+ }
 }

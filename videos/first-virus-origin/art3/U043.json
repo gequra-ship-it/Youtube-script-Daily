@@ -1,16 +1,21 @@
 {
- "centre": "a lone virus on a bare shore rock, an empty dashed outline where a host cell should be",
- "focus": null,
- "focus_word": null,
- "iris": [
-  420,
-  505
+ "centre": "cut-away host cell full of turning gears and ribosome beads, a virus waiting outside",
+ "focus": [
+  800,
+  470,
+  1.5
  ],
- "sfx": [
+ "labels": [
   {
-   "name": "wind",
-   "word": "before there was anything",
-   "vol": 0.5
+   "type": "name",
+   "text": "virus",
+   "x": 330,
+   "y": 250,
+   "to": [
+    330,
+    360
+   ],
+   "word": "virus"
   }
  ]
 }
