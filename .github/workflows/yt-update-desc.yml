@@ -1,0 +1,49 @@
+name: yt-update-desc
+
+# Manual only (2026-12-06): replace one already uploaded private+scheduled long-form with a re-rendered MP4 from Drive (same slot, playlists, title).
+# Actions > yt-replace-long > Run workflow. dry_run=true prints the plan. YouTube cannot swap a file, so the new video is uploaded first and the old one deleted last.
+on:
+  workflow_dispatch:
+    inputs:
+      pairs:
+        description: 'JSON list of {"id":..., "meta":"path under Drive root"}'
+        required: true
+      dry_run:
+        description: 'true = only print'
+        required: false
+        default: 'true'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: youtube-upload
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      PAIRS: ${{ github.event.inputs.pairs }}
+      DRY_RUN: ${{ github.event.inputs.dry_run == 'true' && '1' || '0' }}
+      ROOT_ID: 1lBexNbmVvKNahw56d-s2rUVR5Qp76V3i
+      RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Update
+        run: |
+          if [ -z "$YT_REFRESH_TOKEN" ]; then echo "ERROR: YT_REFRESH_TOKEN secret is empty"; exit 1; fi
+          if [ "$DRY_RUN" != "1" ]; then
+            if [ -z "$RCLONE_CONF" ]; then echo "ERROR: RCLONE_CONF secret is empty"; exit 1; fi
+            sudo apt-get update -y && sudo apt-get install -y rclone
+            mkdir -p ~/.config/rclone
+            install -m 600 /dev/null ~/.config/rclone/rclone.conf
+            trap 'rm -f ~/.config/rclone/rclone.conf' EXIT
+            printf '%s' "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
+          fi
+          python3 -m pip install --quiet google-api-python-client google-auth
+          python3 tools/publish/yt_update_desc.py
