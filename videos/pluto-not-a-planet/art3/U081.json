@@ -1,42 +1,30 @@
 {
- "centre": "a glass tablet with three slots, the middle holding a bright round planet",
+ "centre": "three test cards: orbits the Sun (check), round (check), crowded lane not cleared (cross)",
  "focus": [
-  960,
-  500,
+  1530,
+  520,
   1.6
  ],
- "focus_word": "three strict scientific criteria",
- "labels": [
-  {
-   "type": "num",
-   "text": "THREE RULES",
-   "word": "three strict"
-  }
- ],
+ "focus_word": "has not cleared its neighborhood",
  "frog": {
   "moods": [
    {
-    "mood": "curious"
+    "mood": "dizzy"
    }
   ],
-  "act": "look",
+  "act": {
+   "type": "dizzy"
+  },
   "outfit": [
    "helmet",
-   "patch"
+   "antenna"
   ],
-  "ride": "mv-core-approach-sphere-medallion",
-  "kind": "ride",
-  "x": 1158,
-  "y": 660,
-  "s": 0.95,
-  "flip": -1,
-  "bside": 1,
-  "gaze": 1,
-  "says": [
-   {
-    "text": "Ooh!",
-    "shout": false
-   }
-  ]
+  "x": 260,
+  "y": 890,
+  "s": 0.8,
+  "flip": 1,
+  "kind": "bg",
+  "says": [],
+  "bside": 1
  }
 }

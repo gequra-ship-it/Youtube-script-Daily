@@ -1,5 +1,48 @@
 {
- "centre": "three glass photographic plates of the same sky patch, each under a calendar strip with a different day filled",
- "focus": null,
- "focus_word": null
+ "centre": "Pluto with its heart-shaped region and a grey moon Charon about half its width orbiting beside it; a small photo print with the bulge in the corner",
+ "labels": [
+  {
+   "type": "name",
+   "text": "Charon",
+   "x": 1270,
+   "y": 230,
+   "to": [
+    1270,
+    320
+   ],
+   "word": "Charon"
+  }
+ ],
+ "focus": [
+  1270,
+  360,
+  1.7
+ ],
+ "focus_word": "large moon",
+ "frog": {
+  "moods": [
+   {
+    "mood": "determined"
+   }
+  ],
+  "act": "write",
+  "ride": "mv-core-glide-pluto-planet",
+  "kind": "ride",
+  "x": 1236,
+  "y": 738,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "lab",
+   "bowler"
+  ],
+  "says": [
+   {
+    "text": "Noted!",
+    "shout": false
+   }
+  ]
+ }
 }

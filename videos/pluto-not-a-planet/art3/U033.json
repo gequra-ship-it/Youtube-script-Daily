@@ -1,16 +1,39 @@
 {
- "centre": "a brass balance scale: Earth in one pan and a pale Pluto of equal weight in the other",
+ "centre": "two tilted orbit planes crossing at the Sun with a 17 degree angle arc and Pluto on the tilted one",
+ "focus": null,
+ "focus_word": null,
  "labels": [
   {
    "type": "num",
-   "text": "1931",
-   "word": "1931"
+   "text": "17 DEGREES",
+   "word": "seventeen"
   }
  ],
- "focus": [
-  960,
-  440,
-  1.5
- ],
- "focus_word": "the mass of Earth"
+ "frog": {
+  "moods": [
+   {
+    "mood": "determined"
+   }
+  ],
+  "act": {
+   "type": "magnetwalk",
+   "dist": 461
+  },
+  "outfit": [
+   "helmet",
+   "patch"
+  ],
+  "x": 260,
+  "y": 340,
+  "s": 0.94,
+  "flip": 1,
+  "kind": "bg",
+  "says": [
+   {
+    "text": "Magnet boots!",
+    "shout": true
+   }
+  ],
+  "bside": 1
+ }
 }

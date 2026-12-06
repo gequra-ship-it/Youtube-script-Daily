@@ -1,9 +1,47 @@
 {
- "centre": "an unrolling parchment with an empty dashed box where a definition would be, under wandering planets",
+ "centre": "a tall bar for all icy neighbours beside a sliver of a bar for tiny Pluto",
  "focus": [
-  1120,
-  695,
-  1.6
+  1165,
+  830,
+  1.8
  ],
- "focus_word": "no one had ever written down"
+ "focus_word": "tiny fraction",
+ "labels": [
+  {
+   "type": "name",
+   "text": "Pluto",
+   "x": 1380,
+   "y": 700,
+   "to": [
+    1200,
+    780
+   ],
+   "word": "Pluto"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   },
+   {
+    "word": "Pluto makes",
+    "mood": "happy"
+   }
+  ],
+  "act": {
+   "type": "binocs"
+  },
+  "x": 260,
+  "y": 890,
+  "s": 0.88,
+  "flip": 1,
+  "kind": "bg",
+  "outfit": [
+   "lab",
+   "bowler"
+  ],
+  "says": [],
+  "bside": 1
+ }
 }

@@ -1,38 +1,33 @@
 {
- "centre": "a planet with one icy rock caught in orbit and another flung away along a dashed arc",
- "focus": null,
- "focus_word": null,
- "labels": [
-  {
-   "type": "name",
-   "text": "Fling away",
-   "x": 1400,
-   "y": 470,
-   "to": [
-    1280,
-    350
-   ],
-   "word": "fling away"
-  }
+ "centre": "Pluto glowing alive with colour and a blue haze, Charon circling",
+ "focus": [
+  960,
+  500,
+  1.5
  ],
+ "focus_word": "mesmerizing",
  "frog": {
   "moods": [
    {
-    "mood": "squint"
+    "mood": "happy"
    }
   ],
-  "act": {
-   "type": "leanback"
-  },
-  "x": 1660,
-  "y": 890,
-  "s": 0.76,
+  "act": "wind",
+  "ride": "mv-core-approach-living-pluto",
+  "kind": "ride",
+  "x": 1263,
+  "y": 825,
+  "s": 1.2,
   "flip": -1,
-  "kind": "bg",
+  "bside": -1,
   "outfit": [
-   "bowler"
+   "glasses"
   ],
-  "says": [],
-  "bside": -1
+  "says": [
+   {
+    "text": "Hold on!",
+    "shout": true
+   }
+  ]
  }
 }

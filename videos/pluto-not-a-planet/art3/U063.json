@@ -1,28 +1,40 @@
 {
- "centre": "a dark empty-looking panel sliding away to show a sky crowded with icy bodies behind it",
- "focus": null,
- "focus_word": null,
+ "centre": "a glass tablet with three slots, the middle holding a bright round planet",
+ "focus": [
+  960,
+  500,
+  1.6
+ ],
+ "focus_word": "three strict scientific criteria",
+ "labels": [
+  {
+   "type": "num",
+   "text": "THREE RULES",
+   "word": "three strict"
+  }
+ ],
  "frog": {
   "moods": [
    {
-    "mood": "excited"
+    "mood": "determined"
    }
   ],
-  "act": "idea",
-  "ride": "mv-slide-dark-curtain",
+  "act": "lean",
+  "outfit": [
+   "helmet",
+   "goldvisor"
+  ],
+  "ride": "mv-core-approach-sphere-medallion",
   "kind": "ride",
-  "x": 616,
-  "y": 252,
-  "s": 1.25,
+  "x": 1158,
+  "y": 660,
+  "s": 0.95,
   "flip": -1,
   "bside": 1,
-  "outfit": [
-   "lab",
-   "beanie"
-  ],
+  "gaze": 1,
   "says": [
    {
-    "text": "Aha!",
+    "text": "Off we go!",
     "shout": false
    }
   ]

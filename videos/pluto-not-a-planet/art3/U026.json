@@ -1,20 +1,42 @@
 {
- "centre": "Pluto, pale tan world with the cream heart, framed by an underworld cave and Roman columns",
- "focus": null,
- "focus_word": null,
+ "centre": "a museum shelf with seven bigger moons in a row, all taller than a dashed line at Pluto's height, and little Pluto popping in at the end",
  "labels": [
   {
    "type": "name",
-   "text": "Pluto",
-   "x": 1300,
-   "y": 300,
+   "text": "Ganymede",
+   "x": 284,
+   "y": 560,
    "to": [
-    1040,
-    420
+    284,
+    616
    ],
-   "word": "Pluto"
+   "word": "Ganymede"
+  },
+  {
+   "type": "name",
+   "text": "Titan",
+   "x": 512,
+   "y": 480,
+   "to": [
+    512,
+    620
+   ],
+   "word": "Titan"
+  },
+  {
+   "type": "name",
+   "text": "Europa",
+   "x": 1272,
+   "y": 560,
+   "to": [
+    1272,
+    684
+   ],
+   "word": "Europa"
   }
  ],
+ "focus": null,
+ "focus_word": null,
  "frog": {
   "moods": [
    {
@@ -22,23 +44,27 @@
    }
   ],
   "act": {
-   "type": "binocs"
+   "type": "launched",
+   "obj": "mv-popin-pluto-planet",
+   "h": 76
   },
-  "ride": "mv-core-glide-pluto-planet",
-  "kind": "ride",
-  "x": 1179,
-  "y": 651,
+  "ride": null,
+  "kind": "bg",
+  "x": 1720,
+  "y": 790,
   "s": 0.95,
   "flip": -1,
   "bside": 1,
   "gaze": 1,
+  "behind": null,
+  "enter": "cut",
+  "delay": 0.02,
   "outfit": [
-   "halo",
-   "crown"
+   "headband"
   ],
   "says": [
    {
-    "text": "Ooh!",
+    "text": "Whoa!",
     "shout": true
    }
   ]

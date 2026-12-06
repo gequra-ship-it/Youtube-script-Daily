@@ -1,34 +1,43 @@
 {
- "centre": "a nearly invisible dark planet with only a thin icy rim light and a dashed outline, beside faded chalk maths sketches",
- "focus": [
-  960,
-  500,
-  1.7
+ "centre": "a dense Milky Way band of tiny points of light scanned by a moving magnifier",
+ "focus": null,
+ "focus_word": null,
+ "labels": [
+  {
+   "type": "num",
+   "text": "FEBRUARY 18, 1930",
+   "word": "February 18, 1930"
+  }
  ],
- "focus_word": "lurking",
  "frog": {
   "moods": [
    {
-    "mood": "curious"
+    "mood": "squint"
    }
   ],
   "act": {
-   "type": "measure"
+   "type": "push",
+   "from": 0.6
   },
   "outfit": [
-   "diver"
+   "helmet",
+   "jetpack"
   ],
-  "x": 1660,
-  "y": 780,
-  "s": 0.77,
-  "flip": -1,
-  "kind": "bg",
+  "ride": "mv-path-magnifier-loupe",
+  "kind": "ride",
+  "x": 398,
+  "y": 886,
+  "s": 1.28,
+  "flip": 1,
+  "bside": 1,
+  "gaze": 1,
   "says": [
    {
-    "text": "This big!",
+    "text": "Heave-ho!",
+    "t": 1.0,
+    "dur": 1.6,
     "shout": true
    }
-  ],
-  "bside": -1
+  ]
  }
 }

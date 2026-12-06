@@ -1,7 +1,11 @@
 {
- "centre": "a big planet driving down a clear glowing lane like a highway",
- "focus": null,
- "focus_word": null,
+ "centre": "a tiny sun low over a smooth pale nitrogen-ice plain with cell patterns",
+ "focus": [
+  960,
+  700,
+  1.5
+ ],
+ "focus_word": "smooth nitrogen ice",
  "frog": {
   "moods": [
    {
@@ -9,28 +13,18 @@
    }
   ],
   "act": {
-   "type": "slide",
-   "to": [
-    960,
-    542
-   ]
+   "type": "shrinkdown"
   },
-  "outfit": [
-   "helmet",
-   "goldvisor"
-  ],
+  "x": 1660,
+  "y": 340,
+  "s": 0.72,
+  "flip": -1,
   "kind": "bg",
-  "ride": null,
-  "x": 384,
-  "y": 326,
-  "s": 0.9,
-  "flip": 1,
-  "says": [
-   {
-    "text": "Whoa-oa!",
-    "shout": true
-   }
+  "outfit": [
+   "scarf",
+   "beanie"
   ],
-  "bside": 1
+  "says": [],
+  "bside": -1
  }
 }

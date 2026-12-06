@@ -1,5 +1,43 @@
 {
- "centre": "a school poster filling up with hundreds of tiny planet dots and a stack of schoolbooks toppling beside it",
+ "centre": "huge Earth beside a few tiny pebbles of drifting debris",
  "focus": null,
- "focus_word": null
+ "focus_word": null,
+ "labels": [
+  {
+   "type": "name",
+   "text": "Earth",
+   "x": 520,
+   "y": 260,
+   "to": [
+    650,
+    380
+   ],
+   "word": "Earth"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "squint"
+   },
+   {
+    "word": "If you",
+    "mood": "happy"
+   }
+  ],
+  "act": {
+   "type": "helmetwipe"
+  },
+  "outfit": [
+   "helmet",
+   "jetpack"
+  ],
+  "x": 1660,
+  "y": 890,
+  "s": 0.72,
+  "flip": -1,
+  "kind": "bg",
+  "says": [],
+  "bside": -1
+ }
 }

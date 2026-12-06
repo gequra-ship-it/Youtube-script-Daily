@@ -1,47 +1,42 @@
 {
- "centre": "a tall bar for all icy neighbours beside a sliver of a bar for tiny Pluto",
+ "centre": "Pluto turned to show a giant heart with its left lobe outlined in yellow",
  "focus": [
-  1165,
-  830,
+  1100,
+  450,
   1.8
  ],
- "focus_word": "tiny fraction",
+ "focus_word": "left half of a giant heart",
  "labels": [
   {
    "type": "name",
-   "text": "Pluto",
-   "x": 1380,
-   "y": 700,
+   "text": "Sputnik Planitia",
+   "x": 900,
+   "y": 300,
    "to": [
-    1200,
-    780
+    1060,
+    430
    ],
-   "word": "Pluto"
+   "word": "Sputnik Planitia"
   }
  ],
  "frog": {
   "moods": [
    {
-    "mood": "curious"
-   },
-   {
-    "word": "Pluto makes",
-    "mood": "happy"
+    "mood": "shock"
    }
   ],
   "act": {
-   "type": "binocs"
+   "type": "gasp"
   },
-  "x": 260,
-  "y": 890,
-  "s": 0.88,
-  "flip": 1,
+  "x": 1660,
+  "y": 460,
+  "s": 0.76,
+  "flip": -1,
   "kind": "bg",
   "outfit": [
-   "lab",
-   "cap"
+   "bowtie"
   ],
   "says": [],
-  "bside": 1
+  "bside": -1
  }
 }

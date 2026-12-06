@@ -1,44 +1,30 @@
 {
- "centre": "Pluto, the biggest and brightest, in a wide swarm of small dim icy bodies",
+ "centre": "an angular rigid rock being pressed from four sides by green gravity arrows",
  "focus": null,
  "focus_word": null,
- "labels": [
-  {
-   "type": "name",
-   "text": "Pluto",
-   "x": 1180,
-   "y": 330,
-   "to": [
-    990,
-    450
-   ],
-   "word": "Pluto"
-  }
- ],
  "frog": {
   "moods": [
    {
-    "mood": "chilly"
-   },
-   {
-    "word": "It was",
-    "mood": "chilly"
+    "mood": "proud"
    }
   ],
-  "act": {
-   "type": "rubhands"
-  },
-  "ride": "mv-core-approach-pluto-planet",
+  "act": "flex",
+  "ride": "mv-core-approach-rigid-rock",
   "kind": "ride",
-  "x": 1042,
-  "y": 418,
-  "s": 1.19,
+  "x": 1108,
+  "y": 610,
+  "s": 0.95,
   "flip": -1,
-  "bside": -1,
+  "bside": 1,
+  "gaze": 1,
   "outfit": [
-   "scarf",
-   "headband"
+   "bowler"
   ],
-  "says": []
+  "says": [
+   {
+    "text": "So strong!",
+    "shout": false
+   }
+  ]
  }
 }

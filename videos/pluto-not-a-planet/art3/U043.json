@@ -1,45 +1,37 @@
 {
- "centre": "close-up of Pluto: tan globe, big cream heart region, reddish patches and a thin blue haze rim, with a diameter dimension line below",
- "labels": [
-  {
-   "type": "num",
-   "text": "2,376 KM",
-   "word": "2,376"
-  }
- ],
- "focus": [
-  960,
-  470,
-  1.5
- ],
- "focus_word": "diameter",
+ "centre": "a pale blue icy chunk drifting alone in the dark with frost glints and a far dim Sun",
+ "focus": null,
+ "focus_word": null,
  "frog": {
   "moods": [
    {
-    "mood": "determined"
+    "mood": "scared"
    },
    {
-    "word": "Pluto has",
-    "mood": "surprised"
+    "word": "It was",
+    "mood": "chilly"
    }
   ],
-  "act": "lean",
-  "ride": "mv-core-approach-pluto-planet",
-  "kind": "ride",
-  "x": 1321,
-  "y": 790,
-  "s": 0.95,
-  "flip": -1,
-  "bside": 1,
-  "gaze": 1,
+  "act": {
+   "type": "duck"
+  },
   "outfit": [
-   "headband"
+   "diver"
   ],
-  "says": [
-   {
-    "text": "Let me see...",
-    "shout": false
-   }
-  ]
- }
+  "ride": "mv-core-glide-icy-body",
+  "kind": "ride",
+  "x": 1120,
+  "y": 387,
+  "s": 1.25,
+  "flip": -1,
+  "bside": -1,
+  "says": []
+ },
+ "labels": [
+  {
+   "type": "num",
+   "text": "1992",
+   "word": "1992"
+  }
+ ]
 }

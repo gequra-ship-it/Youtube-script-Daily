@@ -1,36 +1,35 @@
 {
- "centre": "three tall monoliths, the third dark with a violet gem, and a lone small Pluto before them",
+ "centre": "a screen glowing with the first Pluto image while data streams from a distant probe into a dish",
  "focus": [
-  1400,
-  460,
-  1.6
+  980,
+  490,
+  1.8
  ],
- "focus_word": "third rule",
+ "focus_word": "images",
  "frog": {
   "moods": [
    {
-    "mood": "squint"
-   },
-   {
-    "word": "The object",
-    "mood": "determined"
+    "mood": "happy"
    }
   ],
-  "act": {
-   "type": "helmetwipe"
-  },
-  "outfit": [
-   "helmet",
-   "jetpack"
-  ],
-  "ride": "mv-core-glide-pluto-planet",
+  "act": "photo",
+  "ride": "mv-core-glide-pluto-image",
   "kind": "ride",
-  "x": 635,
-  "y": 790,
+  "x": 1147,
+  "y": 619,
   "s": 0.95,
-  "flip": 1,
-  "bside": -1,
+  "flip": -1,
+  "bside": 1,
   "gaze": 1,
-  "says": []
+  "outfit": [
+   "lab",
+   "glasses"
+  ],
+  "says": [
+   {
+    "text": "Say cheese!",
+    "shout": false
+   }
+  ]
  }
 }

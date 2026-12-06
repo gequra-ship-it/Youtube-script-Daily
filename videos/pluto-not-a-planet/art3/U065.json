@@ -1,38 +1,48 @@
 {
- "centre": "a huge heap of leftover rocks and ice chunks like a junkyard, one more chunk dropping onto it",
+ "centre": "Earth with its grey Moon orbiting it and tiny Pluto, each passing a green check",
  "focus": null,
  "focus_word": null,
  "labels": [
   {
-   "type": "num",
-   "text": "4.5 BILLION YEARS AGO",
-   "word": "four and a half billion"
+   "type": "name",
+   "text": "Moon",
+   "x": 760,
+   "y": 330,
+   "to": [
+    990,
+    410
+   ],
+   "word": "Moons"
   }
  ],
  "frog": {
   "moods": [
    {
-    "mood": "sleepy"
+    "mood": "dizzy"
+   },
+   {
+    "word": "Both Earth",
+    "mood": "smug"
    }
   ],
-  "act": "stretch",
+  "act": {
+   "type": "zerogroll"
+  },
   "outfit": [
    "helmet",
-   "antenna"
+   "moonboots"
   ],
-  "ride": "mv-core-sway-icy-chunk",
-  "kind": "ride",
-  "x": 1400,
-  "y": 538,
-  "s": 0.95,
-  "flip": -1,
-  "bside": 1,
-  "gaze": 1,
+  "x": 260,
+  "y": 780,
+  "s": 0.85,
+  "flip": 1,
+  "kind": "bg",
   "says": [
    {
-    "text": "Good morning!",
+    "text": "Wheee...",
     "shout": false
    }
-  ]
+  ],
+  "bside": 1
  }
 }

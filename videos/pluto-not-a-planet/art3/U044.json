@@ -1,56 +1,5 @@
 {
- "centre": "the grey cratered Moon beside a clearly smaller Pluto, each with its width measured",
- "iris": [
-  600,
-  480
- ],
- "labels": [
-  {
-   "type": "num",
-   "text": "3,474 KM",
-   "word": "3,474"
-  },
-  {
-   "type": "name",
-   "text": "Moon",
-   "x": 600,
-   "y": 190,
-   "to": [
-    600,
-    290
-   ],
-   "word": "Moon"
-  }
- ],
- "focus": [
-  960,
-  480,
-  1.4
- ],
- "focus_word": "noticeably smaller",
- "frog": {
-  "moods": [
-   {
-    "mood": "curious"
-   }
-  ],
-  "act": "tap",
-  "ride": "mv-core-glide-moon-sphere",
-  "kind": "ride",
-  "x": 198,
-  "y": 790,
-  "s": 0.95,
-  "flip": 1,
-  "bside": -1,
-  "gaze": 1,
-  "outfit": [
-   "cap"
-  ],
-  "says": [
-   {
-    "text": "Knock knock!",
-    "shout": false
-   }
-  ]
- }
+ "centre": "a round telescope view filling up with dozens of small icy bodies one after another",
+ "focus": null,
+ "focus_word": null
 }

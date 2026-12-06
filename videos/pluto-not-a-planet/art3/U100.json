@@ -1,52 +1,22 @@
 {
- "centre": "eight planets in a row with Pluto drifting out of the line-up",
- "focus": null,
- "focus_word": null,
+ "centre": "Eight planets lined up on one flat row while Pluto sits off the line, not fitting the ninth slot",
+ "focus": [
+  1640,
+  400,
+  1.9
+ ],
+ "focus_word": "Pluto",
  "labels": [
-  {
-   "type": "num",
-   "text": "8 PLANETS",
-   "word": "eight"
-  },
   {
    "type": "name",
    "text": "Pluto",
-   "x": 1520,
-   "y": 380,
+   "x": 1500,
+   "y": 250,
    "to": [
-    1385,
-    515
+    1625,
+    390
    ],
    "word": "Pluto"
   }
- ],
- "frog": {
-  "moods": [
-   {
-    "mood": "excited"
-   },
-   {
-    "word": "Our solar",
-    "mood": "happy"
-   }
-  ],
-  "act": "dance",
-  "ride": "mv-path-drift-pluto-planet",
-  "kind": "ride",
-  "x": 1304,
-  "y": 558,
-  "s": 0.95,
-  "flip": 1,
-  "bside": -1,
-  "gaze": 1,
-  "outfit": [
-   "headband"
-  ],
-  "says": [
-   {
-    "text": "La la la~",
-    "shout": false
-   }
-  ]
- }
+ ]
 }

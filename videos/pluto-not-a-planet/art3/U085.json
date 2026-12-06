@@ -1,30 +1,23 @@
 {
- "centre": "an angular rigid rock being pressed from four sides by green gravity arrows",
+ "centre": "New Mexico desert at night: mesas, yuccas and a round capitol building under the Milky Way",
  "focus": null,
  "focus_word": null,
- "frog": {
-  "moods": [
-   {
-    "mood": "proud"
-   }
-  ],
-  "act": "flex",
-  "ride": "mv-core-approach-rigid-rock",
-  "kind": "ride",
-  "x": 1108,
-  "y": 610,
-  "s": 0.95,
-  "flip": -1,
-  "bside": 1,
-  "gaze": 1,
-  "outfit": [
-   "glasses"
-  ],
-  "says": [
-   {
-    "text": "So strong!",
-    "shout": false
-   }
-  ]
- }
+ "labels": [
+  {
+   "type": "num",
+   "text": "2007",
+   "word": "In 2007"
+  },
+  {
+   "type": "name",
+   "text": "New Mexico",
+   "x": 1000,
+   "y": 380,
+   "to": [
+    840,
+    530
+   ],
+   "word": "New Mexico"
+  }
+ ]
 }

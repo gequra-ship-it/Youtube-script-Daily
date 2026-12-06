@@ -1,49 +1,42 @@
 {
- "centre": "a long row of year ticks above a huge far-out oval orbit; Pluto at the far edge, tiny Neptune circle near the Sun",
+ "centre": "a poster board of nine planet discs with an empty tenth slot and Eris drifting toward it",
  "focus": null,
  "focus_word": null,
  "labels": [
   {
-   "type": "num",
-   "text": "248 EARTH YEARS",
-   "word": "248 Earth years"
-  },
-  {
    "type": "name",
-   "text": "Neptune",
-   "x": 460,
-   "y": 470,
+   "text": "Eris",
+   "x": 1640,
+   "y": 220,
    "to": [
-    393.24149524059965,
-    522.5009635558774
+    1700,
+    360
    ],
-   "word": "Neptune"
+   "word": "Eris"
   }
  ],
  "frog": {
   "moods": [
    {
-    "mood": "dizzy"
+    "mood": "determined"
    }
   ],
-  "act": {
-   "type": "dizzy"
-  },
-  "ride": "mv-path-pluto-planet",
+  "act": "lean",
+  "outfit": [
+   "helmet",
+   "jetpack"
+  ],
+  "ride": "mv-path-eris-planet",
   "kind": "ride",
-  "x": 1563,
-  "y": 689,
+  "x": 1604,
+  "y": 418,
   "s": 0.95,
   "flip": -1,
   "bside": -1,
   "gaze": 1,
-  "outfit": [
-   "sunglasses",
-   "bowtie"
-  ],
   "says": [
    {
-    "text": "Wooo-ooo...",
+    "text": "Steady...",
     "shout": false
    }
   ]

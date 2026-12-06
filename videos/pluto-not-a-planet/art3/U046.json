@@ -1,29 +1,48 @@
 {
- "centre": "an outline map of the continental United States with a big Pluto sliding in to cover its western half, with a coast-to-coast measuring line",
+ "centre": "a vast ring of icy debris around the Sun and its small planet system, seen from above",
  "focus": null,
  "focus_word": null,
+ "labels": [
+  {
+   "type": "name",
+   "text": "Kuiper Belt",
+   "x": 1500,
+   "y": 200,
+   "to": [
+    1330,
+    330
+   ],
+   "word": "Kuiper Belt"
+  }
+ ],
  "frog": {
   "moods": [
    {
-    "mood": "determined"
+    "mood": "surprised"
+   },
+   {
+    "word": "It is",
+    "mood": "awe"
    }
   ],
-  "act": "lean",
-  "ride": "mv-slide-pluto-planet",
-  "kind": "ride",
-  "x": 862,
-  "y": 295,
-  "s": 1.25,
-  "flip": 1,
-  "bside": 1,
+  "act": {
+   "type": "measure"
+  },
   "outfit": [
-   "hardhat"
+   "helmet",
+   "moonboots"
   ],
+  "x": 1660,
+  "y": 620,
+  "s": 0.81,
+  "flip": -1,
+  "kind": "bg",
   "says": [
    {
-    "text": "Off we go!",
+    "text": "Thaaat big?",
     "shout": false
    }
-  ]
+  ],
+  "bside": -1
  }
 }

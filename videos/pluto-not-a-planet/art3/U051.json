@@ -1,38 +1,56 @@
 {
- "centre": "Pluto lifted above the flat plane that the other planets share",
+ "centre": "a pale grey-white far world with bright corner brackets marking its discovery, tiny Neptune far off left",
  "focus": null,
  "focus_word": null,
  "labels": [
   {
    "type": "name",
-   "text": "Pluto",
-   "x": 1330,
-   "y": 190,
+   "text": "Eris",
+   "x": 1240,
+   "y": 290,
    "to": [
-    1330,
-    330
+    1020,
+    440
    ],
-   "word": "Pluto"
+   "word": "Eris"
+  },
+  {
+   "type": "name",
+   "text": "Neptune",
+   "x": 330,
+   "y": 790,
+   "to": [
+    330,
+    700
+   ],
+   "word": "Neptune"
   }
  ],
  "frog": {
   "moods": [
    {
-    "mood": "determined"
+    "mood": "proud"
+   },
+   {
+    "word": "They named",
+    "mood": "happy"
    }
   ],
-  "act": "lean",
-  "ride": "mv-core-glide-pluto-planet",
+  "act": "clap",
+  "ride": "mv-core-approach-eris-planet",
   "kind": "ride",
-  "x": 1488,
-  "y": 450,
-  "s": 0.95,
+  "x": 1074,
+  "y": 350,
+  "s": 1.25,
   "flip": -1,
-  "bside": 1,
-  "gaze": 1,
+  "bside": -1,
+  "outfit": [
+   "sunglasses",
+   "bowtie"
+  ],
   "says": [
    {
-    "text": "Here we go!",
+    "text": "Bravo!",
     "shout": false
    }
   ]

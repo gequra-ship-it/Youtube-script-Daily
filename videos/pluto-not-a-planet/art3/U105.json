@@ -1,40 +1,38 @@
 {
- "centre": "the New Horizons probe heading across a vast dark gap toward distant Pluto framed in a viewfinder",
- "focus": [
-  1380,
-  440,
-  1.8
- ],
- "focus_word": "close look",
+ "centre": "Pluto creeping along its enormous stretched orbit around the Sun",
+ "focus": null,
+ "focus_word": null,
  "labels": [
   {
    "type": "num",
-   "text": "JULY 2015",
-   "word": "July 2015"
+   "text": "248 YEARS",
+   "word": "248-year"
   }
  ],
  "frog": {
   "moods": [
    {
-    "mood": "determined"
+    "mood": "dizzy"
    }
   ],
-  "act": "rest",
-  "ride": "mv-path-approaching-probe",
+  "act": {
+   "type": "dizzy"
+  },
+  "ride": "mv-path-pluto-planet",
   "kind": "ride",
-  "x": 477,
-  "y": 790,
+  "x": 1640,
+  "y": 428,
   "s": 0.95,
-  "flip": 1,
-  "bside": 1,
+  "flip": -1,
+  "bside": -1,
   "gaze": 1,
   "outfit": [
-   "helmet",
-   "goldvisor"
+   "sunglasses",
+   "bowtie"
   ],
   "says": [
    {
-    "text": "Ahh...",
+    "text": "So dizzy...",
     "shout": false
    }
   ]

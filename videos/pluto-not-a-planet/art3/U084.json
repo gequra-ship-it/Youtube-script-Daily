@@ -1,32 +1,28 @@
 {
- "centre": "a glowing rock above a gravity sheet that dips beneath it, with a green arrow of pull",
- "focus": [
-  960,
-  500,
-  1.6
- ],
- "focus_word": "physics and gravity",
+ "centre": "children with protest letters and upset adults on a night street around a mailbox",
+ "focus": null,
+ "focus_word": null,
  "frog": {
   "moods": [
    {
-    "mood": "squint"
+    "mood": "curious"
    }
   ],
-  "act": "balance",
-  "ride": "mv-core-glide-lumpy-rock",
+  "act": "read",
+  "ride": "mv-path-letter",
   "kind": "ride",
-  "x": 1190,
-  "y": 692,
+  "x": 548,
+  "y": 654,
   "s": 0.95,
-  "flip": -1,
+  "flip": 1,
   "bside": 1,
   "gaze": 1,
   "outfit": [
-   "pocketwatch"
+   "propcap"
   ],
   "says": [
    {
-    "text": "Tick tock...",
+    "text": "Interesting...",
     "shout": false
    }
   ]

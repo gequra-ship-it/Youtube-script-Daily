@@ -1,9 +1,37 @@
 {
- "centre": "a dark photographic plate on a light table with one faint pinpoint of light circled, a finger pointing at it",
- "focus": [
-  960,
-  500,
-  2.0
- ],
- "focus_word": "dim pinpoint of light"
+ "centre": "a flat dinner plate with a Sun marble in the middle and planet marbles rolling around it",
+ "focus": null,
+ "focus_word": null,
+ "frog": {
+  "moods": [
+   {
+    "mood": "happy"
+   }
+  ],
+  "act": {
+   "type": "dodge",
+   "obj": "mv-rollby-marble",
+   "h": 68,
+   "pass": 1.992
+  },
+  "x": 592,
+  "y": 674,
+  "s": 0.95,
+  "flip": -1,
+  "kind": "bg",
+  "ride": null,
+  "behind": null,
+  "enter": "cut",
+  "delay": 0.02,
+  "outfit": [
+   "glasses"
+  ],
+  "says": [
+   {
+    "text": "Whoa!",
+    "shout": true
+   }
+  ],
+  "bside": 1
+ }
 }

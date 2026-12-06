@@ -1,41 +1,43 @@
 {
- "centre": "a drying line in a darkroom with a big hanging photo print of Pluto showing a strange bulge on one side, circled",
+ "centre": "a long row of year ticks above a huge far-out oval orbit; Pluto at the far edge, tiny Neptune circle near the Sun",
+ "focus": null,
+ "focus_word": null,
  "labels": [
   {
-   "type": "num",
-   "text": "1978",
-   "word": "1978"
+   "type": "name",
+   "text": "Neptune",
+   "x": 460,
+   "y": 470,
+   "to": [
+    393.24149524059965,
+    522.5009635558774
+   ],
+   "word": "Neptune"
   }
  ],
- "focus": [
-  1070,
-  450,
-  1.8
- ],
- "focus_word": "strange bulge",
  "frog": {
   "moods": [
    {
-    "mood": "curious"
+    "mood": "dizzy"
    }
   ],
-  "act": "peek",
-  "ride": null,
-  "kind": "bg",
-  "x": 760,
-  "y": 685,
-  "s": 1.0,
+  "act": {
+   "type": "dizzy"
+  },
+  "ride": "mv-path-pluto-planet",
+  "kind": "ride",
+  "x": 1563,
+  "y": 689,
+  "s": 0.95,
   "flip": -1,
   "bside": -1,
   "gaze": 1,
-  "behind": "mv-core-glide-blurry-image",
   "outfit": [
-   "detective",
-   "toga"
+   "sunglasses"
   ],
   "says": [
    {
-    "text": "Peek-a-boo!",
+    "text": "Whoa!",
     "shout": true
    }
   ]

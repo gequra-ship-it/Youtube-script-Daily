@@ -1,35 +1,39 @@
 {
- "centre": "the probe streaking in a flyby above the huge curve of Pluto",
- "focus": null,
- "focus_word": null,
- "labels": [
-  {
-   "type": "num",
-   "text": "ABOUT 5 BILLION KM",
-   "word": "five billion kilometers"
-  }
+ "centre": "Giant heart-shaped plain of pale ice on the face of Pluto close up",
+ "focus": [
+  960,
+  610,
+  1.6
  ],
+ "focus_word": "gigantic frozen heart",
  "frog": {
   "moods": [
    {
-    "mood": "excited"
+    "mood": "curious"
    }
   ],
   "act": {
-   "type": "pointfar"
+   "type": "heartlisten",
+   "obj": "mv-core-heartbeat-heart-region"
   },
-  "ride": "mv-path-flyby-probe",
-  "kind": "ride",
-  "x": 719,
-  "y": 429,
+  "kind": "bg",
+  "ride": null,
+  "behind": null,
+  "x": 1328,
+  "y": 790,
   "s": 0.95,
-  "flip": 1,
+  "flip": -1,
   "bside": 1,
   "gaze": 1,
   "outfit": [
-   "helmet",
-   "moonboots"
+   "scarf",
+   "glasses"
   ],
-  "says": []
+  "says": [
+   {
+    "text": "Thump... thump.",
+    "shout": false
+   }
+  ]
  }
 }

@@ -1,34 +1,39 @@
 {
- "centre": "a balance scale with Pluto on the left pan and slightly heavier Eris pulling the right pan down",
- "focus": null,
- "focus_word": null,
- "labels": [
-  {
-   "type": "num",
-   "text": "27%",
-   "word": "twenty-seven"
-  },
-  {
-   "type": "name",
-   "text": "Eris",
-   "x": 1500,
-   "y": 330,
-   "to": [
-    1357,
-    520
-   ],
-   "word": "Eris"
-  },
-  {
-   "type": "name",
-   "text": "Pluto",
-   "x": 420,
-   "y": 250,
-   "to": [
-    563,
-    490
-   ],
-   "word": "Pluto"
-  }
- ]
+ "centre": "three tall monoliths, the third dark with a violet gem, and a lone small Pluto before them",
+ "focus": [
+  1400,
+  460,
+  1.6
+ ],
+ "focus_word": "third rule",
+ "frog": {
+  "moods": [
+   {
+    "mood": "squint"
+   },
+   {
+    "word": "The object",
+    "mood": "determined"
+   }
+  ],
+  "act": "wind",
+  "outfit": [
+   "helmet",
+   "jetpack"
+  ],
+  "ride": "mv-core-glide-pluto-planet",
+  "kind": "ride",
+  "x": 635,
+  "y": 790,
+  "s": 0.95,
+  "flip": 1,
+  "bside": -1,
+  "gaze": 1,
+  "says": [
+   {
+    "text": "Zoooom!",
+    "shout": true
+   }
+  ]
+ }
 }

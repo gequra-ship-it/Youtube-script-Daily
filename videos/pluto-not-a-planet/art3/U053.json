@@ -1,41 +1,34 @@
 {
- "centre": "an extremely stretched oval orbit with the Sun at one end and small Pluto at the far end, a dotted circle for contrast",
+ "centre": "a balance scale with Pluto on the left pan and slightly heavier Eris pulling the right pan down",
  "focus": null,
  "focus_word": null,
  "labels": [
   {
+   "type": "num",
+   "text": "27%",
+   "word": "twenty-seven"
+  },
+  {
    "type": "name",
-   "text": "Pluto",
-   "x": 1480,
+   "text": "Eris",
+   "x": 1500,
    "y": 330,
    "to": [
-    1591,
-    540
+    1357,
+    520
+   ],
+   "word": "Eris"
+  },
+  {
+   "type": "name",
+   "text": "Pluto",
+   "x": 420,
+   "y": 250,
+   "to": [
+    563,
+    490
    ],
    "word": "Pluto"
   }
- ],
- "frog": {
-  "moods": [
-   {
-    "mood": "squint"
-   }
-  ],
-  "act": {
-   "type": "helmetwipe"
-  },
-  "outfit": [
-   "helmet",
-   "goldvisor"
-  ],
-  "ride": "mv-path-pluto-planet",
-  "kind": "ride",
-  "x": 1493,
-  "y": 600,
-  "s": 0.95,
-  "flip": -1,
-  "bside": -1,
-  "gaze": 1,
-  "says": []
- }
+ ]
 }

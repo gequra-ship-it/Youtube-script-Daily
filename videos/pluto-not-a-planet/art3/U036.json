@@ -1,45 +1,39 @@
 {
- "centre": "Pluto with its heart-shaped region and a grey moon Charon about half its width orbiting beside it; a small photo print with the bulge in the corner",
+ "centre": "a long row of year ticks above a huge far-out oval orbit; Pluto at the far edge, tiny Neptune circle near the Sun",
+ "focus": [
+  1100,
+  560,
+  1.6
+ ],
+ "focus_word": null,
  "labels": [
   {
-   "type": "name",
-   "text": "Charon",
-   "x": 1270,
-   "y": 230,
-   "to": [
-    1270,
-    320
-   ],
-   "word": "Charon"
+   "type": "num",
+   "text": "248 EARTH YEARS",
+   "word": "248 Earth years"
   }
  ],
- "focus": [
-  1270,
-  360,
-  1.7
- ],
- "focus_word": "large moon",
  "frog": {
   "moods": [
    {
-    "mood": "determined"
+    "mood": "excited"
    }
   ],
-  "act": "lean",
-  "ride": "mv-core-glide-pluto-planet",
+  "act": "dance",
+  "ride": "mv-path-pluto-planet",
   "kind": "ride",
-  "x": 1236,
-  "y": 738,
+  "x": 1563,
+  "y": 689,
   "s": 0.95,
   "flip": -1,
-  "bside": 1,
+  "bside": -1,
   "gaze": 1,
   "outfit": [
-   "bowtie"
+   "beanie"
   ],
   "says": [
    {
-    "text": "Here we go!",
+    "text": "La la la~",
     "shout": false
    }
   ]

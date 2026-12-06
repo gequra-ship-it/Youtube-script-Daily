@@ -1,29 +1,38 @@
 {
- "centre": "three test cards: orbits the Sun (check), round (check), crowded lane not cleared (cross)",
+ "centre": "Domed observatory on a hill pointing its telescope at Pluto and a field of newly found small worlds",
  "focus": [
-  1530,
-  520,
-  1.6
+  1380,
+  330,
+  1.8
  ],
- "focus_word": "has not cleared its neighborhood",
+ "focus_word": "astronomical discovery",
  "frog": {
   "moods": [
    {
-    "mood": "dizzy"
+    "mood": "proud"
+   },
+   {
+    "word": "It was",
+    "mood": "happy"
    }
   ],
-  "act": {
-   "type": "dizzy"
-  },
+  "act": "clap",
+  "ride": "mv-core-glide-pluto-planet",
+  "kind": "ride",
+  "x": 1499,
+  "y": 411,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
   "outfit": [
-   "helmet"
+   "bowtie"
   ],
-  "x": 260,
-  "y": 890,
-  "s": 0.8,
-  "flip": 1,
-  "kind": "bg",
-  "says": [],
-  "bside": 1
+  "says": [
+   {
+    "text": "Well done!",
+    "shout": false
+   }
+  ]
  }
 }

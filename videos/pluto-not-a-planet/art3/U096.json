@@ -1,39 +1,22 @@
 {
- "centre": "Pluto hemmed in by a crowd of icy peers, a red cross beside",
+ "centre": "a cutaway of Pluto crust with a glacier, a dashed ice volcano and a ghosted ocean beneath",
  "focus": [
-  960,
-  520,
+  1000,
+  760,
   1.5
  ],
- "focus_word": "surrounded by icy peers",
- "frog": {
-  "moods": [
-   {
-    "mood": "worried"
-   },
-   {
-    "word": "It had",
-    "mood": "chilly"
-   }
-  ],
-  "act": "facepalm",
-  "ride": "mv-core-glide-pluto-planet",
-  "kind": "ride",
-  "x": 1133,
-  "y": 655,
-  "s": 0.95,
-  "flip": -1,
-  "bside": 1,
-  "gaze": 1,
-  "outfit": [
-   "scarf",
-   "bowler"
-  ],
-  "says": [
-   {
-    "text": "Oops.",
-    "shout": false
-   }
-  ]
- }
+ "focus_word": "hints of a vast liquid water ocean",
+ "labels": [
+  {
+   "type": "name",
+   "text": "Ocean",
+   "x": 1380,
+   "y": 680,
+   "to": [
+    1300,
+    780
+   ],
+   "word": "ocean"
+  }
+ ]
 }

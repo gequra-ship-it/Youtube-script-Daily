@@ -1,9 +1,43 @@
 {
- "centre": "four bars falling decade by decade, each topped by a smaller pale Pluto",
- "iris": [
-  420,
-  330
- ],
+ "centre": "Pluto lifted above the flat plane that the other planets share",
  "focus": null,
- "focus_word": null
+ "focus_word": null,
+ "labels": [
+  {
+   "type": "name",
+   "text": "Pluto",
+   "x": 1330,
+   "y": 190,
+   "to": [
+    1330,
+    330
+   ],
+   "word": "Pluto"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "determined"
+   }
+  ],
+  "act": "lean",
+  "ride": "mv-core-glide-pluto-planet",
+  "kind": "ride",
+  "x": 1488,
+  "y": 450,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "headband"
+  ],
+  "says": [
+   {
+    "text": "Here we go!",
+    "shout": false
+   }
+  ]
+ }
 }

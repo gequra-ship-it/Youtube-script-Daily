@@ -1,48 +1,41 @@
 {
- "centre": "a mass gauge whose level dropped to match the reddish planet Mars, joined by a dashed level line",
- "labels": [
-  {
-   "type": "num",
-   "text": "1948",
-   "word": "1948"
-  },
-  {
-   "type": "name",
-   "text": "Mars",
-   "x": 1180,
-   "y": 330,
-   "to": [
-    1180,
-    430
-   ],
-   "word": "Mars"
-  }
- ],
+ "centre": "an extremely stretched oval orbit with the Sun at one end and small Pluto at the far end, a dotted circle for contrast",
  "focus": null,
  "focus_word": null,
+ "labels": [
+  {
+   "type": "name",
+   "text": "Pluto",
+   "x": 1480,
+   "y": 330,
+   "to": [
+    1591,
+    540
+   ],
+   "word": "Pluto"
+  }
+ ],
  "frog": {
   "moods": [
    {
-    "mood": "determined"
+    "mood": "squint"
    }
   ],
-  "act": "scope",
-  "ride": "mv-core-glide-mars-planet",
+  "act": {
+   "type": "helmetwipe"
+  },
+  "outfit": [
+   "helmet",
+   "goldvisor"
+  ],
+  "ride": "mv-path-pluto-planet",
   "kind": "ride",
-  "x": 1450,
-  "y": 790,
+  "x": 1493,
+  "y": 600,
   "s": 0.95,
   "flip": -1,
-  "bside": 1,
+  "bside": -1,
   "gaze": 1,
-  "outfit": [
-   "cap"
-  ],
-  "says": [
-   {
-    "text": "I see it!",
-    "shout": false
-   }
-  ]
+  "says": []
  }
 }

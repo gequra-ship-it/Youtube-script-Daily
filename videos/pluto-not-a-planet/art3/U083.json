@@ -1,49 +1,9 @@
 {
- "centre": "Earth with its grey Moon orbiting it and tiny Pluto, each passing a green check",
- "focus": null,
- "focus_word": null,
- "labels": [
-  {
-   "type": "name",
-   "text": "Moon",
-   "x": 760,
-   "y": 330,
-   "to": [
-    990,
-    410
-   ],
-   "word": "Moons"
-  }
+ "centre": "a childhood bedroom poster of the planets with the Pluto corner torn off and falling",
+ "focus": [
+  1300,
+  420,
+  1.6
  ],
- "frog": {
-  "moods": [
-   {
-    "mood": "determined"
-   },
-   {
-    "word": "Both Earth",
-    "mood": "smug"
-   }
-  ],
-  "act": {
-   "type": "magnetwalk",
-   "dist": 461
-  },
-  "outfit": [
-   "helmet",
-   "goldvisor"
-  ],
-  "x": 260,
-  "y": 780,
-  "s": 0.85,
-  "flip": 1,
-  "kind": "bg",
-  "says": [
-   {
-    "text": "Magnet boots!",
-    "shout": true
-   }
-  ],
-  "bside": 1
- }
+ "focus_word": "a piece of their childhood"
 }

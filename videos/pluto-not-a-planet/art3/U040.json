@@ -1,44 +1,8 @@
 {
- "centre": "a strip-chart recorder tape where the wavy trace of Uranus's supposed wobble smooths into a straight line, with Uranus above",
- "labels": [
-  {
-   "type": "name",
-   "text": "Uranus",
-   "x": 1300,
-   "y": 230,
-   "to": [
-    1080,
-    330
-   ],
-   "word": "Uranus"
-  }
- ],
- "focus": null,
- "focus_word": null,
- "frog": {
-  "moods": [
-   {
-    "mood": "determined"
-   }
-  ],
-  "act": "write",
-  "outfit": [
-   "helmet",
-   "goldvisor"
-  ],
-  "ride": "mv-core-glide-uranus-planet",
-  "kind": "ride",
-  "x": 1168,
-  "y": 520,
-  "s": 0.95,
-  "flip": -1,
-  "bside": 1,
-  "gaze": 1,
-  "says": [
-   {
-    "text": "Let me write that.",
-    "shout": false
-   }
-  ]
- }
+ "centre": "eight planets lined up neatly along a shelf and tiny Pluto sitting apart off the line",
+ "focus": [
+  1740,
+  690,
+  1.9
+ ]
 }

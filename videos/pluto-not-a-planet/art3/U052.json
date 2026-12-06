@@ -1,38 +1,38 @@
 {
- "centre": "two tilted orbit planes crossing at the Sun with a 17 degree angle arc and Pluto on the tilted one",
+ "centre": "a pair of calipers closing around a pale world to measure its width",
  "focus": null,
  "focus_word": null,
- "labels": [
-  {
-   "type": "num",
-   "text": "17 DEGREES",
-   "word": "seventeen"
-  }
- ],
  "frog": {
   "moods": [
    {
-    "mood": "dizzy"
+    "mood": "determined"
    }
   ],
   "act": {
-   "type": "zerogroll"
+   "type": "chase",
+   "obj": "mv-slide-caliper-jaw",
+   "dist": 240
   },
-  "outfit": [
-   "helmet",
-   "patch"
-  ],
-  "x": 260,
-  "y": 340,
-  "s": 0.94,
-  "flip": 1,
+  "ride": null,
   "kind": "bg",
+  "x": 1511,
+  "y": 714,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "behind": null,
+  "enter": "cut",
+  "delay": 0.02,
+  "outfit": [
+   "glasses",
+   "bowtie"
+  ],
   "says": [
    {
-    "text": "Wheee...",
-    "shout": false
+    "text": "Wait!",
+    "shout": true
    }
-  ],
-  "bside": 1
+  ]
  }
 }

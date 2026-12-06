@@ -1,5 +1,38 @@
 {
- "centre": "left: a dome observatory on a hill; right: a digital screen lighting up with several icy worlds",
+ "centre": "a planet with one icy rock caught in orbit and another flung away along a dashed arc",
  "focus": null,
- "focus_word": null
+ "focus_word": null,
+ "labels": [
+  {
+   "type": "name",
+   "text": "Fling away",
+   "x": 1400,
+   "y": 470,
+   "to": [
+    1280,
+    350
+   ],
+   "word": "fling away"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "excited"
+   }
+  ],
+  "act": {
+   "type": "pointfar"
+  },
+  "x": 1660,
+  "y": 890,
+  "s": 0.76,
+  "flip": -1,
+  "kind": "bg",
+  "outfit": [
+   "cap"
+  ],
+  "says": [],
+  "bside": -1
+ }
 }

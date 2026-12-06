@@ -1,5 +1,39 @@
 {
- "centre": "lecture hall with rows of astronomers from behind, a screen of nine planets with Pluto lit, a speaker at the podium",
- "focus": null,
- "focus_word": null
+ "centre": "Pluto hemmed in by a crowd of icy peers, a red cross beside",
+ "focus": [
+  960,
+  520,
+  1.5
+ ],
+ "focus_word": "surrounded by icy peers",
+ "frog": {
+  "moods": [
+   {
+    "mood": "worried"
+   },
+   {
+    "word": "It had",
+    "mood": "chilly"
+   }
+  ],
+  "act": "facepalm",
+  "ride": "mv-core-glide-pluto-planet",
+  "kind": "ride",
+  "x": 1133,
+  "y": 655,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "scarf",
+   "cap"
+  ],
+  "says": [
+   {
+    "text": "Oops.",
+    "shout": false
+   }
+  ]
+ }
 }

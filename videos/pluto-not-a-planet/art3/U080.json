@@ -1,9 +1,47 @@
 {
- "centre": "a desk seen from above: a draft definition being written, crumpled earlier drafts and coffee cups",
- "focus": [
-  960,
-  470,
-  1.6
+ "centre": "a new display box with a small round world sliding onto an empty shelf under the row of eight planets",
+ "focus": null,
+ "focus_word": null,
+ "labels": [
+  {
+   "type": "name",
+   "text": "Dwarf planets",
+   "x": 1420,
+   "y": 560,
+   "to": [
+    1140,
+    560
+   ],
+   "word": "dwarf planets"
+  }
  ],
- "focus_word": "drafted a formal definition"
+ "frog": {
+  "moods": [
+   {
+    "mood": "squint"
+   }
+  ],
+  "act": {
+   "type": "push",
+   "from": 0.6
+  },
+  "ride": "mv-slide-dwarf-planet-display-box",
+  "kind": "ride",
+  "x": 1182,
+  "y": 708,
+  "s": 1.4,
+  "flip": -1,
+  "bside": 1,
+  "outfit": [
+   "beanie"
+  ],
+  "says": [
+   {
+    "text": "Heave-ho!",
+    "t": 1.0,
+    "dur": 1.6,
+    "shout": true
+   }
+  ]
+ }
 }

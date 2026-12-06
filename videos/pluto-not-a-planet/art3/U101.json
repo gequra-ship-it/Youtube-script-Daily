@@ -1,9 +1,47 @@
 {
- "centre": "a childhood bedroom poster of the planets with the Pluto corner torn off and falling",
+ "centre": "Pluto crowned above a vast belt of icy debris",
  "focus": [
-  1300,
-  420,
+  1260,
+  400,
   1.6
  ],
- "focus_word": "a piece of their childhood"
+ "focus_word": "dazzling king",
+ "labels": [
+  {
+   "type": "name",
+   "text": "Kuiper Belt",
+   "x": 1040,
+   "y": 260,
+   "to": [
+    1240,
+    400
+   ],
+   "word": "Kuiper Belt"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "starry"
+   }
+  ],
+  "act": "lean",
+  "ride": "mv-core-glide-pluto-planet",
+  "kind": "ride",
+  "x": 1481,
+  "y": 663,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "crown"
+  ],
+  "says": [
+   {
+    "text": "Here we go!",
+    "shout": false
+   }
+  ]
+ }
 }

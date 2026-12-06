@@ -1,9 +1,29 @@
 {
- "centre": "a half-finished jigsaw on a table under a lamp: pieces slide in, one pale odd-shaped piece with a small planet does not fit",
- "focus": [
-  1390,
-  650,
-  1.7
- ],
- "focus_word": "uncomfortable puzzle"
+ "centre": "an outline map of the continental United States with a big Pluto sliding in to cover its western half, with a coast-to-coast measuring line",
+ "focus": null,
+ "focus_word": null,
+ "frog": {
+  "moods": [
+   {
+    "mood": "determined"
+   }
+  ],
+  "act": "lean",
+  "ride": "mv-slide-pluto-planet",
+  "kind": "ride",
+  "x": 862,
+  "y": 295,
+  "s": 1.25,
+  "flip": 1,
+  "bside": 1,
+  "outfit": [
+   "cap"
+  ],
+  "says": [
+   {
+    "text": "Off we go!",
+    "shout": false
+   }
+  ]
+ }
 }

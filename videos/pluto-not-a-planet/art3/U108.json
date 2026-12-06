@@ -1,44 +1,28 @@
 {
- "centre": "an imagined grey cratered snowball inside a thought bubble in the dark",
+ "centre": "Old nine-planet wall poster beside a telescope looking out at the night sky through a window",
  "focus": null,
  "focus_word": null,
- "labels": [
-  {
-   "type": "name",
-   "text": "Dead snowball",
-   "x": 1450,
-   "y": 300,
-   "to": [
-    1160,
-    440
-   ],
-   "word": "snowball"
-  }
- ],
  "frog": {
   "moods": [
    {
-    "mood": "sad"
-   }
-  ],
-  "act": "bow",
-  "ride": "mv-core-glide-dead-snowball",
-  "kind": "ride",
-  "x": 1208,
-  "y": 690,
-  "s": 0.95,
-  "flip": -1,
-  "bside": 1,
-  "gaze": 1,
-  "outfit": [
-   "scarf",
-   "raincoat"
-  ],
-  "says": [
+    "mood": "proud"
+   },
    {
-    "text": "...",
-    "shout": false
+    "word": "Science honors",
+    "mood": "curious"
    }
-  ]
+  ],
+  "act": "float",
+  "outfit": [
+   "helmet",
+   "patch"
+  ],
+  "x": 1660,
+  "y": 420,
+  "s": 0.81,
+  "flip": -1,
+  "kind": "bg",
+  "says": [],
+  "bside": -1
  }
 }

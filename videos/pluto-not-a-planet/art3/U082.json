@@ -1,48 +1,50 @@
 {
- "centre": "the Sun glowing on the left with a planet travelling around it on a single dashed orbit",
- "focus": [
-  520,
-  560,
-  1.7
- ],
- "focus_word": "directly around the Sun",
+ "centre": "eight planets in a row with Pluto drifting out of the line-up",
+ "focus": null,
+ "focus_word": null,
  "labels": [
   {
+   "type": "num",
+   "text": "8 PLANETS",
+   "word": "eight"
+  },
+  {
    "type": "name",
-   "text": "Sun",
-   "x": 520,
-   "y": 330,
+   "text": "Pluto",
+   "x": 1520,
+   "y": 380,
    "to": [
-    520,
-    470
+    1385,
+    515
    ],
-   "word": "the Sun"
+   "word": "Pluto"
   }
  ],
  "frog": {
   "moods": [
    {
-    "mood": "dizzy"
+    "mood": "excited"
+   },
+   {
+    "word": "Our solar",
+    "mood": "happy"
    }
   ],
-  "act": {
-   "type": "dizzy"
-  },
-  "outfit": [
-   "helmet",
-   "moonboots"
-  ],
-  "ride": "mv-path-orbiting-planet",
+  "act": "dance",
+  "ride": "mv-path-drift-pluto-planet",
   "kind": "ride",
-  "x": 1288,
-  "y": 614,
+  "x": 1304,
+  "y": 558,
   "s": 0.95,
-  "flip": -1,
+  "flip": 1,
   "bside": -1,
   "gaze": 1,
+  "outfit": [
+   "headband"
+  ],
   "says": [
    {
-    "text": "So dizzy...",
+    "text": "Boom-cha!",
     "shout": false
    }
   ]

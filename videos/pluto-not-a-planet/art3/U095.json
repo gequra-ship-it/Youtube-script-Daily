@@ -1,48 +1,16 @@
 {
- "centre": "tiny Pluto inside a crowded diagonal belt of icy bodies, tied by a dotted line to Neptune",
+ "centre": "a tall pale water-ice mountain under layered blue haze with a height marker",
  "focus": [
   960,
-  500,
-  1.8
+  480,
+  1.6
  ],
- "focus_word": "Kuiper Belt",
+ "focus_word": "three kilometers",
  "labels": [
   {
-   "type": "name",
-   "text": "Neptune",
-   "x": 1400,
-   "y": 250,
-   "to": [
-    1580,
-    300
-   ],
-   "word": "Neptune"
+   "type": "num",
+   "text": "ABOUT 3 KM",
+   "word": "three kilometers"
   }
- ],
- "frog": {
-  "moods": [
-   {
-    "mood": "curious"
-   }
-  ],
-  "act": {
-   "type": "countstars"
-  },
-  "outfit": [
-   "helmet",
-   "antenna"
-  ],
-  "x": 1660,
-  "y": 780,
-  "s": 0.81,
-  "flip": -1,
-  "kind": "bg",
-  "says": [
-   {
-    "text": "Countless...",
-    "shout": false
-   }
-  ],
-  "bside": -1
- }
+ ]
 }

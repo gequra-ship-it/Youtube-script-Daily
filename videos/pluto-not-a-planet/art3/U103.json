@@ -1,23 +1,62 @@
 {
- "centre": "New Mexico desert at night: mesas, yuccas and a round capitol building under the Milky Way",
- "focus": null,
- "focus_word": null,
+ "centre": "Person on a dark hill pointing up at Jupiter and Saturn glowing in the night sky",
+ "focus": [
+  1300,
+  340,
+  1.7
+ ],
+ "focus_word": "Jupiter or Saturn",
  "labels": [
   {
-   "type": "num",
-   "text": "2007",
-   "word": "In 2007"
+   "type": "name",
+   "text": "Jupiter",
+   "x": 1180,
+   "y": 190,
+   "to": [
+    1180,
+    270
+   ],
+   "word": "Jupiter"
   },
   {
    "type": "name",
-   "text": "New Mexico",
-   "x": 1000,
-   "y": 380,
+   "text": "Saturn",
+   "x": 1500,
+   "y": 300,
    "to": [
-    840,
-    530
+    1500,
+    375
    ],
-   "word": "New Mexico"
+   "word": "Saturn"
   }
- ]
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "happy"
+   }
+  ],
+  "act": {
+   "type": "swimstroke",
+   "dist": 422
+  },
+  "outfit": [
+   "diver"
+  ],
+  "x": 260,
+  "y": 890,
+  "s": 0.8,
+  "flip": 1,
+  "kind": "bg",
+  "ride": null,
+  "bside": -1,
+  "gaze": 1,
+  "behind": null,
+  "says": [
+   {
+    "text": "Blub blub!",
+    "shout": true
+   }
+  ]
+ }
 }

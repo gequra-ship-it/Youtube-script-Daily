@@ -1,23 +1,48 @@
 {
- "centre": "night skyline of Prague with gothic towers, castle hill, river and stone bridge",
- "focus": null,
- "focus_word": null,
+ "centre": "tiny Pluto inside a crowded diagonal belt of icy bodies, tied by a dotted line to Neptune",
+ "focus": [
+  960,
+  500,
+  1.8
+ ],
+ "focus_word": "Kuiper Belt",
  "labels": [
   {
    "type": "name",
-   "text": "Prague",
-   "x": 1000,
-   "y": 360,
+   "text": "Neptune",
+   "x": 1400,
+   "y": 250,
    "to": [
-    1300,
-    480
+    1580,
+    300
    ],
-   "word": "Prague"
-  },
-  {
-   "type": "num",
-   "text": "AUGUST 2006",
-   "word": "August 2006"
+   "word": "Neptune"
   }
- ]
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": {
+   "type": "countstars"
+  },
+  "outfit": [
+   "helmet",
+   "moonboots"
+  ],
+  "x": 1660,
+  "y": 780,
+  "s": 0.81,
+  "flip": -1,
+  "kind": "bg",
+  "says": [
+   {
+    "text": "Countless...",
+    "shout": false
+   }
+  ],
+  "bside": -1
+ }
 }

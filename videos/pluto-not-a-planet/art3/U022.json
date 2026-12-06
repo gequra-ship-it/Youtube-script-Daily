@@ -1,18 +1,47 @@
 {
- "centre": "round viewing lens with a shutter blade flipping between two glass plates",
- "focus": null,
- "focus_word": null,
+ "centre": "a spaceship window view: big Neptune and a tiny Pluto that slides up and stops, leaving Neptune untouched",
  "labels": [
   {
    "type": "name",
-   "text": "Glass photographic plates",
-   "x": 760,
-   "y": 230,
+   "text": "Neptune",
+   "x": 1270,
+   "y": 260,
    "to": [
-    560,
-    330
+    1270,
+    320
    ],
-   "word": "glass photographic plates"
+   "word": "Neptune"
   }
- ]
+ ],
+ "focus": [
+  1270,
+  480,
+  1.5
+ ],
+ "focus_word": "Neptune",
+ "frog": {
+  "moods": [
+   {
+    "mood": "worried"
+   }
+  ],
+  "act": "facepalm",
+  "ride": "mv-core-glide-neptune-planet",
+  "kind": "ride",
+  "x": 1634,
+  "y": 790,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "glasses"
+  ],
+  "says": [
+   {
+    "text": "Oh no...",
+    "shout": false
+   }
+  ]
+ }
 }

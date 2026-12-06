@@ -1,42 +1,31 @@
 {
- "centre": "a tiny pale dot inside a round telescope eyepiece view where a big dashed giant outline fades away; the telescope stands at the left",
- "focus": [
-  1230,
-  470,
-  1.8
- ],
- "focus_word": "refused to look like a giant",
- "labels": [
-  {
-   "type": "name",
-   "text": "Pluto",
-   "x": 1230,
-   "y": 620,
-   "to": [
-    1230,
-    500
-   ],
-   "word": "Pluto"
-  }
- ],
+ "centre": "top-down solar system: Sun on the left with near-circular planet orbits sweeping around it",
+ "focus": null,
+ "focus_word": null,
  "frog": {
   "moods": [
    {
-    "mood": "shock"
+    "mood": "curious"
    }
   ],
   "act": {
-   "type": "gasp"
+   "type": "binocs"
   },
-  "x": 1660,
-  "y": 340,
-  "s": 0.76,
-  "flip": -1,
-  "kind": "bg",
   "outfit": [
-   "headband"
+   "helmet",
+   "antenna"
   ],
-  "says": [],
-  "bside": -1
+  "x": 260,
+  "y": 780,
+  "s": 0.85,
+  "flip": 1,
+  "kind": "bg",
+  "says": [
+   {
+    "text": "Ooh!",
+    "shout": true
+   }
+  ],
+  "bside": 1
  }
 }

@@ -1,34 +1,40 @@
 {
- "centre": "two distance bars from the Sun: the short one to Pluto and the longer one to Neptune",
+ "centre": "three named dwarf worlds across the sky and a scatter of dashed ghost circles for worlds still undiscovered",
  "focus": null,
  "focus_word": null,
  "labels": [
   {
-   "type": "num",
-   "text": "1979-1999",
-   "word": "1979"
+   "type": "name",
+   "text": "Sedna",
+   "x": 400,
+   "y": 330,
+   "to": [
+    400,
+    520
+   ],
+   "word": "Sedna"
   },
   {
    "type": "name",
-   "text": "Pluto",
-   "x": 1140,
+   "text": "Makemake",
+   "x": 830,
    "y": 250,
    "to": [
-    1140,
-    380
+    830,
+    430
    ],
-   "word": "Pluto"
+   "word": "Makemake"
   },
   {
    "type": "name",
-   "text": "Neptune",
-   "x": 1560,
-   "y": 540,
+   "text": "Haumea",
+   "x": 1240,
+   "y": 400,
    "to": [
-    1560,
-    660
+    1240,
+    560
    ],
-   "word": "Neptune"
+   "word": "Haumea"
   }
  ]
 }

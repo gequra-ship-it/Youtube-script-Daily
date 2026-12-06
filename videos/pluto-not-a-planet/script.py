@@ -4,93 +4,51 @@ SCENES = [('S01',
   'My Very Educated Mother',
   'ill',
   'p01a',
-  'In 2006, Pluto did not shrink, move, or die. A vote of astronomers in Europe simply decided it was not a planet. Here is why. Take a moment and '
-  'think back to your old elementary school classroom. If you were sitting at a wooden desk anytime before 2006, you probably memorized a simple '
-  'sentence. My Very Educated Mother Just Served Us Nine Pizzas. That last word, pizza, stood for Pluto.'),
- ('S02',
-  'My Very Educated Mother',
-  'ill',
-  'p01b',
-  'Millions of us grew up believing that the boundary of our solar system was safely guarded by a lonely, icy ninth planet.'),
- ('S03',
-  'Overnight Change',
-  'ill',
-  'p02a',
-  'Then, almost overnight, the story changed. In the late summer of 2006, breaking news alerts flashed across television screens worldwide. '
-  'Scientists had gathered in Europe and voted to strip Pluto of its crown. Children wrote angry letters to astronomers, and adults felt a strange '
-  'sense of personal grief.'),
+  'In 2006, Pluto did not shrink, move, or die. A vote of astronomers in Europe simply decided it was not a planet. Here is why: Pluto is smaller '
+  "than Earth's Moon, and the giant world it was found to explain never existed."),
+ ('S02', 'My Very Educated Mother', 'ill', 'p01b', 'Generations of children memorized Pluto as the ninth planet.'),
+ ('S03', 'Overnight Change', 'ill', 'p02a', 'In the late summer of 2006, breaking news alerts flashed across television screens worldwide.'),
  ('S04', 'Overnight Change', 'ill', 'p02b', 'A beloved planet disappeared from the official list, though Pluto itself had not changed. So what did?'),
  ('S05',
   'Planet X',
   'ill',
   'p03a',
-  'To understand what really happened, we have to travel back nearly a century. In the early decades of the twentieth century, astronomers noticed '
-  'subtle wobbles in the orbit of Uranus. Even after accounting for the gravitational tug of Neptune, something seemed slightly off. Mathematics '
-  'suggested another massive world was lurking in the dark freezing depths of space.'),
- ('S06',
-  'Planet X',
-  'ill',
-  'p03b',
-  'Scientists called this phantom world Planet X. Wealthy businessman and astronomer Percival Lowell poured his fortune into finding it, building an '
-  'observatory in Flagstaff, Arizona.'),
+  'It began nearly a century earlier, when astronomers noticed subtle wobbles in the orbit of Uranus. Mathematics suggested another massive world '
+  'was lurking out there.'),
+ ('S06', 'Planet X', 'ill', 'p03b', 'Scientists called this phantom world Planet X. Percival Lowell built an observatory in Arizona to find it.'),
  ('S07',
   'Planet X',
   'ill',
   'p04a',
-  'Lowell searched the skies until his death, but the phantom world remained elusive. In 1929, the observatory hired a young farm boy from Kansas '
-  'named Clyde Tombaugh. Night after night, he endured freezing temperatures to photograph small patches of the night sky through a telescope.'),
- ('S08', 'Planet X', 'ill', 'p04b', 'Each patch was photographed multiple times, spaced several days apart.'),
+  'Lowell searched until his death without success. In 1929, the observatory hired a young farm boy from Kansas named Clyde Tombaugh to photograph '
+  'the night sky.'),
+ ('S08', 'Planet X', 'ill', 'p04b', 'Each patch was photographed several days apart.'),
  ('S09',
   'The Blink Comparator',
   'ill',
   'p05a',
-  'Tombaugh sat in a darkened room using a machine called a blink comparator. This mechanical device flipped back and forth between two glass '
-  'photographic plates taken on different nights. Distant stars remained perfectly still, while any moving object would appear to jump back and '
-  'forth.'),
+  'He used a blink comparator, which flipped between plates from different nights. Moving objects appeared to jump.'),
  ('S10',
   'The Blink Comparator',
   'ill',
   'p05b',
-  'On February 18, 1930, after examining millions of tiny points of light, Tombaugh spotted a speck shifting position across the background stars. '
-  'Mankind had discovered the elusive ninth planet.'),
+  'On February 18, 1930, Tombaugh spotted a speck shifting across the background stars. Mankind had discovered the ninth planet.'),
  ('S11',
   'A Shrinking Planet',
   'ill',
   'p06a',
-  'They named this newfound world Pluto, after the Roman god of the underworld. But right from the beginning, an uncomfortable puzzle began to take '
-  'shape. Early astronomers assumed Pluto was an enormous giant, perhaps even larger than Earth. After all, it was supposed to be the massive Planet '
-  'X pulling on Uranus and Neptune.'),
- ('S12',
-  'A Shrinking Planet',
-  'ill',
-  'p06b',
-  'Yet, as optical telescopes improved over the following decades, Pluto refused to look like a giant. It appeared frustratingly faint, showing up '
-  'as nothing more than a dim pinpoint of light.'),
- ('S13',
-  'A Shrinking Planet',
-  'ill',
-  'p07a',
-  "With every passing decade, scientific estimates of Pluto's mass dropped dramatically. In 1931, scientists calculated that Pluto might have the "
-  'mass of Earth. By 1948, new observations suggested it was only about as massive as Mars. The mystery deepened in 1978 when astronomer James '
-  "Christy noticed a strange bulge on Pluto's images."),
- ('S14',
-  'A Shrinking Planet',
-  'ill',
-  'p07b',
-  'That bulge turned out to be a large moon, later named Charon. The discovery of Charon gave scientists an incredible gift: a precise way to '
-  "calculate Pluto's true mass."),
+  'They named it Pluto, after the Roman god of the underworld. Astronomers assumed it was an enormous giant, perhaps larger than Earth, pulling on '
+  'Uranus and Neptune.'),
+ ('S12', 'A Shrinking Planet', 'ill', 'p06b', 'Yet it showed up as nothing more than a dim pinpoint of light.'),
+ ('S13', 'A Shrinking Planet', 'ill', 'p07a', "In 1978, astronomer James Christy noticed a strange bulge on Pluto's images."),
+ ('S14', 'A Shrinking Planet', 'ill', 'p07b', "That bulge was a large moon, later named Charon, which let scientists calculate Pluto's true mass."),
  ('S15',
   'Planet X Was an Illusion',
   'ill',
   'p08a',
-  'The mathematical results were stunning. Pluto was not a mighty giant perturbing the orbits of giant planets. In fact, it had virtually no effect '
-  "on Neptune at all. Later space calculations revealed that the supposed wobble in Uranus was merely a minor mathematical error in Neptune's "
-  'estimated mass.'),
- ('S16',
-  'Planet X Was an Illusion',
-  'ill',
-  'p08b',
-  'Planet X was an illusion. When the math settled, Pluto turned out to be microscopic by planetary standards.'),
+  'The result was stunning. Pluto had virtually no effect on Neptune at all. The supposed wobble in Uranus was merely a minor mathematical error in '
+  "Neptune's estimated mass."),
+ ('S16', 'Planet X Was an Illusion', 'ill', 'p08b', 'Planet X was an illusion.'),
  ('S17',
   'Smaller Than the Moon',
   'ill',

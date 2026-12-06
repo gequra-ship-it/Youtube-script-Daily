@@ -1,38 +1,52 @@
 {
- "centre": "a pair of calipers closing around a pale world to measure its width",
- "focus": null,
- "focus_word": null,
+ "centre": "Pluto, smooth and round with its heart, beside Charon and a green check",
+ "focus": [
+  960,
+  500,
+  1.5
+ ],
+ "focus_word": "smooth sphere",
+ "labels": [
+  {
+   "type": "name",
+   "text": "Pluto",
+   "x": 1230,
+   "y": 250,
+   "to": [
+    1100,
+    380
+   ],
+   "word": "Pluto"
+  }
+ ],
  "frog": {
   "moods": [
    {
-    "mood": "determined"
+    "mood": "surprised"
    }
   ],
   "act": {
-   "type": "chase",
-   "obj": "mv-slide-caliper-jaw",
-   "dist": 240
+   "type": "slide",
+   "to": [
+    960,
+    557
+   ]
   },
-  "ride": null,
   "kind": "bg",
-  "x": 1511,
-  "y": 714,
-  "s": 0.95,
+  "ride": null,
+  "x": 1536,
+  "y": 341,
+  "s": 0.9,
   "flip": -1,
-  "bside": 1,
-  "gaze": 1,
-  "behind": null,
-  "enter": "cut",
-  "delay": 0.02,
   "outfit": [
-   "glasses",
-   "bowtie"
+   "aviator"
   ],
   "says": [
    {
-    "text": "Wait!",
+    "text": "Wheee!",
     "shout": true
    }
-  ]
+  ],
+  "bside": -1
  }
 }

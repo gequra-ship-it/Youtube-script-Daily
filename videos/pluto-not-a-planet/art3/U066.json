@@ -1,5 +1,36 @@
 {
- "centre": "a telescope on a hill sweeping the dark sky while icy specks appear one by one",
- "focus": null,
- "focus_word": null
+ "centre": "a glowing rock above a gravity sheet that dips beneath it, with a green arrow of pull",
+ "focus": [
+  960,
+  500,
+  1.6
+ ],
+ "focus_word": "physics and gravity",
+ "frog": {
+  "moods": [
+   {
+    "mood": "squint"
+   }
+  ],
+  "act": {
+   "type": "leanback"
+  },
+  "ride": "mv-core-glide-lumpy-rock",
+  "kind": "ride",
+  "x": 1190,
+  "y": 692,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "beanie"
+  ],
+  "says": [
+   {
+    "text": "Pulling...",
+    "shout": false
+   }
+  ]
+ }
 }

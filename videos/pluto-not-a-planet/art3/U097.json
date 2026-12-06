@@ -1,12 +1,34 @@
 {
- "centre": "astronomers seen from behind raising yellow voting cards one after another in a hall",
+ "centre": "Pluto close-up with its thin blue haze, glowing heart and moon Charon",
  "focus": null,
  "focus_word": null,
- "labels": [
-  {
-   "type": "num",
-   "text": "AUGUST 24, 2006",
-   "word": "August 24, 2006"
-  }
- ]
+ "frog": {
+  "moods": [
+   {
+    "mood": "surprised"
+   }
+  ],
+  "act": {
+   "type": "backstep",
+   "obj": "mv-core-swell-pluto-planet"
+  },
+  "kind": "bg",
+  "ride": null,
+  "behind": null,
+  "x": 1292,
+  "y": 790,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "headband"
+  ],
+  "says": [
+   {
+    "text": "Whoa, it grows!",
+    "shout": true
+   }
+  ]
+ }
 }

@@ -1,63 +1,48 @@
 {
- "centre": "a dashed ghost Planet X in the middle pulling Uranus and Neptune toward it with dotted arcs over a bent gravity grid",
- "attractor": [
-  960,
-  500
- ],
+ "centre": "Pluto on a long winding path with a red flag planted on a rock",
+ "focus": null,
+ "focus_word": null,
  "labels": [
   {
    "type": "name",
-   "text": "Uranus",
-   "x": 470,
-   "y": 340,
+   "text": "Pluto",
+   "x": 736.8875000000003,
+   "y": 356.0400000000001,
    "to": [
-    470,
-    455
+    986.8875000000003,
+    546.0400000000001
    ],
-   "word": "Uranus"
-  },
-  {
-   "type": "name",
-   "text": "Neptune",
-   "x": 1450,
-   "y": 340,
-   "to": [
-    1450,
-    455
-   ],
-   "word": "Neptune"
+   "word": "Pluto"
   }
  ],
- "focus": null,
- "focus_word": null,
  "frog": {
   "moods": [
    {
+    "mood": "surprised"
+   },
+   {
+    "word": "The second",
     "mood": "curious"
    }
   ],
   "act": {
-   "type": "magnetized",
-   "obj": "mv-magnet-uranus-planet"
+   "type": "gasp"
   },
   "outfit": [
    "helmet",
-   "jetpack"
+   "moonboots"
   ],
-  "ride": null,
-  "kind": "bg",
-  "x": 324,
-  "y": 628,
+  "ride": "mv-core-approach-pluto-planet",
+  "kind": "ride",
+  "x": 1155,
+  "y": 676,
   "s": 0.95,
-  "flip": 1,
+  "flip": -1,
   "bside": 1,
   "gaze": 1,
-  "behind": null,
-  "enter": "cut",
-  "delay": 0.02,
   "says": [
    {
-    "text": "Whoa-oa!",
+    "text": "A new star!",
     "shout": true
    }
   ]

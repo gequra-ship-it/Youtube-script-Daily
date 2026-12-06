@@ -1,40 +1,36 @@
 {
- "centre": "three named dwarf worlds across the sky and a scatter of dashed ghost circles for worlds still undiscovered",
+ "centre": "a big planet driving down a clear glowing lane like a highway",
  "focus": null,
  "focus_word": null,
- "labels": [
-  {
-   "type": "name",
-   "text": "Sedna",
-   "x": 400,
-   "y": 330,
+ "frog": {
+  "moods": [
+   {
+    "mood": "surprised"
+   }
+  ],
+  "act": {
+   "type": "slide",
    "to": [
-    400,
-    520
-   ],
-   "word": "Sedna"
+    960,
+    542
+   ]
   },
-  {
-   "type": "name",
-   "text": "Makemake",
-   "x": 830,
-   "y": 250,
-   "to": [
-    830,
-    430
-   ],
-   "word": "Makemake"
-  },
-  {
-   "type": "name",
-   "text": "Haumea",
-   "x": 1240,
-   "y": 400,
-   "to": [
-    1240,
-    560
-   ],
-   "word": "Haumea"
-  }
- ]
+  "outfit": [
+   "helmet",
+   "goldvisor"
+  ],
+  "kind": "bg",
+  "ride": null,
+  "x": 384,
+  "y": 326,
+  "s": 0.9,
+  "flip": 1,
+  "says": [
+   {
+    "text": "Whoa-oa!",
+    "shout": true
+   }
+  ],
+  "bside": 1
+ }
 }

@@ -26,11 +26,11 @@
     "#f2f08a"
    ]
   },
-  "text": "In 2006, Pluto did not shrink, move, or die. A vote of astronomers in Europe simply decided it was not a planet.",
-  "dur": 7.2,
+  "text": "In 2006, Pluto did not shrink, move, or die.",
+  "dur": 6.09,
   "transition_in": "hard",
   "prev": "",
-  "nxt": "Here is why. Take a moment and think back to your old elementary school classroom.",
+  "nxt": "A vote of astronomers in Europe simply decided it was not a planet.",
   "frog_hint": false
  },
  {
@@ -60,11 +60,11 @@
     "#f2f08a"
    ]
   },
-  "text": "Here is why. Take a moment and think back to your old elementary school classroom.",
-  "dur": 7.2,
-  "transition_in": "eye",
-  "prev": "In 2006, Pluto did not shrink, move, or die. A vote of astronomers in Europe simply decided it was not a planet.",
-  "nxt": "If you were sitting at a wooden desk anytime before 2006, you probably memorized a simple sentence.",
+  "text": "A vote of astronomers in Europe simply decided it was not a planet.",
+  "dur": 6.09,
+  "transition_in": "wave",
+  "prev": "In 2006, Pluto did not shrink, move, or die.",
+  "nxt": "Here is why: Pluto is smaller than Earth's Moon, and the giant world it was found to explain never existed.",
   "frog_hint": true
  },
  {
@@ -94,49 +94,15 @@
     "#f2f08a"
    ]
   },
-  "text": "If you were sitting at a wooden desk anytime before 2006, you probably memorized a simple sentence.",
-  "dur": 7.2,
-  "transition_in": "iris",
-  "prev": "Here is why. Take a moment and think back to your old elementary school classroom.",
-  "nxt": "My Very Educated Mother Just Served Us Nine Pizzas. That last word, pizza, stood for Pluto.",
+  "text": "Here is why: Pluto is smaller than Earth's Moon, and the giant world it was found to explain never existed.",
+  "dur": 6.09,
+  "transition_in": "zigzag",
+  "prev": "A vote of astronomers in Europe simply decided it was not a planet.",
+  "nxt": "",
   "frog_hint": false
  },
  {
   "uid": "U004",
-  "scene": 1,
-  "title": "My Very Educated Mother",
-  "art_theme": "p01a",
-  "bg": "night",
-  "pal": {
-   "palette": "aurora",
-   "paper_base": "#e0eceb",
-   "paper_ink": "#10262c",
-   "night_top": "#02101a",
-   "night_bottom": "#06283a",
-   "night_line": "#b5ffe0",
-   "night_glow": "#46f0b0",
-   "dusk_stops": [
-    "#d8f5e0",
-    "#3fc9a0",
-    "#1a4a7a"
-   ],
-   "dusk_ink": "#10262c",
-   "accents": [
-    "#46f0b0",
-    "#4aa8ff",
-    "#b58cff",
-    "#f2f08a"
-   ]
-  },
-  "text": "My Very Educated Mother Just Served Us Nine Pizzas. That last word, pizza, stood for Pluto.",
-  "dur": 7.2,
-  "transition_in": "slide",
-  "prev": "If you were sitting at a wooden desk anytime before 2006, you probably memorized a simple sentence.",
-  "nxt": "",
-  "frog_hint": true
- },
- {
-  "uid": "U005",
   "scene": 2,
   "title": "My Very Educated Mother",
   "art_theme": "p01b",
@@ -162,49 +128,15 @@
     "#f2f08a"
    ]
   },
-  "text": "Millions of us grew up believing that the boundary of our solar system was safely guarded by a lonely, icy ninth planet.",
-  "dur": 8.82,
-  "transition_in": "zigzag",
+  "text": "Generations of children memorized Pluto as the ninth planet.",
+  "dur": 5.07,
+  "transition_in": "fade",
   "prev": "",
   "nxt": "",
-  "frog_hint": false
- },
- {
-  "uid": "U006",
-  "scene": 3,
-  "title": "Overnight Change",
-  "art_theme": "p02a",
-  "bg": "night",
-  "pal": {
-   "palette": "aurora",
-   "paper_base": "#e0eceb",
-   "paper_ink": "#10262c",
-   "night_top": "#02101a",
-   "night_bottom": "#06283a",
-   "night_line": "#b5ffe0",
-   "night_glow": "#46f0b0",
-   "dusk_stops": [
-    "#d8f5e0",
-    "#3fc9a0",
-    "#1a4a7a"
-   ],
-   "dusk_ink": "#10262c",
-   "accents": [
-    "#46f0b0",
-    "#4aa8ff",
-    "#b58cff",
-    "#f2f08a"
-   ]
-  },
-  "text": "Then, almost overnight, the story changed.",
-  "dur": 5.47,
-  "transition_in": "page",
-  "prev": "",
-  "nxt": "In the late summer of 2006, breaking news alerts flashed across television screens worldwide.",
   "frog_hint": true
  },
  {
-  "uid": "U007",
+  "uid": "U005",
   "scene": 3,
   "title": "Overnight Change",
   "art_theme": "p02a",
@@ -231,82 +163,14 @@
    ]
   },
   "text": "In the late summer of 2006, breaking news alerts flashed across television screens worldwide.",
-  "dur": 5.47,
+  "dur": 7.22,
   "transition_in": "whip",
-  "prev": "Then, almost overnight, the story changed.",
-  "nxt": "Scientists had gathered in Europe and voted to strip Pluto of its crown.",
-  "frog_hint": false
- },
- {
-  "uid": "U008",
-  "scene": 3,
-  "title": "Overnight Change",
-  "art_theme": "p02a",
-  "bg": "night",
-  "pal": {
-   "palette": "aurora",
-   "paper_base": "#e0eceb",
-   "paper_ink": "#10262c",
-   "night_top": "#02101a",
-   "night_bottom": "#06283a",
-   "night_line": "#b5ffe0",
-   "night_glow": "#46f0b0",
-   "dusk_stops": [
-    "#d8f5e0",
-    "#3fc9a0",
-    "#1a4a7a"
-   ],
-   "dusk_ink": "#10262c",
-   "accents": [
-    "#46f0b0",
-    "#4aa8ff",
-    "#b58cff",
-    "#f2f08a"
-   ]
-  },
-  "text": "Scientists had gathered in Europe and voted to strip Pluto of its crown.",
-  "dur": 5.47,
-  "transition_in": "tilt",
-  "prev": "In the late summer of 2006, breaking news alerts flashed across television screens worldwide.",
-  "nxt": "Children wrote angry letters to astronomers, and adults felt a strange sense of personal grief.",
-  "frog_hint": true
- },
- {
-  "uid": "U009",
-  "scene": 3,
-  "title": "Overnight Change",
-  "art_theme": "p02a",
-  "bg": "night",
-  "pal": {
-   "palette": "aurora",
-   "paper_base": "#e0eceb",
-   "paper_ink": "#10262c",
-   "night_top": "#02101a",
-   "night_bottom": "#06283a",
-   "night_line": "#b5ffe0",
-   "night_glow": "#46f0b0",
-   "dusk_stops": [
-    "#d8f5e0",
-    "#3fc9a0",
-    "#1a4a7a"
-   ],
-   "dusk_ink": "#10262c",
-   "accents": [
-    "#46f0b0",
-    "#4aa8ff",
-    "#b58cff",
-    "#f2f08a"
-   ]
-  },
-  "text": "Children wrote angry letters to astronomers, and adults felt a strange sense of personal grief.",
-  "dur": 5.47,
-  "transition_in": "push",
-  "prev": "Scientists had gathered in Europe and voted to strip Pluto of its crown.",
+  "prev": "",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U010",
+  "uid": "U006",
   "scene": 4,
   "title": "Overnight Change",
   "art_theme": "p02b",
@@ -334,16 +198,152 @@
   },
   "text": "A beloved planet disappeared from the official list, though Pluto itself had not changed. So what did?",
   "dur": 7.52,
+  "transition_in": "page",
+  "prev": "",
+  "nxt": "",
+  "frog_hint": true
+ },
+ {
+  "uid": "U007",
+  "scene": 5,
+  "title": "Planet X",
+  "art_theme": "p03a",
+  "bg": "night",
+  "pal": {
+   "palette": "aurora",
+   "paper_base": "#e0eceb",
+   "paper_ink": "#10262c",
+   "night_top": "#02101a",
+   "night_bottom": "#06283a",
+   "night_line": "#b5ffe0",
+   "night_glow": "#46f0b0",
+   "dusk_stops": [
+    "#d8f5e0",
+    "#3fc9a0",
+    "#1a4a7a"
+   ],
+   "dusk_ink": "#10262c",
+   "accents": [
+    "#46f0b0",
+    "#4aa8ff",
+    "#b58cff",
+    "#f2f08a"
+   ]
+  },
+  "text": "It began nearly a century earlier, when astronomers noticed subtle wobbles in the orbit of Uranus.",
+  "dur": 6.02,
+  "transition_in": "diamond",
+  "prev": "",
+  "nxt": "Mathematics suggested another massive world was lurking out there.",
+  "frog_hint": false
+ },
+ {
+  "uid": "U008",
+  "scene": 5,
+  "title": "Planet X",
+  "art_theme": "p03a",
+  "bg": "night",
+  "pal": {
+   "palette": "aurora",
+   "paper_base": "#e0eceb",
+   "paper_ink": "#10262c",
+   "night_top": "#02101a",
+   "night_bottom": "#06283a",
+   "night_line": "#b5ffe0",
+   "night_glow": "#46f0b0",
+   "dusk_stops": [
+    "#d8f5e0",
+    "#3fc9a0",
+    "#1a4a7a"
+   ],
+   "dusk_ink": "#10262c",
+   "accents": [
+    "#46f0b0",
+    "#4aa8ff",
+    "#b58cff",
+    "#f2f08a"
+   ]
+  },
+  "text": "Mathematics suggested another massive world was lurking out there.",
+  "dur": 6.02,
+  "transition_in": "tilt",
+  "prev": "It began nearly a century earlier, when astronomers noticed subtle wobbles in the orbit of Uranus.",
+  "nxt": "",
+  "frog_hint": true
+ },
+ {
+  "uid": "U009",
+  "scene": 6,
+  "title": "Planet X",
+  "art_theme": "p03b",
+  "bg": "night",
+  "pal": {
+   "palette": "aurora",
+   "paper_base": "#e0eceb",
+   "paper_ink": "#10262c",
+   "night_top": "#02101a",
+   "night_bottom": "#06283a",
+   "night_line": "#b5ffe0",
+   "night_glow": "#46f0b0",
+   "dusk_stops": [
+    "#d8f5e0",
+    "#3fc9a0",
+    "#1a4a7a"
+   ],
+   "dusk_ink": "#10262c",
+   "accents": [
+    "#46f0b0",
+    "#4aa8ff",
+    "#b58cff",
+    "#f2f08a"
+   ]
+  },
+  "text": "Scientists called this phantom world Planet X. Percival Lowell built an observatory in Arizona to find it.",
+  "dur": 8.12,
   "transition_in": "seam",
   "prev": "",
   "nxt": "",
+  "frog_hint": false
+ },
+ {
+  "uid": "U010",
+  "scene": 7,
+  "title": "Planet X",
+  "art_theme": "p04a",
+  "bg": "night",
+  "pal": {
+   "palette": "aurora",
+   "paper_base": "#e0eceb",
+   "paper_ink": "#10262c",
+   "night_top": "#02101a",
+   "night_bottom": "#06283a",
+   "night_line": "#b5ffe0",
+   "night_glow": "#46f0b0",
+   "dusk_stops": [
+    "#d8f5e0",
+    "#3fc9a0",
+    "#1a4a7a"
+   ],
+   "dusk_ink": "#10262c",
+   "accents": [
+    "#46f0b0",
+    "#4aa8ff",
+    "#b58cff",
+    "#f2f08a"
+   ]
+  },
+  "text": "Lowell searched until his death without success. In 1929,",
+  "dur": 6.5,
+  "transition_in": "slide",
+  "prev": "",
+  "nxt": "the observatory hired a young farm boy from Kansas named Clyde Tombaugh to photograph the night sky.",
   "frog_hint": true
  },
  {
   "uid": "U011",
-  "scene": 5,
+  "scene": 7,
   "title": "Planet X",
-  "art_theme": "p03a",
+  "art_theme": "p04a",
   "bg": "night",
   "pal": {
    "palette": "aurora",
@@ -366,287 +366,15 @@
     "#f2f08a"
    ]
   },
-  "text": "To understand what really happened, we have to travel back nearly a century.",
-  "dur": 6.09,
-  "transition_in": "diamond",
-  "prev": "",
-  "nxt": "In the early decades of the twentieth century, astronomers noticed subtle wobbles in the orbit of Uranus.",
+  "text": "the observatory hired a young farm boy from Kansas named Clyde Tombaugh to photograph the night sky.",
+  "dur": 6.5,
+  "transition_in": "iris",
+  "prev": "Lowell searched until his death without success. In 1929,",
+  "nxt": "",
   "frog_hint": false
  },
  {
   "uid": "U012",
-  "scene": 5,
-  "title": "Planet X",
-  "art_theme": "p03a",
-  "bg": "night",
-  "pal": {
-   "palette": "aurora",
-   "paper_base": "#e0eceb",
-   "paper_ink": "#10262c",
-   "night_top": "#02101a",
-   "night_bottom": "#06283a",
-   "night_line": "#b5ffe0",
-   "night_glow": "#46f0b0",
-   "dusk_stops": [
-    "#d8f5e0",
-    "#3fc9a0",
-    "#1a4a7a"
-   ],
-   "dusk_ink": "#10262c",
-   "accents": [
-    "#46f0b0",
-    "#4aa8ff",
-    "#b58cff",
-    "#f2f08a"
-   ]
-  },
-  "text": "In the early decades of the twentieth century, astronomers noticed subtle wobbles in the orbit of Uranus.",
-  "dur": 6.09,
-  "transition_in": "wipe",
-  "prev": "To understand what really happened, we have to travel back nearly a century.",
-  "nxt": "Even after accounting for the gravitational tug of Neptune, something seemed slightly off.",
-  "frog_hint": true
- },
- {
-  "uid": "U013",
-  "scene": 5,
-  "title": "Planet X",
-  "art_theme": "p03a",
-  "bg": "night",
-  "pal": {
-   "palette": "aurora",
-   "paper_base": "#e0eceb",
-   "paper_ink": "#10262c",
-   "night_top": "#02101a",
-   "night_bottom": "#06283a",
-   "night_line": "#b5ffe0",
-   "night_glow": "#46f0b0",
-   "dusk_stops": [
-    "#d8f5e0",
-    "#3fc9a0",
-    "#1a4a7a"
-   ],
-   "dusk_ink": "#10262c",
-   "accents": [
-    "#46f0b0",
-    "#4aa8ff",
-    "#b58cff",
-    "#f2f08a"
-   ]
-  },
-  "text": "Even after accounting for the gravitational tug of Neptune, something seemed slightly off.",
-  "dur": 6.09,
-  "transition_in": "wash",
-  "prev": "In the early decades of the twentieth century, astronomers noticed subtle wobbles in the orbit of Uranus.",
-  "nxt": "Mathematics suggested another massive world was lurking in the dark freezing depths of space.",
-  "frog_hint": false
- },
- {
-  "uid": "U014",
-  "scene": 5,
-  "title": "Planet X",
-  "art_theme": "p03a",
-  "bg": "night",
-  "pal": {
-   "palette": "aurora",
-   "paper_base": "#e0eceb",
-   "paper_ink": "#10262c",
-   "night_top": "#02101a",
-   "night_bottom": "#06283a",
-   "night_line": "#b5ffe0",
-   "night_glow": "#46f0b0",
-   "dusk_stops": [
-    "#d8f5e0",
-    "#3fc9a0",
-    "#1a4a7a"
-   ],
-   "dusk_ink": "#10262c",
-   "accents": [
-    "#46f0b0",
-    "#4aa8ff",
-    "#b58cff",
-    "#f2f08a"
-   ]
-  },
-  "text": "Mathematics suggested another massive world was lurking in the dark freezing depths of space.",
-  "dur": 6.09,
-  "transition_in": "match",
-  "prev": "Even after accounting for the gravitational tug of Neptune, something seemed slightly off.",
-  "nxt": "",
-  "frog_hint": true
- },
- {
-  "uid": "U015",
-  "scene": 6,
-  "title": "Planet X",
-  "art_theme": "p03b",
-  "bg": "night",
-  "pal": {
-   "palette": "aurora",
-   "paper_base": "#e0eceb",
-   "paper_ink": "#10262c",
-   "night_top": "#02101a",
-   "night_bottom": "#06283a",
-   "night_line": "#b5ffe0",
-   "night_glow": "#46f0b0",
-   "dusk_stops": [
-    "#d8f5e0",
-    "#3fc9a0",
-    "#1a4a7a"
-   ],
-   "dusk_ink": "#10262c",
-   "accents": [
-    "#46f0b0",
-    "#4aa8ff",
-    "#b58cff",
-    "#f2f08a"
-   ]
-  },
-  "text": "Scientists called this phantom world Planet X. Wealthy",
-  "dur": 6.55,
-  "transition_in": "wave",
-  "prev": "",
-  "nxt": "businessman and astronomer Percival Lowell poured his fortune into finding it, building an observatory in Flagstaff, Arizona.",
-  "frog_hint": false
- },
- {
-  "uid": "U016",
-  "scene": 6,
-  "title": "Planet X",
-  "art_theme": "p03b",
-  "bg": "night",
-  "pal": {
-   "palette": "aurora",
-   "paper_base": "#e0eceb",
-   "paper_ink": "#10262c",
-   "night_top": "#02101a",
-   "night_bottom": "#06283a",
-   "night_line": "#b5ffe0",
-   "night_glow": "#46f0b0",
-   "dusk_stops": [
-    "#d8f5e0",
-    "#3fc9a0",
-    "#1a4a7a"
-   ],
-   "dusk_ink": "#10262c",
-   "accents": [
-    "#46f0b0",
-    "#4aa8ff",
-    "#b58cff",
-    "#f2f08a"
-   ]
-  },
-  "text": "businessman and astronomer Percival Lowell poured his fortune into finding it, building an observatory in Flagstaff, Arizona.",
-  "dur": 6.55,
-  "transition_in": "fade",
-  "prev": "Scientists called this phantom world Planet X. Wealthy",
-  "nxt": "",
-  "frog_hint": true
- },
- {
-  "uid": "U017",
-  "scene": 7,
-  "title": "Planet X",
-  "art_theme": "p04a",
-  "bg": "night",
-  "pal": {
-   "palette": "aurora",
-   "paper_base": "#e0eceb",
-   "paper_ink": "#10262c",
-   "night_top": "#02101a",
-   "night_bottom": "#06283a",
-   "night_line": "#b5ffe0",
-   "night_glow": "#46f0b0",
-   "dusk_stops": [
-    "#d8f5e0",
-    "#3fc9a0",
-    "#1a4a7a"
-   ],
-   "dusk_ink": "#10262c",
-   "accents": [
-    "#46f0b0",
-    "#4aa8ff",
-    "#b58cff",
-    "#f2f08a"
-   ]
-  },
-  "text": "Lowell searched the skies until his death, but the phantom world remained elusive.",
-  "dur": 6.82,
-  "transition_in": "slide",
-  "prev": "",
-  "nxt": "In 1929, the observatory hired a young farm boy from Kansas named Clyde Tombaugh.",
-  "frog_hint": false
- },
- {
-  "uid": "U018",
-  "scene": 7,
-  "title": "Planet X",
-  "art_theme": "p04a",
-  "bg": "night",
-  "pal": {
-   "palette": "aurora",
-   "paper_base": "#e0eceb",
-   "paper_ink": "#10262c",
-   "night_top": "#02101a",
-   "night_bottom": "#06283a",
-   "night_line": "#b5ffe0",
-   "night_glow": "#46f0b0",
-   "dusk_stops": [
-    "#d8f5e0",
-    "#3fc9a0",
-    "#1a4a7a"
-   ],
-   "dusk_ink": "#10262c",
-   "accents": [
-    "#46f0b0",
-    "#4aa8ff",
-    "#b58cff",
-    "#f2f08a"
-   ]
-  },
-  "text": "In 1929, the observatory hired a young farm boy from Kansas named Clyde Tombaugh.",
-  "dur": 6.82,
-  "transition_in": "page",
-  "prev": "Lowell searched the skies until his death, but the phantom world remained elusive.",
-  "nxt": "Night after night, he endured freezing temperatures to photograph small patches of the night sky through a telescope.",
-  "frog_hint": true
- },
- {
-  "uid": "U019",
-  "scene": 7,
-  "title": "Planet X",
-  "art_theme": "p04a",
-  "bg": "night",
-  "pal": {
-   "palette": "aurora",
-   "paper_base": "#e0eceb",
-   "paper_ink": "#10262c",
-   "night_top": "#02101a",
-   "night_bottom": "#06283a",
-   "night_line": "#b5ffe0",
-   "night_glow": "#46f0b0",
-   "dusk_stops": [
-    "#d8f5e0",
-    "#3fc9a0",
-    "#1a4a7a"
-   ],
-   "dusk_ink": "#10262c",
-   "accents": [
-    "#46f0b0",
-    "#4aa8ff",
-    "#b58cff",
-    "#f2f08a"
-   ]
-  },
-  "text": "Night after night, he endured freezing temperatures to photograph small patches of the night sky through a telescope.",
-  "dur": 6.82,
-  "transition_in": "diamond",
-  "prev": "In 1929, the observatory hired a young farm boy from Kansas named Clyde Tombaugh.",
-  "nxt": "",
-  "frog_hint": false
- },
- {
-  "uid": "U020",
   "scene": 8,
   "title": "Planet X",
   "art_theme": "p04b",
@@ -672,8 +400,280 @@
     "#f2f08a"
    ]
   },
-  "text": "Each patch was photographed multiple times, spaced several days apart.",
-  "dur": 5.39,
+  "text": "Each patch was photographed several days apart.",
+  "dur": 3.59,
+  "transition_in": "eye",
+  "prev": "",
+  "nxt": "",
+  "frog_hint": true
+ },
+ {
+  "uid": "U013",
+  "scene": 9,
+  "title": "The Blink Comparator",
+  "art_theme": "p05a",
+  "bg": "night",
+  "pal": {
+   "palette": "aurora",
+   "paper_base": "#e0eceb",
+   "paper_ink": "#10262c",
+   "night_top": "#02101a",
+   "night_bottom": "#06283a",
+   "night_line": "#b5ffe0",
+   "night_glow": "#46f0b0",
+   "dusk_stops": [
+    "#d8f5e0",
+    "#3fc9a0",
+    "#1a4a7a"
+   ],
+   "dusk_ink": "#10262c",
+   "accents": [
+    "#46f0b0",
+    "#4aa8ff",
+    "#b58cff",
+    "#f2f08a"
+   ]
+  },
+  "text": "He used a blink comparator, which flipped between plates from different nights. Moving objects appeared to jump.",
+  "dur": 7.58,
+  "transition_in": "push",
+  "prev": "",
+  "nxt": "",
+  "frog_hint": false
+ },
+ {
+  "uid": "U014",
+  "scene": 10,
+  "title": "The Blink Comparator",
+  "art_theme": "p05b",
+  "bg": "night",
+  "pal": {
+   "palette": "aurora",
+   "paper_base": "#e0eceb",
+   "paper_ink": "#10262c",
+   "night_top": "#02101a",
+   "night_bottom": "#06283a",
+   "night_line": "#b5ffe0",
+   "night_glow": "#46f0b0",
+   "dusk_stops": [
+    "#d8f5e0",
+    "#3fc9a0",
+    "#1a4a7a"
+   ],
+   "dusk_ink": "#10262c",
+   "accents": [
+    "#46f0b0",
+    "#4aa8ff",
+    "#b58cff",
+    "#f2f08a"
+   ]
+  },
+  "text": "On February 18, 1930, Tombaugh spotted a speck shifting across the background stars.",
+  "dur": 5.18,
+  "transition_in": "iris",
+  "prev": "",
+  "nxt": "Mankind had discovered the ninth planet.",
+  "frog_hint": true
+ },
+ {
+  "uid": "U015",
+  "scene": 10,
+  "title": "The Blink Comparator",
+  "art_theme": "p05b",
+  "bg": "night",
+  "pal": {
+   "palette": "aurora",
+   "paper_base": "#e0eceb",
+   "paper_ink": "#10262c",
+   "night_top": "#02101a",
+   "night_bottom": "#06283a",
+   "night_line": "#b5ffe0",
+   "night_glow": "#46f0b0",
+   "dusk_stops": [
+    "#d8f5e0",
+    "#3fc9a0",
+    "#1a4a7a"
+   ],
+   "dusk_ink": "#10262c",
+   "accents": [
+    "#46f0b0",
+    "#4aa8ff",
+    "#b58cff",
+    "#f2f08a"
+   ]
+  },
+  "text": "Mankind had discovered the ninth planet.",
+  "dur": 5.18,
+  "transition_in": "eye",
+  "prev": "On February 18, 1930, Tombaugh spotted a speck shifting across the background stars.",
+  "nxt": "",
+  "frog_hint": false
+ },
+ {
+  "uid": "U016",
+  "scene": 11,
+  "title": "A Shrinking Planet",
+  "art_theme": "p06a",
+  "bg": "night",
+  "pal": {
+   "palette": "aurora",
+   "paper_base": "#e0eceb",
+   "paper_ink": "#10262c",
+   "night_top": "#02101a",
+   "night_bottom": "#06283a",
+   "night_line": "#b5ffe0",
+   "night_glow": "#46f0b0",
+   "dusk_stops": [
+    "#d8f5e0",
+    "#3fc9a0",
+    "#1a4a7a"
+   ],
+   "dusk_ink": "#10262c",
+   "accents": [
+    "#46f0b0",
+    "#4aa8ff",
+    "#b58cff",
+    "#f2f08a"
+   ]
+  },
+  "text": "They named it Pluto, after the Roman god of the underworld.",
+  "dur": 6.23,
+  "transition_in": "wash",
+  "prev": "",
+  "nxt": "Astronomers assumed it was an enormous giant, perhaps larger than Earth, pulling on Uranus and Neptune.",
+  "frog_hint": true
+ },
+ {
+  "uid": "U017",
+  "scene": 11,
+  "title": "A Shrinking Planet",
+  "art_theme": "p06a",
+  "bg": "night",
+  "pal": {
+   "palette": "aurora",
+   "paper_base": "#e0eceb",
+   "paper_ink": "#10262c",
+   "night_top": "#02101a",
+   "night_bottom": "#06283a",
+   "night_line": "#b5ffe0",
+   "night_glow": "#46f0b0",
+   "dusk_stops": [
+    "#d8f5e0",
+    "#3fc9a0",
+    "#1a4a7a"
+   ],
+   "dusk_ink": "#10262c",
+   "accents": [
+    "#46f0b0",
+    "#4aa8ff",
+    "#b58cff",
+    "#f2f08a"
+   ]
+  },
+  "text": "Astronomers assumed it was an enormous giant, perhaps larger than Earth, pulling on Uranus and Neptune.",
+  "dur": 6.23,
+  "transition_in": "wipe",
+  "prev": "They named it Pluto, after the Roman god of the underworld.",
+  "nxt": "",
+  "frog_hint": false
+ },
+ {
+  "uid": "U018",
+  "scene": 12,
+  "title": "A Shrinking Planet",
+  "art_theme": "p06b",
+  "bg": "night",
+  "pal": {
+   "palette": "aurora",
+   "paper_base": "#e0eceb",
+   "paper_ink": "#10262c",
+   "night_top": "#02101a",
+   "night_bottom": "#06283a",
+   "night_line": "#b5ffe0",
+   "night_glow": "#46f0b0",
+   "dusk_stops": [
+    "#d8f5e0",
+    "#3fc9a0",
+    "#1a4a7a"
+   ],
+   "dusk_ink": "#10262c",
+   "accents": [
+    "#46f0b0",
+    "#4aa8ff",
+    "#b58cff",
+    "#f2f08a"
+   ]
+  },
+  "text": "Yet it showed up as nothing more than a dim pinpoint of light.",
+  "dur": 4.36,
+  "transition_in": "fade",
+  "prev": "",
+  "nxt": "",
+  "frog_hint": true
+ },
+ {
+  "uid": "U019",
+  "scene": 13,
+  "title": "A Shrinking Planet",
+  "art_theme": "p07a",
+  "bg": "night",
+  "pal": {
+   "palette": "aurora",
+   "paper_base": "#e0eceb",
+   "paper_ink": "#10262c",
+   "night_top": "#02101a",
+   "night_bottom": "#06283a",
+   "night_line": "#b5ffe0",
+   "night_glow": "#46f0b0",
+   "dusk_stops": [
+    "#d8f5e0",
+    "#3fc9a0",
+    "#1a4a7a"
+   ],
+   "dusk_ink": "#10262c",
+   "accents": [
+    "#46f0b0",
+    "#4aa8ff",
+    "#b58cff",
+    "#f2f08a"
+   ]
+  },
+  "text": "In 1978, astronomer James Christy noticed a strange bulge on Pluto's images.",
+  "dur": 7.41,
+  "transition_in": "slide",
+  "prev": "",
+  "nxt": "",
+  "frog_hint": false
+ },
+ {
+  "uid": "U020",
+  "scene": 14,
+  "title": "A Shrinking Planet",
+  "art_theme": "p07b",
+  "bg": "night",
+  "pal": {
+   "palette": "aurora",
+   "paper_base": "#e0eceb",
+   "paper_ink": "#10262c",
+   "night_top": "#02101a",
+   "night_bottom": "#06283a",
+   "night_line": "#b5ffe0",
+   "night_glow": "#46f0b0",
+   "dusk_stops": [
+    "#d8f5e0",
+    "#3fc9a0",
+    "#1a4a7a"
+   ],
+   "dusk_ink": "#10262c",
+   "accents": [
+    "#46f0b0",
+    "#4aa8ff",
+    "#b58cff",
+    "#f2f08a"
+   ]
+  },
+  "text": "That bulge was a large moon, later named Charon, which let scientists calculate Pluto's true mass.",
+  "dur": 7.58,
   "transition_in": "wave",
   "prev": "",
   "nxt": "",
@@ -681,9 +681,9 @@
  },
  {
   "uid": "U021",
-  "scene": 9,
-  "title": "The Blink Comparator",
-  "art_theme": "p05a",
+  "scene": 15,
+  "title": "Planet X Was an Illusion",
+  "art_theme": "p08a",
   "bg": "night",
   "pal": {
    "palette": "aurora",
@@ -706,18 +706,18 @@
     "#f2f08a"
    ]
   },
-  "text": "Tombaugh sat in a darkened room using a machine called a blink comparator.",
-  "dur": 6.33,
-  "transition_in": "zigzag",
+  "text": "The result was stunning. Pluto had virtually no effect on Neptune at all.",
+  "dur": 6.47,
+  "transition_in": "seam",
   "prev": "",
-  "nxt": "This mechanical device flipped back and forth between two glass photographic plates taken on different nights.",
+  "nxt": "The supposed wobble in Uranus was merely a minor mathematical error in Neptune's estimated mass.",
   "frog_hint": false
  },
  {
   "uid": "U022",
-  "scene": 9,
-  "title": "The Blink Comparator",
-  "art_theme": "p05a",
+  "scene": 15,
+  "title": "Planet X Was an Illusion",
+  "art_theme": "p08a",
   "bg": "night",
   "pal": {
    "palette": "aurora",
@@ -740,661 +740,15 @@
     "#f2f08a"
    ]
   },
-  "text": "This mechanical device flipped back and forth between two glass photographic plates taken on different nights.",
-  "dur": 6.33,
-  "transition_in": "whip",
-  "prev": "Tombaugh sat in a darkened room using a machine called a blink comparator.",
-  "nxt": "Distant stars remained perfectly still, while any moving object would appear to jump back and forth.",
+  "text": "The supposed wobble in Uranus was merely a minor mathematical error in Neptune's estimated mass.",
+  "dur": 6.47,
+  "transition_in": "zoom",
+  "prev": "The result was stunning. Pluto had virtually no effect on Neptune at all.",
+  "nxt": "",
   "frog_hint": true
  },
  {
   "uid": "U023",
-  "scene": 9,
-  "title": "The Blink Comparator",
-  "art_theme": "p05a",
-  "bg": "night",
-  "pal": {
-   "palette": "aurora",
-   "paper_base": "#e0eceb",
-   "paper_ink": "#10262c",
-   "night_top": "#02101a",
-   "night_bottom": "#06283a",
-   "night_line": "#b5ffe0",
-   "night_glow": "#46f0b0",
-   "dusk_stops": [
-    "#d8f5e0",
-    "#3fc9a0",
-    "#1a4a7a"
-   ],
-   "dusk_ink": "#10262c",
-   "accents": [
-    "#46f0b0",
-    "#4aa8ff",
-    "#b58cff",
-    "#f2f08a"
-   ]
-  },
-  "text": "Distant stars remained perfectly still, while any moving object would appear to jump back and forth.",
-  "dur": 6.33,
-  "transition_in": "push",
-  "prev": "This mechanical device flipped back and forth between two glass photographic plates taken on different nights.",
-  "nxt": "",
-  "frog_hint": false
- },
- {
-  "uid": "U024",
-  "scene": 10,
-  "title": "The Blink Comparator",
-  "art_theme": "p05b",
-  "bg": "night",
-  "pal": {
-   "palette": "aurora",
-   "paper_base": "#e0eceb",
-   "paper_ink": "#10262c",
-   "night_top": "#02101a",
-   "night_bottom": "#06283a",
-   "night_line": "#b5ffe0",
-   "night_glow": "#46f0b0",
-   "dusk_stops": [
-    "#d8f5e0",
-    "#3fc9a0",
-    "#1a4a7a"
-   ],
-   "dusk_ink": "#10262c",
-   "accents": [
-    "#46f0b0",
-    "#4aa8ff",
-    "#b58cff",
-    "#f2f08a"
-   ]
-  },
-  "text": "On February 18, 1930, after examining millions of tiny points of light,",
-  "dur": 7.62,
-  "transition_in": "iris",
-  "prev": "",
-  "nxt": "Tombaugh spotted a speck shifting position across the background stars. Mankind had discovered the elusive ninth planet.",
-  "frog_hint": true
- },
- {
-  "uid": "U025",
-  "scene": 10,
-  "title": "The Blink Comparator",
-  "art_theme": "p05b",
-  "bg": "night",
-  "pal": {
-   "palette": "aurora",
-   "paper_base": "#e0eceb",
-   "paper_ink": "#10262c",
-   "night_top": "#02101a",
-   "night_bottom": "#06283a",
-   "night_line": "#b5ffe0",
-   "night_glow": "#46f0b0",
-   "dusk_stops": [
-    "#d8f5e0",
-    "#3fc9a0",
-    "#1a4a7a"
-   ],
-   "dusk_ink": "#10262c",
-   "accents": [
-    "#46f0b0",
-    "#4aa8ff",
-    "#b58cff",
-    "#f2f08a"
-   ]
-  },
-  "text": "Tombaugh spotted a speck shifting position across the background stars. Mankind had discovered the elusive ninth planet.",
-  "dur": 7.62,
-  "transition_in": "eye",
-  "prev": "On February 18, 1930, after examining millions of tiny points of light,",
-  "nxt": "",
-  "frog_hint": false
- },
- {
-  "uid": "U026",
-  "scene": 11,
-  "title": "A Shrinking Planet",
-  "art_theme": "p06a",
-  "bg": "night",
-  "pal": {
-   "palette": "aurora",
-   "paper_base": "#e0eceb",
-   "paper_ink": "#10262c",
-   "night_top": "#02101a",
-   "night_bottom": "#06283a",
-   "night_line": "#b5ffe0",
-   "night_glow": "#46f0b0",
-   "dusk_stops": [
-    "#d8f5e0",
-    "#3fc9a0",
-    "#1a4a7a"
-   ],
-   "dusk_ink": "#10262c",
-   "accents": [
-    "#46f0b0",
-    "#4aa8ff",
-    "#b58cff",
-    "#f2f08a"
-   ]
-  },
-  "text": "They named this newfound world Pluto, after the Roman god of the underworld.",
-  "dur": 5.76,
-  "transition_in": "tilt",
-  "prev": "",
-  "nxt": "But right from the beginning, an uncomfortable puzzle began to take shape.",
-  "frog_hint": true
- },
- {
-  "uid": "U027",
-  "scene": 11,
-  "title": "A Shrinking Planet",
-  "art_theme": "p06a",
-  "bg": "night",
-  "pal": {
-   "palette": "aurora",
-   "paper_base": "#e0eceb",
-   "paper_ink": "#10262c",
-   "night_top": "#02101a",
-   "night_bottom": "#06283a",
-   "night_line": "#b5ffe0",
-   "night_glow": "#46f0b0",
-   "dusk_stops": [
-    "#d8f5e0",
-    "#3fc9a0",
-    "#1a4a7a"
-   ],
-   "dusk_ink": "#10262c",
-   "accents": [
-    "#46f0b0",
-    "#4aa8ff",
-    "#b58cff",
-    "#f2f08a"
-   ]
-  },
-  "text": "But right from the beginning, an uncomfortable puzzle began to take shape.",
-  "dur": 5.76,
-  "transition_in": "wash",
-  "prev": "They named this newfound world Pluto, after the Roman god of the underworld.",
-  "nxt": "Early astronomers assumed Pluto was an enormous giant, perhaps even larger than Earth.",
-  "frog_hint": false
- },
- {
-  "uid": "U028",
-  "scene": 11,
-  "title": "A Shrinking Planet",
-  "art_theme": "p06a",
-  "bg": "night",
-  "pal": {
-   "palette": "aurora",
-   "paper_base": "#e0eceb",
-   "paper_ink": "#10262c",
-   "night_top": "#02101a",
-   "night_bottom": "#06283a",
-   "night_line": "#b5ffe0",
-   "night_glow": "#46f0b0",
-   "dusk_stops": [
-    "#d8f5e0",
-    "#3fc9a0",
-    "#1a4a7a"
-   ],
-   "dusk_ink": "#10262c",
-   "accents": [
-    "#46f0b0",
-    "#4aa8ff",
-    "#b58cff",
-    "#f2f08a"
-   ]
-  },
-  "text": "Early astronomers assumed Pluto was an enormous giant, perhaps even larger than Earth.",
-  "dur": 5.76,
-  "transition_in": "wipe",
-  "prev": "But right from the beginning, an uncomfortable puzzle began to take shape.",
-  "nxt": "After all, it was supposed to be the massive Planet X pulling on Uranus and Neptune.",
-  "frog_hint": true
- },
- {
-  "uid": "U029",
-  "scene": 11,
-  "title": "A Shrinking Planet",
-  "art_theme": "p06a",
-  "bg": "night",
-  "pal": {
-   "palette": "aurora",
-   "paper_base": "#e0eceb",
-   "paper_ink": "#10262c",
-   "night_top": "#02101a",
-   "night_bottom": "#06283a",
-   "night_line": "#b5ffe0",
-   "night_glow": "#46f0b0",
-   "dusk_stops": [
-    "#d8f5e0",
-    "#3fc9a0",
-    "#1a4a7a"
-   ],
-   "dusk_ink": "#10262c",
-   "accents": [
-    "#46f0b0",
-    "#4aa8ff",
-    "#b58cff",
-    "#f2f08a"
-   ]
-  },
-  "text": "After all, it was supposed to be the massive Planet X pulling on Uranus and Neptune.",
-  "dur": 5.76,
-  "transition_in": "fade",
-  "prev": "Early astronomers assumed Pluto was an enormous giant, perhaps even larger than Earth.",
-  "nxt": "",
-  "frog_hint": false
- },
- {
-  "uid": "U030",
-  "scene": 12,
-  "title": "A Shrinking Planet",
-  "art_theme": "p06b",
-  "bg": "night",
-  "pal": {
-   "palette": "aurora",
-   "paper_base": "#e0eceb",
-   "paper_ink": "#10262c",
-   "night_top": "#02101a",
-   "night_bottom": "#06283a",
-   "night_line": "#b5ffe0",
-   "night_glow": "#46f0b0",
-   "dusk_stops": [
-    "#d8f5e0",
-    "#3fc9a0",
-    "#1a4a7a"
-   ],
-   "dusk_ink": "#10262c",
-   "accents": [
-    "#46f0b0",
-    "#4aa8ff",
-    "#b58cff",
-    "#f2f08a"
-   ]
-  },
-  "text": "Yet, as optical telescopes improved over the following decades, Pluto refused to look like a giant.",
-  "dur": 6.75,
-  "transition_in": "zoom",
-  "prev": "",
-  "nxt": "It appeared frustratingly faint, showing up as nothing more than a dim pinpoint of light.",
-  "frog_hint": true
- },
- {
-  "uid": "U031",
-  "scene": 12,
-  "title": "A Shrinking Planet",
-  "art_theme": "p06b",
-  "bg": "night",
-  "pal": {
-   "palette": "aurora",
-   "paper_base": "#e0eceb",
-   "paper_ink": "#10262c",
-   "night_top": "#02101a",
-   "night_bottom": "#06283a",
-   "night_line": "#b5ffe0",
-   "night_glow": "#46f0b0",
-   "dusk_stops": [
-    "#d8f5e0",
-    "#3fc9a0",
-    "#1a4a7a"
-   ],
-   "dusk_ink": "#10262c",
-   "accents": [
-    "#46f0b0",
-    "#4aa8ff",
-    "#b58cff",
-    "#f2f08a"
-   ]
-  },
-  "text": "It appeared frustratingly faint, showing up as nothing more than a dim pinpoint of light.",
-  "dur": 6.75,
-  "transition_in": "seam",
-  "prev": "Yet, as optical telescopes improved over the following decades, Pluto refused to look like a giant.",
-  "nxt": "",
-  "frog_hint": false
- },
- {
-  "uid": "U032",
-  "scene": 13,
-  "title": "A Shrinking Planet",
-  "art_theme": "p07a",
-  "bg": "night",
-  "pal": {
-   "palette": "aurora",
-   "paper_base": "#e0eceb",
-   "paper_ink": "#10262c",
-   "night_top": "#02101a",
-   "night_bottom": "#06283a",
-   "night_line": "#b5ffe0",
-   "night_glow": "#46f0b0",
-   "dusk_stops": [
-    "#d8f5e0",
-    "#3fc9a0",
-    "#1a4a7a"
-   ],
-   "dusk_ink": "#10262c",
-   "accents": [
-    "#46f0b0",
-    "#4aa8ff",
-    "#b58cff",
-    "#f2f08a"
-   ]
-  },
-  "text": "With every passing decade, scientific estimates of Pluto's mass dropped dramatically.",
-  "dur": 6.69,
-  "transition_in": "fade",
-  "prev": "",
-  "nxt": "In 1931, scientists calculated that Pluto might have the mass of Earth.",
-  "frog_hint": true
- },
- {
-  "uid": "U033",
-  "scene": 13,
-  "title": "A Shrinking Planet",
-  "art_theme": "p07a",
-  "bg": "night",
-  "pal": {
-   "palette": "aurora",
-   "paper_base": "#e0eceb",
-   "paper_ink": "#10262c",
-   "night_top": "#02101a",
-   "night_bottom": "#06283a",
-   "night_line": "#b5ffe0",
-   "night_glow": "#46f0b0",
-   "dusk_stops": [
-    "#d8f5e0",
-    "#3fc9a0",
-    "#1a4a7a"
-   ],
-   "dusk_ink": "#10262c",
-   "accents": [
-    "#46f0b0",
-    "#4aa8ff",
-    "#b58cff",
-    "#f2f08a"
-   ]
-  },
-  "text": "In 1931, scientists calculated that Pluto might have the mass of Earth.",
-  "dur": 6.69,
-  "transition_in": "slide",
-  "prev": "With every passing decade, scientific estimates of Pluto's mass dropped dramatically.",
-  "nxt": "By 1948, new observations suggested it was only about as massive as Mars.",
-  "frog_hint": false
- },
- {
-  "uid": "U034",
-  "scene": 13,
-  "title": "A Shrinking Planet",
-  "art_theme": "p07a",
-  "bg": "night",
-  "pal": {
-   "palette": "aurora",
-   "paper_base": "#e0eceb",
-   "paper_ink": "#10262c",
-   "night_top": "#02101a",
-   "night_bottom": "#06283a",
-   "night_line": "#b5ffe0",
-   "night_glow": "#46f0b0",
-   "dusk_stops": [
-    "#d8f5e0",
-    "#3fc9a0",
-    "#1a4a7a"
-   ],
-   "dusk_ink": "#10262c",
-   "accents": [
-    "#46f0b0",
-    "#4aa8ff",
-    "#b58cff",
-    "#f2f08a"
-   ]
-  },
-  "text": "By 1948, new observations suggested it was only about as massive as Mars.",
-  "dur": 6.69,
-  "transition_in": "eye",
-  "prev": "In 1931, scientists calculated that Pluto might have the mass of Earth.",
-  "nxt": "The mystery deepened in 1978 when astronomer James Christy noticed a strange bulge on Pluto's images.",
-  "frog_hint": true
- },
- {
-  "uid": "U035",
-  "scene": 13,
-  "title": "A Shrinking Planet",
-  "art_theme": "p07a",
-  "bg": "night",
-  "pal": {
-   "palette": "aurora",
-   "paper_base": "#e0eceb",
-   "paper_ink": "#10262c",
-   "night_top": "#02101a",
-   "night_bottom": "#06283a",
-   "night_line": "#b5ffe0",
-   "night_glow": "#46f0b0",
-   "dusk_stops": [
-    "#d8f5e0",
-    "#3fc9a0",
-    "#1a4a7a"
-   ],
-   "dusk_ink": "#10262c",
-   "accents": [
-    "#46f0b0",
-    "#4aa8ff",
-    "#b58cff",
-    "#f2f08a"
-   ]
-  },
-  "text": "The mystery deepened in 1978 when astronomer James Christy noticed a strange bulge on Pluto's images.",
-  "dur": 6.69,
-  "transition_in": "iris",
-  "prev": "By 1948, new observations suggested it was only about as massive as Mars.",
-  "nxt": "",
-  "frog_hint": false
- },
- {
-  "uid": "U036",
-  "scene": 14,
-  "title": "A Shrinking Planet",
-  "art_theme": "p07b",
-  "bg": "night",
-  "pal": {
-   "palette": "aurora",
-   "paper_base": "#e0eceb",
-   "paper_ink": "#10262c",
-   "night_top": "#02101a",
-   "night_bottom": "#06283a",
-   "night_line": "#b5ffe0",
-   "night_glow": "#46f0b0",
-   "dusk_stops": [
-    "#d8f5e0",
-    "#3fc9a0",
-    "#1a4a7a"
-   ],
-   "dusk_ink": "#10262c",
-   "accents": [
-    "#46f0b0",
-    "#4aa8ff",
-    "#b58cff",
-    "#f2f08a"
-   ]
-  },
-  "text": "That bulge turned out to be a large moon, later named Charon.",
-  "dur": 6.32,
-  "transition_in": "zoom",
-  "prev": "",
-  "nxt": "The discovery of Charon gave scientists an incredible gift: a precise way to calculate Pluto's true mass.",
-  "frog_hint": true
- },
- {
-  "uid": "U037",
-  "scene": 14,
-  "title": "A Shrinking Planet",
-  "art_theme": "p07b",
-  "bg": "night",
-  "pal": {
-   "palette": "aurora",
-   "paper_base": "#e0eceb",
-   "paper_ink": "#10262c",
-   "night_top": "#02101a",
-   "night_bottom": "#06283a",
-   "night_line": "#b5ffe0",
-   "night_glow": "#46f0b0",
-   "dusk_stops": [
-    "#d8f5e0",
-    "#3fc9a0",
-    "#1a4a7a"
-   ],
-   "dusk_ink": "#10262c",
-   "accents": [
-    "#46f0b0",
-    "#4aa8ff",
-    "#b58cff",
-    "#f2f08a"
-   ]
-  },
-  "text": "The discovery of Charon gave scientists an incredible gift: a precise way to calculate Pluto's true mass.",
-  "dur": 6.32,
-  "transition_in": "match",
-  "prev": "That bulge turned out to be a large moon, later named Charon.",
-  "nxt": "",
-  "frog_hint": false
- },
- {
-  "uid": "U038",
-  "scene": 15,
-  "title": "Planet X Was an Illusion",
-  "art_theme": "p08a",
-  "bg": "night",
-  "pal": {
-   "palette": "aurora",
-   "paper_base": "#e0eceb",
-   "paper_ink": "#10262c",
-   "night_top": "#02101a",
-   "night_bottom": "#06283a",
-   "night_line": "#b5ffe0",
-   "night_glow": "#46f0b0",
-   "dusk_stops": [
-    "#d8f5e0",
-    "#3fc9a0",
-    "#1a4a7a"
-   ],
-   "dusk_ink": "#10262c",
-   "accents": [
-    "#46f0b0",
-    "#4aa8ff",
-    "#b58cff",
-    "#f2f08a"
-   ]
-  },
-  "text": "The mathematical results were stunning. Pluto was not a mighty giant perturbing the orbits of giant planets.",
-  "dur": 5.49,
-  "transition_in": "seam",
-  "prev": "",
-  "nxt": "In fact, it had virtually no effect on Neptune at all.",
-  "frog_hint": true
- },
- {
-  "uid": "U039",
-  "scene": 15,
-  "title": "Planet X Was an Illusion",
-  "art_theme": "p08a",
-  "bg": "night",
-  "pal": {
-   "palette": "aurora",
-   "paper_base": "#e0eceb",
-   "paper_ink": "#10262c",
-   "night_top": "#02101a",
-   "night_bottom": "#06283a",
-   "night_line": "#b5ffe0",
-   "night_glow": "#46f0b0",
-   "dusk_stops": [
-    "#d8f5e0",
-    "#3fc9a0",
-    "#1a4a7a"
-   ],
-   "dusk_ink": "#10262c",
-   "accents": [
-    "#46f0b0",
-    "#4aa8ff",
-    "#b58cff",
-    "#f2f08a"
-   ]
-  },
-  "text": "In fact, it had virtually no effect on Neptune at all.",
-  "dur": 5.49,
-  "transition_in": "tilt",
-  "prev": "The mathematical results were stunning. Pluto was not a mighty giant perturbing the orbits of giant planets.",
-  "nxt": "Later space calculations revealed that the supposed wobble in Uranus",
-  "frog_hint": false
- },
- {
-  "uid": "U040",
-  "scene": 15,
-  "title": "Planet X Was an Illusion",
-  "art_theme": "p08a",
-  "bg": "night",
-  "pal": {
-   "palette": "aurora",
-   "paper_base": "#e0eceb",
-   "paper_ink": "#10262c",
-   "night_top": "#02101a",
-   "night_bottom": "#06283a",
-   "night_line": "#b5ffe0",
-   "night_glow": "#46f0b0",
-   "dusk_stops": [
-    "#d8f5e0",
-    "#3fc9a0",
-    "#1a4a7a"
-   ],
-   "dusk_ink": "#10262c",
-   "accents": [
-    "#46f0b0",
-    "#4aa8ff",
-    "#b58cff",
-    "#f2f08a"
-   ]
-  },
-  "text": "Later space calculations revealed that the supposed wobble in Uranus",
-  "dur": 5.49,
-  "transition_in": "eye",
-  "prev": "In fact, it had virtually no effect on Neptune at all.",
-  "nxt": "was merely a minor mathematical error in Neptune's estimated mass.",
-  "frog_hint": true
- },
- {
-  "uid": "U041",
-  "scene": 15,
-  "title": "Planet X Was an Illusion",
-  "art_theme": "p08a",
-  "bg": "night",
-  "pal": {
-   "palette": "aurora",
-   "paper_base": "#e0eceb",
-   "paper_ink": "#10262c",
-   "night_top": "#02101a",
-   "night_bottom": "#06283a",
-   "night_line": "#b5ffe0",
-   "night_glow": "#46f0b0",
-   "dusk_stops": [
-    "#d8f5e0",
-    "#3fc9a0",
-    "#1a4a7a"
-   ],
-   "dusk_ink": "#10262c",
-   "accents": [
-    "#46f0b0",
-    "#4aa8ff",
-    "#b58cff",
-    "#f2f08a"
-   ]
-  },
-  "text": "was merely a minor mathematical error in Neptune's estimated mass.",
-  "dur": 5.49,
-  "transition_in": "push",
-  "prev": "Later space calculations revealed that the supposed wobble in Uranus",
-  "nxt": "",
-  "frog_hint": false
- },
- {
-  "uid": "U042",
   "scene": 16,
   "title": "Planet X Was an Illusion",
   "art_theme": "p08b",
@@ -1420,15 +774,15 @@
     "#f2f08a"
    ]
   },
-  "text": "Planet X was an illusion. When the math settled, Pluto turned out to be microscopic by planetary standards.",
-  "dur": 7.9,
-  "transition_in": "zigzag",
+  "text": "Planet X was an illusion.",
+  "dur": 2.66,
+  "transition_in": "diamond",
   "prev": "",
   "nxt": "",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U043",
+  "uid": "U024",
   "scene": 17,
   "title": "Smaller Than the Moon",
   "art_theme": "p09a",
@@ -1456,13 +810,13 @@
   },
   "text": "Let us put the numbers into perspective. Pluto has a diameter of roughly 2,376 kilometers.",
   "dur": 8.39,
-  "transition_in": "fade",
+  "transition_in": "iris",
   "prev": "",
   "nxt": "That means Pluto is noticeably smaller than Earth's Moon, which measures about 3,474 kilometers across.",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U044",
+  "uid": "U025",
   "scene": 17,
   "title": "Smaller Than the Moon",
   "art_theme": "p09a",
@@ -1490,13 +844,13 @@
   },
   "text": "That means Pluto is noticeably smaller than Earth's Moon, which measures about 3,474 kilometers across.",
   "dur": 8.39,
-  "transition_in": "slide",
+  "transition_in": "match",
   "prev": "Let us put the numbers into perspective. Pluto has a diameter of roughly 2,376 kilometers.",
   "nxt": "In fact, there are seven moons in our solar system that are larger than Pluto, including Ganymede, Titan, and Europa.",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U045",
+  "uid": "U026",
   "scene": 17,
   "title": "Smaller Than the Moon",
   "art_theme": "p09a",
@@ -1527,10 +881,10 @@
   "transition_in": "zoom",
   "prev": "That means Pluto is noticeably smaller than Earth's Moon, which measures about 3,474 kilometers across.",
   "nxt": "",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U046",
+  "uid": "U027",
   "scene": 18,
   "title": "Smaller Than the Moon",
   "art_theme": "p09b",
@@ -1558,13 +912,13 @@
   },
   "text": "If you laid Pluto across the continental United States, it would stretch about halfway from coast to coast.",
   "dur": 6.47,
-  "transition_in": "diamond",
+  "transition_in": "push",
   "prev": "",
   "nxt": "Could a world smaller than our own Moon truly belong in the same league as Jupiter?",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U047",
+  "uid": "U028",
   "scene": 18,
   "title": "Smaller Than the Moon",
   "art_theme": "p09b",
@@ -1592,13 +946,13 @@
   },
   "text": "Could a world smaller than our own Moon truly belong in the same league as Jupiter?",
   "dur": 6.47,
-  "transition_in": "page",
+  "transition_in": "wash",
   "prev": "If you laid Pluto across the continental United States, it would stretch about halfway from coast to coast.",
   "nxt": "",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U048",
+  "uid": "U029",
   "scene": 19,
   "title": "A Tilted Orbit",
   "art_theme": "p10a",
@@ -1626,13 +980,13 @@
   },
   "text": "Size was only the first red flag. The second problem was Pluto's path through space.",
   "dur": 6.28,
-  "transition_in": "wash",
+  "transition_in": "whip",
   "prev": "",
   "nxt": "If you look at our solar system from above, the major planets orbit in nearly circular paths,",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U049",
+  "uid": "U030",
   "scene": 19,
   "title": "A Tilted Orbit",
   "art_theme": "p10a",
@@ -1663,10 +1017,10 @@
   "transition_in": "match",
   "prev": "Size was only the first red flag. The second problem was Pluto's path through space.",
   "nxt": "resting on a flat geometric plane like marbles rolling around a wide dinner plate.",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U050",
+  "uid": "U031",
   "scene": 19,
   "title": "A Tilted Orbit",
   "art_theme": "p10a",
@@ -1694,13 +1048,13 @@
   },
   "text": "resting on a flat geometric plane like marbles rolling around a wide dinner plate.",
   "dur": 6.28,
-  "transition_in": "wave",
+  "transition_in": "wipe",
   "prev": "If you look at our solar system from above, the major planets orbit in nearly circular paths,",
   "nxt": "",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U051",
+  "uid": "U032",
   "scene": 20,
   "title": "A Tilted Orbit",
   "art_theme": "p10b",
@@ -1728,13 +1082,13 @@
   },
   "text": "Pluto completely ignores this rule.",
   "dur": 5.19,
-  "transition_in": "wipe",
+  "transition_in": "tilt",
   "prev": "",
   "nxt": "Its orbit is tilted at an astonishing seventeen-degree angle relative to the rest of the solar system.",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U052",
+  "uid": "U033",
   "scene": 20,
   "title": "A Tilted Orbit",
   "art_theme": "p10b",
@@ -1762,13 +1116,13 @@
   },
   "text": "Its orbit is tilted at an astonishing seventeen-degree angle relative to the rest of the solar system.",
   "dur": 5.19,
-  "transition_in": "whip",
+  "transition_in": "page",
   "prev": "Pluto completely ignores this rule.",
   "nxt": "",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U053",
+  "uid": "U034",
   "scene": 21,
   "title": "Inside Neptune",
   "art_theme": "p11a",
@@ -1795,14 +1149,14 @@
    ]
   },
   "text": "Furthermore, Pluto's orbit is deeply elliptical, stretching into an extreme oval shape.",
-  "dur": 8.15,
-  "transition_in": "zoom",
+  "dur": 6.11,
+  "transition_in": "slide",
   "prev": "",
-  "nxt": "Most of the time, it circles the Sun far beyond the realm of Neptune, taking 248 Earth years to complete a single lap.",
-  "frog_hint": false
+  "nxt": "Most of the time, it circles the Sun far beyond the realm of Neptune,",
+  "frog_hint": true
  },
  {
-  "uid": "U054",
+  "uid": "U035",
   "scene": 21,
   "title": "Inside Neptune",
   "art_theme": "p11a",
@@ -1828,15 +1182,49 @@
     "#f2f08a"
    ]
   },
-  "text": "Most of the time, it circles the Sun far beyond the realm of Neptune, taking 248 Earth years to complete a single lap.",
-  "dur": 8.15,
+  "text": "Most of the time, it circles the Sun far beyond the realm of Neptune,",
+  "dur": 6.11,
   "transition_in": "match",
   "prev": "Furthermore, Pluto's orbit is deeply elliptical, stretching into an extreme oval shape.",
+  "nxt": "taking 248 Earth years to complete a single lap.",
+  "frog_hint": false
+ },
+ {
+  "uid": "U036",
+  "scene": 21,
+  "title": "Inside Neptune",
+  "art_theme": "p11a",
+  "bg": "night",
+  "pal": {
+   "palette": "aurora",
+   "paper_base": "#e0eceb",
+   "paper_ink": "#10262c",
+   "night_top": "#02101a",
+   "night_bottom": "#06283a",
+   "night_line": "#b5ffe0",
+   "night_glow": "#46f0b0",
+   "dusk_stops": [
+    "#d8f5e0",
+    "#3fc9a0",
+    "#1a4a7a"
+   ],
+   "dusk_ink": "#10262c",
+   "accents": [
+    "#46f0b0",
+    "#4aa8ff",
+    "#b58cff",
+    "#f2f08a"
+   ]
+  },
+  "text": "taking 248 Earth years to complete a single lap.",
+  "dur": 6.11,
+  "transition_in": "fade",
+  "prev": "Most of the time, it circles the Sun far beyond the realm of Neptune,",
   "nxt": "Yet because of its strange oval path, Pluto actually cuts inside the orbit of Neptune for about twenty years during each journey.",
   "frog_hint": true
  },
  {
-  "uid": "U055",
+  "uid": "U037",
   "scene": 21,
   "title": "Inside Neptune",
   "art_theme": "p11a",
@@ -1863,14 +1251,14 @@
    ]
   },
   "text": "Yet because of its strange oval path, Pluto actually cuts inside the orbit of Neptune for about twenty years during each journey.",
-  "dur": 8.15,
-  "transition_in": "iris",
-  "prev": "Most of the time, it circles the Sun far beyond the realm of Neptune, taking 248 Earth years to complete a single lap.",
+  "dur": 6.11,
+  "transition_in": "zoom",
+  "prev": "taking 248 Earth years to complete a single lap.",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U056",
+  "uid": "U038",
   "scene": 22,
   "title": "Inside Neptune",
   "art_theme": "p11b",
@@ -1898,13 +1286,13 @@
   },
   "text": "Between 1979 and 1999, Pluto was actually closer to the Sun than Neptune was.",
   "dur": 6.73,
-  "transition_in": "fade",
+  "transition_in": "eye",
   "prev": "",
   "nxt": "No other recognized planet crossed the orbital path of its neighbor like this.",
   "frog_hint": true
  },
  {
-  "uid": "U057",
+  "uid": "U039",
   "scene": 22,
   "title": "Inside Neptune",
   "art_theme": "p11b",
@@ -1938,7 +1326,7 @@
   "frog_hint": false
  },
  {
-  "uid": "U058",
+  "uid": "U040",
   "scene": 23,
   "title": "The Kuiper Belt",
   "art_theme": "p12a",
@@ -1964,15 +1352,15 @@
     "#f2f08a"
    ]
   },
-  "text": "For decades, astronomers tolerated these quirks. Pluto was treated like an eccentric oddball in an otherwise orderly celestial family.",
+  "text": "For decades, astronomers tolerated these quirks.",
   "dur": 6.65,
-  "transition_in": "zoom",
+  "transition_in": "slide",
   "prev": "",
-  "nxt": "But science rarely stands still.",
+  "nxt": "Pluto was treated like an eccentric oddball in an otherwise orderly celestial family. But science rarely stands still.",
   "frog_hint": true
  },
  {
-  "uid": "U059",
+  "uid": "U041",
   "scene": 23,
   "title": "The Kuiper Belt",
   "art_theme": "p12a",
@@ -1998,15 +1386,15 @@
     "#f2f08a"
    ]
   },
-  "text": "But science rarely stands still.",
+  "text": "Pluto was treated like an eccentric oddball in an otherwise orderly celestial family. But science rarely stands still.",
   "dur": 6.65,
-  "transition_in": "eye",
-  "prev": "For decades, astronomers tolerated these quirks. Pluto was treated like an eccentric oddball in an otherwise orderly celestial family.",
-  "nxt": "In 1992, astronomers detected a faint, slow-moving object beyond Neptune, cataloged as 1992 QB1.",
+  "transition_in": "fade",
+  "prev": "For decades, astronomers tolerated these quirks.",
+  "nxt": "In 1992, astronomers detected a faint, slow-moving object beyond Neptune,",
   "frog_hint": false
  },
  {
-  "uid": "U060",
+  "uid": "U042",
   "scene": 23,
   "title": "The Kuiper Belt",
   "art_theme": "p12a",
@@ -2032,15 +1420,15 @@
     "#f2f08a"
    ]
   },
-  "text": "In 1992, astronomers detected a faint, slow-moving object beyond Neptune, cataloged as 1992 QB1.",
+  "text": "In 1992, astronomers detected a faint, slow-moving object beyond Neptune,",
   "dur": 6.65,
-  "transition_in": "slide",
-  "prev": "But science rarely stands still.",
-  "nxt": "It was an icy body drifting through the absolute cold of deep space.",
+  "transition_in": "eye",
+  "prev": "Pluto was treated like an eccentric oddball in an otherwise orderly celestial family. But science rarely stands still.",
+  "nxt": "cataloged as 1992 QB1. It was an icy body drifting through the absolute cold of deep space.",
   "frog_hint": true
  },
  {
-  "uid": "U061",
+  "uid": "U043",
   "scene": 23,
   "title": "The Kuiper Belt",
   "art_theme": "p12a",
@@ -2066,15 +1454,15 @@
     "#f2f08a"
    ]
   },
-  "text": "It was an icy body drifting through the absolute cold of deep space.",
+  "text": "cataloged as 1992 QB1. It was an icy body drifting through the absolute cold of deep space.",
   "dur": 6.65,
-  "transition_in": "fade",
-  "prev": "In 1992, astronomers detected a faint, slow-moving object beyond Neptune, cataloged as 1992 QB1.",
+  "transition_in": "iris",
+  "prev": "In 1992, astronomers detected a faint, slow-moving object beyond Neptune,",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U062",
+  "uid": "U044",
   "scene": 24,
   "title": "The Kuiper Belt",
   "art_theme": "p12b",
@@ -2102,13 +1490,13 @@
   },
   "text": "Within years, astronomers discovered dozens more, then hundreds.",
   "dur": 5.53,
-  "transition_in": "wipe",
+  "transition_in": "zigzag",
   "prev": "",
   "nxt": "Researchers realized that the outer fringe of the solar system was not empty at all.",
   "frog_hint": true
  },
  {
-  "uid": "U063",
+  "uid": "U045",
   "scene": 24,
   "title": "The Kuiper Belt",
   "art_theme": "p12b",
@@ -2136,13 +1524,13 @@
   },
   "text": "Researchers realized that the outer fringe of the solar system was not empty at all.",
   "dur": 5.53,
-  "transition_in": "eye",
+  "transition_in": "wave",
   "prev": "Within years, astronomers discovered dozens more, then hundreds.",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U064",
+  "uid": "U046",
   "scene": 25,
   "title": "The Kuiper Belt",
   "art_theme": "p13a",
@@ -2168,15 +1556,15 @@
     "#f2f08a"
    ]
   },
-  "text": "This vast ring of frozen debris became known as the Kuiper Belt.",
+  "text": "This vast ring of frozen debris became known as the Kuiper Belt. It is a gigantic cosmic junkyard,",
   "dur": 7.33,
-  "transition_in": "wash",
+  "transition_in": "wipe",
   "prev": "",
-  "nxt": "It is a gigantic cosmic junkyard, packed with leftover remnants from the dawn of our solar system four and a half billion years ago.",
+  "nxt": "packed with leftover remnants from the dawn of our solar system four and a half billion years ago.",
   "frog_hint": true
  },
  {
-  "uid": "U065",
+  "uid": "U047",
   "scene": 25,
   "title": "The Kuiper Belt",
   "art_theme": "p13a",
@@ -2202,15 +1590,15 @@
     "#f2f08a"
    ]
   },
-  "text": "It is a gigantic cosmic junkyard, packed with leftover remnants from the dawn of our solar system four and a half billion years ago.",
+  "text": "packed with leftover remnants from the dawn of our solar system four and a half billion years ago.",
   "dur": 7.33,
-  "transition_in": "push",
-  "prev": "This vast ring of frozen debris became known as the Kuiper Belt.",
+  "transition_in": "wash",
+  "prev": "This vast ring of frozen debris became known as the Kuiper Belt. It is a gigantic cosmic junkyard,",
   "nxt": "As more telescopes scanned this frozen frontier, an unsettling realization began to dawn on astronomers.",
   "frog_hint": false
  },
  {
-  "uid": "U066",
+  "uid": "U048",
   "scene": 25,
   "title": "The Kuiper Belt",
   "art_theme": "p13a",
@@ -2238,13 +1626,13 @@
   },
   "text": "As more telescopes scanned this frozen frontier, an unsettling realization began to dawn on astronomers.",
   "dur": 7.33,
-  "transition_in": "wave",
-  "prev": "It is a gigantic cosmic junkyard, packed with leftover remnants from the dawn of our solar system four and a half billion years ago.",
+  "transition_in": "seam",
+  "prev": "packed with leftover remnants from the dawn of our solar system four and a half billion years ago.",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U067",
+  "uid": "U049",
   "scene": 26,
   "title": "The Kuiper Belt",
   "art_theme": "p13b",
@@ -2272,13 +1660,13 @@
   },
   "text": "Pluto was not a lonely guardian sitting at the edge of nowhere. It was simply the brightest member of a colossal swarm of icy wanderers.",
   "dur": 9.63,
-  "transition_in": "whip",
+  "transition_in": "push",
   "prev": "",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U068",
+  "uid": "U050",
   "scene": 27,
   "title": "Eris",
   "art_theme": "p14a",
@@ -2312,7 +1700,7 @@
   "frog_hint": true
  },
  {
-  "uid": "U069",
+  "uid": "U051",
   "scene": 27,
   "title": "Eris",
   "art_theme": "p14a",
@@ -2340,13 +1728,13 @@
   },
   "text": "An astronomical team led by Mike Brown discovered a bright, distant object far beyond Neptune. They named it Eris.",
   "dur": 6.54,
-  "transition_in": "iris",
+  "transition_in": "eye",
   "prev": "Then came the year 2005, and the crisis reached a breaking point.",
   "nxt": "When astronomers calculated its dimensions, jaws dropped.",
   "frog_hint": false
  },
  {
-  "uid": "U070",
+  "uid": "U052",
   "scene": 27,
   "title": "Eris",
   "art_theme": "p14a",
@@ -2374,13 +1762,13 @@
   },
   "text": "When astronomers calculated its dimensions, jaws dropped.",
   "dur": 6.54,
-  "transition_in": "eye",
+  "transition_in": "match",
   "prev": "An astronomical team led by Mike Brown discovered a bright, distant object far beyond Neptune. They named it Eris.",
   "nxt": "Eris appeared to be roughly the same size as Pluto, and measurements indicated it was actually about twenty-seven percent more massive.",
   "frog_hint": true
  },
  {
-  "uid": "U071",
+  "uid": "U053",
   "scene": 27,
   "title": "Eris",
   "art_theme": "p14a",
@@ -2408,13 +1796,13 @@
   },
   "text": "Eris appeared to be roughly the same size as Pluto, and measurements indicated it was actually about twenty-seven percent more massive.",
   "dur": 6.54,
-  "transition_in": "match",
+  "transition_in": "fade",
   "prev": "When astronomers calculated its dimensions, jaws dropped.",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U072",
+  "uid": "U054",
   "scene": 28,
   "title": "Eris",
   "art_theme": "p14b",
@@ -2442,13 +1830,13 @@
   },
   "text": "If Pluto was an official planet, did that mean Eris had to become the tenth planet?",
   "dur": 6.07,
-  "transition_in": "seam",
+  "transition_in": "page",
   "prev": "",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U073",
+  "uid": "U055",
   "scene": 29,
   "title": "Prague",
   "art_theme": "p15a",
@@ -2476,13 +1864,13 @@
   },
   "text": "The scientific community faced an urgent dilemma. Powerful new digital observatories were turning up large icy worlds in the outer rim.",
   "dur": 9.64,
-  "transition_in": "tilt",
+  "transition_in": "diamond",
   "prev": "",
   "nxt": "If Eris was a planet, then what about Sedna, Makemake, and Haumea? What about the many similar worlds that might still be waiting in the deep dark?",
   "frog_hint": false
  },
  {
-  "uid": "U074",
+  "uid": "U056",
   "scene": 29,
   "title": "Prague",
   "art_theme": "p15a",
@@ -2510,13 +1898,13 @@
   },
   "text": "If Eris was a planet, then what about Sedna, Makemake, and Haumea? What about the many similar worlds that might still be waiting in the deep dark?",
   "dur": 10.17,
-  "transition_in": "page",
+  "transition_in": "whip",
   "prev": "The scientific community faced an urgent dilemma. Powerful new digital observatories were turning up large icy worlds in the outer rim.",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U075",
+  "uid": "U057",
   "scene": 30,
   "title": "Prague",
   "art_theme": "p15b",
@@ -2544,13 +1932,13 @@
   },
   "text": "Were school children going to memorize fifty planets? A hundred planets? Two hundred planets?",
   "dur": 7.55,
-  "transition_in": "diamond",
+  "transition_in": "tilt",
   "prev": "",
   "nxt": "For thousands of years, humans had used the word planet, but no one had ever written down a strict scientific definition.",
   "frog_hint": false
  },
  {
-  "uid": "U076",
+  "uid": "U058",
   "scene": 30,
   "title": "Prague",
   "art_theme": "p15b",
@@ -2584,7 +1972,7 @@
   "frog_hint": true
  },
  {
-  "uid": "U077",
+  "uid": "U059",
   "scene": 31,
   "title": "Prague",
   "art_theme": "p16a",
@@ -2618,7 +2006,7 @@
   "frog_hint": false
  },
  {
-  "uid": "U078",
+  "uid": "U060",
   "scene": 31,
   "title": "Prague",
   "art_theme": "p16a",
@@ -2646,13 +2034,13 @@
   },
   "text": "Hundreds of astronomers gathered in lecture halls, and the atmosphere was electric. Some argued that historical tradition should keep Pluto on the list.",
   "dur": 10.13,
-  "transition_in": "whip",
+  "transition_in": "page",
   "prev": "In August 2006, the International Astronomical Union held its general assembly in the historic city of Prague.",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U079",
+  "uid": "U061",
   "scene": 32,
   "title": "Prague",
   "art_theme": "p16b",
@@ -2680,13 +2068,13 @@
   },
   "text": "Others insisted that science cannot prioritize emotional nostalgia over physical truth.",
   "dur": 6.99,
-  "transition_in": "wash",
+  "transition_in": "whip",
   "prev": "",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U080",
+  "uid": "U062",
   "scene": 33,
   "title": "Three Rules",
   "art_theme": "p17a",
@@ -2720,7 +2108,7 @@
   "frog_hint": true
  },
  {
-  "uid": "U081",
+  "uid": "U063",
   "scene": 33,
   "title": "Three Rules",
   "art_theme": "p17a",
@@ -2754,7 +2142,7 @@
   "frog_hint": false
  },
  {
-  "uid": "U082",
+  "uid": "U064",
   "scene": 33,
   "title": "Three Rules",
   "art_theme": "p17a",
@@ -2782,13 +2170,13 @@
   },
   "text": "The first criterion is simple: the object must orbit directly around the Sun.",
   "dur": 6.98,
-  "transition_in": "seam",
+  "transition_in": "wash",
   "prev": "To be officially recognized as a true planet in our solar system, a celestial body must satisfy three strict scientific criteria.",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U083",
+  "uid": "U065",
   "scene": 34,
   "title": "Three Rules",
   "art_theme": "p17b",
@@ -2816,13 +2204,13 @@
   },
   "text": "Moons are excluded because they orbit another planetary body. Both Earth and Pluto easily pass this first test.",
   "dur": 8.57,
-  "transition_in": "zoom",
+  "transition_in": "slide",
   "prev": "",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U084",
+  "uid": "U066",
   "scene": 35,
   "title": "Three Rules",
   "art_theme": "p18a",
@@ -2850,13 +2238,13 @@
   },
   "text": "The second criterion concerns physics and gravity.",
   "dur": 5.58,
-  "transition_in": "wave",
+  "transition_in": "seam",
   "prev": "",
   "nxt": "The object must possess sufficient mass so that its own gravity overcomes rigid body forces,",
   "frog_hint": true
  },
  {
-  "uid": "U085",
+  "uid": "U067",
   "scene": 35,
   "title": "Three Rules",
   "art_theme": "p18a",
@@ -2884,13 +2272,13 @@
   },
   "text": "The object must possess sufficient mass so that its own gravity overcomes rigid body forces,",
   "dur": 5.58,
-  "transition_in": "diamond",
+  "transition_in": "zigzag",
   "prev": "The second criterion concerns physics and gravity.",
   "nxt": "pulling it into a state of hydrostatic equilibrium.",
   "frog_hint": false
  },
  {
-  "uid": "U086",
+  "uid": "U068",
   "scene": 35,
   "title": "Three Rules",
   "art_theme": "p18a",
@@ -2918,13 +2306,13 @@
   },
   "text": "pulling it into a state of hydrostatic equilibrium.",
   "dur": 5.58,
-  "transition_in": "page",
+  "transition_in": "diamond",
   "prev": "The object must possess sufficient mass so that its own gravity overcomes rigid body forces,",
   "nxt": "In plain English, this means the object must be heavy enough to squash itself into a nearly round, spherical shape.",
   "frog_hint": true
  },
  {
-  "uid": "U087",
+  "uid": "U069",
   "scene": 35,
   "title": "Three Rules",
   "art_theme": "p18a",
@@ -2952,13 +2340,13 @@
   },
   "text": "In plain English, this means the object must be heavy enough to squash itself into a nearly round, spherical shape.",
   "dur": 5.58,
-  "transition_in": "zigzag",
+  "transition_in": "wave",
   "prev": "pulling it into a state of hydrostatic equilibrium.",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U088",
+  "uid": "U070",
   "scene": 36,
   "title": "Three Rules",
   "art_theme": "p18b",
@@ -2986,13 +2374,13 @@
   },
   "text": "Pluto, having plenty of gravity to maintain a smooth sphere, passed the second rule with flying colors.",
   "dur": 7.26,
-  "transition_in": "seam",
+  "transition_in": "page",
   "prev": "",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U089",
+  "uid": "U071",
   "scene": 37,
   "title": "Three Rules",
   "art_theme": "p19a",
@@ -3020,13 +2408,13 @@
   },
   "text": "Then came the fateful third rule, the requirement that would seal Pluto's fate. The object must have cleared the neighborhood around its orbit.",
   "dur": 7.53,
-  "transition_in": "tilt",
+  "transition_in": "zoom",
   "prev": "",
   "nxt": "What does that phrase actually mean? When a true planet forms, its gravitational dominance allows it to either consume,",
   "frog_hint": false
  },
  {
-  "uid": "U090",
+  "uid": "U072",
   "scene": 37,
   "title": "Three Rules",
   "art_theme": "p19a",
@@ -3054,13 +2442,13 @@
   },
   "text": "What does that phrase actually mean? When a true planet forms, its gravitational dominance allows it to either consume,",
   "dur": 7.53,
-  "transition_in": "push",
+  "transition_in": "whip",
   "prev": "Then came the fateful third rule, the requirement that would seal Pluto's fate. The object must have cleared the neighborhood around its orbit.",
   "nxt": "capture, or fling away nearly all other debris sharing its orbital zone.",
   "frog_hint": true
  },
  {
-  "uid": "U091",
+  "uid": "U073",
   "scene": 37,
   "title": "Three Rules",
   "art_theme": "p19a",
@@ -3088,13 +2476,13 @@
   },
   "text": "capture, or fling away nearly all other debris sharing its orbital zone.",
   "dur": 7.53,
-  "transition_in": "whip",
+  "transition_in": "zigzag",
   "prev": "What does that phrase actually mean? When a true planet forms, its gravitational dominance allows it to either consume,",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U092",
+  "uid": "U074",
   "scene": 38,
   "title": "Three Rules",
   "art_theme": "p19b",
@@ -3122,13 +2510,13 @@
   },
   "text": "A true planet cleans its cosmic room, becoming the undisputed gravitational heavyweight of its orbital highway.",
   "dur": 8.57,
-  "transition_in": "diamond",
+  "transition_in": "tilt",
   "prev": "",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U093",
+  "uid": "U075",
   "scene": 39,
   "title": "Clearing the Neighborhood",
   "art_theme": "p20a",
@@ -3156,13 +2544,13 @@
   },
   "text": "Consider planet Earth. If you calculate the combined mass of Earth compared to all other objects sharing its orbital space, Earth outweighs them millions of times over.",
   "dur": 11.32,
-  "transition_in": "fade",
+  "transition_in": "iris",
   "prev": "",
   "nxt": "But when scientists examined Pluto, the numbers collapsed. Pluto makes up only a tiny fraction of the total mass in its orbital neighborhood.",
   "frog_hint": false
  },
  {
-  "uid": "U094",
+  "uid": "U076",
   "scene": 39,
   "title": "Clearing the Neighborhood",
   "art_theme": "p20a",
@@ -3190,13 +2578,13 @@
   },
   "text": "But when scientists examined Pluto, the numbers collapsed. Pluto makes up only a tiny fraction of the total mass in its orbital neighborhood.",
   "dur": 10.13,
-  "transition_in": "slide",
+  "transition_in": "eye",
   "prev": "Consider planet Earth. If you calculate the combined mass of Earth compared to all other objects sharing its orbital space, Earth outweighs them millions of times over.",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U095",
+  "uid": "U077",
   "scene": 40,
   "title": "Clearing the Neighborhood",
   "art_theme": "p20b",
@@ -3224,13 +2612,13 @@
   },
   "text": "It shares its cosmic highway with thousands of other Kuiper Belt objects and remains gravitationally locked in an orbital resonance with Neptune.",
   "dur": 10.21,
-  "transition_in": "wash",
+  "transition_in": "push",
   "prev": "",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U096",
+  "uid": "U078",
   "scene": 41,
   "title": "Clearing the Neighborhood",
   "art_theme": "p21a",
@@ -3258,13 +2646,13 @@
   },
   "text": "Pluto failed the third test completely. It had not cleared its neighborhood; it was surrounded by icy peers.",
   "dur": 6.07,
-  "transition_in": "iris",
+  "transition_in": "fade",
   "prev": "",
   "nxt": "On August 24, 2006, the astronomers in Prague cast their final votes.",
   "frog_hint": true
  },
  {
-  "uid": "U097",
+  "uid": "U079",
   "scene": 41,
   "title": "Clearing the Neighborhood",
   "art_theme": "p21a",
@@ -3292,13 +2680,13 @@
   },
   "text": "On August 24, 2006, the astronomers in Prague cast their final votes.",
   "dur": 6.07,
-  "transition_in": "fade",
+  "transition_in": "iris",
   "prev": "Pluto failed the third test completely. It had not cleared its neighborhood; it was surrounded by icy peers.",
   "nxt": "The assembly created a brand-new official category called dwarf planets.",
   "frog_hint": false
  },
  {
-  "uid": "U098",
+  "uid": "U080",
   "scene": 41,
   "title": "Clearing the Neighborhood",
   "art_theme": "p21a",
@@ -3326,13 +2714,13 @@
   },
   "text": "The assembly created a brand-new official category called dwarf planets.",
   "dur": 6.07,
-  "transition_in": "eye",
+  "transition_in": "slide",
   "prev": "On August 24, 2006, the astronomers in Prague cast their final votes.",
   "nxt": "A dwarf planet orbits the Sun and is round, but it has not cleared its neighborhood.",
   "frog_hint": true
  },
  {
-  "uid": "U099",
+  "uid": "U081",
   "scene": 41,
   "title": "Clearing the Neighborhood",
   "art_theme": "p21a",
@@ -3360,13 +2748,13 @@
   },
   "text": "A dwarf planet orbits the Sun and is round, but it has not cleared its neighborhood.",
   "dur": 6.07,
-  "transition_in": "iris",
+  "transition_in": "fade",
   "prev": "The assembly created a brand-new official category called dwarf planets.",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U100",
+  "uid": "U082",
   "scene": 42,
   "title": "Clearing the Neighborhood",
   "art_theme": "p21b",
@@ -3394,13 +2782,13 @@
   },
   "text": "In a single historic vote, Pluto was demoted from the pantheon of major planets. Our solar system was officially trimmed down to eight.",
   "dur": 10.17,
-  "transition_in": "wave",
+  "transition_in": "wash",
   "prev": "",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U101",
+  "uid": "U083",
   "scene": 43,
   "title": "The Reaction",
   "art_theme": "p22a",
@@ -3428,13 +2816,13 @@
   },
   "text": "Public reaction was explosive. Many people felt as if a piece of their childhood had been stolen.",
   "dur": 6.05,
-  "transition_in": "zigzag",
+  "transition_in": "wipe",
   "prev": "",
   "nxt": "Children wrote letters of protest, and plenty of adults were just as upset.",
   "frog_hint": false
  },
  {
-  "uid": "U102",
+  "uid": "U084",
   "scene": 43,
   "title": "The Reaction",
   "art_theme": "p22a",
@@ -3462,13 +2850,13 @@
   },
   "text": "Children wrote letters of protest, and plenty of adults were just as upset.",
   "dur": 6.05,
-  "transition_in": "page",
+  "transition_in": "seam",
   "prev": "Public reaction was explosive. Many people felt as if a piece of their childhood had been stolen.",
   "nxt": "In 2007, the legislature of New Mexico, where Clyde Tombaugh lived for many years,",
   "frog_hint": true
  },
  {
-  "uid": "U103",
+  "uid": "U085",
   "scene": 43,
   "title": "The Reaction",
   "art_theme": "p22a",
@@ -3496,13 +2884,13 @@
   },
   "text": "In 2007, the legislature of New Mexico, where Clyde Tombaugh lived for many years,",
   "dur": 6.05,
-  "transition_in": "wipe",
+  "transition_in": "diamond",
   "prev": "Children wrote letters of protest, and plenty of adults were just as upset.",
   "nxt": "even passed a resolution declaring Pluto a planet in New Mexico's skies.",
   "frog_hint": false
  },
  {
-  "uid": "U104",
+  "uid": "U086",
   "scene": 43,
   "title": "The Reaction",
   "art_theme": "p22a",
@@ -3530,13 +2918,13 @@
   },
   "text": "even passed a resolution declaring Pluto a planet in New Mexico's skies.",
   "dur": 6.05,
-  "transition_in": "seam",
+  "transition_in": "wave",
   "prev": "In 2007, the legislature of New Mexico, where Clyde Tombaugh lived for many years,",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U105",
+  "uid": "U087",
   "scene": 44,
   "title": "New Horizons",
   "art_theme": "p23a",
@@ -3564,13 +2952,13 @@
   },
   "text": "Yet nine years later, in July 2015, humanity finally got a close look at this distant exile.",
   "dur": 7.14,
-  "transition_in": "tilt",
+  "transition_in": "diamond",
   "prev": "",
   "nxt": "NASA's New Horizons spacecraft screamed past Pluto after traveling nearly five billion kilometers across the solar system.",
   "frog_hint": false
  },
  {
-  "uid": "U106",
+  "uid": "U088",
   "scene": 44,
   "title": "New Horizons",
   "art_theme": "p23a",
@@ -3598,13 +2986,13 @@
   },
   "text": "NASA's New Horizons spacecraft screamed past Pluto after traveling nearly five billion kilometers across the solar system.",
   "dur": 7.14,
-  "transition_in": "whip",
+  "transition_in": "page",
   "prev": "Yet nine years later, in July 2015, humanity finally got a close look at this distant exile.",
   "nxt": "The images it beamed back to Earth left scientists completely breathless.",
   "frog_hint": true
  },
  {
-  "uid": "U107",
+  "uid": "U089",
   "scene": 44,
   "title": "New Horizons",
   "art_theme": "p23a",
@@ -3632,13 +3020,13 @@
   },
   "text": "The images it beamed back to Earth left scientists completely breathless.",
   "dur": 7.14,
-  "transition_in": "push",
+  "transition_in": "zigzag",
   "prev": "NASA's New Horizons spacecraft screamed past Pluto after traveling nearly five billion kilometers across the solar system.",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U108",
+  "uid": "U090",
   "scene": 45,
   "title": "New Horizons",
   "art_theme": "p23b",
@@ -3666,13 +3054,13 @@
   },
   "text": "For decades, many had imagined Pluto as a cratered, geologically dead snowball frozen in eternal darkness.",
   "dur": 8.5,
-  "transition_in": "diamond",
+  "transition_in": "zoom",
   "prev": "",
   "nxt": "Instead, the spacecraft revealed one of the most dynamic, active, and mesmerizing landscapes in the entire solar system.",
   "frog_hint": true
  },
  {
-  "uid": "U109",
+  "uid": "U091",
   "scene": 45,
   "title": "New Horizons",
   "art_theme": "p23b",
@@ -3706,7 +3094,7 @@
   "frog_hint": false
  },
  {
-  "uid": "U110",
+  "uid": "U092",
   "scene": 46,
   "title": "New Horizons",
   "art_theme": "p24a",
@@ -3740,7 +3128,7 @@
   "frog_hint": true
  },
  {
-  "uid": "U111",
+  "uid": "U093",
   "scene": 46,
   "title": "New Horizons",
   "art_theme": "p24a",
@@ -3768,13 +3156,13 @@
   },
   "text": "Scientists identified a vast basin about one thousand kilometers across,",
   "dur": 6.66,
-  "transition_in": "match",
+  "transition_in": "push",
   "prev": "New Horizons photographed vast plains of smooth nitrogen ice, glowing softly in the faint sunlight.",
   "nxt": "named Sputnik Planitia, that forms the left half of a giant heart shape.",
   "frog_hint": false
  },
  {
-  "uid": "U112",
+  "uid": "U094",
   "scene": 46,
   "title": "New Horizons",
   "art_theme": "p24a",
@@ -3802,13 +3190,13 @@
   },
   "text": "named Sputnik Planitia, that forms the left half of a giant heart shape.",
   "dur": 6.66,
-  "transition_in": "wash",
+  "transition_in": "whip",
   "prev": "Scientists identified a vast basin about one thousand kilometers across,",
   "nxt": "Mountains made of rock-hard water ice towered up to about three kilometers into the thin haze of Pluto's nitrogen atmosphere.",
   "frog_hint": true
  },
  {
-  "uid": "U113",
+  "uid": "U095",
   "scene": 46,
   "title": "New Horizons",
   "art_theme": "p24a",
@@ -3842,7 +3230,7 @@
   "frog_hint": false
  },
  {
-  "uid": "U114",
+  "uid": "U096",
   "scene": 47,
   "title": "New Horizons",
   "art_theme": "p24b",
@@ -3876,7 +3264,7 @@
   "frog_hint": true
  },
  {
-  "uid": "U115",
+  "uid": "U097",
   "scene": 47,
   "title": "New Horizons",
   "art_theme": "p24b",
@@ -3904,13 +3292,13 @@
   },
   "text": "Pluto was not a dead rock; it was a breathing, evolving world.",
   "dur": 7.38,
-  "transition_in": "zigzag",
+  "transition_in": "wash",
   "prev": "There were signs of flowing glaciers, possible ice volcanoes, and hints of a vast liquid water ocean sloshing beneath its frozen crust.",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U116",
+  "uid": "U098",
   "scene": 48,
   "title": "Not a Demotion",
   "art_theme": "p25a",
@@ -3944,7 +3332,7 @@
   "frog_hint": true
  },
  {
-  "uid": "U117",
+  "uid": "U099",
   "scene": 48,
   "title": "Not a Demotion",
   "art_theme": "p25a",
@@ -3978,7 +3366,7 @@
   "frog_hint": false
  },
  {
-  "uid": "U118",
+  "uid": "U100",
   "scene": 48,
   "title": "Not a Demotion",
   "art_theme": "p25a",
@@ -4006,13 +3394,13 @@
   },
   "text": "As long as we forced Pluto to be the ninth planet, it was an awkward misfit that ruined our understanding of how planets form.",
   "dur": 7.64,
-  "transition_in": "page",
+  "transition_in": "tilt",
   "prev": "In scientific reality, demoting Pluto was never an insult. It was one of the greatest triumphs of astronomical discovery.",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U119",
+  "uid": "U101",
   "scene": 49,
   "title": "Not a Demotion",
   "art_theme": "p25b",
@@ -4046,7 +3434,7 @@
   "frog_hint": false
  },
  {
-  "uid": "U120",
+  "uid": "U102",
   "scene": 49,
   "title": "Not a Demotion",
   "art_theme": "p25b",
@@ -4080,7 +3468,7 @@
   "frog_hint": true
  },
  {
-  "uid": "U121",
+  "uid": "U103",
   "scene": 50,
   "title": "Still Out There",
   "art_theme": "p26a",
@@ -4108,13 +3496,13 @@
   },
   "text": "Tonight, if you step outside away from city lights and look up into the deep night sky, you can often spot the glow of Jupiter or Saturn.",
   "dur": 7.32,
-  "transition_in": "tilt",
+  "transition_in": "seam",
   "prev": "",
   "nxt": "They are mighty worlds of gas and storm. But far beyond their comfortable orbits, in the silent, freezing dark,",
   "frog_hint": false
  },
  {
-  "uid": "U122",
+  "uid": "U104",
   "scene": 50,
   "title": "Still Out There",
   "art_theme": "p26a",
@@ -4142,13 +3530,13 @@
   },
   "text": "They are mighty worlds of gas and storm. But far beyond their comfortable orbits, in the silent, freezing dark,",
   "dur": 7.32,
-  "transition_in": "whip",
+  "transition_in": "match",
   "prev": "Tonight, if you step outside away from city lights and look up into the deep night sky, you can often spot the glow of Jupiter or Saturn.",
   "nxt": "Pluto continues its slow 248-year journey around our Sun.",
   "frog_hint": true
  },
  {
-  "uid": "U123",
+  "uid": "U105",
   "scene": 50,
   "title": "Still Out There",
   "art_theme": "p26a",
@@ -4176,13 +3564,13 @@
   },
   "text": "Pluto continues its slow 248-year journey around our Sun.",
   "dur": 7.32,
-  "transition_in": "match",
+  "transition_in": "tilt",
   "prev": "They are mighty worlds of gas and storm. But far beyond their comfortable orbits, in the silent, freezing dark,",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U124",
+  "uid": "U106",
   "scene": 51,
   "title": "Still Out There",
   "art_theme": "p26b",
@@ -4210,13 +3598,13 @@
   },
   "text": "It carries a gigantic frozen heart on its surface,",
   "dur": 6.02,
-  "transition_in": "seam",
+  "transition_in": "whip",
   "prev": "",
   "nxt": "caring nothing for the names and labels invented by human beings on a small blue marble billions of kilometers away.",
   "frog_hint": true
  },
  {
-  "uid": "U125",
+  "uid": "U107",
   "scene": 51,
   "title": "Still Out There",
   "art_theme": "p26b",
@@ -4244,13 +3632,13 @@
   },
   "text": "caring nothing for the names and labels invented by human beings on a small blue marble billions of kilometers away.",
   "dur": 6.02,
-  "transition_in": "wash",
+  "transition_in": "seam",
   "prev": "It carries a gigantic frozen heart on its surface,",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U126",
+  "uid": "U108",
   "scene": 52,
   "title": "Still Out There",
   "art_theme": "p27a",
@@ -4278,13 +3666,13 @@
   },
   "text": "Science does not honor the cosmos by clinging to comfortable old habits. Science honors the universe by listening to what nature actually tells us.",
   "dur": 8.47,
-  "transition_in": "wipe",
+  "transition_in": "page",
   "prev": "",
   "nxt": "Pluto did not lose its identity on that August day in Prague. Instead, it showed us that our solar system is vastly larger, stranger,",
   "frog_hint": true
  },
  {
-  "uid": "U127",
+  "uid": "U109",
   "scene": 52,
   "title": "Still Out There",
   "art_theme": "p27a",
@@ -4312,13 +3700,13 @@
   },
   "text": "Pluto did not lose its identity on that August day in Prague. Instead, it showed us that our solar system is vastly larger, stranger,",
   "dur": 8.47,
-  "transition_in": "slide",
+  "transition_in": "zigzag",
   "prev": "Science does not honor the cosmos by clinging to comfortable old habits. Science honors the universe by listening to what nature actually tells us.",
   "nxt": "and far more wondrous than a neat list of nine names printed in an old school textbook.",
   "frog_hint": false
  },
  {
-  "uid": "U128",
+  "uid": "U110",
   "scene": 52,
   "title": "Still Out There",
   "art_theme": "p27a",
@@ -4346,13 +3734,13 @@
   },
   "text": "and far more wondrous than a neat list of nine names printed in an old school textbook.",
   "dur": 8.47,
-  "transition_in": "page",
+  "transition_in": "wipe",
   "prev": "Pluto did not lose its identity on that August day in Prague. Instead, it showed us that our solar system is vastly larger, stranger,",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U129",
+  "uid": "U111",
   "scene": 53,
   "title": "Still Out There",
   "art_theme": "p27b",
