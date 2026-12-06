@@ -50,31 +50,39 @@ th_url = (th.get("maxres") or th.get("standard") or th.get("high") or {}).get("u
 print("keep thumbnail:", bool(th_url), "| drive file:", DRIVE)
 if DRY: print("DRY RUN only."); sys.exit(0)
 
-local = "/tmp/replace_long.mp4"
-subprocess.run(["rclone", "copyto", f"gdrive:{DRIVE}", local, "--drive-root-folder-id", ROOT], check=True)
-body = {"snippet": {"title": sn["title"], "description": sn.get("description", ""), "tags": sn.get("tags", []),
-                    "categoryId": sn.get("categoryId", "27"), "defaultLanguage": sn.get("defaultLanguage", "en"),
-                    "defaultAudioLanguage": sn.get("defaultAudioLanguage", "en")},
-        "status": {"privacyStatus": "private", "publishAt": pa, "selfDeclaredMadeForKids": False, "embeddable": True,
-                   "publicStatsViewable": True, "license": st.get("license", "youtube")}}
-req = yt.videos().insert(part="snippet,status", body=body, media_body=MediaFileUpload(local, chunksize=16 * 1024 * 1024, resumable=True))
-resp = None
-while resp is None:
-    for retry in range(4):
-        try:
-            _, resp = req.next_chunk(); break
-        except HttpError as e:
-            if 500 <= e.resp.status < 600 and retry < 3: time.sleep(2 ** (retry + 1)); continue
-            raise
-        except OSError:
-            if retry < 3: time.sleep(2 ** (retry + 1)); continue
-            raise
-new = resp["id"]
-print("uploaded new:", new)
-os.remove(local)
+new = os.environ.get("NEW_VIDEO_ID", "").strip()  # resume: skip upload
+if new:
+    print("resuming with existing new video:", new)
+else:
+    local = "/tmp/replace_long.mp4"
+    subprocess.run(["rclone", "copyto", f"gdrive:{DRIVE}", local, "--drive-root-folder-id", ROOT], check=True)
+    body = {"snippet": {"title": sn["title"], "description": sn.get("description", ""), "tags": sn.get("tags", []),
+                        "categoryId": sn.get("categoryId", "27"), "defaultLanguage": sn.get("defaultLanguage", "en"),
+                        "defaultAudioLanguage": sn.get("defaultAudioLanguage", "en")},
+            "status": {"privacyStatus": "private", "publishAt": pa, "selfDeclaredMadeForKids": False, "embeddable": True,
+                       "publicStatsViewable": True, "license": st.get("license", "youtube")}}
+    req = yt.videos().insert(part="snippet,status", body=body, media_body=MediaFileUpload(local, chunksize=16 * 1024 * 1024, resumable=True))
+    resp = None
+    while resp is None:
+        for retry in range(4):
+            try:
+                _, resp = req.next_chunk(); break
+            except HttpError as e:
+                if 500 <= e.resp.status < 600 and retry < 3: time.sleep(2 ** (retry + 1)); continue
+                raise
+            except OSError:
+                if retry < 3: time.sleep(2 ** (retry + 1)); continue
+                raise
+    new = resp["id"]
+    print("uploaded new:", new)
+    os.remove(local)
 for pid, title, pos in memb:
-    yt.playlistItems().insert(part="snippet", body={"snippet": {"playlistId": pid, "position": pos,
-        "resourceId": {"kind": "youtube#video", "videoId": new}}}).execute()
+    sn_pl = {"playlistId": pid, "resourceId": {"kind": "youtube#video", "videoId": new}}
+    try:
+        yt.playlistItems().insert(part="snippet", body={"snippet": dict(sn_pl, position=pos)}).execute()
+    except HttpError as e:
+        if e.resp.status != 400: raise
+        yt.playlistItems().insert(part="snippet", body={"snippet": sn_pl}).execute()
     print("added to playlist:", title)
 if th_url:
     try:

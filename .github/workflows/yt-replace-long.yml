@@ -11,6 +11,10 @@ on:
       drive_file:
         description: 'path under the Miyas Note Drive root, e.g. Miya''s Note/01. Life & History/13_first-virus-origin/first-virus-origin.mp4'
         required: true
+      new_video_id:
+        description: 'resume only: id of an already uploaded replacement (skips upload)'
+        required: false
+        default: ''
       dry_run:
         description: 'true = only print the plan'
         required: false
@@ -29,6 +33,7 @@ jobs:
     timeout-minutes: 120
     env:
       OLD_VIDEO_ID: ${{ github.event.inputs.old_video_id }}
+      NEW_VIDEO_ID: ${{ github.event.inputs.new_video_id }}
       DRIVE_FILE: ${{ github.event.inputs.drive_file }}
       DRY_RUN: ${{ github.event.inputs.dry_run == 'true' && '1' || '0' }}
       ROOT_ID: 1lBexNbmVvKNahw56d-s2rUVR5Qp76V3i
