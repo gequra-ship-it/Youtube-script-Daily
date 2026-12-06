@@ -1,38 +1,22 @@
 {
- "centre": "inside the steel: a lattice of atoms joined by spring-like bonds; a glow passes from atom to atom along the middle row",
- "focus": null,
- "focus_word": null,
+ "centre": "an eerie blue-glowing reactor pool seen from above, golden fuel rods shining under the water",
+ "focus": [
+  960,
+  540,
+  1.5
+ ],
+ "focus_word": "Cherenkov radiation",
  "labels": [
   {
    "type": "name",
-   "text": "Atoms",
-   "x": 1230,
-   "y": 120,
+   "text": "Cherenkov radiation",
+   "x": 1250,
+   "y": 330,
    "to": [
-    1230,
-    246
+    1150,
+    520
    ],
-   "word": "atoms"
+   "word": "Cherenkov radiation"
   }
- ],
- "frog": {
-  "moods": [
-   {
-    "mood": "squint"
-   }
-  ],
-  "act": {
-   "type": "helmetwipe"
-  },
-  "x": 260,
-  "y": 890,
-  "s": 0.8,
-  "flip": 1,
-  "kind": "bg",
-  "outfit": [
-   "bandana"
-  ],
-  "says": [],
-  "bside": 1
- }
+ ]
 }

@@ -1,48 +1,22 @@
 {
- "centre": "two raisins close together in a slice of dough, a small bracket between them slowly widening",
+ "centre": "a small home galaxy on the left and a glowing dashed curved horizon on the right; galaxies beyond it are red and fading",
  "focus": [
-  960,
-  540,
-  1.8
+  1330,
+  520,
+  1.7
  ],
- "focus_word": "close together",
+ "focus_word": "event horizon",
  "labels": [
   {
    "type": "name",
-   "text": "Raisins",
-   "x": 960,
-   "y": 300,
+   "text": "Event horizon",
+   "x": 1060,
+   "y": 360,
    "to": [
-    880,
-    490
+    1235,
+    290
    ],
-   "word": "raisins"
+   "word": "event horizon"
   }
- ],
- "track": false,
- "frog": {
-  "moods": [
-   {
-    "mood": "curious"
-   }
-  ],
-  "act": "scope",
-  "ride": "mv-path-right-raisin",
-  "kind": "ride",
-  "x": 929,
-  "y": 590,
-  "s": 0.95,
-  "flip": 1,
-  "bside": -1,
-  "gaze": 1,
-  "outfit": [
-   "cap"
-  ],
-  "says": [
-   {
-    "text": "There!",
-    "shout": false
-   }
-  ]
- }
+ ]
 }

@@ -1,39 +1,29 @@
 {
- "centre": "a glowing blank round speed-limit sign hovering above a scale of tick marks with a photon streaking along it",
+ "centre": "a wave train with a sharp bright front edge travelling right side by side with a gold photon at c, never passing it, above a ruler road with a limit post",
  "focus": null,
  "focus_word": null,
  "labels": [
   {
-   "type": "num",
-   "text": "299,792 KM/S",
-   "word": "299,792"
-  }
- ],
- "frog": {
-  "moods": [
-   {
-    "mood": "curious"
-   }
-  ],
-  "act": {
-   "type": "countfingers"
+   "type": "name",
+   "text": "front of the wave",
+   "x": 560,
+   "y": 300,
+   "to": [
+    760,
+    420
+   ],
+   "word": "front of the wave"
   },
-  "ride": "mv-core-approach-limit-sign",
-  "kind": "ride",
-  "x": 1258,
-  "y": 760,
-  "s": 0.95,
-  "flip": -1,
-  "bside": 1,
-  "gaze": 1,
-  "outfit": [
-   "headband"
-  ],
-  "says": [
-   {
-    "text": "One, two...",
-    "shout": false
-   }
-  ]
- }
+  {
+   "type": "name",
+   "text": "c",
+   "x": 900,
+   "y": 680,
+   "to": [
+    790,
+    540
+   ],
+   "word": "outruns c"
+  }
+ ]
 }

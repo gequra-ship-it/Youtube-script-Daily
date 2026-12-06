@@ -1,32 +1,22 @@
 {
- "centre": "a radio-wave train and a light pulse crossing from an Earth dish to a distant astronaut at Saturn at light speed",
- "focus": null,
- "focus_word": null,
- "frog": {
-  "moods": [
-   {
-    "mood": "excited"
-   },
-   {
-    "word": "That classical",
-    "mood": "happy"
-   }
-  ],
-  "act": {
-   "type": "pointfar"
-  },
-  "outfit": [
-   "helmet",
-   "headphones"
-  ],
-  "ride": "mv-path-radio-pulse",
-  "kind": "ride",
-  "x": 468,
-  "y": 550,
-  "s": 0.95,
-  "flip": 1,
-  "bside": 1,
-  "gaze": 1,
-  "says": []
- }
+ "centre": "a raisin-bread loaf rising inside the glowing window of a kitchen oven",
+ "focus": [
+  960,
+  570,
+  1.6
+ ],
+ "focus_word": "raisin bread",
+ "labels": [
+  {
+   "type": "name",
+   "text": "Raisin bread",
+   "x": 1290,
+   "y": 400,
+   "to": [
+    1100,
+    560
+   ],
+   "word": "raisin bread"
+  }
+ ]
 }

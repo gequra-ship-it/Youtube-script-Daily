@@ -1,46 +1,9 @@
 {
- "centre": "a distant galaxy sending a light wave whose crests stretch out and turn from blue to red toward a telescope",
- "focus": null,
- "focus_word": null,
- "labels": [
-  {
-   "type": "name",
-   "text": "Infrared",
-   "x": 1450,
-   "y": 340,
-   "to": [
-    1480,
-    470
-   ],
-   "word": "infrared"
-  }
+ "centre": "a ball rolls toward a row of dominoes on a glass table, but the last domino is already lying flat before the first one is touched",
+ "focus": [
+  1480,
+  700,
+  1.6
  ],
- "frog": {
-  "moods": [
-   {
-    "mood": "happy"
-   }
-  ],
-  "act": {
-   "type": "swimstroke",
-   "dist": 422
-  },
-  "outfit": [
-   "diver"
-  ],
-  "x": 1660,
-  "y": 890,
-  "s": 0.8,
-  "flip": -1,
-  "kind": "bg",
-  "ride": null,
-  "behind": null,
-  "says": [
-   {
-    "text": "Blub blub!",
-    "shout": true
-   }
-  ],
-  "bside": -1
- }
+ "focus_word": "causality"
 }

@@ -1,45 +1,22 @@
 {
- "centre": "a big raisin with eyes on the left watching a small distant raisin zip away to the right with speed streaks",
- "focus": null,
- "focus_word": null,
+ "centre": "a spiral galaxy with two paddling arms swims in a wide blue river of space whose current lines race to the right",
+ "focus": [
+  780,
+  560,
+  1.6
+ ],
+ "focus_word": "swim upstream",
  "labels": [
   {
-   "type": "say",
-   "text": "So fast!",
-   "x": 780,
-   "y": 370,
+   "type": "name",
+   "text": "Cosmic river",
+   "x": 1000,
+   "y": 400,
    "to": [
-    540,
-    590
+    1000,
+    520
    ],
-   "word": "tremendous speed"
+   "word": "cosmic river"
   }
- ],
- "track": false,
- "frog": {
-  "moods": [
-   {
-    "mood": "squint"
-   }
-  ],
-  "act": "wind",
-  "ride": "mv-path-receding-raisin",
-  "kind": "ride",
-  "x": 1306,
-  "y": 583,
-  "s": 0.95,
-  "flip": 1,
-  "bside": -1,
-  "gaze": 1,
-  "outfit": [
-   "aviator",
-   "bowtie"
-  ],
-  "says": [
-   {
-    "text": "Whooosh!",
-    "shout": true
-   }
-  ]
- }
+ ]
 }

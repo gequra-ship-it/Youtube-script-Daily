@@ -1,48 +1,12 @@
 {
- "centre": "the fabric of space and time as a starry woven cloth on a loom, with a gold barrier thread being woven across by a shuttle",
+ "centre": "a hand sweeping a laser pointer through a tiny angle toward the Moon",
  "focus": null,
  "focus_word": null,
- "iris": [
-  1400,
-  330
- ],
  "labels": [
   {
-   "type": "name",
-   "text": "fabric of space and time",
-   "x": 960,
-   "y": 840,
-   "to": [
-    960,
-    760
-   ],
-   "word": "fabric of space and time"
+   "type": "num",
+   "text": "HALF A DEGREE",
+   "word": "half a degree"
   }
- ],
- "frog": {
-  "moods": [
-   {
-    "mood": "proud"
-   }
-  ],
-  "act": "salute",
-  "outfit": [
-   "helmet",
-   "patch"
-  ],
-  "ride": "mv-path-loom-shuttle",
-  "kind": "ride",
-  "x": 471,
-  "y": 510,
-  "s": 0.95,
-  "flip": 1,
-  "bside": 1,
-  "gaze": 1,
-  "says": [
-   {
-    "text": "Aye aye!",
-    "shout": false
-   }
-  ]
- }
+ ]
 }

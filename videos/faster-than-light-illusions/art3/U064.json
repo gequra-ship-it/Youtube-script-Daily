@@ -1,44 +1,29 @@
 {
- "centre": "a perfectly empty sealed vacuum tube with one gold photon streaking straight through",
- "focus": [
-  960,
-  500,
-  1.6
- ],
- "focus_word": "vacuum",
+ "centre": "a light wave passing through a glass slab; a coral crest marker inside the slab moves faster than a gold reference photon at c on the lane above",
+ "focus": null,
+ "focus_word": null,
  "labels": [
   {
    "type": "name",
-   "text": "Speed of light",
-   "x": 960,
-   "y": 300,
+   "text": "c",
+   "x": 330,
+   "y": 170,
    "to": [
-    960,
-    490
+    420,
+    250
    ],
-   "word": "speed of light"
-  }
- ],
- "frog": {
-  "moods": [
-   {
-    "mood": "squint"
-   }
-  ],
-  "act": {
-   "type": "leanback"
+   "word": "greater than c"
   },
-  "outfit": [
-   "helmet",
-   "moonboots"
-  ],
-  "ride": "mv-path-vacuum-photon",
-  "kind": "ride",
-  "x": 308,
-  "y": 408,
-  "s": 1.25,
-  "flip": 1,
-  "bside": 1,
-  "says": []
- }
+  {
+   "type": "name",
+   "text": "phase velocity",
+   "x": 760,
+   "y": 800,
+   "to": [
+    655,
+    520
+   ],
+   "word": "phase velocity"
+  }
+ ]
 }

@@ -1,27 +1,18 @@
 {
- "centre": "a night road toward a glowing horizon with a blank round limit sign, a fast blue electron overtaking a slow gold photon",
+ "centre": "one big swell seen from the side; a small glowing ripple races from its back to its front, a new one appears behind and the front one fades",
  "focus": null,
  "focus_word": null,
- "frog": {
-  "moods": [
-   {
-    "mood": "curious"
-   }
-  ],
-  "act": {
-   "type": "binocs"
-  },
-  "outfit": [
-   "helmet",
-   "patch"
-  ],
-  "ride": "mv-path-fast-electron",
-  "kind": "ride",
-  "x": 762,
-  "y": 835,
-  "s": 1.25,
-  "flip": 1,
-  "bside": 1,
-  "says": []
- }
+ "labels": [
+  {
+   "type": "name",
+   "text": "swell",
+   "x": 1500,
+   "y": 420,
+   "to": [
+    1320,
+    640
+   ],
+   "word": "swell"
+  }
+ ]
 }

@@ -1,10 +1,24 @@
 {
- "centre": "a round speedometer dial whose needle sits past the limit mark, between two galaxies billions of light-years apart",
- "focus": [
-  960,
-  500,
-  1.6
- ],
- "focus_word": "outpaces the speed of light",
- "track": false
+ "centre": "a blueprint board on which a cathedral-like lattice of arches draws itself, a small galaxy glowing inside each arch, a plumb bob hanging beside",
+ "focus": null,
+ "focus_word": null,
+ "frog": {
+  "moods": [
+   {
+    "mood": "squint"
+   }
+  ],
+  "act": "float",
+  "outfit": [
+   "helmet",
+   "goldvisor"
+  ],
+  "x": 1660,
+  "y": 460,
+  "s": 0.77,
+  "flip": -1,
+  "kind": "bg",
+  "says": [],
+  "bside": -1
+ }
 }

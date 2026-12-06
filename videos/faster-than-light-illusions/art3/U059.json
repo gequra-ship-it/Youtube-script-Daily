@@ -1,22 +1,29 @@
 {
- "centre": "an eerie blue-glowing reactor pool seen from above, golden fuel rods shining under the water",
- "focus": [
-  960,
-  540,
-  1.5
- ],
- "focus_word": "Cherenkov radiation",
+ "centre": "a glowing wave packet: a dashed gold envelope around a pale carrier wave, with a coral dot riding the crests",
+ "focus": null,
+ "focus_word": null,
  "labels": [
   {
    "type": "name",
-   "text": "Cherenkov radiation",
-   "x": 1250,
-   "y": 330,
+   "text": "phase velocity",
+   "x": 620,
+   "y": 250,
    "to": [
-    1150,
-    520
+    842,
+    383
    ],
-   "word": "Cherenkov radiation"
+   "word": "phase velocity"
+  },
+  {
+   "type": "name",
+   "text": "group velocity",
+   "x": 1310,
+   "y": 760,
+   "to": [
+    1180,
+    610
+   ],
+   "word": "group velocity"
   }
  ]
 }

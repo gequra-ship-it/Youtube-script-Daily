@@ -1,18 +1,18 @@
 {
- "centre": "the physicist in a teal sweater on an observation deck, thinking, beside a floating speed-limit symbol under a hovering magnifying glass",
+ "centre": "a wide Moon limb, a dot sliding along thousands of kilometres of surface",
  "focus": null,
  "focus_word": null,
  "labels": [
   {
    "type": "name",
-   "text": "speed limit",
-   "x": 1250,
-   "y": 200,
+   "text": "Moon",
+   "x": 1180,
+   "y": 170,
    "to": [
-    1250,
-    300
+    1500,
+    330
    ],
-   "word": "speed limit"
+   "word": "Moon"
   }
  ],
  "frog": {
@@ -24,15 +24,18 @@
   "act": {
    "type": "binocs"
   },
-  "x": 260,
-  "y": 890,
-  "s": 0.88,
+  "ride": "mv-path-red-dot",
+  "kind": "ride",
+  "x": 1367,
+  "y": 342,
+  "s": 0.95,
   "flip": 1,
-  "kind": "bg",
+  "bside": -1,
+  "gaze": 1,
   "outfit": [
+   "backpack",
    "headband"
   ],
-  "says": [],
-  "bside": 1
+  "says": []
  }
 }

@@ -1,18 +1,33 @@
 {
- "centre": "a long tape of random spin-up and spin-down arrow cells filling in one by one, watched by a small astronaut",
- "focus": null,
- "focus_word": null,
- "labels": [
-  {
-   "type": "name",
-   "text": "Astronaut",
-   "x": 300,
-   "y": 590,
-   "to": [
-    300,
-    700
-   ],
-   "word": "astronaut"
-  }
- ]
+ "centre": "a row of galaxies at growing distances along a ruler, each with a longer arrow showing it moving faster, beside an old observatory dome",
+ "focus": [
+  1160,
+  440,
+  1.6
+ ],
+ "focus_word": "the faster it appears",
+ "frog": {
+  "moods": [
+   {
+    "mood": "excited"
+   }
+  ],
+  "act": "float",
+  "outfit": [
+   "helmet",
+   "antenna"
+  ],
+  "x": 1660,
+  "y": 620,
+  "s": 0.81,
+  "flip": -1,
+  "kind": "bg",
+  "says": [
+   {
+    "text": "Floaty...",
+    "shout": false
+   }
+  ],
+  "bside": -1
+ }
 }

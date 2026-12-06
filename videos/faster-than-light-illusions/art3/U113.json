@@ -1,22 +1,32 @@
 {
- "centre": "a small home galaxy on the left and a glowing dashed curved horizon on the right; galaxies beyond it are red and fading",
+ "centre": "a split frame: above, a station fires a bright signal dart at a dish; below, another ship passes the other way",
  "focus": [
-  1330,
-  520,
-  1.7
+  470,
+  300,
+  1.6
  ],
- "focus_word": "event horizon",
- "labels": [
-  {
-   "type": "name",
-   "text": "Event horizon",
-   "x": 1060,
-   "y": 360,
-   "to": [
-    1235,
-    290
-   ],
-   "word": "event horizon"
-  }
- ]
+ "focus_word": "signal",
+ "frog": {
+  "moods": [
+   {
+    "mood": "excited"
+   }
+  ],
+  "act": {
+   "type": "pointfar"
+  },
+  "outfit": [
+   "helmet",
+   "jetpack"
+  ],
+  "ride": "mv-path-passing-ship",
+  "kind": "ride",
+  "x": 1184,
+  "y": 790,
+  "s": 0.95,
+  "flip": -1,
+  "bside": -1,
+  "gaze": 1,
+  "says": []
+ }
 }

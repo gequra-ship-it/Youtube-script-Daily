@@ -1,41 +1,5 @@
 {
- "centre": "a giant pair of open scissors floating among stars and far galaxies, a thought-experiment object",
+ "centre": "inside the steel: a lattice of atoms joined by spring-like bonds; a glow passes from atom to atom along the middle row",
  "focus": null,
- "focus_word": null,
- "labels": [
-  {
-   "type": "name",
-   "text": "Scissors",
-   "x": 1300,
-   "y": 220,
-   "to": [
-    1250,
-    400
-   ],
-   "word": "scissors"
-  }
- ],
- "frog": {
-  "moods": [
-   {
-    "mood": "curious"
-   }
-  ],
-  "act": {
-   "type": "measure"
-  },
-  "ride": "mv-core-approach-scissors",
-  "kind": "ride",
-  "x": 1471,
-  "y": 790,
-  "s": 0.95,
-  "flip": -1,
-  "bside": 1,
-  "gaze": 1,
-  "outfit": [
-   "lab",
-   "beanie"
-  ],
-  "says": []
- }
+ "focus_word": null
 }

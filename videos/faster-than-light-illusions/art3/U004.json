@@ -1,30 +1,30 @@
 {
- "centre": "light as a glowing orb on the top step of a winners' podium, a rocket and a race car below it",
- "focus": null,
- "focus_word": null,
+ "centre": "an old open physics book on a lectern under an arched starry window, a glowing round speed-limit emblem with a photon above it",
+ "focus": [
+  960,
+  340,
+  1.6
+ ],
  "frog": {
   "moods": [
    {
     "mood": "squint"
    }
   ],
-  "act": "wind",
-  "outfit": [
-   "helmet",
-   "jetpack"
-  ],
-  "ride": "mv-core-glide-light-orb",
+  "act": {
+   "type": "leanback"
+  },
+  "ride": "mv-core-glide-rule-emblem",
   "kind": "ride",
-  "x": 1074,
-  "y": 283,
+  "x": 1080,
+  "y": 252,
   "s": 1.25,
   "flip": -1,
   "bside": -1,
-  "says": [
-   {
-    "text": "Whooosh!",
-    "shout": true
-   }
-  ]
+  "outfit": [
+   "backpack",
+   "bowler"
+  ],
+  "says": []
  }
 }

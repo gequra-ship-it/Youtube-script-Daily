@@ -1,29 +1,33 @@
 {
- "centre": "a white cue ball rolling across a table floating in space into a gold ball that then moves: cause before effect",
+ "centre": "a distant glowing screen far across space from a tiny Earth and a laser beam",
  "focus": null,
  "focus_word": null,
  "labels": [
   {
-   "type": "name",
-   "text": "cause",
-   "x": 500,
-   "y": 450,
-   "to": [
-    500,
-    640
-   ],
-   "word": "cause"
-  },
-  {
-   "type": "name",
-   "text": "effect",
-   "x": 1330,
-   "y": 450,
-   "to": [
-    1180,
-    640
-   ],
-   "word": "effect"
+   "type": "num",
+   "text": "MILLIONS OF KM",
+   "word": "millions of kilometers"
   }
- ]
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "surprised"
+   }
+  ],
+  "act": {
+   "type": "shrinkdown"
+  },
+  "x": 1660,
+  "y": 500,
+  "s": 0.72,
+  "flip": -1,
+  "kind": "bg",
+  "outfit": [
+   "lab",
+   "bowtie"
+  ],
+  "says": [],
+  "bside": -1
+ }
 }

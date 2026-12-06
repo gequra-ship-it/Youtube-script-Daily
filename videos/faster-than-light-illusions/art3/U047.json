@@ -1,22 +1,43 @@
 {
- "centre": "macro view along a huge steel blade: an empty dashed outline fades away on the edge; no particle travels along it",
- "focus": [
-  960,
-  476,
-  1.6
- ],
- "focus_word": "no physical particle",
+ "centre": "a bright electron diving steeply into the pool surface with speed streaks behind it",
+ "focus": null,
+ "focus_word": null,
  "labels": [
   {
-   "type": "name",
-   "text": "Blades",
-   "x": 700,
-   "y": 400,
-   "to": [
-    800,
-    600
-   ],
-   "word": "blades"
+   "type": "num",
+   "text": "250,000 KM/S",
+   "word": "250,000"
   }
- ]
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "scared"
+   }
+  ],
+  "act": {
+   "type": "pull",
+   "to": [
+    960,
+    540
+   ]
+  },
+  "outfit": [
+   "goggles",
+   "bowtie"
+  ],
+  "ride": "mv-path-plunge-electron",
+  "kind": "ride",
+  "x": 807,
+  "y": 252,
+  "s": 1.25,
+  "flip": 1,
+  "bside": 1,
+  "says": [
+   {
+    "text": "AAAAAH!",
+    "shout": true
+   }
+  ]
+ }
 }

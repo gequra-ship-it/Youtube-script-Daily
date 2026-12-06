@@ -1,22 +1,46 @@
 {
- "centre": "a raisin-bread loaf rising inside the glowing window of a kitchen oven",
- "focus": [
-  960,
-  570,
-  1.6
- ],
- "focus_word": "raisin bread",
+ "centre": "a distant galaxy sending a light wave whose crests stretch out and turn from blue to red toward a telescope",
+ "focus": null,
+ "focus_word": null,
  "labels": [
   {
    "type": "name",
-   "text": "Raisin bread",
-   "x": 1290,
-   "y": 400,
+   "text": "Infrared",
+   "x": 1450,
+   "y": 340,
    "to": [
-    1100,
-    560
+    1480,
+    470
    ],
-   "word": "raisin bread"
+   "word": "infrared"
   }
- ]
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "happy"
+   }
+  ],
+  "act": {
+   "type": "swimstroke",
+   "dist": 422
+  },
+  "outfit": [
+   "diver"
+  ],
+  "x": 1660,
+  "y": 890,
+  "s": 0.8,
+  "flip": -1,
+  "kind": "bg",
+  "ride": null,
+  "behind": null,
+  "says": [
+   {
+    "text": "Blub blub!",
+    "shout": true
+   }
+  ],
+  "bside": -1
+ }
 }

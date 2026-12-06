@@ -1,48 +1,22 @@
 {
- "centre": "a door standing open in deep space, warm light and a fuzzy cloud of glowing quantum dots inside; faded waves drift away on the left",
+ "centre": "a measured spin-up particle near Earth linked by a dotted line to a fuzzy particle at Saturn",
  "focus": [
-  960,
-  500,
+  700,
+  430,
   1.8
  ],
- "focus_word": "quantum mechanics",
+ "focus_word": "particle",
  "labels": [
   {
    "type": "name",
-   "text": "quantum mechanics",
-   "x": 1400,
-   "y": 300,
+   "text": "Earth",
+   "x": 330,
+   "y": 380,
    "to": [
-    1060,
-    420
+    330,
+    520
    ],
-   "word": "quantum mechanics"
+   "word": "Earth"
   }
- ],
- "frog": {
-  "moods": [
-   {
-    "mood": "excited"
-   }
-  ],
-  "act": {
-   "type": "cupshout"
-  },
-  "outfit": [
-   "helmet",
-   "goldvisor"
-  ],
-  "x": 1660,
-  "y": 620,
-  "s": 0.77,
-  "flip": -1,
-  "kind": "bg",
-  "says": [
-   {
-    "text": "Anyone out there?",
-    "shout": false
-   }
-  ],
-  "bside": -1
- }
+ ]
 }

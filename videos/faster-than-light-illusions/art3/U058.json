@@ -1,30 +1,22 @@
 {
- "centre": "a blue electron racing in a single lane past a slow gold bubble of light inside dark water",
- "focus": null,
- "focus_word": null,
- "frog": {
-  "moods": [
-   {
-    "mood": "curious"
-   }
-  ],
-  "act": "look",
-  "outfit": [
-   "helmet",
-   "antenna"
-  ],
-  "ride": "mv-path-outpace-electron",
-  "kind": "ride",
-  "x": 597,
-  "y": 397,
-  "s": 1.25,
-  "flip": 1,
-  "bside": 1,
-  "says": [
-   {
-    "text": "Ooh!",
-    "shout": false
-   }
-  ]
- }
+ "centre": "a dense crowd of water molecules with a slow gold photon forced to wander and a blue electron whizzing past; a gold wave line hints at what comes next",
+ "focus": [
+  900,
+  540,
+  1.5
+ ],
+ "focus_word": "molecules",
+ "labels": [
+  {
+   "type": "name",
+   "text": "Molecules",
+   "x": 700,
+   "y": 380,
+   "to": [
+    640,
+    420
+   ],
+   "word": "molecules"
+  }
+ ]
 }

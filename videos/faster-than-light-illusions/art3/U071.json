@@ -1,18 +1,52 @@
 {
- "centre": "one big swell seen from the side; a small glowing ripple races from its back to its front, a new one appears behind and the front one fades",
- "focus": null,
- "focus_word": null,
+ "centre": "a glowing gold particle kept in a glass bell jar on a lab bench; the physicist points at it while its partner leaves in a small capsule toward the window",
+ "focus": [
+  960,
+  500,
+  1.6
+ ],
+ "focus_word": "one particle on Earth",
+ "iris": [
+  520,
+  560
+ ],
  "labels": [
   {
    "type": "name",
-   "text": "swell",
-   "x": 1500,
-   "y": 420,
+   "text": "laboratory",
+   "x": 1180,
+   "y": 390,
    "to": [
-    1320,
-    640
+    1040,
+    470
    ],
-   "word": "swell"
+   "word": "laboratory"
   }
- ]
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": "think",
+  "ride": "mv-path-launch-capsule",
+  "kind": "ride",
+  "x": 1114,
+  "y": 638,
+  "s": 0.95,
+  "flip": 1,
+  "bside": -1,
+  "gaze": 1,
+  "outfit": [
+   "helmet",
+   "moonboots"
+  ],
+  "says": [
+   {
+    "text": "Let me think.",
+    "shout": false
+   }
+  ]
+ }
 }

@@ -1,41 +1,43 @@
 {
- "centre": "a wide Moon limb, a dot sliding along thousands of kilometres of surface",
+ "centre": "a burst of red photons flying from Earth to the left side of the Moon",
  "focus": null,
  "focus_word": null,
  "labels": [
   {
    "type": "name",
-   "text": "Moon",
-   "x": 1180,
-   "y": 170,
+   "text": "Earth",
+   "x": 300,
+   "y": 540,
    "to": [
-    1500,
-    330
+    270,
+    720
    ],
-   "word": "Moon"
+   "word": "Earth"
   }
  ],
  "frog": {
   "moods": [
    {
-    "mood": "squint"
+    "mood": "happy"
    }
   ],
-  "act": {
-   "type": "leanback"
-  },
-  "ride": "mv-path-red-dot",
+  "act": "photo",
+  "ride": "mv-path-photon-burst",
   "kind": "ride",
-  "x": 1367,
-  "y": 342,
+  "x": 477,
+  "y": 699,
   "s": 0.95,
   "flip": 1,
-  "bside": -1,
+  "bside": 1,
   "gaze": 1,
   "outfit": [
-   "backpack",
    "bowtie"
   ],
-  "says": []
+  "says": [
+   {
+    "text": "Say cheese!",
+    "shout": false
+   }
+  ]
  }
 }

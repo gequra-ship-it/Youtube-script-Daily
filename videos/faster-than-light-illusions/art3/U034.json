@@ -1,44 +1,42 @@
 {
- "centre": "an opaque ball in a spotlight beam; behind it a dark cone where no light arrives, ending as a dark disc on a lit slab",
+ "centre": "almost-closed scissors across the frame: the meeting point races toward the tips while a photon on the lane below lags behind",
  "focus": null,
  "focus_word": null,
+ "track": false,
  "labels": [
   {
    "type": "name",
-   "text": "Shadows",
-   "x": 1330,
-   "y": 230,
+   "text": "Speed of light",
+   "x": 819,
+   "y": 840,
    "to": [
-    1600,
-    470
+    605,
+    760
    ],
-   "word": "shadows"
+   "word": "speed of light"
   }
  ],
  "frog": {
   "moods": [
    {
-    "mood": "curious"
+    "mood": "excited"
    }
   ],
-  "act": "tap",
-  "ride": "mv-core-approach-ball",
+  "act": {
+   "type": "pointfar"
+  },
+  "outfit": [
+   "helmet",
+   "antenna"
+  ],
+  "ride": "mv-path-race-cut-point",
   "kind": "ride",
-  "x": 1148,
-  "y": 650,
+  "x": 675,
+  "y": 598,
   "s": 0.95,
-  "flip": -1,
+  "flip": 1,
   "bside": 1,
   "gaze": 1,
-  "outfit": [
-   "gradcap",
-   "bowtie"
-  ],
-  "says": [
-   {
-    "text": "Knock knock!",
-    "shout": false
-   }
-  ]
+  "says": []
  }
 }

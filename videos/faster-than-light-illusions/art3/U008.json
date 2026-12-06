@@ -1,43 +1,39 @@
 {
- "centre": "a glowing road across a dark plain to the horizon, with a blank round speed-limit sign and a rocket car skidding to a stop",
- "focus": [
-  1440,
-  300,
-  1.7
- ],
- "focus_word": "the letter c",
+ "centre": "Earth on the left and the small Moon far to the right, a dotted distance line between them with a light pulse travelling along it",
+ "focus": null,
+ "focus_word": null,
  "labels": [
   {
-   "type": "name",
-   "text": "c",
-   "x": 1230,
-   "y": 170,
-   "to": [
-    1400,
-    260
-   ],
-   "word": "letter c"
+   "type": "num",
+   "text": "380,000 KM",
+   "word": "380,000"
   }
  ],
  "frog": {
   "moods": [
    {
-    "mood": "squint"
+    "mood": "curious"
    }
   ],
   "act": {
-   "type": "helmetwipe"
+   "type": "countfingers"
   },
-  "x": 260,
-  "y": 890,
-  "s": 0.8,
+  "ride": "mv-path-light-pulse",
+  "kind": "ride",
+  "x": 672,
+  "y": 504,
+  "s": 0.95,
   "flip": 1,
-  "kind": "bg",
+  "bside": 1,
+  "gaze": 1,
   "outfit": [
-   "backpack",
-   "bowler"
+   "glasses"
   ],
-  "says": [],
-  "bside": 1
+  "says": [
+   {
+    "text": "One, two...",
+    "shout": false
+   }
+  ]
  }
 }

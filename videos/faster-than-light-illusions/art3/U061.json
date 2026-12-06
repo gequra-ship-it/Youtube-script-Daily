@@ -1,5 +1,44 @@
 {
- "centre": "a charged electron in water towing a glowing blue Cherenkov shock-wave cone behind it",
- "focus": null,
- "focus_word": null
+ "centre": "a magnifying lens over the crest of a big swell, showing small ripples riding along it",
+ "focus": [
+  960,
+  450,
+  1.6
+ ],
+ "focus_word": "individual ripples",
+ "labels": [
+  {
+   "type": "name",
+   "text": "ripples",
+   "x": 1360,
+   "y": 300,
+   "to": [
+    1060,
+    445
+   ],
+   "word": "ripples"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "squint"
+   }
+  ],
+  "act": {
+   "type": "leanback"
+  },
+  "ride": "mv-core-glide-magnifier-lens",
+  "kind": "ride",
+  "x": 1088,
+  "y": 577,
+  "s": 1.25,
+  "flip": -1,
+  "bside": -1,
+  "outfit": [
+   "backpack",
+   "cap"
+  ],
+  "says": []
+ }
 }

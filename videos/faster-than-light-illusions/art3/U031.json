@@ -1,18 +1,29 @@
 {
- "centre": "a hand spraying a fan of separate red photon bullets",
+ "centre": "top-down solar-system diagram: scissors blades start at Earth and stretch far past the dotted orbit of Mars",
  "focus": null,
  "focus_word": null,
  "labels": [
   {
    "type": "name",
-   "text": "Photon bullets",
-   "x": 1000,
-   "y": 250,
+   "text": "Mars",
+   "x": 760,
+   "y": 200,
    "to": [
-    1000,
-    540
+    628,
+    258
    ],
-   "word": "photon bullets"
+   "word": "Mars"
+  },
+  {
+   "type": "name",
+   "text": "Orbit of Mars",
+   "x": 830,
+   "y": 820,
+   "to": [
+    640,
+    790
+   ],
+   "word": "orbit of Mars"
   }
  ]
 }

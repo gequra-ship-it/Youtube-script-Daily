@@ -1,6 +1,36 @@
 {
- "centre": "a whole loaf of raisin bread with one raisin at each far end and a long red bracket spanning all the dough between",
- "focus": null,
- "focus_word": null,
- "track": false
+ "centre": "a big open eye on the left; a photon beam crawls from a far galaxy on the right and fades before it reaches the eye while the galaxy drifts away over a stretching ruler",
+ "focus": [
+  1560,
+  520,
+  1.7
+ ],
+ "focus_word": "galaxies",
+ "frog": {
+  "moods": [
+   {
+    "mood": "determined"
+   }
+  ],
+  "act": {
+   "type": "jog",
+   "dist": 422
+  },
+  "outfit": [
+   "helmet",
+   "patch"
+  ],
+  "x": 260,
+  "y": 340,
+  "s": 0.94,
+  "flip": 1,
+  "kind": "bg",
+  "says": [
+   {
+    "text": "Hup hup!",
+    "shout": true
+   }
+  ],
+  "bside": 1
+ }
 }

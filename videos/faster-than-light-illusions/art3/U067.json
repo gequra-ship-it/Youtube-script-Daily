@@ -1,22 +1,46 @@
 {
- "centre": "a dense crowd of water molecules with a slow gold photon forced to wander and a blue electron whizzing past; a gold wave line hints at what comes next",
+ "centre": "a door standing open in deep space, warm light and a fuzzy cloud of glowing quantum dots inside; faded waves drift away on the left",
  "focus": [
-  900,
-  540,
-  1.5
+  960,
+  500,
+  1.8
  ],
- "focus_word": "molecules",
+ "focus_word": "quantum mechanics",
  "labels": [
   {
    "type": "name",
-   "text": "Molecules",
-   "x": 700,
-   "y": 380,
+   "text": "quantum mechanics",
+   "x": 1400,
+   "y": 300,
    "to": [
-    640,
+    1060,
     420
    ],
-   "word": "molecules"
+   "word": "quantum mechanics"
   }
- ]
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": "listen",
+  "outfit": [
+   "helmet",
+   "jetpack"
+  ],
+  "x": 1660,
+  "y": 620,
+  "s": 0.77,
+  "flip": -1,
+  "kind": "bg",
+  "says": [
+   {
+    "text": "Beep... beep...",
+    "shout": false
+   }
+  ],
+  "bside": -1
+ }
 }

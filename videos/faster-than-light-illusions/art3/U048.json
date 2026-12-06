@@ -1,45 +1,5 @@
 {
- "centre": "top view: two steel bars cross; the only 'thing' at the crossing is a highlighted overlap region and its centre spot",
+ "centre": "a water slab seen from above as a race lane: the blue electron far ahead of a slow gold photon",
  "focus": null,
- "focus_word": null,
- "labels": [
-  {
-   "type": "name",
-   "text": "Overlap",
-   "x": 960,
-   "y": 300,
-   "to": [
-    960,
-    480
-   ],
-   "word": "overlap"
-  }
- ],
- "frog": {
-  "moods": [
-   {
-    "mood": "curious"
-   }
-  ],
-  "act": {
-   "type": "countstars"
-  },
-  "outfit": [
-   "helmet",
-   "goldvisor"
-  ],
-  "ride": "mv-slide-metal-bar",
-  "kind": "ride",
-  "x": 500,
-  "y": 384,
-  "s": 1.25,
-  "flip": 1,
-  "bside": 1,
-  "says": [
-   {
-    "text": "So many...",
-    "shout": false
-   }
-  ]
- }
+ "focus_word": null
 }

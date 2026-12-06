@@ -1,22 +1,44 @@
 {
- "centre": "glowing fuel rods standing in a dark reactor pool, one electron flung from the top rod in an arc toward the water",
+ "centre": "a perfectly empty sealed vacuum tube with one gold photon streaking straight through",
  "focus": [
-  520,
-  360,
-  1.7
+  960,
+  500,
+  1.6
  ],
- "focus_word": "fuel rod",
+ "focus_word": "vacuum",
  "labels": [
   {
    "type": "name",
-   "text": "Electron",
-   "x": 760,
-   "y": 230,
+   "text": "Speed of light",
+   "x": 960,
+   "y": 300,
    "to": [
-    470,
-    285
+    960,
+    490
    ],
-   "word": "electron"
+   "word": "speed of light"
   }
- ]
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "squint"
+   }
+  ],
+  "act": {
+   "type": "helmetwipe"
+  },
+  "outfit": [
+   "helmet",
+   "goldvisor"
+  ],
+  "ride": "mv-path-vacuum-photon",
+  "kind": "ride",
+  "x": 308,
+  "y": 408,
+  "s": 1.25,
+  "flip": 1,
+  "bside": 1,
+  "says": []
+ }
 }

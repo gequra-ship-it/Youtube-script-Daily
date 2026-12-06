@@ -1,39 +1,22 @@
 {
- "centre": "side view of a hall: spotlight on the left, a small person, and on a giant wall far behind a huge dark person-shaped shadow inside the lit oval",
- "focus": null,
- "focus_word": null,
+ "centre": "a physicist in an observatory points at a board: two crossing lines whose meeting spot is only an empty dashed ring",
+ "focus": [
+  1300,
+  510,
+  1.6
+ ],
+ "focus_word": "abstract mathematical concept",
  "labels": [
   {
    "type": "name",
-   "text": "Giant wall",
-   "x": 1470,
-   "y": 300,
+   "text": "Mathematical concept",
+   "x": 1300,
+   "y": 380,
    "to": [
     1300,
-    360
+    492
    ],
-   "word": "giant wall"
+   "word": "mathematical concept"
   }
- ],
- "light": "left",
- "frog": {
-  "moods": [
-   {
-    "mood": "shock"
-   }
-  ],
-  "act": {
-   "type": "gasp"
-  },
-  "x": 260,
-  "y": 780,
-  "s": 0.88,
-  "flip": 1,
-  "kind": "bg",
-  "outfit": [
-   "headband"
-  ],
-  "says": [],
-  "bside": 1
- }
+ ]
 }

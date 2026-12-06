@@ -1,41 +1,42 @@
 {
- "centre": "a burst of red photons flying from Earth to the left side of the Moon",
+ "centre": "closing scissors seen from space near Earth: the spot where the two cutting edges meet starts sliding outward along the blades",
  "focus": null,
  "focus_word": null,
+ "track": false,
  "labels": [
   {
    "type": "name",
-   "text": "Earth",
-   "x": 300,
-   "y": 540,
+   "text": "Intersect",
+   "x": 721,
+   "y": 420,
    "to": [
-    270,
-    720
+    681,
+    564
    ],
-   "word": "Earth"
+   "word": "intersect"
   }
  ],
  "frog": {
   "moods": [
    {
-    "mood": "happy"
+    "mood": "sleepy"
    }
   ],
-  "act": "photo",
-  "ride": "mv-path-photon-burst",
+  "act": "snooze",
+  "ride": "mv-path-cut-point",
   "kind": "ride",
-  "x": 477,
-  "y": 699,
+  "x": 753,
+  "y": 604,
   "s": 0.95,
   "flip": 1,
   "bside": 1,
   "gaze": 1,
   "outfit": [
-   "bowtie"
+   "cap"
   ],
   "says": [
    {
-    "text": "Say cheese!",
+    "text": "Zzz...",
     "shout": false
    }
   ]

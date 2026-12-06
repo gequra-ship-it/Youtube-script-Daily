@@ -1,5 +1,30 @@
 {
- "centre": "the bedroom ceiling lamp switched on, warm light filling the room instantly",
+ "centre": "the full Moon with a red dot racing across it",
  "focus": null,
- "focus_word": null
+ "focus_word": null,
+ "frog": {
+  "moods": [
+   {
+    "mood": "mischief"
+   }
+  ],
+  "act": "lean",
+  "ride": "mv-path-red-dot",
+  "kind": "ride",
+  "x": 776,
+  "y": 588,
+  "s": 0.95,
+  "flip": 1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "cap"
+  ],
+  "says": [
+   {
+    "text": "Here we go!",
+    "shout": false
+   }
+  ]
+ }
 }

@@ -1,33 +1,41 @@
 {
- "centre": "a hand holding a rigid glowing stick with a no sign beside it",
+ "centre": "a giant pair of open scissors floating among stars and far galaxies, a thought-experiment object",
  "focus": null,
  "focus_word": null,
+ "labels": [
+  {
+   "type": "name",
+   "text": "Scissors",
+   "x": 1300,
+   "y": 220,
+   "to": [
+    1250,
+    400
+   ],
+   "word": "scissors"
+  }
+ ],
  "frog": {
   "moods": [
    {
-    "mood": "happy"
+    "mood": "curious"
    }
   ],
   "act": {
-   "type": "starcatch"
+   "type": "measure"
   },
-  "outfit": [
-   "helmet",
-   "moonboots"
-  ],
-  "ride": "mv-swing-rigid-stick",
+  "ride": "mv-core-approach-scissors",
   "kind": "ride",
-  "x": 329,
+  "x": 1471,
   "y": 790,
   "s": 0.95,
-  "flip": 1,
-  "bside": -1,
+  "flip": -1,
+  "bside": 1,
   "gaze": 1,
-  "says": [
-   {
-    "text": "Gotcha!",
-    "shout": true
-   }
-  ]
+  "outfit": [
+   "lab",
+   "headband"
+  ],
+  "says": []
  }
 }

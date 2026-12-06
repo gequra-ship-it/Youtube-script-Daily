@@ -1,29 +1,45 @@
 {
- "centre": "top-down solar-system diagram: scissors blades start at Earth and stretch far past the dotted orbit of Mars",
+ "centre": "inside the steel: a lattice of atoms joined by spring-like bonds; a glow passes from atom to atom along the middle row",
  "focus": null,
  "focus_word": null,
  "labels": [
   {
    "type": "name",
-   "text": "Mars",
-   "x": 760,
-   "y": 200,
+   "text": "Atoms",
+   "x": 1230,
+   "y": 120,
    "to": [
-    628,
-    258
+    1230,
+    246
    ],
-   "word": "Mars"
-  },
-  {
-   "type": "name",
-   "text": "Orbit of Mars",
-   "x": 830,
-   "y": 820,
-   "to": [
-    640,
-    790
-   ],
-   "word": "orbit of Mars"
+   "word": "atoms"
   }
- ]
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "squint"
+   }
+  ],
+  "act": "wind",
+  "x": 260,
+  "y": 890,
+  "s": 0.8,
+  "flip": 1,
+  "kind": "bg",
+  "roam": {
+   "kind": "walk",
+   "dist": 288
+  },
+  "outfit": [
+   "bandana"
+  ],
+  "says": [
+   {
+    "text": "Zoooom!",
+    "shout": true
+   }
+  ],
+  "bside": 1
+ }
 }

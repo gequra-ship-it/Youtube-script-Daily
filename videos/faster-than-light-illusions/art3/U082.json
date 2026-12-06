@@ -1,22 +1,18 @@
 {
- "centre": "a detector box whose round window shows only a blurred particle with both an up and a down arrow faintly; the gauge needle swings undecided while a hand hovers over the measure button",
- "focus": [
-  960,
-  470,
-  1.5
- ],
- "focus_word": "fundamentally undetermined",
+ "centre": "a long tape of random spin-up and spin-down arrow cells filling in one by one, watched by a small astronaut",
+ "focus": null,
+ "focus_word": null,
  "labels": [
   {
    "type": "name",
-   "text": "measure",
-   "x": 760,
-   "y": 640,
+   "text": "Astronaut",
+   "x": 300,
+   "y": 590,
    "to": [
-    670,
-    575
+    300,
+    700
    ],
-   "word": "measure"
+   "word": "astronaut"
   }
  ]
 }
