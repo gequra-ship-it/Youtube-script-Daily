@@ -1,47 +1,27 @@
 {
- "centre": "Megalodon gliding under polar ice with a warm glow in its core muscles; ice floes bob above",
+ "centre": "Megalodon cruising in sunbeams while two smaller rival sharks peek out from behind reef rocks on both sides",
  "focus": null,
  "focus_word": null,
- "labels": [
-  {
-   "type": "name",
-   "text": "Partial warm-bloodedness",
-   "x": 1000,
-   "y": 820,
-   "to": [
-    990,
-    620
-   ],
-   "word": "partial warm-bloodedness"
-  }
- ],
- "motion": "Megalodon glides as one core with its warm glow; ice floes bob; tail and fin hinge",
+ "motion": "rival sharks peek out from behind the rocks; Megalodon glides",
  "frog": {
   "moods": [
    {
-    "mood": "scared"
+    "mood": "chilly"
    }
   ],
-  "act": "shiver",
-  "outfit": [
-   "diver",
-   "flippers"
-  ],
-  "x": 1660,
-  "y": 780,
-  "s": 0.76,
-  "flip": -1,
-  "kind": "bg",
-  "roam": {
-   "kind": "walk",
-   "dist": 288
+  "act": {
+   "type": "hug"
   },
-  "says": [
-   {
-    "text": "Brrrr...",
-    "shout": false
-   }
+  "outfit": [
+   "diver"
   ],
-  "bside": -1
+  "ride": "mv-core-glide-megalodon-shark",
+  "kind": "ride",
+  "x": 1177,
+  "y": 409,
+  "s": 1.25,
+  "flip": -1,
+  "bside": -1,
+  "says": []
  }
 }

@@ -1,19 +1,48 @@
 {
- "centre": "top-down view of a shallow nursery bay whose turquoise water shrinks inside its dashed old outline, leaving sand flats; dark open sea at left",
- "focus": null,
- "focus_word": null,
+ "centre": "a small stout early whale in warm water on the left and an enormous baleen whale with a thick pale blubber layer on the right",
+ "focus": [
+  1500,
+  400,
+  1.6
+ ],
+ "focus_word": "thick layers of blubber",
  "labels": [
   {
    "type": "name",
-   "text": "Coastal nurseries",
-   "x": 1000,
-   "y": 150,
+   "text": "Blubber",
+   "x": 1450,
+   "y": 210,
    "to": [
-    900,
-    330
+    1450,
+    288
    ],
-   "word": "coastal nurseries"
+   "word": "blubber"
   }
  ],
- "motion": "bay water shrinks toward the open sea; palms sway; a crab hops on the flat"
+ "motion": "the big whale grows out from the small one's side; small whale swims",
+ "frog": {
+  "moods": [
+   {
+    "mood": "squint"
+   }
+  ],
+  "act": {
+   "type": "peer"
+  },
+  "outfit": [
+   "diver"
+  ],
+  "x": 260,
+  "y": 780,
+  "s": 0.94,
+  "flip": 1,
+  "kind": "bg",
+  "says": [
+   {
+    "text": "Hmm?",
+    "shout": false
+   }
+  ],
+  "bside": 1
+ }
 }

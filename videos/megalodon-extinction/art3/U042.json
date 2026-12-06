@@ -1,19 +1,35 @@
 {
- "centre": "a balance scale in warm sunlit shallows: a whale (energy gained) on one pan, a flame (energy burned) on the other, level; slow coastal whales swim nearby",
- "focus": null,
- "focus_word": null,
- "labels": [
-  {
-   "type": "name",
-   "text": "Coastal whales",
-   "x": 620,
-   "y": 230,
-   "to": [
-    440,
-    320
-   ],
-   "word": "coastal whales"
-  }
+ "centre": "a magnifying lens over a timeline on a parchment board; two flags mark different guesses with a wide uncertain band between",
+ "focus": [
+  960,
+  520,
+  1.5
  ],
- "motion": "scale gently tilts and stays level; whales swim slowly"
+ "focus_word": "exactly when",
+ "motion": "lens glides along the timeline; flags sway",
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": "think",
+  "outfit": [
+   "diver"
+  ],
+  "ride": "mv-core-glide-lens",
+  "kind": "ride",
+  "x": 1168,
+  "y": 670,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "says": [
+   {
+    "text": "Let me think.",
+    "shout": false
+   }
+  ]
+ }
 }

@@ -1,6 +1,30 @@
 {
- "centre": "a tooth-shaped peg that fits only a triangular slot while the new slot has become round",
- "motion": "path (peg slides toward the new round hole and does not fit)",
+ "centre": "Megalodon with a warm glowing core dashing after a school of fast fish, speed streaks behind",
+ "motion": "path (shark and fish race) + dash streaks",
  "focus": null,
- "focus_word": null
+ "focus_word": null,
+ "frog": {
+  "moods": [
+   {
+    "mood": "happy"
+   }
+  ],
+  "act": "lean",
+  "outfit": [
+   "diver"
+  ],
+  "ride": "mv-path-swim-megalodon-shark",
+  "kind": "ride",
+  "x": 923,
+  "y": 391,
+  "s": 1.25,
+  "flip": 1,
+  "bside": 1,
+  "says": [
+   {
+    "text": "Steady...",
+    "shout": false
+   }
+  ]
+ }
 }

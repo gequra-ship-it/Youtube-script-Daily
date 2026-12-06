@@ -1,32 +1,30 @@
 {
- "centre": "sparse barren sea: a small great white about to take one lean little fish while a giant hungry Megalodon cruises above",
+ "centre": "an ocean chart with dashed routes spreading outward from the middle; a sperm-whale relative heads left and a killer-whale relative heads right, small pods at the route ends",
  "focus": null,
  "focus_word": null,
- "motion": "a single small fish swims toward the small shark; Megalodon drifts slowly",
- "frog": {
-  "moods": [
-   {
-    "mood": "happy"
-   }
-  ],
-  "act": "eat",
-  "outfit": [
-   "diver",
-   "flippers"
-  ],
-  "ride": "mv-core-glide-shark-small",
-  "kind": "ride",
-  "x": 307,
-  "y": 716,
-  "s": 0.95,
-  "flip": 1,
-  "bside": -1,
-  "gaze": 1,
-  "says": [
-   {
-    "text": "Munch munch.",
-    "shout": false
-   }
-  ]
- }
+ "labels": [
+  {
+   "type": "name",
+   "text": "Sperm whales",
+   "x": 470,
+   "y": 340,
+   "to": [
+    470,
+    500
+   ],
+   "word": "sperm whales"
+  },
+  {
+   "type": "name",
+   "text": "Killer whales",
+   "x": 1480,
+   "y": 340,
+   "to": [
+    1490,
+    500
+   ],
+   "word": "killer whales"
+  }
+ ],
+ "motion": "draw (routes spread) + swim both whales outward"
 }

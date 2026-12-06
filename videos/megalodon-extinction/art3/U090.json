@@ -1,67 +1,10 @@
 {
- "centre": "the same prey in the middle (a small whale, a seal, a large fish) with Megalodon closing in from the left and a great white from the right",
- "focus": null,
- "focus_word": null,
- "labels": [
-  {
-   "type": "name",
-   "text": "Small whales",
-   "x": 940,
-   "y": 150,
-   "to": [
-    940,
-    320
-   ],
-   "word": "small whales"
-  },
-  {
-   "type": "name",
-   "text": "Seals",
-   "x": 700,
-   "y": 640,
-   "to": [
-    880,
-    560
-   ],
-   "word": "seals"
-  },
-  {
-   "type": "name",
-   "text": "Large fish",
-   "x": 1300,
-   "y": 800,
-   "to": [
-    1060,
-    700
-   ],
-   "word": "large fish"
-  }
+ "centre": "a round cool-temperature gauge with its needle in the blue zone, with a small great white swimming easily in cold icy water",
+ "focus": [
+  960,
+  520,
+  1.8
  ],
- "motion": "both predators edge in toward the prey from opposite sides; prey swim",
- "frog": {
-  "moods": [
-   {
-    "mood": "scared"
-   }
-  ],
-  "act": {
-   "type": "hideshell"
-  },
-  "outfit": [
-   "diver"
-  ],
-  "ride": "mv-path-megalodon-shark",
-  "kind": "ride",
-  "x": 421,
-  "y": 476,
-  "s": 1.25,
-  "flip": 1,
-  "bside": 1,
-  "says": [
-   {
-    "text": "Eep.",
-    "shout": false
-   }
-  ]
- }
+ "focus_word": "cooler water",
+ "motion": "joint (gauge needle) + swim (great white)"
 }

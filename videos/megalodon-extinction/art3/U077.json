@@ -1,52 +1,56 @@
 {
- "centre": "latitude map: Megalodon pushed down into the warm band while whales drift up toward the polar ice cap",
+ "centre": "close-up of the slim great white ancestor shark, with a faint dashed outline of the modern great white behind it",
  "focus": null,
  "focus_word": null,
  "labels": [
   {
    "type": "name",
-   "text": "Warmer zones",
-   "x": 320,
-   "y": 760,
+   "text": "Great white sharks",
+   "x": 640,
+   "y": 300,
    "to": [
-    420,
-    710
+    820,
+    470
    ],
-   "word": "warmer zones"
+   "word": "ancestors"
   },
   {
    "type": "name",
-   "text": "Icy poles",
-   "x": 1180,
-   "y": 150,
+   "text": "Modern great white",
+   "x": 1420,
+   "y": 160,
    "to": [
-    1100,
-    200
+    1300,
+    300
    ],
-   "word": "icy poles"
+   "word": "modern great white"
   }
  ],
- "motion": "two paths in opposite directions: shark sinks into the warm band, whale pod rises toward the ice; cold-current dashes march",
+ "motion": "ancestor approaches the camera; tail and fin hinge; seaweed sways",
  "frog": {
   "moods": [
    {
-    "mood": "curious"
+    "mood": "happy"
    }
   ],
-  "act": {
-   "type": "measure"
-  },
+  "act": "lean",
   "outfit": [
    "diver",
    "flippers"
   ],
-  "ride": "mv-path-down-megalodon-shark",
+  "ride": "mv-core-approach-shark-ancestor",
   "kind": "ride",
-  "x": 892,
-  "y": 469,
-  "s": 1.25,
-  "flip": -1,
-  "bside": 1,
-  "says": []
+  "x": 512,
+  "y": 692,
+  "s": 0.95,
+  "flip": 1,
+  "bside": -1,
+  "gaze": 1,
+  "says": [
+   {
+    "text": "Steady...",
+    "shout": false
+   }
+  ]
  }
 }

@@ -1,13 +1,19 @@
 {
- "centre": "Megalodon with a glowing warm core in cool blue water, two thermometers showing the gap",
- "motion": "swim + warm core + thermometer gap grows",
+ "centre": "a balance scale in warm sunlit shallows: a whale (energy gained) on one pan, a flame (energy burned) on the other, level; slow coastal whales swim nearby",
+ "focus": null,
+ "focus_word": null,
  "labels": [
   {
-   "type": "num",
-   "text": "7 °C WARMER",
-   "word": "seven degrees"
+   "type": "name",
+   "text": "Coastal whales",
+   "x": 620,
+   "y": 230,
+   "to": [
+    440,
+    320
+   ],
+   "word": "coastal whales"
   }
  ],
- "focus": null,
- "focus_word": null
+ "motion": "scale gently tilts and stays level; whales swim slowly"
 }

@@ -1,37 +1,28 @@
 {
- "centre": "a lone Megalodon on the left facing a coordinated pod of five toothed whales spread in formation and closing in from the right",
- "focus": [
-  1450,
-  540,
-  1.5
- ],
- "focus_word": "coordinated pack",
- "motion": "path (pod advances) + swim (megalodon) + tail joints",
+ "centre": "an afternoon sun sinking to the horizon of a calm sea while, below the surface, a Megalodon keeps swimming",
+ "focus": null,
+ "focus_word": null,
+ "motion": "path (sun sets slowly) + megalodon swims on",
  "frog": {
   "moods": [
    {
-    "mood": "squint"
+    "mood": "chilly"
    }
   ],
   "act": {
-   "type": "peer"
+   "type": "rubhands"
   },
   "outfit": [
    "diver",
    "flippers"
   ],
-  "ride": "mv-path-u103-orca-pod",
+  "ride": "mv-path-u110-sun-setting",
   "kind": "ride",
-  "x": 1332,
-  "y": 314,
+  "x": 870,
+  "y": 252,
   "s": 1.25,
-  "flip": -1,
-  "bside": -1,
-  "says": [
-   {
-    "text": "Hmm?",
-    "shout": false
-   }
-  ]
+  "flip": 1,
+  "bside": 1,
+  "says": []
  }
 }

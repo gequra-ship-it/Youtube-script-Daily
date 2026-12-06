@@ -1,6 +1,36 @@
 {
- "centre": "a small bowl heaped with fish in front of a small great white, beside a huge Megalodon whose giant bowl holds only two fish",
- "focus": null,
- "focus_word": null,
- "motion": "hop (fish in the small bowl) + swim (sharks) + seaweed"
+ "centre": "a lone Megalodon on the left facing a coordinated pod of five toothed whales spread in formation and closing in from the right",
+ "focus": [
+  1450,
+  540,
+  1.5
+ ],
+ "focus_word": "coordinated pack",
+ "motion": "path (pod advances) + swim (megalodon) + tail joints",
+ "frog": {
+  "moods": [
+   {
+    "mood": "proud"
+   }
+  ],
+  "act": {
+   "type": "growtall"
+  },
+  "outfit": [
+   "diver"
+  ],
+  "ride": "mv-path-u103-orca-pod",
+  "kind": "ride",
+  "x": 1332,
+  "y": 314,
+  "s": 1.25,
+  "flip": -1,
+  "bside": -1,
+  "says": [
+   {
+    "text": "Big!",
+    "shout": true
+   }
+  ]
+ }
 }

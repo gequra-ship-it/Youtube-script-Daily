@@ -1,55 +1,30 @@
 {
- "centre": "migration loop between polar feeding grounds (ice, krill) and warm breeding waters (mother and calf); a whale travels the route",
+ "centre": "a notebook page doodle: a balance scale tipped down by a heavy Megalodon on one pan, a light great white high on the other",
  "focus": null,
  "focus_word": null,
  "labels": [
   {
    "type": "name",
-   "text": "Polar feeding grounds",
-   "x": 420,
-   "y": 470,
+   "text": "Megalodon",
+   "x": 640,
+   "y": 760,
    "to": [
-    380,
-    360
+    640,
+    560
    ],
-   "word": "polar feeding grounds"
+   "word": "Megalodon"
   },
   {
    "type": "name",
-   "text": "Breeding waters",
-   "x": 1420,
-   "y": 840,
+   "text": "Great white",
+   "x": 1300,
+   "y": 600,
    "to": [
-    1420,
-    760
+    1300,
+    430
    ],
-   "word": "warmer breeding waters"
+   "word": "great white"
   }
  ],
- "motion": "a whale travels the dashed migration route (camera follows); route dashes march",
- "frog": {
-  "moods": [
-   {
-    "mood": "awe"
-   }
-  ],
-  "act": "rest",
-  "outfit": [
-   "diver"
-  ],
-  "ride": "mv-path-whale-migrating",
-  "kind": "ride",
-  "x": 524,
-  "y": 368,
-  "s": 0.95,
-  "flip": 1,
-  "bside": 1,
-  "gaze": 1,
-  "says": [
-   {
-    "text": "Ahh...",
-    "shout": false
-   }
-  ]
- }
+ "motion": "balance scale beam rocks slightly about its hub, pans hang upright"
 }

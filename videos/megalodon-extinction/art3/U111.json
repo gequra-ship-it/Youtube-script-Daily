@@ -1,19 +1,23 @@
 {
- "centre": "three generations side by side: each Megalodon mother has fewer surviving pups than the one before (six, four, two)",
- "focus": null,
- "focus_word": null,
+ "centre": "a small yellow submersible hanging from a ship with its lamp lighting only a short way into the dark V of the Mariana Trench, where a faint dashed shape hides far below",
+ "focus": [
+  960,
+  720,
+  1.5
+ ],
+ "focus_word": "unexplored shadows",
  "labels": [
   {
    "type": "name",
-   "text": "Pups",
-   "x": 960,
-   "y": 840,
+   "text": "Mariana Trench",
+   "x": 1440,
+   "y": 800,
    "to": [
-    960,
-    740
+    1300,
+    770
    ],
-   "word": "pups"
+   "word": "Mariana Trench"
   }
  ],
- "motion": "ticks (pups appear one by one per generation) + jellyfish wiggle"
+ "motion": "wobble (submersible)"
 }

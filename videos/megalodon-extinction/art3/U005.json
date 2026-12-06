@@ -1,26 +1,33 @@
 {
- "centre": "a reconstructed Megalodon jaw frame on a plinth, rows of teeth, a small person silhouette standing inside for scale",
- "motion": "ticks (teeth appear one by one along the jaws) + person breathes",
+ "centre": "an old TV set showing a cartoon shark leaping out of the water at a small ship; a popcorn bucket beside it",
+ "track": false,
+ "motion": "path (cartoon shark leaps up toward the ship, camera not tracking) + tilt (ship rocks) + toss (popcorn kernel)",
  "focus": null,
  "focus_word": null,
  "frog": {
   "moods": [
    {
-    "mood": "shock"
+    "mood": "determined"
    }
   ],
   "act": {
-   "type": "gasp"
+   "type": "paddle"
   },
   "outfit": [
    "diver"
   ],
-  "x": 260,
-  "y": 540,
-  "s": 0.8,
+  "ride": "mv-path-leap-shark",
+  "kind": "ride",
+  "x": 938,
+  "y": 425,
+  "s": 1.25,
   "flip": 1,
-  "kind": "bg",
-  "says": [],
-  "bside": 1
+  "bside": 1,
+  "says": [
+   {
+    "text": "Sinking...",
+    "shout": false
+   }
+  ]
  }
 }

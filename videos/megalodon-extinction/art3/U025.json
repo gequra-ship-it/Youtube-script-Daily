@@ -1,23 +1,45 @@
 {
- "centre": "a stepped food-chain pyramid of sea life: plankton, fish, a whale, and Megalodon alone on the top block",
- "focus": [
-  960,
-  380,
-  1.6
- ],
- "focus_word": "very top",
+ "centre": "a fossil tooth on a lab tray under a desk lamp, a bubbling flask beside it, two scientists at the bench",
+ "motion": "approach (tooth) + lamp pulse + flask bubbles + scientists breathe",
  "labels": [
   {
    "type": "name",
-   "text": "food chain",
-   "x": 1480,
-   "y": 560,
+   "text": "Fossilized teeth",
+   "x": 1190,
+   "y": 420,
    "to": [
-    1260,
-    700
+    980,
+    620
    ],
-   "word": "food chain"
+   "word": "fossilized teeth"
   }
  ],
- "motion": "teeter (the top block with Megalodon rocks and settles)"
+ "focus": null,
+ "focus_word": null,
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": "tap",
+  "outfit": [
+   "diver",
+   "flippers"
+  ],
+  "ride": "mv-core-approach-fossil-tooth",
+  "kind": "ride",
+  "x": 1104,
+  "y": 727,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "says": [
+   {
+    "text": "Knock knock!",
+    "shout": false
+   }
+  ]
+ }
 }

@@ -1,32 +1,6 @@
 {
- "centre": "an old TV set showing a cartoon shark leaping out of the water at a small ship; a popcorn bucket beside it",
- "track": false,
- "motion": "path (cartoon shark leaps up toward the ship, camera not tracking) + tilt (ship rocks) + toss (popcorn kernel)",
+ "centre": "Megalodon in empty deep water fading away, leaving only a dashed outline of where it was",
+ "motion": "fade (Megalodon vanishes, its dashed outline stays) + bubbles rise",
  "focus": null,
- "focus_word": null,
- "frog": {
-  "moods": [
-   {
-    "mood": "scared"
-   }
-  ],
-  "act": "hide",
-  "outfit": [
-   "diver",
-   "flippers"
-  ],
-  "ride": "mv-path-leap-shark",
-  "kind": "ride",
-  "x": 938,
-  "y": 425,
-  "s": 1.25,
-  "flip": 1,
-  "bside": 1,
-  "says": [
-   {
-    "text": "Can't look!",
-    "shout": true
-   }
-  ]
- }
+ "focus_word": null
 }

@@ -1,36 +1,31 @@
 {
- "centre": "a table globe in a study: the Americas, the changing geography of the Pliocene, five million years ago",
+ "centre": "a warm sunny sea with a low sun while a cold, pale blue front with icebergs slides in from the right",
  "focus": null,
  "focus_word": null,
- "labels": [
-  {
-   "type": "num",
-   "text": "5 MILLION YEARS AGO",
-   "word": "five million years ago"
-  }
- ],
- "motion": "globe drifts toward us; pencil rolls across the desk",
+ "motion": "a cold blue panel with icebergs sweeps across the warm sea; an ice floe bobs",
  "frog": {
   "moods": [
    {
-    "mood": "surprised"
+    "mood": "happy"
    }
   ],
-  "act": {
-   "type": "shrinkdown"
-  },
+  "act": "lean",
   "outfit": [
    "diver",
    "flippers"
   ],
-  "ride": "mv-core-approach-globe",
+  "ride": "mv-slide-cold-panel",
   "kind": "ride",
-  "x": 1238,
-  "y": 740,
-  "s": 0.95,
+  "x": 1184,
+  "y": 252,
+  "s": 1.25,
   "flip": -1,
-  "bside": 1,
-  "gaze": 1,
-  "says": []
+  "bside": -1,
+  "says": [
+   {
+    "text": "Off we go!",
+    "shout": false
+   }
+  ]
  }
 }

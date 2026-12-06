@@ -1,10 +1,19 @@
 {
- "centre": "a small silhouette stepping back from a big framed ocean panorama showing the whole story at once: warm sun, ice, a land bridge, leaving whales, a great white and the Megalodon",
+ "centre": "three generations side by side: each Megalodon mother has fewer surviving pups than the one before (six, four, two)",
  "focus": null,
  "focus_word": null,
- "iris": [
-  960,
-  420
+ "labels": [
+  {
+   "type": "name",
+   "text": "Pups",
+   "x": 960,
+   "y": 840,
+   "to": [
+    960,
+    740
+   ],
+   "word": "pups"
+  }
  ],
- "motion": "swim (megalodon) + glint (sun) + breathe (person)"
+ "motion": "ticks (pups appear one by one per generation) + jellyfish wiggle"
 }

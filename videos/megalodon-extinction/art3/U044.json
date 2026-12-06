@@ -1,32 +1,30 @@
 {
- "centre": "a Megalodon with a cut-away glowing furnace engine inside its body, slowly sinking under the weight",
- "focus": [
-  910,
-  470,
-  1.5
- ],
- "focus_word": "the very engine",
- "motion": "whole shark sinks slowly (path-sink), engine gear turns, tail beats",
+ "centre": "a warm sunlit Miocene reef with a sea turtle and a Megalodon, while a band of cold blue water slides in from the right",
+ "focus": null,
+ "focus_word": null,
+ "light": "left",
+ "motion": "cold water panel slides in from the right (change); turtle and shark swim; seagrass sways",
  "frog": {
   "moods": [
    {
-    "mood": "sleepy"
+    "mood": "happy"
    }
   ],
-  "act": "snooze",
+  "act": "rest",
   "outfit": [
    "diver"
   ],
-  "ride": "mv-path-sink-megalodon-shark",
+  "ride": "mv-slide-cold-water",
   "kind": "ride",
-  "x": 1197,
-  "y": 301,
-  "s": 1.25,
-  "flip": 1,
+  "x": 1259,
+  "y": 790,
+  "s": 0.95,
+  "flip": -1,
   "bside": -1,
+  "gaze": 1,
   "says": [
    {
-    "text": "Zzz...",
+    "text": "Ahh...",
     "shout": false
    }
   ]

@@ -1,30 +1,6 @@
 {
- "centre": "a giant fossil Megalodon tooth on a pedestal, an open hand beside it as long as the tooth, a serrated hunting knife at the right",
- "motion": "approach (tooth) + glint on its edge + knife pops in",
+ "centre": "a reconstructed Megalodon jaw frame on a plinth, rows of teeth, a small person silhouette standing inside for scale",
+ "motion": "ticks (teeth appear one by one along the jaws) + person breathes",
  "focus": null,
- "frog": {
-  "moods": [
-   {
-    "mood": "excited"
-   }
-  ],
-  "act": "dance",
-  "outfit": [
-   "diver"
-  ],
-  "ride": "mv-core-approach-fossil-tooth",
-  "kind": "ride",
-  "x": 1200,
-  "y": 790,
-  "s": 0.95,
-  "flip": -1,
-  "bside": 1,
-  "gaze": 1,
-  "says": [
-   {
-    "text": "La la la~",
-    "shout": false
-   }
-  ]
- }
+ "focus_word": null
 }

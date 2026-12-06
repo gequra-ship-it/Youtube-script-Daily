@@ -1,19 +1,31 @@
 {
- "centre": "a blazing asteroid crossed out with a red prohibition sign over a calm night ocean",
- "motion": "glide (asteroid) + no-sign pops in + scientist breathes",
- "labels": [
-  {
-   "type": "name",
-   "text": "Cosmic collision",
-   "x": 1560,
-   "y": 260,
-   "to": [
-    1200,
-    300
-   ],
-   "word": "cosmic collision"
-  }
- ],
+ "centre": "a big price tag with a flame on it swinging from a string beside a glowing Megalodon, a coin stack",
+ "motion": "swing (price tag) + coins pop + tail",
  "focus": null,
- "focus_word": null
+ "focus_word": null,
+ "frog": {
+  "moods": [
+   {
+    "mood": "proud"
+   }
+  ],
+  "act": "flex",
+  "outfit": [
+   "diver"
+  ],
+  "ride": "mv-swing-price-tag",
+  "kind": "ride",
+  "x": 1494,
+  "y": 548,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "says": [
+   {
+    "text": "So strong!",
+    "shout": false
+   }
+  ]
+ }
 }

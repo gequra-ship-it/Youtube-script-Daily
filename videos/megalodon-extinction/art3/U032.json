@@ -1,28 +1,17 @@
 {
- "centre": "Megalodon on a blueprint grid with a cutaway window in its side showing a glowing warm engine with a turning gear",
+ "centre": "a Megalodon swimming toward a big fuel gauge whose needle sits in the red high-demand zone (food = a fish icon on the dial)",
  "focus": [
-  960,
-  520,
-  1.8
+  1430,
+  470,
+  1.6
  ],
- "focus_word": "internal engine",
+ "focus_word": "one hundred thousand calories",
  "labels": [
   {
    "type": "num",
-   "text": "2023",
-   "word": "2023"
-  },
-  {
-   "type": "name",
-   "text": "internal engine",
-   "x": 700,
-   "y": 330,
-   "to": [
-    880,
-    470
-   ],
-   "word": "internal engine"
+   "text": "100,000 CALORIES",
+   "word": "one hundred thousand calories"
   }
  ],
- "motion": "core flicker (engine glow) + rotor (gear turning in the cutaway)"
+ "motion": "shark swims with tail chain; gauge needle wobbles high"
 }

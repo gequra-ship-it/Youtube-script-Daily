@@ -1,44 +1,34 @@
 {
- "centre": "a pod of four killer whales swimming in a tight wedge formation toward a ball of fish",
+ "centre": "a cartoon movie-screen explosion cloud on a cinema screen between curtains, seen from the audience seats",
  "focus": null,
  "focus_word": null,
- "labels": [
-  {
-   "type": "name",
-   "text": "Killer whales",
-   "x": 560,
-   "y": 200,
-   "to": [
-    620,
-    340
-   ],
-   "word": "killer whales"
-  }
- ],
- "track": false,
- "motion": "path (the whole pod moves together) + fish ball jiggles",
+ "motion": "swell (cartoon blast cloud)",
  "frog": {
   "moods": [
    {
-    "mood": "worried"
+    "mood": "surprised"
    }
   ],
-  "act": "nervous",
+  "act": {
+   "type": "backstep",
+   "obj": "mv-core-swell-cloud"
+  },
   "outfit": [
-   "diver",
-   "flippers"
+   "diver"
   ],
-  "ride": "mv-path-u101-orca-pod",
-  "kind": "ride",
-  "x": 647,
-  "y": 318,
-  "s": 1.25,
-  "flip": 1,
+  "kind": "bg",
+  "ride": null,
+  "behind": null,
+  "x": 1208,
+  "y": 640,
+  "s": 0.95,
+  "flip": -1,
   "bside": 1,
+  "gaze": 1,
   "says": [
    {
-    "text": "Uh-oh...",
-    "shout": false
+    "text": "Whoa, it grows!",
+    "shout": true
    }
   ]
  }

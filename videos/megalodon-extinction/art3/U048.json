@@ -1,30 +1,35 @@
 {
- "centre": "a land bridge rising between two oceans: currents from the Atlantic (left) and the Pacific (right) run into it and stop, cut off",
- "focus": null,
- "focus_word": null,
- "labels": [
-  {
-   "type": "name",
-   "text": "Atlantic",
-   "x": 380,
-   "y": 330,
-   "to": [
-    380,
-    440
-   ],
-   "word": "Atlantic"
-  },
-  {
-   "type": "name",
-   "text": "Pacific",
-   "x": 1540,
-   "y": 330,
-   "to": [
-    1540,
-    440
-   ],
-   "word": "Pacific"
-  }
+ "centre": "a small Megalodon pup gliding in a warm shallow bay while a cold blue current arrow reaches toward it",
+ "focus": [
+  960,
+  500,
+  1.6
  ],
- "motion": "dashed currents march toward the land and stop at it; fish swim in their own oceans"
+ "focus_word": "early life of its young",
+ "motion": "pup glides (centre); cold current arrow draws itself in from the left",
+ "frog": {
+  "moods": [
+   {
+    "mood": "squint"
+   }
+  ],
+  "act": "balance",
+  "outfit": [
+   "diver"
+  ],
+  "ride": "mv-core-glide-pup-shark",
+  "kind": "ride",
+  "x": 705,
+  "y": 618,
+  "s": 0.95,
+  "flip": 1,
+  "bside": -1,
+  "gaze": 1,
+  "says": [
+   {
+    "text": "Steady...",
+    "shout": false
+   }
+  ]
+ }
 }

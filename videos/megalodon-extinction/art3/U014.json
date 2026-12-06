@@ -1,10 +1,19 @@
 {
- "centre": "an empty museum display case: only a dashed ghost of a skeleton fading away, a few teeth and vertebrae on the base",
- "focus": [
-  950,
-  700,
-  1.7
+ "centre": "cut-away seabed sediment layers with fossil teeth and two vertebra discs buried, a hand pointing to a find",
+ "motion": "popin (vertebrae)",
+ "labels": [
+  {
+   "type": "name",
+   "text": "Vertebrae",
+   "x": 1320,
+   "y": 420,
+   "to": [
+    945,
+    520
+   ],
+   "word": "vertebrae"
+  }
  ],
- "focus_word": "never find",
- "motion": "fade (ghost outline of the missing skeleton fades away)"
+ "focus": null,
+ "focus_word": null
 }

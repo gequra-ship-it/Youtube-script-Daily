@@ -1,19 +1,66 @@
 {
- "centre": "reef divided into carved territories: great white ancestor, a pod of orca-relative toothed whales and Megalodon, under an unrolling Pliocene timeline",
+ "centre": "the same prey in the middle (a small whale, a seal, a large fish) with Megalodon closing in from the left and a great white from the right",
  "focus": null,
  "focus_word": null,
  "labels": [
   {
    "type": "name",
-   "text": "Pliocene",
-   "x": 1160,
-   "y": 220,
+   "text": "Small whales",
+   "x": 940,
+   "y": 150,
    "to": [
-    1160,
-    140
+    940,
+    320
    ],
-   "word": "Pliocene"
+   "word": "small whales"
+  },
+  {
+   "type": "name",
+   "text": "Seals",
+   "x": 700,
+   "y": 640,
+   "to": [
+    880,
+    560
+   ],
+   "word": "seals"
+  },
+  {
+   "type": "name",
+   "text": "Large fish",
+   "x": 1300,
+   "y": 800,
+   "to": [
+    1060,
+    700
+   ],
+   "word": "large fish"
   }
  ],
- "motion": "timeline unrolls; dashed territory borders draw on; ancestor shark and pod swim; seaweed sways"
+ "motion": "both predators edge in toward the prey from opposite sides; prey swim",
+ "frog": {
+  "moods": [
+   {
+    "mood": "worried"
+   }
+  ],
+  "act": "nervous",
+  "outfit": [
+   "diver",
+   "flippers"
+  ],
+  "ride": "mv-path-megalodon-shark",
+  "kind": "ride",
+  "x": 421,
+  "y": 476,
+  "s": 1.25,
+  "flip": 1,
+  "bside": 1,
+  "says": [
+   {
+    "text": "Uh-oh...",
+    "shout": false
+   }
+  ]
+ }
 }

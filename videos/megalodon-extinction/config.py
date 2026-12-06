@@ -7,14 +7,14 @@ CHALK = {9: {'concl': ('A giant, sized from its teeth', 'about a third of that l
      'src': 'Source: fossil-tooth size estimates (summary)',
      'sub': 'Estimated from fossil teeth',
      'title': 'How Big Was It?'},
- 53: {'concl': ('Prey slipped out of reach', 'could not easily hunt'),
+ 50: {'concl': ('Prey slipped out of reach', 'could not easily hunt'),
       'rows': [('Climate', 'cooling seas', 'warm water shrinks', 'y', 'The climate was cooling'),
                ('Sea level', 'nurseries lost', 'shallow bays vanish', 'y', 'Falling sea levels'),
                ('Prey', 'moved to the cold', 'whales left the warm seas', 'c', 'moved into cold waters')],
       'src': 'Source: hypotheses (Pimiento, Griffiths, McCormack and others)',
       'sub': 'Pressures on Megalodon',
       'title': 'The Squeeze'},
- 58: {'concl': ('The exact date is uncertain', 'exact timing is still uncertain'),
+ 55: {'concl': ('The exact date is uncertain', 'exact timing is still uncertain'),
       'rows': [('2019 study', '~3.5 million yrs ago', 'early Pliocene', 'y', 'three and a half million years ago'),
                ('Older estimate', '~2.6 million yrs ago', 'a younger date', 'y', 'Earlier studies had suggested'),
                ('Gap', '~1 million years', 'between the estimates', 'c', 'two and a half million years ago')],
@@ -27,30 +27,6 @@ TITLE = 'Why the Greatest Ocean Giant Disappeared Forever'
 DESC = ['Megalodon ruled the seas for millions of years, then vanished. Cooling seas, lost nurseries, migrating whales and smaller rivals are the leading ideas, and we weigh each as a hypothesis.']
 HASHTAGS = '#MiyasNote #Megalodon #Shark #Extinction #Ocean'
 SOURCES = ['Boessenecker et al. (2019), The Early Pliocene extinction of the mega-toothed shark Otodus megalodon, PeerJ 7:e6088', 'Griffiths et al. (2023), Endothermic physiology of extinct megatooth sharks, PNAS 120(27)', 'McCormack et al. (2022), Trophic position of Otodus megalodon and great white sharks through time revealed by zinc isotopes, Nature Communications 13', 'Pimiento et al. (2010), Ancient nursery area for the extinct giant shark megalodon from the Miocene of Panama, PLoS ONE 5(5)', 'Cooper et al. (2022), 3D body reconstruction and energy requirements of Otodus megalodon, Science Advances 8']
-CHAPTERS = [(1, 'The Tooth'),
- (4, 'Hollywood Monster'),
- (6, 'What Remains'),
- (9, 'The Real Size'),
- (11, 'The Warm Paradise'),
- (14, 'The Paradox'),
- (17, 'The Internal Engine'),
- (20, 'The Fuel Bill'),
- (23, 'A Changing Planet'),
- (26, 'A Cooling World'),
- (29, 'The Nurseries'),
- (32, 'Shrinking Bays'),
- (34, 'The Whales Move'),
- (37, 'Following the Feast'),
- (40, 'Hungry and Alone'),
- (42, 'The Small Rival'),
- (45, 'The Food Chain'),
- (48, 'Fast Hunters'),
- (50, 'Another Rival'),
- (52, 'The Squeeze'),
- (55, 'A Quiet Fade'),
- (58, 'The Date'),
- (61, 'Is It Still Out There?'),
- (64, 'Why It Cannot Be'),
- (67, 'The Lesson')]
+CHAPTERS = [(1, 'The Tooth'), (4, 'Hollywood Monster'), (6, 'The Short Answer'), (7, 'What Remains'), (9, 'The Real Size'), (11, 'The Warm Paradise'), (14, 'The Internal Engine'), (17, 'The Fuel Bill'), (20, 'A Changing Planet'), (23, 'A Cooling World'), (26, 'The Nurseries'), (29, 'Shrinking Bays'), (31, 'The Whales Move'), (34, 'Following the Feast'), (37, 'Hungry and Alone'), (39, 'The Small Rival'), (42, 'The Food Chain'), (45, 'Fast Hunters'), (47, 'Another Rival'), (49, 'The Squeeze'), (52, 'A Quiet Fade'), (55, 'The Date'), (58, 'Is It Still Out There?'), (61, 'Why It Cannot Be'), (64, 'The Lesson')]
 PAL_DEFAULT = 'ocean'
 PAL = dict()

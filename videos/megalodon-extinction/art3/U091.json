@@ -1,33 +1,23 @@
 {
- "centre": "split view: a small great white with three small fish versus a giant Megalodon above a fish heap that keeps growing",
- "focus": null,
- "focus_word": null,
- "iris": [
-  420,
-  470
+ "centre": "a reef cove (the niche) taken by great whites while a young Megalodon is shoved out to the open water on the right",
+ "focus": [
+  1360,
+  600,
+  1.6
  ],
- "motion": "the giant's fish heap grows tall; small shark glides",
- "frog": {
-  "moods": [
-   {
-    "mood": "surprised"
-   }
-  ],
-  "act": {
-   "type": "leanback"
-  },
-  "outfit": [
-   "diver",
-   "flippers"
-  ],
-  "ride": "mv-core-glide-shark-small",
-  "kind": "ride",
-  "x": 615,
-  "y": 554,
-  "s": 0.95,
-  "flip": -1,
-  "bside": 1,
-  "gaze": 1,
-  "says": []
- }
+ "focus_word": "squeezed out",
+ "labels": [
+  {
+   "type": "name",
+   "text": "Young Megalodon",
+   "x": 1480,
+   "y": 440,
+   "to": [
+    1460,
+    590
+   ],
+   "word": "Young Megalodon"
+  }
+ ],
+ "motion": "nudge (pup squeezed out) + great white swim + seaweed sway"
 }

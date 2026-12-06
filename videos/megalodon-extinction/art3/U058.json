@@ -1,30 +1,26 @@
 {
- "centre": "fossil Megalodon pup teeth half buried on a beach, one held in an open hand, with the Panama coastline on the horizon",
+ "centre": "an hourglass draining sand between two far-apart adult Megalodons in a wide empty sea",
  "focus": null,
  "focus_word": null,
- "labels": [
-  {
-   "type": "name",
-   "text": "Fossil teeth",
-   "x": 640,
-   "y": 520,
-   "to": [
-    560,
-    630
-   ],
-   "word": "Fossil teeth"
+ "motion": "upper sand drains, lower sand fills; two sparse adults swim",
+ "frog": {
+  "moods": [
+   {
+    "mood": "shock"
+   }
+  ],
+  "act": {
+   "type": "gasp"
   },
-  {
-   "type": "name",
-   "text": "Panama",
-   "x": 1140,
-   "y": 190,
-   "to": [
-    1100,
-    270
-   ],
-   "word": "Panama"
-  }
- ],
- "motion": "crab creeps along the sand"
+  "outfit": [
+   "diver"
+  ],
+  "x": 260,
+  "y": 780,
+  "s": 0.8,
+  "flip": 1,
+  "kind": "bg",
+  "says": [],
+  "bside": 1
+ }
 }

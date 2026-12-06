@@ -1,37 +1,6 @@
 {
- "centre": "warm turquoise Miocene shallows, sunbeams, a giant turtle gliding over reef",
- "motion": "path (turtle) + fish school + seaweed sways",
- "labels": [
-  {
-   "type": "num",
-   "text": "15 MILLION YEARS AGO",
-   "word": "fifteen million"
-  }
- ],
+ "centre": "Megalodon cruising along a wide warm reef waterway toward grazing whales and fish shoals",
+ "motion": "path (Megalodon cruises right along the waterway; the camera follows) + fish school swim + whale float",
  "focus": null,
- "focus_word": null,
- "frog": {
-  "moods": [
-   {
-    "mood": "curious"
-   }
-  ],
-  "act": "think",
-  "outfit": [
-   "diver"
-  ],
-  "ride": "mv-path-swim-turtle",
-  "kind": "ride",
-  "x": 1020,
-  "y": 481,
-  "s": 1.25,
-  "flip": 1,
-  "bside": -1,
-  "says": [
-   {
-    "text": "Hmm...",
-    "shout": false
-   }
-  ]
- }
+ "focus_word": null
 }

@@ -1,19 +1,35 @@
 {
- "centre": "cut-away Megalodon with a furnace burning in its belly and a fuel gauge swinging toward empty",
- "motion": "flame (furnace) + smoke rises + gauge needle",
+ "centre": "a table globe in a study: the Americas, the changing geography of the Pliocene, five million years ago",
+ "focus": null,
+ "focus_word": null,
  "labels": [
   {
-   "type": "name",
-   "text": "Fuel",
-   "x": 1600,
-   "y": 560,
-   "to": [
-    1600,
-    400
-   ],
-   "word": "fuel"
+   "type": "num",
+   "text": "5 MILLION YEARS AGO",
+   "word": "five million years ago"
   }
  ],
- "focus": null,
- "focus_word": null
+ "motion": "globe drifts toward us; pencil rolls across the desk",
+ "frog": {
+  "moods": [
+   {
+    "mood": "surprised"
+   }
+  ],
+  "act": {
+   "type": "shrinkdown"
+  },
+  "outfit": [
+   "diver"
+  ],
+  "ride": "mv-core-approach-globe",
+  "kind": "ride",
+  "x": 1238,
+  "y": 740,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "says": []
+ }
 }

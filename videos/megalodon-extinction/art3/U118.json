@@ -1,23 +1,6 @@
 {
- "centre": "a small yellow submersible hanging from a ship with its lamp lighting only a short way into the dark V of the Mariana Trench, where a faint dashed shape hides far below",
- "focus": [
-  960,
-  720,
-  1.5
- ],
- "focus_word": "unexplored shadows",
- "labels": [
-  {
-   "type": "name",
-   "text": "Mariana Trench",
-   "x": 1440,
-   "y": 800,
-   "to": [
-    1300,
-    770
-   ],
-   "word": "Mariana Trench"
-  }
- ],
- "motion": "wobble (submersible)"
+ "centre": "inside a submarine: a big porthole whose searchlight shows only empty dark water and bare rocks, a cabin lantern swinging beside it",
+ "focus": null,
+ "focus_word": null,
+ "motion": "pendulum (cabin lantern) + lamp (searchlight)"
 }

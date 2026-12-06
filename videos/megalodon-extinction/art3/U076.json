@@ -1,40 +1,19 @@
 {
- "centre": "a Megalodon inside a dashed warm hunting range that is pressed by a pale icy cold zone sliding in from the right",
+ "centre": "reef divided into carved territories: great white ancestor, a pod of orca-relative toothed whales and Megalodon, under an unrolling Pliocene timeline",
  "focus": null,
  "focus_word": null,
  "labels": [
   {
    "type": "name",
-   "text": "Hunting range",
-   "x": 540,
-   "y": 260,
+   "text": "Pliocene",
+   "x": 1160,
+   "y": 220,
    "to": [
-    560,
-    330
+    1160,
+    140
    ],
-   "word": "hunting range"
+   "word": "Pliocene"
   }
  ],
- "motion": "cold zone slides in and squeezes the dashed warm range",
- "frog": {
-  "moods": [
-   {
-    "mood": "scared"
-   }
-  ],
-  "act": {
-   "type": "duck"
-  },
-  "outfit": [
-   "diver"
-  ],
-  "ride": "mv-slide-cold-zone",
-  "kind": "ride",
-  "x": 1220,
-  "y": 252,
-  "s": 1.25,
-  "flip": -1,
-  "bside": -1,
-  "says": []
- }
+ "motion": "timeline unrolls; dashed territory borders draw on; ancestor shark and pod swim; seaweed sways"
 }

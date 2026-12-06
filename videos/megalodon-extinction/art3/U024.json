@@ -1,6 +1,28 @@
 {
- "centre": "Megalodon cruising along a wide warm reef waterway toward grazing whales and fish shoals",
- "motion": "path (Megalodon cruises right along the waterway; the camera follows) + fish school swim + whale float",
- "focus": null,
- "focus_word": null
+ "centre": "Megalodon on a blueprint grid with a cutaway window in its side showing a glowing warm engine with a turning gear",
+ "focus": [
+  960,
+  520,
+  1.8
+ ],
+ "focus_word": "internal engine",
+ "labels": [
+  {
+   "type": "num",
+   "text": "2023",
+   "word": "2023"
+  },
+  {
+   "type": "name",
+   "text": "internal engine",
+   "x": 700,
+   "y": 330,
+   "to": [
+    880,
+    470
+   ],
+   "word": "internal engine"
+  }
+ ],
+ "motion": "core flicker (engine glow) + rotor (gear turning in the cutaway)"
 }

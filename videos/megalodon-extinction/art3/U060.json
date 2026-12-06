@@ -1,44 +1,40 @@
 {
- "centre": "two young Megalodon pups chasing a small school of fish through a sunlit seagrass bay",
+ "centre": "a Megalodon looking at its usual prey, an early whale and a sea cow, as they fade to dashed ghost outlines",
  "focus": null,
  "focus_word": null,
  "labels": [
   {
    "type": "name",
-   "text": "Small fish",
-   "x": 1330,
-   "y": 200,
+   "text": "Food supply",
+   "x": 1380,
+   "y": 470,
    "to": [
-    1300,
-    330
+    1380,
+    400
    ],
-   "word": "small fish"
+   "word": "food supply"
   }
  ],
- "motion": "fish school travels right, pups swim after it",
+ "motion": "prey group fades out to ghost outlines; Megalodon swims",
  "frog": {
   "moods": [
    {
-    "mood": "happy"
+    "mood": "shock"
    }
   ],
-  "act": "rest",
+  "act": {
+   "type": "gasp"
+  },
   "outfit": [
    "diver",
    "flippers"
   ],
-  "ride": "mv-path-small-fish-school",
-  "kind": "ride",
-  "x": 1369,
-  "y": 418,
-  "s": 1.17,
-  "flip": 1,
-  "bside": -1,
-  "says": [
-   {
-    "text": "Home sweet home.",
-    "shout": false
-   }
-  ]
+  "x": 1660,
+  "y": 780,
+  "s": 0.72,
+  "flip": -1,
+  "kind": "bg",
+  "says": [],
+  "bside": -1
  }
 }

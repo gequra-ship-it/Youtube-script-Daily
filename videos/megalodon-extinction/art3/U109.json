@@ -1,6 +1,40 @@
 {
- "centre": "a warm gold sun low over a calm sea while below the surface a row of Megalodons grows smaller and fainter from left to right, over seafloor time marks",
+ "centre": "a person sitting at the end of a dock at dusk while a giant dashed Megalodon outline (imagination) draws itself in the water below",
  "focus": null,
  "focus_word": null,
- "motion": "swell (sun) + swim (fading sharks) + ticks (time marks)"
+ "labels": [
+  {
+   "type": "name",
+   "text": "Megalodon",
+   "x": 1260,
+   "y": 500,
+   "to": [
+    1180,
+    640
+   ],
+   "word": "Megalodon"
+  }
+ ],
+ "motion": "draw (the imagined giant sketches itself) + buoy bob + person breathe",
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": {
+   "type": "measure"
+  },
+  "outfit": [
+   "diver",
+   "flippers"
+  ],
+  "x": 1660,
+  "y": 780,
+  "s": 0.72,
+  "flip": -1,
+  "kind": "bg",
+  "says": [],
+  "bside": -1
+ }
 }

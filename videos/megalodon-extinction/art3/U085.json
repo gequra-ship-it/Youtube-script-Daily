@@ -1,38 +1,54 @@
 {
- "centre": "a five-to-six-metre great white over a growing tape measure, a small diver for scale and a faint giant Megalodon silhouette behind",
+ "centre": "an agile great white sweeping on an S-curve from warm golden water into cool icy water",
  "focus": null,
  "focus_word": null,
  "labels": [
   {
-   "type": "num",
-   "text": "5-6 M",
-   "word": "five or six meters"
+   "type": "name",
+   "text": "Warm and cool waters",
+   "x": 420,
+   "y": 220,
+   "to": [
+    420,
+    300
+   ],
+   "word": "warm"
+  },
+  {
+   "type": "name",
+   "text": "Cool waters",
+   "x": 1460,
+   "y": 220,
+   "to": [
+    1460,
+    300
+   ],
+   "word": "cool waters"
   }
  ],
- "motion": "tape measure grows along the shark; shark glides; diver breathes",
+ "motion": "great white follows a fast S path across both waters (camera follows), speed streak dashes run",
  "frog": {
   "moods": [
    {
-    "mood": "happy"
+    "mood": "squint"
    }
   ],
-  "act": "lean",
+  "act": "wind",
   "outfit": [
    "diver",
    "flippers"
   ],
-  "ride": "mv-core-glide-shark",
+  "ride": "mv-path-shark-great-white",
   "kind": "ride",
-  "x": 540,
-  "y": 660,
-  "s": 0.95,
+  "x": 387,
+  "y": 528,
+  "s": 1.25,
   "flip": 1,
-  "bside": -1,
-  "gaze": 1,
+  "bside": 1,
   "says": [
    {
-    "text": "Steady...",
-    "shout": false
+    "text": "Whooosh!",
+    "shout": true
    }
   ]
  }

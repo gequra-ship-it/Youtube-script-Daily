@@ -1,19 +1,34 @@
 {
- "centre": "the whole Megalodon, huge and stocky, swimming left through sunlit open water; tiny fish beside it for scale",
- "labels": [
-  {
-   "type": "name",
-   "text": "Megalodon",
-   "x": 420,
-   "y": 250,
-   "to": [
-    700,
-    470
-   ],
-   "word": "Megalodon"
-  }
+ "centre": "close-up of the real Megalodon's calm head, a magnifying glass revealing the sensory pores on its snout",
+ "focus": [
+  470,
+  540,
+  1.6
  ],
- "motion": "swim (Megalodon travels left) with tail chain + fin joint",
- "focus": null,
- "focus_word": null
+ "motion": "float (magnifying glass in hand) + eye blink + tail/fin joints",
+ "frog": {
+  "moods": [
+   {
+    "mood": "happy"
+   }
+  ],
+  "act": {
+   "type": "bob"
+  },
+  "outfit": [
+   "diver"
+  ],
+  "x": 260,
+  "y": 780,
+  "s": 0.85,
+  "flip": 1,
+  "kind": "bg",
+  "says": [
+   {
+    "text": "Blub!",
+    "shout": true
+   }
+  ],
+  "bside": 1
+ }
 }

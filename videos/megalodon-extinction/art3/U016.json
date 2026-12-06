@@ -1,19 +1,23 @@
 {
- "centre": "cartilage: nose and ear of a person on the left, a Megalodon body on the right dissolving, only teeth and a vertebra stay",
- "motion": "fade (shark dissolves) + ear flex + head breathes",
+ "centre": "Megalodon's head with its jaws opening and closing, pressing arrows, and a bite-force gauge pushed into the red",
+ "focus": [
+  1450,
+  430,
+  1.6
+ ],
+ "focus_word": "strongest ever estimated",
  "labels": [
   {
    "type": "name",
-   "text": "Cartilage",
-   "x": 1240,
-   "y": 250,
+   "text": "bite force",
+   "x": 1450,
+   "y": 220,
    "to": [
-    1230,
-    440
+    1450,
+    330
    ],
-   "word": "Cartilage"
+   "word": "bite force"
   }
  ],
- "focus": null,
- "focus_word": null
+ "motion": "joint (lower jaw hinges) + joint (gauge needle trembles near the maximum)"
 }

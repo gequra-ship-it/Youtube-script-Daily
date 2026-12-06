@@ -1,6 +1,54 @@
 {
- "centre": "a small weak fish at the edge of a seafloor cliff above a dark chasm, a pebble rolling toward the edge",
- "motion": "hover (fish) + pebble rolls to the edge",
+ "centre": "split picture: an ordinary fish in cold blue water with a low thermometer, Megalodon in warm water with a high thermometer",
+ "labels": [
+  {
+   "type": "name",
+   "text": "ordinary fish",
+   "x": 420,
+   "y": 360,
+   "to": [
+    440,
+    510
+   ],
+   "word": "ordinary fish"
+  },
+  {
+   "type": "name",
+   "text": "Megalodon",
+   "x": 1480,
+   "y": 240,
+   "to": [
+    1460,
+    480
+   ],
+   "word": "Megalodon"
+  }
+ ],
+ "motion": "fill (both thermometers rise: cold stays low, Megalodon's runs high) + shiver (cold fish)",
  "focus": null,
- "focus_word": null
+ "focus_word": null,
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": "listen",
+  "outfit": [
+   "diver",
+   "flippers"
+  ],
+  "x": 1660,
+  "y": 780,
+  "s": 0.77,
+  "flip": -1,
+  "kind": "bg",
+  "says": [
+   {
+    "text": "So quiet...",
+    "shout": false
+   }
+  ],
+  "bside": -1
+ }
 }

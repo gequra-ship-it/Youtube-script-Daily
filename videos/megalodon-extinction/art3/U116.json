@@ -1,40 +1,6 @@
 {
- "centre": "a person sitting at the end of a dock at dusk while a giant dashed Megalodon outline (imagination) draws itself in the water below",
+ "centre": "a food chain of three medallions (small fish, whale, Megalodon) with broken dashed links above a dark barren trench floor of bare sand and pebbles",
  "focus": null,
  "focus_word": null,
- "labels": [
-  {
-   "type": "name",
-   "text": "Megalodon",
-   "x": 1260,
-   "y": 500,
-   "to": [
-    1180,
-    640
-   ],
-   "word": "Megalodon"
-  }
- ],
- "motion": "draw (the imagined giant sketches itself) + buoy bob + person breathe",
- "frog": {
-  "moods": [
-   {
-    "mood": "surprised"
-   }
-  ],
-  "act": {
-   "type": "shrinkdown"
-  },
-  "outfit": [
-   "diver",
-   "flippers"
-  ],
-  "x": 1660,
-  "y": 780,
-  "s": 0.72,
-  "flip": -1,
-  "kind": "bg",
-  "says": [],
-  "bside": -1
- }
+ "motion": "regroup (chain forms) + rollby (pebble on the barren floor)"
 }

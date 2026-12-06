@@ -1,19 +1,48 @@
 {
- "centre": "a column of six Megalodon pups, five faded away, and a dashed arrow from the one survivor to a single adult",
+ "centre": "two blubber-lined baleen whales travelling from warm water toward a pink krill bloom under ice floes",
  "focus": null,
  "focus_word": null,
  "labels": [
   {
    "type": "name",
-   "text": "Adulthood",
-   "x": 1370,
-   "y": 210,
+   "text": "Colder seas",
+   "x": 1620,
+   "y": 260,
    "to": [
-    1370,
-    360
+    1700,
+    170
    ],
-   "word": "adulthood"
+   "word": "colder seas"
   }
  ],
- "motion": "pups tick in one by one; dashes march along the growth arrow"
+ "attractor": [
+  1560,
+  450
+ ],
+ "motion": "whale pod travels toward the krill (camera follows)",
+ "frog": {
+  "moods": [
+   {
+    "mood": "awe"
+   }
+  ],
+  "act": "eat",
+  "outfit": [
+   "diver",
+   "flippers"
+  ],
+  "ride": "mv-path-whale-toward-krill",
+  "kind": "ride",
+  "x": 674,
+  "y": 393,
+  "s": 1.25,
+  "flip": 1,
+  "bside": 1,
+  "says": [
+   {
+    "text": "Nom nom.",
+    "shout": false
+   }
+  ]
+ }
 }

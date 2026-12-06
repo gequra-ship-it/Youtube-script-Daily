@@ -1,36 +1,44 @@
 {
- "centre": "a huge adult Megalodon filling the top of the frame above a tiny pup swimming below it",
- "focus": [
-  1330,
-  690,
-  1.8
+ "centre": "a Megalodon pup sinking from the light into deep cold water where a bigger dark predator lurks",
+ "focus": null,
+ "focus_word": null,
+ "labels": [
+  {
+   "type": "name",
+   "text": "Bigger predators",
+   "x": 1180,
+   "y": 850,
+   "to": [
+    1380,
+    760
+   ],
+   "word": "bigger predators"
+  }
  ],
- "focus_word": "vulnerable baby",
- "motion": "pup swims; adult still (scale contrast)",
+ "motion": "pup descends along a path; predator swims toward it",
  "frog": {
   "moods": [
    {
     "mood": "proud"
    }
   ],
-  "act": {
-   "type": "growtall"
-  },
+  "act": "flex",
   "outfit": [
    "diver",
    "flippers"
   ],
-  "x": 1660,
-  "y": 780,
-  "s": 0.76,
-  "flip": -1,
-  "kind": "bg",
+  "ride": "mv-path-descend-pup-shark",
+  "kind": "ride",
+  "x": 1040,
+  "y": 458,
+  "s": 1.25,
+  "flip": 1,
+  "bside": -1,
   "says": [
    {
-    "text": "Big!",
-    "shout": true
+    "text": "Hnnng!",
+    "shout": false
    }
-  ],
-  "bside": -1
+  ]
  }
 }

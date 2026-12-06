@@ -1,19 +1,43 @@
 {
- "centre": "a big ice-cap glacier at left locking up water while the sea at right sinks below its old dashed level beside a measuring staff",
+ "centre": "a forked path through the sea: a blubbery whale heads up toward pale cold water on the upper branch while a Megalodon stays on the warm lower branch",
  "focus": null,
  "focus_word": null,
  "labels": [
   {
    "type": "name",
-   "text": "Ice caps",
-   "x": 420,
-   "y": 200,
+   "text": "Marine mammals",
+   "x": 560,
+   "y": 430,
    "to": [
-    420,
-    300
+    640,
+    590
    ],
-   "word": "ice caps"
+   "word": "Marine mammals"
   }
  ],
- "motion": "sea surface slowly falls below the dashed line"
+ "motion": "whale swims up the cold branch; shark idles on the warm branch",
+ "frog": {
+  "moods": [
+   {
+    "mood": "awe"
+   }
+  ],
+  "act": "lean",
+  "outfit": [
+   "diver"
+  ],
+  "ride": "mv-path-baleen-whale",
+  "kind": "ride",
+  "x": 728,
+  "y": 582,
+  "s": 1.25,
+  "flip": 1,
+  "bside": 1,
+  "says": [
+   {
+    "text": "Here we go!",
+    "shout": false
+   }
+  ]
+ }
 }

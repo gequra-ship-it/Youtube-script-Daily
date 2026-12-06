@@ -1,30 +1,54 @@
 {
- "centre": "a huge blubber-lined baleen whale gliding mouth-open toward a krill bloom under polar icebergs",
+ "centre": "migration loop between polar feeding grounds (ice, krill) and warm breeding waters (mother and calf); a whale travels the route",
  "focus": null,
  "focus_word": null,
- "motion": "whale glides (centre), ice chunk bobs on the surface",
+ "labels": [
+  {
+   "type": "name",
+   "text": "Polar feeding grounds",
+   "x": 420,
+   "y": 470,
+   "to": [
+    380,
+    360
+   ],
+   "word": "polar feeding grounds"
+  },
+  {
+   "type": "name",
+   "text": "Breeding waters",
+   "x": 1420,
+   "y": 840,
+   "to": [
+    1420,
+    760
+   ],
+   "word": "warmer breeding waters"
+  }
+ ],
+ "motion": "a whale travels the dashed migration route (camera follows); route dashes march",
  "frog": {
   "moods": [
    {
-    "mood": "proud"
+    "mood": "awe"
    }
   ],
-  "act": "clap",
+  "act": "rest",
   "outfit": [
    "diver",
    "flippers"
   ],
-  "ride": "mv-core-glide-baleen-whale",
+  "ride": "mv-path-whale-migrating",
   "kind": "ride",
-  "x": 294,
-  "y": 790,
+  "x": 524,
+  "y": 368,
   "s": 0.95,
   "flip": 1,
-  "bside": -1,
+  "bside": 1,
   "gaze": 1,
   "says": [
    {
-    "text": "Bravo!",
+    "text": "Safe at last.",
     "shout": false
    }
   ]

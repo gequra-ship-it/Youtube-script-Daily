@@ -1,24 +1,30 @@
 {
- "centre": "lab bench: a big Megalodon fossil tooth beside a hand for scale and a small great white tooth; a pipette drips a sample; a zinc vial",
+ "centre": "a young Megalodon pup (left) and a great white (right) both closing in on the same school of fish; a big adult Megalodon looms faded in the background",
  "focus": null,
  "focus_word": null,
  "labels": [
   {
-   "type": "num",
-   "text": "2022",
-   "word": "In 2022"
+   "type": "name",
+   "text": "Megalodon",
+   "x": 470,
+   "y": 450,
+   "to": [
+    540,
+    590
+   ],
+   "word": "young"
   },
   {
    "type": "name",
-   "text": "Zinc isotopes",
+   "text": "Great white",
    "x": 1460,
-   "y": 420,
+   "y": 450,
    "to": [
-    1455,
+    1400,
     600
    ],
-   "word": "zinc isotopes"
+   "word": "great whites"
   }
  ],
- "motion": "a drop falls from the pipette onto the tooth (repeats)"
+ "motion": "swim pup + swim great white toward the school, school scatters, crab creeps"
 }

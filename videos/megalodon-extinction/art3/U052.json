@@ -1,30 +1,23 @@
 {
- "centre": "a warm sunny sea with a low sun while a cold, pale blue front with icebergs slides in from the right",
- "focus": null,
- "focus_word": null,
- "motion": "a cold blue panel with icebergs sweeps across the warm sea; an ice floe bobs",
- "frog": {
-  "moods": [
-   {
-    "mood": "happy"
-   }
-  ],
-  "act": "lean",
-  "outfit": [
-   "diver"
-  ],
-  "ride": "mv-slide-cold-panel",
-  "kind": "ride",
-  "x": 1184,
-  "y": 252,
-  "s": 1.25,
-  "flip": -1,
-  "bside": -1,
-  "says": [
-   {
-    "text": "Steady...",
-    "shout": false
-   }
-  ]
- }
+ "centre": "two small Megalodon pups in a warm, sunlit, shallow bay behind a reef bar, with dark open sea beyond it at left",
+ "focus": [
+  1100,
+  520,
+  1.5
+ ],
+ "focus_word": "nurseries",
+ "labels": [
+  {
+   "type": "name",
+   "text": "Nurseries",
+   "x": 1020,
+   "y": 300,
+   "to": [
+    1050,
+    440
+   ],
+   "word": "nurseries"
+  }
+ ],
+ "motion": "pups swim in the safe bay; seaweed sways; a crab hops"
 }

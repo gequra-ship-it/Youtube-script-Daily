@@ -1,6 +1,31 @@
 {
- "centre": "Megalodon in empty deep water fading away, leaving only a dashed outline of where it was",
- "motion": "fade (Megalodon vanishes, its dashed outline stays) + bubbles rise",
- "focus": null,
- "focus_word": null
+ "centre": "three small fast early great whites racing in from the right toward the last few fish while a huge, slower Megalodon hangs back at the left",
+ "focus": [
+  960,
+  510,
+  1.5
+ ],
+ "motion": "path (great whites race in) + fish flee + speed streaks",
+ "frog": {
+  "moods": [
+   {
+    "mood": "squint"
+   }
+  ],
+  "act": {
+   "type": "leanback"
+  },
+  "outfit": [
+   "diver",
+   "flippers"
+  ],
+  "ride": "mv-path-u106-great-white-group",
+  "kind": "ride",
+  "x": 1261,
+  "y": 459,
+  "s": 1.25,
+  "flip": -1,
+  "bside": -1,
+  "says": []
+ }
 }

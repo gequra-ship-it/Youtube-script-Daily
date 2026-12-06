@@ -1,27 +1,46 @@
 {
- "centre": "a giant coral tower topples while a school of small fish and a crab slip away safely",
+ "centre": "a pod of four killer whales swimming in a tight wedge formation toward a ball of fish",
  "focus": null,
  "focus_word": null,
- "motion": "the giant tower topples; small fish school darts away on a path; crab creeps",
+ "labels": [
+  {
+   "type": "name",
+   "text": "Killer whales",
+   "x": 560,
+   "y": 200,
+   "to": [
+    620,
+    340
+   ],
+   "word": "killer whales"
+  }
+ ],
+ "track": false,
+ "motion": "path (the whole pod moves together) + fish ball jiggles",
  "frog": {
   "moods": [
    {
-    "mood": "shock"
+    "mood": "scared"
    }
   ],
   "act": {
-   "type": "gasp"
+   "type": "hideshell"
   },
   "outfit": [
    "diver"
   ],
-  "ride": "mv-path-fish-school",
+  "ride": "mv-path-u101-orca-pod",
   "kind": "ride",
-  "x": 893,
-  "y": 475,
-  "s": 1.22,
-  "flip": -1,
+  "x": 647,
+  "y": 318,
+  "s": 1.25,
+  "flip": 1,
   "bside": 1,
-  "says": []
+  "says": [
+   {
+    "text": "Eep.",
+    "shout": false
+   }
+  ]
  }
 }

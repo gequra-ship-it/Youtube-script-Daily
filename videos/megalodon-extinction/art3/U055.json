@@ -1,36 +1,19 @@
 {
- "centre": "a small Megalodon pup gliding in a warm shallow bay while a cold blue current arrow reaches toward it",
- "focus": [
-  960,
-  500,
-  1.6
+ "centre": "top-down view of a shallow nursery bay whose turquoise water shrinks inside its dashed old outline, leaving sand flats; dark open sea at left",
+ "focus": null,
+ "focus_word": null,
+ "labels": [
+  {
+   "type": "name",
+   "text": "Coastal nurseries",
+   "x": 1000,
+   "y": 150,
+   "to": [
+    900,
+    330
+   ],
+   "word": "coastal nurseries"
+  }
  ],
- "focus_word": "early life of its young",
- "motion": "pup glides (centre); cold current arrow draws itself in from the left",
- "frog": {
-  "moods": [
-   {
-    "mood": "squint"
-   }
-  ],
-  "act": "balance",
-  "outfit": [
-   "diver",
-   "flippers"
-  ],
-  "ride": "mv-core-glide-pup-shark",
-  "kind": "ride",
-  "x": 705,
-  "y": 618,
-  "s": 0.95,
-  "flip": 1,
-  "bside": -1,
-  "gaze": 1,
-  "says": [
-   {
-    "text": "Steady...",
-    "shout": false
-   }
-  ]
- }
+ "motion": "bay water shrinks toward the open sea; palms sway; a crab hops on the flat"
 }
