@@ -1,43 +1,18 @@
 {
- "centre": "you drifting calmly across the thin glowing dashed edge of the dark horizon, unharmed",
+ "centre": "a glass dome protecting glowing information icons (DNA helix, atom, photo) beside a blue quantum rulebook",
  "focus": null,
  "focus_word": null,
  "labels": [
   {
    "type": "name",
-   "text": "Point of no return",
-   "x": 1050,
-   "y": 230,
+   "text": "Quantum mechanics",
+   "x": 330,
+   "y": 480,
    "to": [
-    1300,
-    330
+    335,
+    590
    ],
-   "word": "point of no return"
+   "word": "quantum mechanics"
   }
- ],
- "frog": {
-  "moods": [
-   {
-    "mood": "curious"
-   }
-  ],
-  "act": "look",
-  "ride": "mv-path-drift-astronaut-u073",
-  "kind": "ride",
-  "x": 928,
-  "y": 611,
-  "s": 0.95,
-  "flip": 1,
-  "bside": 1,
-  "gaze": 1,
-  "outfit": [
-   "beanie"
-  ],
-  "says": [
-   {
-    "text": "Ooh!",
-    "shout": false
-   }
-  ]
- }
+ ]
 }

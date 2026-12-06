@@ -1,9 +1,43 @@
 {
- "centre": "split frame: the friend's view (you reddened and fading at the dark edge) beside your own view (calm stars)",
+ "centre": "your capsule, large in the foreground, floating far beyond a tiny solar system of dots",
  "focus": null,
  "focus_word": null,
- "iris": [
-  560,
-  500
- ]
+ "labels": [
+  {
+   "type": "name",
+   "text": "Spacecraft",
+   "x": 1300,
+   "y": 780,
+   "to": [
+    1300,
+    620
+   ],
+   "word": "spacecraft"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "happy"
+   }
+  ],
+  "act": "wind",
+  "outfit": [
+   "helmet",
+   "moonboots"
+  ],
+  "ride": "mv-core-glide-spacecraft-capsule-u014",
+  "kind": "ride",
+  "x": 1433,
+  "y": 658,
+  "s": 1.2,
+  "flip": -1,
+  "bside": -1,
+  "says": [
+   {
+    "text": "Whooosh!",
+    "shout": true
+   }
+  ]
+ }
 }

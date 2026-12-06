@@ -1,35 +1,48 @@
 {
- "centre": "you gliding smoothly through the thin glowing horizon line",
+ "centre": "a side view of a bent sheet of spacetime plunging into an infinitely steep narrow well while a small marble slides down",
  "focus": null,
  "focus_word": null,
- "iris": [
-  1000,
-  470
+ "labels": [
+  {
+   "type": "name",
+   "text": "spacetime",
+   "x": 1480,
+   "y": 300,
+   "to": [
+    1560,
+    296
+   ],
+   "word": "spacetime"
+  }
  ],
- "track": false,
  "frog": {
   "moods": [
    {
-    "mood": "happy"
+    "mood": "surprised"
    }
   ],
-  "act": "lean",
-  "ride": "mv-path-glide-astronaut",
-  "kind": "ride",
-  "x": 866,
-  "y": 515,
-  "s": 0.95,
-  "flip": 1,
-  "bside": 1,
-  "gaze": 1,
+  "act": {
+   "type": "slide",
+   "to": [
+    960,
+    670
+   ]
+  },
+  "kind": "bg",
+  "ride": null,
+  "x": 1536,
+  "y": 454,
+  "s": 0.9,
+  "flip": -1,
   "outfit": [
-   "bowler"
+   "cap"
   ],
   "says": [
    {
-    "text": "Here we go!",
-    "shout": false
+    "text": "Whoa-oa!",
+    "shout": true
    }
-  ]
+  ],
+  "bside": -1
  }
 }

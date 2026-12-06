@@ -1,9 +1,41 @@
 {
- "centre": "close-up of the astronaut being gently stretched: pale hands hold the shoulders from above while tethers on the boots pull down toward a glowing gulf",
- "focus": [
-  960,
-  420,
-  1.5
+ "centre": "a far lab dish listening while a probe beyond the glowing horizon line sends signals that curve back into the dark",
+ "focus": null,
+ "focus_word": null,
+ "labels": [
+  {
+   "type": "name",
+   "text": "Event horizon",
+   "x": 1000,
+   "y": 470,
+   "to": [
+    1060,
+    655
+   ],
+   "word": "event horizon"
+  }
  ],
- "focus_word": "stretching your spine"
+ "frog": {
+  "moods": [
+   {
+    "mood": "scared"
+   }
+  ],
+  "act": {
+   "type": "leanback"
+  },
+  "outfit": [
+   "helmet",
+   "headphones"
+  ],
+  "ride": "mv-path-sink-probe",
+  "kind": "ride",
+  "x": 1086,
+  "y": 790,
+  "s": 0.95,
+  "flip": 1,
+  "bside": -1,
+  "gaze": 1,
+  "says": []
+ }
 }

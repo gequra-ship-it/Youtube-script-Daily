@@ -27,7 +27,7 @@
    ]
   },
   "text": "If you fell into a black hole, a friend watching from far away would never see you cross the edge,",
-  "dur": 7.05,
+  "dur": 7.03,
   "transition_in": "hard",
   "prev": "",
   "nxt": "yet for you, time would not slow down at all. Both views are real, and here is how.",
@@ -61,17 +61,17 @@
    ]
   },
   "text": "yet for you, time would not slow down at all. Both views are real, and here is how.",
-  "dur": 7.05,
-  "transition_in": "eye",
+  "dur": 7.03,
+  "transition_in": "wave",
   "prev": "If you fell into a black hole, a friend watching from far away would never see you cross the edge,",
-  "nxt": "Imagine drifting toward a supermassive black hole in a spacecraft, with that friend watching from far away.",
+  "nxt": "",
   "frog_hint": true
  },
  {
   "uid": "U003",
-  "scene": 1,
-  "title": "The Question",
-  "art_theme": "p01a",
+  "scene": 2,
+  "title": "The Fall Begins",
+  "art_theme": "p04a",
   "bg": "night",
   "pal": {
    "palette": "deepfield",
@@ -94,18 +94,18 @@
     "#ff7a5a"
    ]
   },
-  "text": "Imagine drifting toward a supermassive black hole in a spacecraft, with that friend watching from far away.",
-  "dur": 7.05,
-  "transition_in": "iris",
-  "prev": "yet for you, time would not slow down at all. Both views are real, and here is how.",
+  "text": "Picture a spacecraft far from any star, with no air, no sound, and no light except the distant pinpricks of ancient stars.",
+  "dur": 9.23,
+  "transition_in": "fade",
+  "prev": "",
   "nxt": "",
   "frog_hint": false
  },
  {
   "uid": "U004",
-  "scene": 2,
-  "title": "The Question",
-  "art_theme": "p02a",
+  "scene": 3,
+  "title": "The Fall Begins",
+  "art_theme": "p04b",
   "bg": "night",
   "pal": {
    "palette": "deepfield",
@@ -128,18 +128,18 @@
     "#ff7a5a"
    ]
   },
-  "text": "Take a quiet look at the palm of your hand right now. Feel the steady, invisible weight pulling your fingers down toward the floor.",
-  "dur": 7.41,
-  "transition_in": "wave",
+  "text": "You steer toward a solitary, non-rotating black hole, shut down your engines, and begin to fall directly toward its center.",
+  "dur": 9.23,
+  "transition_in": "push",
   "prev": "",
-  "nxt": "You live inside an ocean of gravity every single second, yet you barely notice it.",
+  "nxt": "",
   "frog_hint": true
  },
  {
   "uid": "U005",
-  "scene": 2,
-  "title": "The Question",
-  "art_theme": "p02a",
+  "scene": 4,
+  "title": "The Shadow in the Stars",
+  "art_theme": "p05a",
   "bg": "night",
   "pal": {
    "palette": "deepfield",
@@ -162,18 +162,18 @@
     "#ff7a5a"
    ]
   },
-  "text": "You live inside an ocean of gravity every single second, yet you barely notice it.",
-  "dur": 7.41,
-  "transition_in": "diamond",
-  "prev": "Take a quiet look at the palm of your hand right now. Feel the steady, invisible weight pulling your fingers down toward the floor.",
-  "nxt": "",
+  "text": "You cannot see the black hole itself, because it emits no light of its own.",
+  "dur": 4.73,
+  "transition_in": "slide",
+  "prev": "",
+  "nxt": "What you see instead is a breathtaking optical illusion.",
   "frog_hint": false
  },
  {
   "uid": "U006",
-  "scene": 3,
-  "title": "The Question",
-  "art_theme": "p02b",
+  "scene": 4,
+  "title": "The Shadow in the Stars",
+  "art_theme": "p05a",
   "bg": "night",
   "pal": {
    "palette": "deepfield",
@@ -196,18 +196,18 @@
     "#ff7a5a"
    ]
   },
-  "text": "Now push that familiar pull to its absolute breaking point, and step directly into the dark mouth of a black hole.",
-  "dur": 8.01,
-  "transition_in": "zigzag",
-  "prev": "",
+  "text": "What you see instead is a breathtaking optical illusion.",
+  "dur": 4.73,
+  "transition_in": "eye",
+  "prev": "You cannot see the black hole itself, because it emits no light of its own.",
   "nxt": "",
   "frog_hint": true
  },
  {
   "uid": "U007",
-  "scene": 4,
-  "title": "Not a Vacuum Cleaner",
-  "art_theme": "p03a",
+  "scene": 5,
+  "title": "The Shadow in the Stars",
+  "art_theme": "p05c",
   "bg": "night",
   "pal": {
    "palette": "deepfield",
@@ -230,18 +230,18 @@
     "#ff7a5a"
    ]
   },
-  "text": "Most of us imagine a black hole as a terrifying cosmic vacuum cleaner roaming the universe.",
-  "dur": 5.55,
-  "transition_in": "fade",
+  "text": "Its gravity twists the light of distant stars into shimmering arcs, rings,",
+  "dur": 5.09,
+  "transition_in": "tilt",
   "prev": "",
-  "nxt": "But the reality painted by modern physics is far stranger, far quieter,",
+  "nxt": "and mirrored duplicates around a growing circle of pure darkness.",
   "frog_hint": false
  },
  {
   "uid": "U008",
-  "scene": 4,
-  "title": "Not a Vacuum Cleaner",
-  "art_theme": "p03a",
+  "scene": 5,
+  "title": "The Shadow in the Stars",
+  "art_theme": "p05c",
   "bg": "night",
   "pal": {
    "palette": "deepfield",
@@ -264,18 +264,18 @@
     "#ff7a5a"
    ]
   },
-  "text": "But the reality painted by modern physics is far stranger, far quieter,",
-  "dur": 5.55,
-  "transition_in": "zoom",
-  "prev": "Most of us imagine a black hole as a terrifying cosmic vacuum cleaner roaming the universe.",
-  "nxt": "and infinitely more eerie than any monster you could imagine.",
+  "text": "and mirrored duplicates around a growing circle of pure darkness.",
+  "dur": 5.09,
+  "transition_in": "whip",
+  "prev": "Its gravity twists the light of distant stars into shimmering arcs, rings,",
+  "nxt": "",
   "frog_hint": true
  },
  {
   "uid": "U009",
-  "scene": 4,
-  "title": "Not a Vacuum Cleaner",
-  "art_theme": "p03a",
+  "scene": 6,
+  "title": "Gravity and Time",
+  "art_theme": "p06b",
   "bg": "night",
   "pal": {
    "palette": "deepfield",
@@ -298,18 +298,18 @@
     "#ff7a5a"
    ]
   },
-  "text": "and infinitely more eerie than any monster you could imagine.",
-  "dur": 5.55,
-  "transition_in": "slide",
-  "prev": "But the reality painted by modern physics is far stranger, far quieter,",
-  "nxt": "",
+  "text": "Albert Einstein taught us that gravity and time are bound together.",
+  "dur": 5.34,
+  "transition_in": "seam",
+  "prev": "",
+  "nxt": "The stronger the gravity, the slower your clock ticks relative to someone far away.",
   "frog_hint": false
  },
  {
   "uid": "U010",
-  "scene": 5,
-  "title": "Not a Vacuum Cleaner",
-  "art_theme": "p03b",
+  "scene": 6,
+  "title": "Gravity and Time",
+  "art_theme": "p06b",
   "bg": "night",
   "pal": {
    "palette": "deepfield",
@@ -332,18 +332,18 @@
     "#ff7a5a"
    ]
   },
-  "text": "A black hole does not violently chase you across the cosmos.",
-  "dur": 5.58,
-  "transition_in": "tilt",
-  "prev": "",
-  "nxt": "Instead, it simply waits, bending the fabric of space and time into a bottomless slope.",
+  "text": "The stronger the gravity, the slower your clock ticks relative to someone far away.",
+  "dur": 5.34,
+  "transition_in": "diamond",
+  "prev": "Albert Einstein taught us that gravity and time are bound together.",
+  "nxt": "",
   "frog_hint": true
  },
  {
   "uid": "U011",
-  "scene": 5,
-  "title": "Not a Vacuum Cleaner",
-  "art_theme": "p03b",
+  "scene": 7,
+  "title": "Your Friend Sees You Slow",
+  "art_theme": "p07a",
   "bg": "night",
   "pal": {
    "palette": "deepfield",
@@ -366,18 +366,18 @@
     "#ff7a5a"
    ]
   },
-  "text": "Instead, it simply waits, bending the fabric of space and time into a bottomless slope.",
-  "dur": 5.58,
-  "transition_in": "push",
-  "prev": "A black hole does not violently chase you across the cosmos.",
-  "nxt": "If you drifted too close, the universe would not tear you apart with loud explosions.",
+  "text": "Your friend, watching through a telescope millions of kilometers away,",
+  "dur": 4.72,
+  "transition_in": "page",
+  "prev": "",
+  "nxt": "sees your journey slow down as you approach the event horizon.",
   "frog_hint": false
  },
  {
   "uid": "U012",
-  "scene": 5,
-  "title": "Not a Vacuum Cleaner",
-  "art_theme": "p03b",
+  "scene": 7,
+  "title": "Your Friend Sees You Slow",
+  "art_theme": "p07a",
   "bg": "night",
   "pal": {
    "palette": "deepfield",
@@ -400,18 +400,18 @@
     "#ff7a5a"
    ]
   },
-  "text": "If you drifted too close, the universe would not tear you apart with loud explosions.",
-  "dur": 5.58,
+  "text": "sees your journey slow down as you approach the event horizon.",
+  "dur": 4.72,
   "transition_in": "wipe",
-  "prev": "Instead, it simply waits, bending the fabric of space and time into a bottomless slope.",
+  "prev": "Your friend, watching through a telescope millions of kilometers away,",
   "nxt": "",
   "frog_hint": true
  },
  {
   "uid": "U013",
-  "scene": 6,
-  "title": "Not a Vacuum Cleaner",
-  "art_theme": "p03c",
+  "scene": 8,
+  "title": "Your Friend Sees You Slow",
+  "art_theme": "p07b",
   "bg": "night",
   "pal": {
    "palette": "deepfield",
@@ -434,18 +434,18 @@
     "#ff7a5a"
    ]
   },
-  "text": "It would rewrite your reality, sentence by sentence, until your very future ceased to exist.",
-  "dur": 6.88,
-  "transition_in": "whip",
+  "text": "Every wave of your hand takes longer and longer to complete, as if you were moving through invisible, thickening molasses.",
+  "dur": 8.46,
+  "transition_in": "iris",
   "prev": "",
   "nxt": "",
   "frog_hint": false
  },
  {
   "uid": "U014",
-  "scene": 7,
-  "title": "The Fall Begins",
-  "art_theme": "p04a",
+  "scene": 9,
+  "title": "The Light Turns Red",
+  "art_theme": "p08a",
   "bg": "night",
   "pal": {
    "palette": "deepfield",
@@ -468,18 +468,18 @@
     "#ff7a5a"
    ]
   },
-  "text": "To understand this journey, we have to imagine that you are floating in an advanced spacecraft far outside our solar system.",
-  "dur": 5.9,
-  "transition_in": "iris",
+  "text": "Then comes the light. Gravity stretches the wavelength of your light, a process called gravitational redshift.",
+  "dur": 7.84,
+  "transition_in": "wave",
   "prev": "",
-  "nxt": "Out here, deep in the cold void, there is no air,",
+  "nxt": "",
   "frog_hint": true
  },
  {
   "uid": "U015",
-  "scene": 7,
-  "title": "The Fall Begins",
-  "art_theme": "p04a",
+  "scene": 10,
+  "title": "The Light Turns Red",
+  "art_theme": "p08b",
   "bg": "night",
   "pal": {
    "palette": "deepfield",
@@ -502,18 +502,18 @@
     "#ff7a5a"
    ]
   },
-  "text": "Out here, deep in the cold void, there is no air,",
-  "dur": 5.9,
-  "transition_in": "match",
-  "prev": "To understand this journey, we have to imagine that you are floating in an advanced spacecraft far outside our solar system.",
-  "nxt": "no sound, and no light except for the distant pinpricks of ancient stars.",
+  "text": "To your friend, your white spacesuit shifts toward a dull orange, then a deep crimson red.",
+  "dur": 6.35,
+  "transition_in": "zigzag",
+  "prev": "",
+  "nxt": "",
   "frog_hint": false
  },
  {
   "uid": "U016",
-  "scene": 7,
-  "title": "The Fall Begins",
-  "art_theme": "p04a",
+  "scene": 11,
+  "title": "The Light Turns Red",
+  "art_theme": "p09a",
   "bg": "night",
   "pal": {
    "palette": "deepfield",
@@ -536,18 +536,18 @@
     "#ff7a5a"
    ]
   },
-  "text": "no sound, and no light except for the distant pinpricks of ancient stars.",
-  "dur": 5.9,
-  "transition_in": "slide",
-  "prev": "Out here, deep in the cold void, there is no air,",
-  "nxt": "",
+  "text": "Soon your image slips into infrared, then faint radio waves,",
+  "dur": 4.81,
+  "transition_in": "wash",
+  "prev": "",
+  "nxt": "until the last detectable photon registers on their instruments.",
   "frog_hint": true
  },
  {
   "uid": "U017",
-  "scene": 8,
-  "title": "The Fall Begins",
-  "art_theme": "p04b",
+  "scene": 11,
+  "title": "The Light Turns Red",
+  "art_theme": "p09a",
   "bg": "night",
   "pal": {
    "palette": "deepfield",
@@ -570,1002 +570,16 @@
     "#ff7a5a"
    ]
   },
-  "text": "You are going to steer your ship toward a solitary, non-rotating black hole,",
-  "dur": 4.79,
-  "transition_in": "wash",
-  "prev": "",
-  "nxt": "step outside into the abyss, and fall directly toward its center.",
+  "text": "until the last detectable photon registers on their instruments.",
+  "dur": 4.81,
+  "transition_in": "zigzag",
+  "prev": "Soon your image slips into infrared, then faint radio waves,",
+  "nxt": "",
   "frog_hint": false
  },
  {
   "uid": "U018",
-  "scene": 8,
-  "title": "The Fall Begins",
-  "art_theme": "p04b",
-  "bg": "night",
-  "pal": {
-   "palette": "deepfield",
-   "paper_base": "#e2e5ee",
-   "paper_ink": "#12182c",
-   "night_top": "#02030c",
-   "night_bottom": "#0a1030",
-   "night_line": "#e6ecff",
-   "night_glow": "#ffc65a",
-   "dusk_stops": [
-    "#f3dcb0",
-    "#6f78c8",
-    "#161c52"
-   ],
-   "dusk_ink": "#12182c",
-   "accents": [
-    "#ffc65a",
-    "#6f8cff",
-    "#d6e4ff",
-    "#ff7a5a"
-   ]
-  },
-  "text": "step outside into the abyss, and fall directly toward its center.",
-  "dur": 4.79,
-  "transition_in": "push",
-  "prev": "You are going to steer your ship toward a solitary, non-rotating black hole,",
-  "nxt": "As your engines shut down, an absolute, profound silence settles around your helmet.",
-  "frog_hint": true
- },
- {
-  "uid": "U019",
-  "scene": 8,
-  "title": "The Fall Begins",
-  "art_theme": "p04b",
-  "bg": "night",
-  "pal": {
-   "palette": "deepfield",
-   "paper_base": "#e2e5ee",
-   "paper_ink": "#12182c",
-   "night_top": "#02030c",
-   "night_bottom": "#0a1030",
-   "night_line": "#e6ecff",
-   "night_glow": "#ffc65a",
-   "dusk_stops": [
-    "#f3dcb0",
-    "#6f78c8",
-    "#161c52"
-   ],
-   "dusk_ink": "#12182c",
-   "accents": [
-    "#ffc65a",
-    "#6f8cff",
-    "#d6e4ff",
-    "#ff7a5a"
-   ]
-  },
-  "text": "As your engines shut down, an absolute, profound silence settles around your helmet.",
-  "dur": 4.79,
-  "transition_in": "page",
-  "prev": "step outside into the abyss, and fall directly toward its center.",
-  "nxt": "The dark journey begins with a gentle drift.",
-  "frog_hint": false
- },
- {
-  "uid": "U020",
-  "scene": 8,
-  "title": "The Fall Begins",
-  "art_theme": "p04b",
-  "bg": "night",
-  "pal": {
-   "palette": "deepfield",
-   "paper_base": "#e2e5ee",
-   "paper_ink": "#12182c",
-   "night_top": "#02030c",
-   "night_bottom": "#0a1030",
-   "night_line": "#e6ecff",
-   "night_glow": "#ffc65a",
-   "dusk_stops": [
-    "#f3dcb0",
-    "#6f78c8",
-    "#161c52"
-   ],
-   "dusk_ink": "#12182c",
-   "accents": [
-    "#ffc65a",
-    "#6f8cff",
-    "#d6e4ff",
-    "#ff7a5a"
-   ]
-  },
-  "text": "The dark journey begins with a gentle drift.",
-  "dur": 4.79,
-  "transition_in": "seam",
-  "prev": "As your engines shut down, an absolute, profound silence settles around your helmet.",
-  "nxt": "",
-  "frog_hint": true
- },
- {
-  "uid": "U021",
-  "scene": 9,
-  "title": "The Shadow in the Stars",
-  "art_theme": "p05a",
-  "bg": "night",
-  "pal": {
-   "palette": "deepfield",
-   "paper_base": "#e2e5ee",
-   "paper_ink": "#12182c",
-   "night_top": "#02030c",
-   "night_bottom": "#0a1030",
-   "night_line": "#e6ecff",
-   "night_glow": "#ffc65a",
-   "dusk_stops": [
-    "#f3dcb0",
-    "#6f78c8",
-    "#161c52"
-   ],
-   "dusk_ink": "#12182c",
-   "accents": [
-    "#ffc65a",
-    "#6f8cff",
-    "#d6e4ff",
-    "#ff7a5a"
-   ]
-  },
-  "text": "At first, you cannot see the black hole at all because it emits no light of its own.",
-  "dur": 6.0,
-  "transition_in": "fade",
-  "prev": "",
-  "nxt": "What you see instead is a breathtaking optical illusion playing across the starry background.",
-  "frog_hint": false
- },
- {
-  "uid": "U022",
-  "scene": 9,
-  "title": "The Shadow in the Stars",
-  "art_theme": "p05a",
-  "bg": "night",
-  "pal": {
-   "palette": "deepfield",
-   "paper_base": "#e2e5ee",
-   "paper_ink": "#12182c",
-   "night_top": "#02030c",
-   "night_bottom": "#0a1030",
-   "night_line": "#e6ecff",
-   "night_glow": "#ffc65a",
-   "dusk_stops": [
-    "#f3dcb0",
-    "#6f78c8",
-    "#161c52"
-   ],
-   "dusk_ink": "#12182c",
-   "accents": [
-    "#ffc65a",
-    "#6f8cff",
-    "#d6e4ff",
-    "#ff7a5a"
-   ]
-  },
-  "text": "What you see instead is a breathtaking optical illusion playing across the starry background.",
-  "dur": 6.0,
-  "transition_in": "eye",
-  "prev": "At first, you cannot see the black hole at all because it emits no light of its own.",
-  "nxt": "",
-  "frog_hint": true
- },
- {
-  "uid": "U023",
-  "scene": 10,
-  "title": "The Shadow in the Stars",
-  "art_theme": "p05b",
-  "bg": "night",
-  "pal": {
-   "palette": "deepfield",
-   "paper_base": "#e2e5ee",
-   "paper_ink": "#12182c",
-   "night_top": "#02030c",
-   "night_bottom": "#0a1030",
-   "night_line": "#e6ecff",
-   "night_glow": "#ffc65a",
-   "dusk_stops": [
-    "#f3dcb0",
-    "#6f78c8",
-    "#161c52"
-   ],
-   "dusk_ink": "#12182c",
-   "accents": [
-    "#ffc65a",
-    "#6f8cff",
-    "#d6e4ff",
-    "#ff7a5a"
-   ]
-  },
-  "text": "Because this object has packed millions, or even billions, of times the mass of our Sun into a tiny region,",
-  "dur": 5.87,
-  "transition_in": "fade",
-  "prev": "",
-  "nxt": "its gravity bends the paths of light passing nearby.",
-  "frog_hint": false
- },
- {
-  "uid": "U024",
-  "scene": 10,
-  "title": "The Shadow in the Stars",
-  "art_theme": "p05b",
-  "bg": "night",
-  "pal": {
-   "palette": "deepfield",
-   "paper_base": "#e2e5ee",
-   "paper_ink": "#12182c",
-   "night_top": "#02030c",
-   "night_bottom": "#0a1030",
-   "night_line": "#e6ecff",
-   "night_glow": "#ffc65a",
-   "dusk_stops": [
-    "#f3dcb0",
-    "#6f78c8",
-    "#161c52"
-   ],
-   "dusk_ink": "#12182c",
-   "accents": [
-    "#ffc65a",
-    "#6f8cff",
-    "#d6e4ff",
-    "#ff7a5a"
-   ]
-  },
-  "text": "its gravity bends the paths of light passing nearby.",
-  "dur": 5.87,
-  "transition_in": "slide",
-  "prev": "Because this object has packed millions, or even billions, of times the mass of our Sun into a tiny region,",
-  "nxt": "Distant stars behind the black hole do not appear where they actually belong.",
-  "frog_hint": true
- },
- {
-  "uid": "U025",
-  "scene": 10,
-  "title": "The Shadow in the Stars",
-  "art_theme": "p05b",
-  "bg": "night",
-  "pal": {
-   "palette": "deepfield",
-   "paper_base": "#e2e5ee",
-   "paper_ink": "#12182c",
-   "night_top": "#02030c",
-   "night_bottom": "#0a1030",
-   "night_line": "#e6ecff",
-   "night_glow": "#ffc65a",
-   "dusk_stops": [
-    "#f3dcb0",
-    "#6f78c8",
-    "#161c52"
-   ],
-   "dusk_ink": "#12182c",
-   "accents": [
-    "#ffc65a",
-    "#6f8cff",
-    "#d6e4ff",
-    "#ff7a5a"
-   ]
-  },
-  "text": "Distant stars behind the black hole do not appear where they actually belong.",
-  "dur": 5.87,
-  "transition_in": "zoom",
-  "prev": "its gravity bends the paths of light passing nearby.",
-  "nxt": "",
-  "frog_hint": false
- },
- {
-  "uid": "U026",
-  "scene": 11,
-  "title": "The Shadow in the Stars",
-  "art_theme": "p05c",
-  "bg": "night",
-  "pal": {
-   "palette": "deepfield",
-   "paper_base": "#e2e5ee",
-   "paper_ink": "#12182c",
-   "night_top": "#02030c",
-   "night_bottom": "#0a1030",
-   "night_line": "#e6ecff",
-   "night_glow": "#ffc65a",
-   "dusk_stops": [
-    "#f3dcb0",
-    "#6f78c8",
-    "#161c52"
-   ],
-   "dusk_ink": "#12182c",
-   "accents": [
-    "#ffc65a",
-    "#6f8cff",
-    "#d6e4ff",
-    "#ff7a5a"
-   ]
-  },
-  "text": "Their light gets twisted into shimmering arcs, rings,",
-  "dur": 5.56,
-  "transition_in": "tilt",
-  "prev": "",
-  "nxt": "and mirrored duplicates that dance around a growing circle of pure, absolute darkness.",
-  "frog_hint": true
- },
- {
-  "uid": "U027",
-  "scene": 11,
-  "title": "The Shadow in the Stars",
-  "art_theme": "p05c",
-  "bg": "night",
-  "pal": {
-   "palette": "deepfield",
-   "paper_base": "#e2e5ee",
-   "paper_ink": "#12182c",
-   "night_top": "#02030c",
-   "night_bottom": "#0a1030",
-   "night_line": "#e6ecff",
-   "night_glow": "#ffc65a",
-   "dusk_stops": [
-    "#f3dcb0",
-    "#6f78c8",
-    "#161c52"
-   ],
-   "dusk_ink": "#12182c",
-   "accents": [
-    "#ffc65a",
-    "#6f8cff",
-    "#d6e4ff",
-    "#ff7a5a"
-   ]
-  },
-  "text": "and mirrored duplicates that dance around a growing circle of pure, absolute darkness.",
-  "dur": 5.56,
-  "transition_in": "whip",
-  "prev": "Their light gets twisted into shimmering arcs, rings,",
-  "nxt": "It looks like a magnifying glass made of pure emptiness resting on the velvet fabric of the cosmos.",
-  "frog_hint": false
- },
- {
-  "uid": "U028",
-  "scene": 11,
-  "title": "The Shadow in the Stars",
-  "art_theme": "p05c",
-  "bg": "night",
-  "pal": {
-   "palette": "deepfield",
-   "paper_base": "#e2e5ee",
-   "paper_ink": "#12182c",
-   "night_top": "#02030c",
-   "night_bottom": "#0a1030",
-   "night_line": "#e6ecff",
-   "night_glow": "#ffc65a",
-   "dusk_stops": [
-    "#f3dcb0",
-    "#6f78c8",
-    "#161c52"
-   ],
-   "dusk_ink": "#12182c",
-   "accents": [
-    "#ffc65a",
-    "#6f8cff",
-    "#d6e4ff",
-    "#ff7a5a"
-   ]
-  },
-  "text": "It looks like a magnifying glass made of pure emptiness resting on the velvet fabric of the cosmos.",
-  "dur": 5.56,
-  "transition_in": "wash",
-  "prev": "and mirrored duplicates that dance around a growing circle of pure, absolute darkness.",
-  "nxt": "",
-  "frog_hint": true
- },
- {
-  "uid": "U029",
   "scene": 12,
-  "title": "Gravity and Time",
-  "art_theme": "p06a",
-  "bg": "night",
-  "pal": {
-   "palette": "deepfield",
-   "paper_base": "#e2e5ee",
-   "paper_ink": "#12182c",
-   "night_top": "#02030c",
-   "night_bottom": "#0a1030",
-   "night_line": "#e6ecff",
-   "night_glow": "#ffc65a",
-   "dusk_stops": [
-    "#f3dcb0",
-    "#6f78c8",
-    "#161c52"
-   ],
-   "dusk_ink": "#12182c",
-   "accents": [
-    "#ffc65a",
-    "#6f8cff",
-    "#d6e4ff",
-    "#ff7a5a"
-   ]
-  },
-  "text": "Now, a strange paradox begins to split your reality in two.",
-  "dur": 5.64,
-  "transition_in": "zigzag",
-  "prev": "",
-  "nxt": "Up to this moment, you and your friend watching from the safe mother ship have shared the same clock.",
-  "frog_hint": false
- },
- {
-  "uid": "U030",
-  "scene": 12,
-  "title": "Gravity and Time",
-  "art_theme": "p06a",
-  "bg": "night",
-  "pal": {
-   "palette": "deepfield",
-   "paper_base": "#e2e5ee",
-   "paper_ink": "#12182c",
-   "night_top": "#02030c",
-   "night_bottom": "#0a1030",
-   "night_line": "#e6ecff",
-   "night_glow": "#ffc65a",
-   "dusk_stops": [
-    "#f3dcb0",
-    "#6f78c8",
-    "#161c52"
-   ],
-   "dusk_ink": "#12182c",
-   "accents": [
-    "#ffc65a",
-    "#6f8cff",
-    "#d6e4ff",
-    "#ff7a5a"
-   ]
-  },
-  "text": "Up to this moment, you and your friend watching from the safe mother ship have shared the same clock.",
-  "dur": 5.64,
-  "transition_in": "wave",
-  "prev": "Now, a strange paradox begins to split your reality in two.",
-  "nxt": "",
-  "frog_hint": true
- },
- {
-  "uid": "U031",
-  "scene": 13,
-  "title": "Gravity and Time",
-  "art_theme": "p06b",
-  "bg": "night",
-  "pal": {
-   "palette": "deepfield",
-   "paper_base": "#e2e5ee",
-   "paper_ink": "#12182c",
-   "night_top": "#02030c",
-   "night_bottom": "#0a1030",
-   "night_line": "#e6ecff",
-   "night_glow": "#ffc65a",
-   "dusk_stops": [
-    "#f3dcb0",
-    "#6f78c8",
-    "#161c52"
-   ],
-   "dusk_ink": "#12182c",
-   "accents": [
-    "#ffc65a",
-    "#6f8cff",
-    "#d6e4ff",
-    "#ff7a5a"
-   ]
-  },
-  "text": "But Albert Einstein taught us that gravity and time are inextricably bound together.",
-  "dur": 7.22,
-  "transition_in": "wipe",
-  "prev": "",
-  "nxt": "The stronger the gravity you experience, the slower your clock ticks relative to someone standing far away in weaker gravity.",
-  "frog_hint": false
- },
- {
-  "uid": "U032",
-  "scene": 13,
-  "title": "Gravity and Time",
-  "art_theme": "p06b",
-  "bg": "night",
-  "pal": {
-   "palette": "deepfield",
-   "paper_base": "#e2e5ee",
-   "paper_ink": "#12182c",
-   "night_top": "#02030c",
-   "night_bottom": "#0a1030",
-   "night_line": "#e6ecff",
-   "night_glow": "#ffc65a",
-   "dusk_stops": [
-    "#f3dcb0",
-    "#6f78c8",
-    "#161c52"
-   ],
-   "dusk_ink": "#12182c",
-   "accents": [
-    "#ffc65a",
-    "#6f8cff",
-    "#d6e4ff",
-    "#ff7a5a"
-   ]
-  },
-  "text": "The stronger the gravity you experience, the slower your clock ticks relative to someone standing far away in weaker gravity.",
-  "dur": 7.22,
-  "transition_in": "page",
-  "prev": "But Albert Einstein taught us that gravity and time are inextricably bound together.",
-  "nxt": "",
-  "frog_hint": true
- },
- {
-  "uid": "U033",
-  "scene": 14,
-  "title": "Gravity and Time",
-  "art_theme": "p06c",
-  "bg": "night",
-  "pal": {
-   "palette": "deepfield",
-   "paper_base": "#e2e5ee",
-   "paper_ink": "#12182c",
-   "night_top": "#02030c",
-   "night_bottom": "#0a1030",
-   "night_line": "#e6ecff",
-   "night_glow": "#ffc65a",
-   "dusk_stops": [
-    "#f3dcb0",
-    "#6f78c8",
-    "#161c52"
-   ],
-   "dusk_ink": "#12182c",
-   "accents": [
-    "#ffc65a",
-    "#6f8cff",
-    "#d6e4ff",
-    "#ff7a5a"
-   ]
-  },
-  "text": "As you fall deeper into this immense gravitational well, time begins to stretch,",
-  "dur": 5.34,
-  "transition_in": "push",
-  "prev": "",
-  "nxt": "creating two completely different versions of the exact same story.",
-  "frog_hint": false
- },
- {
-  "uid": "U034",
-  "scene": 14,
-  "title": "Gravity and Time",
-  "art_theme": "p06c",
-  "bg": "night",
-  "pal": {
-   "palette": "deepfield",
-   "paper_base": "#e2e5ee",
-   "paper_ink": "#12182c",
-   "night_top": "#02030c",
-   "night_bottom": "#0a1030",
-   "night_line": "#e6ecff",
-   "night_glow": "#ffc65a",
-   "dusk_stops": [
-    "#f3dcb0",
-    "#6f78c8",
-    "#161c52"
-   ],
-   "dusk_ink": "#12182c",
-   "accents": [
-    "#ffc65a",
-    "#6f8cff",
-    "#d6e4ff",
-    "#ff7a5a"
-   ]
-  },
-  "text": "creating two completely different versions of the exact same story.",
-  "dur": 5.34,
-  "transition_in": "page",
-  "prev": "As you fall deeper into this immense gravitational well, time begins to stretch,",
-  "nxt": "",
-  "frog_hint": true
- },
- {
-  "uid": "U035",
-  "scene": 15,
-  "title": "Your Friend Sees You Slow",
-  "art_theme": "p07a",
-  "bg": "night",
-  "pal": {
-   "palette": "deepfield",
-   "paper_base": "#e2e5ee",
-   "paper_ink": "#12182c",
-   "night_top": "#02030c",
-   "night_bottom": "#0a1030",
-   "night_line": "#e6ecff",
-   "night_glow": "#ffc65a",
-   "dusk_stops": [
-    "#f3dcb0",
-    "#6f78c8",
-    "#161c52"
-   ],
-   "dusk_ink": "#12182c",
-   "accents": [
-    "#ffc65a",
-    "#6f8cff",
-    "#d6e4ff",
-    "#ff7a5a"
-   ]
-  },
-  "text": "From the perspective of your friend safely watching through a telescope millions of kilometers away, your journey seems to slow down.",
-  "dur": 8.11,
-  "transition_in": "seam",
-  "prev": "",
-  "nxt": "As you approach the boundary known as the event horizon, they notice your movements becoming strangely sluggish.",
-  "frog_hint": false
- },
- {
-  "uid": "U036",
-  "scene": 15,
-  "title": "Your Friend Sees You Slow",
-  "art_theme": "p07a",
-  "bg": "night",
-  "pal": {
-   "palette": "deepfield",
-   "paper_base": "#e2e5ee",
-   "paper_ink": "#12182c",
-   "night_top": "#02030c",
-   "night_bottom": "#0a1030",
-   "night_line": "#e6ecff",
-   "night_glow": "#ffc65a",
-   "dusk_stops": [
-    "#f3dcb0",
-    "#6f78c8",
-    "#161c52"
-   ],
-   "dusk_ink": "#12182c",
-   "accents": [
-    "#ffc65a",
-    "#6f8cff",
-    "#d6e4ff",
-    "#ff7a5a"
-   ]
-  },
-  "text": "As you approach the boundary known as the event horizon, they notice your movements becoming strangely sluggish.",
-  "dur": 8.11,
-  "transition_in": "diamond",
-  "prev": "From the perspective of your friend safely watching through a telescope millions of kilometers away, your journey seems to slow down.",
-  "nxt": "",
-  "frog_hint": true
- },
- {
-  "uid": "U037",
-  "scene": 16,
-  "title": "Your Friend Sees You Slow",
-  "art_theme": "p07b",
-  "bg": "night",
-  "pal": {
-   "palette": "deepfield",
-   "paper_base": "#e2e5ee",
-   "paper_ink": "#12182c",
-   "night_top": "#02030c",
-   "night_bottom": "#0a1030",
-   "night_line": "#e6ecff",
-   "night_glow": "#ffc65a",
-   "dusk_stops": [
-    "#f3dcb0",
-    "#6f78c8",
-    "#161c52"
-   ],
-   "dusk_ink": "#12182c",
-   "accents": [
-    "#ffc65a",
-    "#6f8cff",
-    "#d6e4ff",
-    "#ff7a5a"
-   ]
-  },
-  "text": "Every wave of your hand takes longer and longer to complete.",
-  "dur": 5.86,
-  "transition_in": "wave",
-  "prev": "",
-  "nxt": "Your ship does not crash into a wall or plunge inward at blinding speed.",
-  "frog_hint": false
- },
- {
-  "uid": "U038",
-  "scene": 16,
-  "title": "Your Friend Sees You Slow",
-  "art_theme": "p07b",
-  "bg": "night",
-  "pal": {
-   "palette": "deepfield",
-   "paper_base": "#e2e5ee",
-   "paper_ink": "#12182c",
-   "night_top": "#02030c",
-   "night_bottom": "#0a1030",
-   "night_line": "#e6ecff",
-   "night_glow": "#ffc65a",
-   "dusk_stops": [
-    "#f3dcb0",
-    "#6f78c8",
-    "#161c52"
-   ],
-   "dusk_ink": "#12182c",
-   "accents": [
-    "#ffc65a",
-    "#6f8cff",
-    "#d6e4ff",
-    "#ff7a5a"
-   ]
-  },
-  "text": "Your ship does not crash into a wall or plunge inward at blinding speed.",
-  "dur": 5.86,
-  "transition_in": "push",
-  "prev": "Every wave of your hand takes longer and longer to complete.",
-  "nxt": "Instead, to your friend’s eyes, you appear to decelerate as if you were moving through invisible, thickening molasses.",
-  "frog_hint": true
- },
- {
-  "uid": "U039",
-  "scene": 16,
-  "title": "Your Friend Sees You Slow",
-  "art_theme": "p07b",
-  "bg": "night",
-  "pal": {
-   "palette": "deepfield",
-   "paper_base": "#e2e5ee",
-   "paper_ink": "#12182c",
-   "night_top": "#02030c",
-   "night_bottom": "#0a1030",
-   "night_line": "#e6ecff",
-   "night_glow": "#ffc65a",
-   "dusk_stops": [
-    "#f3dcb0",
-    "#6f78c8",
-    "#161c52"
-   ],
-   "dusk_ink": "#12182c",
-   "accents": [
-    "#ffc65a",
-    "#6f8cff",
-    "#d6e4ff",
-    "#ff7a5a"
-   ]
-  },
-  "text": "Instead, to your friend’s eyes, you appear to decelerate as if you were moving through invisible, thickening molasses.",
-  "dur": 5.86,
-  "transition_in": "iris",
-  "prev": "Your ship does not crash into a wall or plunge inward at blinding speed.",
-  "nxt": "",
-  "frog_hint": false
- },
- {
-  "uid": "U040",
-  "scene": 17,
-  "title": "The Light Turns Red",
-  "art_theme": "p08a",
-  "bg": "night",
-  "pal": {
-   "palette": "deepfield",
-   "paper_base": "#e2e5ee",
-   "paper_ink": "#12182c",
-   "night_top": "#02030c",
-   "night_bottom": "#0a1030",
-   "night_line": "#e6ecff",
-   "night_glow": "#ffc65a",
-   "dusk_stops": [
-    "#f3dcb0",
-    "#6f78c8",
-    "#161c52"
-   ],
-   "dusk_ink": "#12182c",
-   "accents": [
-    "#ffc65a",
-    "#6f8cff",
-    "#d6e4ff",
-    "#ff7a5a"
-   ]
-  },
-  "text": "Then comes the light. Every beam of light your suit emits must fight against the crushing gravitational pull to escape toward the mother ship.",
-  "dur": 8.82,
-  "transition_in": "seam",
-  "prev": "",
-  "nxt": "As that light struggles upward, its wavelengths get stretched out, losing energy in a process called gravitational redshift.",
-  "frog_hint": true
- },
- {
-  "uid": "U041",
-  "scene": 17,
-  "title": "The Light Turns Red",
-  "art_theme": "p08a",
-  "bg": "night",
-  "pal": {
-   "palette": "deepfield",
-   "paper_base": "#e2e5ee",
-   "paper_ink": "#12182c",
-   "night_top": "#02030c",
-   "night_bottom": "#0a1030",
-   "night_line": "#e6ecff",
-   "night_glow": "#ffc65a",
-   "dusk_stops": [
-    "#f3dcb0",
-    "#6f78c8",
-    "#161c52"
-   ],
-   "dusk_ink": "#12182c",
-   "accents": [
-    "#ffc65a",
-    "#6f8cff",
-    "#d6e4ff",
-    "#ff7a5a"
-   ]
-  },
-  "text": "As that light struggles upward, its wavelengths get stretched out, losing energy in a process called gravitational redshift.",
-  "dur": 8.73,
-  "transition_in": "wave",
-  "prev": "Then comes the light. Every beam of light your suit emits must fight against the crushing gravitational pull to escape toward the mother ship.",
-  "nxt": "",
-  "frog_hint": false
- },
- {
-  "uid": "U042",
-  "scene": 18,
-  "title": "The Light Turns Red",
-  "art_theme": "p08b",
-  "bg": "night",
-  "pal": {
-   "palette": "deepfield",
-   "paper_base": "#e2e5ee",
-   "paper_ink": "#12182c",
-   "night_top": "#02030c",
-   "night_bottom": "#0a1030",
-   "night_line": "#e6ecff",
-   "night_glow": "#ffc65a",
-   "dusk_stops": [
-    "#f3dcb0",
-    "#6f78c8",
-    "#161c52"
-   ],
-   "dusk_ink": "#12182c",
-   "accents": [
-    "#ffc65a",
-    "#6f8cff",
-    "#d6e4ff",
-    "#ff7a5a"
-   ]
-  },
-  "text": "To your friend, your white spacesuit begins to shift toward a dull orange, then a deep crimson red.",
-  "dur": 6.69,
-  "transition_in": "whip",
-  "prev": "",
-  "nxt": "The flashes from your beacon grow dimmer and dimmer, arriving later and later at the telescope.",
-  "frog_hint": true
- },
- {
-  "uid": "U043",
-  "scene": 18,
-  "title": "The Light Turns Red",
-  "art_theme": "p08b",
-  "bg": "night",
-  "pal": {
-   "palette": "deepfield",
-   "paper_base": "#e2e5ee",
-   "paper_ink": "#12182c",
-   "night_top": "#02030c",
-   "night_bottom": "#0a1030",
-   "night_line": "#e6ecff",
-   "night_glow": "#ffc65a",
-   "dusk_stops": [
-    "#f3dcb0",
-    "#6f78c8",
-    "#161c52"
-   ],
-   "dusk_ink": "#12182c",
-   "accents": [
-    "#ffc65a",
-    "#6f8cff",
-    "#d6e4ff",
-    "#ff7a5a"
-   ]
-  },
-  "text": "The flashes from your beacon grow dimmer and dimmer, arriving later and later at the telescope.",
-  "dur": 6.69,
-  "transition_in": "whip",
-  "prev": "To your friend, your white spacesuit begins to shift toward a dull orange, then a deep crimson red.",
-  "nxt": "",
-  "frog_hint": false
- },
- {
-  "uid": "U044",
-  "scene": 19,
-  "title": "The Light Turns Red",
-  "art_theme": "p09a",
-  "bg": "night",
-  "pal": {
-   "palette": "deepfield",
-   "paper_base": "#e2e5ee",
-   "paper_ink": "#12182c",
-   "night_top": "#02030c",
-   "night_bottom": "#0a1030",
-   "night_line": "#e6ecff",
-   "night_glow": "#ffc65a",
-   "dusk_stops": [
-    "#f3dcb0",
-    "#6f78c8",
-    "#161c52"
-   ],
-   "dusk_ink": "#12182c",
-   "accents": [
-    "#ffc65a",
-    "#6f8cff",
-    "#d6e4ff",
-    "#ff7a5a"
-   ]
-  },
-  "text": "Eventually, the wavelength of your light stretches so far that it slips entirely out of the visible spectrum.",
-  "dur": 5.86,
-  "transition_in": "eye",
-  "prev": "",
-  "nxt": "Your image shifts into infrared, then fades into faint radio waves,",
-  "frog_hint": true
- },
- {
-  "uid": "U045",
-  "scene": 19,
-  "title": "The Light Turns Red",
-  "art_theme": "p09a",
-  "bg": "night",
-  "pal": {
-   "palette": "deepfield",
-   "paper_base": "#e2e5ee",
-   "paper_ink": "#12182c",
-   "night_top": "#02030c",
-   "night_bottom": "#0a1030",
-   "night_line": "#e6ecff",
-   "night_glow": "#ffc65a",
-   "dusk_stops": [
-    "#f3dcb0",
-    "#6f78c8",
-    "#161c52"
-   ],
-   "dusk_ink": "#12182c",
-   "accents": [
-    "#ffc65a",
-    "#6f8cff",
-    "#d6e4ff",
-    "#ff7a5a"
-   ]
-  },
-  "text": "Your image shifts into infrared, then fades into faint radio waves,",
-  "dur": 5.86,
-  "transition_in": "zigzag",
-  "prev": "Eventually, the wavelength of your light stretches so far that it slips entirely out of the visible spectrum.",
-  "nxt": "until the last detectable photon finally registers on their instruments.",
-  "frog_hint": false
- },
- {
-  "uid": "U046",
-  "scene": 19,
-  "title": "The Light Turns Red",
-  "art_theme": "p09a",
-  "bg": "night",
-  "pal": {
-   "palette": "deepfield",
-   "paper_base": "#e2e5ee",
-   "paper_ink": "#12182c",
-   "night_top": "#02030c",
-   "night_bottom": "#0a1030",
-   "night_line": "#e6ecff",
-   "night_glow": "#ffc65a",
-   "dusk_stops": [
-    "#f3dcb0",
-    "#6f78c8",
-    "#161c52"
-   ],
-   "dusk_ink": "#12182c",
-   "accents": [
-    "#ffc65a",
-    "#6f8cff",
-    "#d6e4ff",
-    "#ff7a5a"
-   ]
-  },
-  "text": "until the last detectable photon finally registers on their instruments.",
-  "dur": 5.86,
-  "transition_in": "match",
-  "prev": "Your image shifts into infrared, then fades into faint radio waves,",
-  "nxt": "",
-  "frog_hint": true
- },
- {
-  "uid": "U047",
-  "scene": 20,
   "title": "The Light Turns Red",
   "art_theme": "p09b",
   "bg": "night",
@@ -1592,14 +606,14 @@
   },
   "text": "To the outside observer, you never actually cross the event horizon.",
   "dur": 4.91,
-  "transition_in": "wash",
+  "transition_in": "fade",
   "prev": "",
   "nxt": "You simply freeze at the threshold of the abyss, growing redder, fainter,",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U048",
-  "scene": 20,
+  "uid": "U019",
+  "scene": 12,
   "title": "The Light Turns Red",
   "art_theme": "p09b",
   "bg": "night",
@@ -1629,11 +643,11 @@
   "transition_in": "diamond",
   "prev": "To the outside observer, you never actually cross the event horizon.",
   "nxt": "and more ghostly, until your image fades into permanent darkness.",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U049",
-  "scene": 20,
+  "uid": "U020",
+  "scene": 12,
   "title": "The Light Turns Red",
   "art_theme": "p09b",
   "bg": "night",
@@ -1660,14 +674,14 @@
   },
   "text": "and more ghostly, until your image fades into permanent darkness.",
   "dur": 4.91,
-  "transition_in": "tilt",
+  "transition_in": "seam",
   "prev": "You simply freeze at the threshold of the abyss, growing redder, fainter,",
   "nxt": "",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U050",
-  "scene": 21,
+  "uid": "U021",
+  "scene": 13,
   "title": "The Light Turns Red",
   "art_theme": "p09c",
   "bg": "night",
@@ -1694,14 +708,14 @@
   },
   "text": "In their timeline, your crossing would take an infinite amount of time to observe.",
   "dur": 5.58,
-  "transition_in": "wipe",
+  "transition_in": "slide",
   "prev": "",
   "nxt": "But your own story, the one that really happens to you, is far stranger.",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U051",
-  "scene": 21,
+  "uid": "U022",
+  "scene": 13,
   "title": "The Light Turns Red",
   "art_theme": "p09c",
   "bg": "night",
@@ -1731,45 +745,11 @@
   "transition_in": "page",
   "prev": "In their timeline, your crossing would take an infinite amount of time to observe.",
   "nxt": "",
-  "frog_hint": false
- },
- {
-  "uid": "U052",
-  "scene": 22,
-  "title": "What You Feel",
-  "art_theme": "p10a",
-  "bg": "night",
-  "pal": {
-   "palette": "deepfield",
-   "paper_base": "#e2e5ee",
-   "paper_ink": "#12182c",
-   "night_top": "#02030c",
-   "night_bottom": "#0a1030",
-   "night_line": "#e6ecff",
-   "night_glow": "#ffc65a",
-   "dusk_stops": [
-    "#f3dcb0",
-    "#6f78c8",
-    "#161c52"
-   ],
-   "dusk_ink": "#12182c",
-   "accents": [
-    "#ffc65a",
-    "#6f8cff",
-    "#d6e4ff",
-    "#ff7a5a"
-   ]
-  },
-  "text": "How can that be true if you are the one falling? What do you actually experience as you look down at the horizon with your own eyes?",
-  "dur": 6.89,
-  "transition_in": "push",
-  "prev": "",
-  "nxt": "For you, floating freely in your suit, time does not slow down at all.",
   "frog_hint": true
  },
  {
-  "uid": "U053",
-  "scene": 22,
+  "uid": "U023",
+  "scene": 14,
   "title": "What You Feel",
   "art_theme": "p10a",
   "bg": "night",
@@ -1794,16 +774,16 @@
     "#ff7a5a"
    ]
   },
-  "text": "For you, floating freely in your suit, time does not slow down at all.",
-  "dur": 6.89,
-  "transition_in": "iris",
-  "prev": "How can that be true if you are the one falling? What do you actually experience as you look down at the horizon with your own eyes?",
+  "text": "How can that be true if you are the one falling? For you, floating freely in your suit, time does not slow down at all.",
+  "dur": 8.46,
+  "transition_in": "push",
+  "prev": "",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U054",
-  "scene": 23,
+  "uid": "U024",
+  "scene": 15,
   "title": "What You Feel",
   "art_theme": "p10b",
   "bg": "night",
@@ -1830,14 +810,14 @@
   },
   "text": "Your wristwatch ticks with the exact same steady rhythm it had when you were sitting at home on Earth.",
   "dur": 6.11,
-  "transition_in": "zigzag",
+  "transition_in": "wash",
   "prev": "",
   "nxt": "As far as your personal timeline is concerned, nothing freezes, and you do not wait an eternity.",
   "frog_hint": true
  },
  {
-  "uid": "U055",
-  "scene": 23,
+  "uid": "U025",
+  "scene": 15,
   "title": "What You Feel",
   "art_theme": "p10b",
   "bg": "night",
@@ -1864,14 +844,14 @@
   },
   "text": "As far as your personal timeline is concerned, nothing freezes, and you do not wait an eternity.",
   "dur": 6.11,
-  "transition_in": "wash",
+  "transition_in": "zoom",
   "prev": "Your wristwatch ticks with the exact same steady rhythm it had when you were sitting at home on Earth.",
   "nxt": "You fall smoothly, accelerating steadily toward the dark veil ahead.",
   "frog_hint": false
  },
  {
-  "uid": "U056",
-  "scene": 23,
+  "uid": "U026",
+  "scene": 15,
   "title": "What You Feel",
   "art_theme": "p10b",
   "bg": "night",
@@ -1898,14 +878,14 @@
   },
   "text": "You fall smoothly, accelerating steadily toward the dark veil ahead.",
   "dur": 6.11,
-  "transition_in": "slide",
+  "transition_in": "push",
   "prev": "As far as your personal timeline is concerned, nothing freezes, and you do not wait an eternity.",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U057",
-  "scene": 24,
+  "uid": "U027",
+  "scene": 16,
   "title": "The Horizon",
   "art_theme": "p11a",
   "bg": "night",
@@ -1932,14 +912,14 @@
   },
   "text": "As you gaze toward the event horizon, you might expect to see a solid black wall or a painted line marking the boundary of doom. But you see nothing of the sort.",
   "dur": 11.34,
-  "transition_in": "tilt",
+  "transition_in": "zoom",
   "prev": "",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U058",
-  "scene": 25,
+  "uid": "U028",
+  "scene": 17,
   "title": "The Horizon",
   "art_theme": "p11b",
   "bg": "night",
@@ -1964,16 +944,16 @@
     "#ff7a5a"
    ]
   },
-  "text": "The event horizon is not a physical surface made of matter.",
+  "text": "The event horizon is not a physical surface made of matter. It is a purely mathematical boundary in space,",
   "dur": 6.82,
-  "transition_in": "zoom",
+  "transition_in": "eye",
   "prev": "",
-  "nxt": "It is a purely mathematical boundary in space, defined as the precise distance where the escape velocity equals the speed of light.",
+  "nxt": "defined as the precise distance where the escape velocity equals the speed of light.",
   "frog_hint": true
  },
  {
-  "uid": "U059",
-  "scene": 25,
+  "uid": "U029",
+  "scene": 17,
   "title": "The Horizon",
   "art_theme": "p11b",
   "bg": "night",
@@ -1998,16 +978,16 @@
     "#ff7a5a"
    ]
   },
-  "text": "It is a purely mathematical boundary in space, defined as the precise distance where the escape velocity equals the speed of light.",
+  "text": "defined as the precise distance where the escape velocity equals the speed of light.",
   "dur": 6.82,
   "transition_in": "whip",
-  "prev": "The event horizon is not a physical surface made of matter.",
+  "prev": "The event horizon is not a physical surface made of matter. It is a purely mathematical boundary in space,",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U060",
-  "scene": 26,
+  "uid": "U030",
+  "scene": 18,
   "title": "The Horizon",
   "art_theme": "p11c",
   "bg": "night",
@@ -2034,14 +1014,14 @@
   },
   "text": "Because you are in free fall, you do not feel any sudden jolt or thud as you glide through it.",
   "dur": 6.83,
-  "transition_in": "eye",
+  "transition_in": "iris",
   "prev": "",
   "nxt": "If you closed your eyes, you would feel completely weightless, just like an astronaut floating in orbit.",
   "frog_hint": true
  },
  {
-  "uid": "U061",
-  "scene": 26,
+  "uid": "U031",
+  "scene": 18,
   "title": "The Horizon",
   "art_theme": "p11c",
   "bg": "night",
@@ -2068,14 +1048,14 @@
   },
   "text": "If you closed your eyes, you would feel completely weightless, just like an astronaut floating in orbit.",
   "dur": 6.83,
-  "transition_in": "fade",
+  "transition_in": "eye",
   "prev": "Because you are in free fall, you do not feel any sudden jolt or thud as you glide through it.",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U062",
-  "scene": 27,
+  "uid": "U032",
+  "scene": 19,
   "title": "Tidal Forces",
   "art_theme": "p12a",
   "bg": "night",
@@ -2102,14 +1082,14 @@
   },
   "text": "Gravity weakens with distance,",
   "dur": 6.12,
-  "transition_in": "slide",
+  "transition_in": "fade",
   "prev": "",
   "nxt": "which means that any object falling feet-first feels a stronger gravitational pull at its feet than at its head.",
   "frog_hint": true
  },
  {
-  "uid": "U063",
-  "scene": 27,
+  "uid": "U033",
+  "scene": 19,
   "title": "Tidal Forces",
   "art_theme": "p12a",
   "bg": "night",
@@ -2136,14 +1116,14 @@
   },
   "text": "which means that any object falling feet-first feels a stronger gravitational pull at its feet than at its head.",
   "dur": 6.12,
-  "transition_in": "iris",
+  "transition_in": "slide",
   "prev": "Gravity weakens with distance,",
   "nxt": "On Earth, this difference across the height of a human body is so microscopic that our senses cannot detect it.",
   "frog_hint": false
  },
  {
-  "uid": "U064",
-  "scene": 27,
+  "uid": "U034",
+  "scene": 19,
   "title": "Tidal Forces",
   "art_theme": "p12a",
   "bg": "night",
@@ -2170,14 +1150,14 @@
   },
   "text": "On Earth, this difference across the height of a human body is so microscopic that our senses cannot detect it.",
   "dur": 6.12,
-  "transition_in": "eye",
+  "transition_in": "iris",
   "prev": "which means that any object falling feet-first feels a stronger gravitational pull at its feet than at its head.",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U065",
-  "scene": 28,
+  "uid": "U035",
+  "scene": 20,
   "title": "Tidal Forces",
   "art_theme": "p12b",
   "bg": "night",
@@ -2204,14 +1184,14 @@
   },
   "text": "But near a small, stellar-mass black hole, the event horizon is tiny, perhaps only thirty kilometers across.",
   "dur": 6.34,
-  "transition_in": "zoom",
+  "transition_in": "slide",
   "prev": "",
   "nxt": "Because the center is so extraordinarily close to the surface,",
   "frog_hint": false
  },
  {
-  "uid": "U066",
-  "scene": 28,
+  "uid": "U036",
+  "scene": 20,
   "title": "Tidal Forces",
   "art_theme": "p12b",
   "bg": "night",
@@ -2238,14 +1218,14 @@
   },
   "text": "Because the center is so extraordinarily close to the surface,",
   "dur": 6.34,
-  "transition_in": "match",
+  "transition_in": "iris",
   "prev": "But near a small, stellar-mass black hole, the event horizon is tiny, perhaps only thirty kilometers across.",
   "nxt": "the steepness of the gravitational slope across just two meters of space becomes catastrophic.",
   "frog_hint": true
  },
  {
-  "uid": "U067",
-  "scene": 28,
+  "uid": "U037",
+  "scene": 20,
   "title": "Tidal Forces",
   "art_theme": "p12b",
   "bg": "night",
@@ -2278,8 +1258,8 @@
   "frog_hint": false
  },
  {
-  "uid": "U068",
-  "scene": 29,
+  "uid": "U038",
+  "scene": 21,
   "title": "The Giant",
   "art_theme": "p13a",
   "bg": "night",
@@ -2312,8 +1292,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U069",
-  "scene": 29,
+  "uid": "U039",
+  "scene": 21,
   "title": "The Giant",
   "art_theme": "p13a",
   "bg": "night",
@@ -2340,14 +1320,14 @@
   },
   "text": "a colossal giant weighing billions of times more than our Sun.",
   "dur": 5.87,
-  "transition_in": "match",
+  "transition_in": "iris",
   "prev": "Fortunately for you, in our thought experiment, you chose a supermassive black hole,",
   "nxt": "These giants sit at the hearts of galaxies, and their event horizons can span billions of kilometers.",
   "frog_hint": false
  },
  {
-  "uid": "U070",
-  "scene": 29,
+  "uid": "U040",
+  "scene": 21,
   "title": "The Giant",
   "art_theme": "p13a",
   "bg": "night",
@@ -2374,14 +1354,14 @@
   },
   "text": "These giants sit at the hearts of galaxies, and their event horizons can span billions of kilometers.",
   "dur": 5.87,
-  "transition_in": "zoom",
+  "transition_in": "slide",
   "prev": "a colossal giant weighing billions of times more than our Sun.",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U071",
-  "scene": 30,
+  "uid": "U041",
+  "scene": 22,
   "title": "The Giant",
   "art_theme": "p13b",
   "bg": "night",
@@ -2414,8 +1394,8 @@
   "frog_hint": false
  },
  {
-  "uid": "U072",
-  "scene": 30,
+  "uid": "U042",
+  "scene": 22,
   "title": "The Giant",
   "art_theme": "p13b",
   "bg": "night",
@@ -2442,14 +1422,14 @@
   },
   "text": "the gravitational gradient across your two-meter body remains remarkably gentle.",
   "dur": 5.93,
-  "transition_in": "slide",
+  "transition_in": "eye",
   "prev": "Because the horizon is located so immense a distance from the central mass,",
   "nxt": "At the horizon of a supermassive black hole, the tidal difference between your head and your toes is virtually imperceptible.",
   "frog_hint": true
  },
  {
-  "uid": "U073",
-  "scene": 30,
+  "uid": "U043",
+  "scene": 22,
   "title": "The Giant",
   "art_theme": "p13b",
   "bg": "night",
@@ -2482,8 +1462,8 @@
   "frog_hint": false
  },
  {
-  "uid": "U074",
-  "scene": 30,
+  "uid": "U044",
+  "scene": 22,
   "title": "The Giant",
   "art_theme": "p13b",
   "bg": "night",
@@ -2510,14 +1490,14 @@
   },
   "text": "You pass through the point of no return completely unharmed.",
   "dur": 5.93,
-  "transition_in": "eye",
+  "transition_in": "slide",
   "prev": "At the horizon of a supermassive black hole, the tidal difference between your head and your toes is virtually imperceptible.",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U075",
-  "scene": 31,
+  "uid": "U045",
+  "scene": 23,
   "title": "Point of No Return",
   "art_theme": "p14a",
   "bg": "night",
@@ -2543,15 +1523,15 @@
    ]
   },
   "text": "Yet, the moment your boots cross that mathematical threshold, your relationship with the universe alters permanently and irreversibly.",
-  "dur": 8.98,
-  "transition_in": "seam",
+  "dur": 8.96,
+  "transition_in": "tilt",
   "prev": "",
   "nxt": "Outside the horizon, you could always fire an imaginary engine with enough power to turn around and fly back toward Earth.",
   "frog_hint": false
  },
  {
-  "uid": "U076",
-  "scene": 31,
+  "uid": "U046",
+  "scene": 23,
   "title": "Point of No Return",
   "art_theme": "p14a",
   "bg": "night",
@@ -2577,15 +1557,15 @@
    ]
   },
   "text": "Outside the horizon, you could always fire an imaginary engine with enough power to turn around and fly back toward Earth.",
-  "dur": 8.82,
-  "transition_in": "diamond",
+  "dur": 8.84,
+  "transition_in": "match",
   "prev": "Yet, the moment your boots cross that mathematical threshold, your relationship with the universe alters permanently and irreversibly.",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U077",
-  "scene": 32,
+  "uid": "U047",
+  "scene": 24,
   "title": "Point of No Return",
   "art_theme": "p14b",
   "bg": "night",
@@ -2618,8 +1598,8 @@
   "frog_hint": false
  },
  {
-  "uid": "U078",
-  "scene": 32,
+  "uid": "U048",
+  "scene": 24,
   "title": "Point of No Return",
   "art_theme": "p14b",
   "bg": "night",
@@ -2646,14 +1626,14 @@
   },
   "text": "But inside the event horizon, space and time effectively swap roles, in a way that defies everyday human intuition.",
   "dur": 7.82,
-  "transition_in": "tilt",
+  "transition_in": "seam",
   "prev": "Space is open, and you can travel left, right, forward, backward, or hold your position.",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U079",
-  "scene": 33,
+  "uid": "U049",
+  "scene": 25,
   "title": "The Sky Inside",
   "art_theme": "p15a",
   "bg": "night",
@@ -2686,8 +1666,8 @@
   "frog_hint": false
  },
  {
-  "uid": "U080",
-  "scene": 33,
+  "uid": "U050",
+  "scene": 25,
   "title": "The Sky Inside",
   "art_theme": "p15a",
   "bg": "night",
@@ -2720,8 +1700,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U081",
-  "scene": 34,
+  "uid": "U051",
+  "scene": 26,
   "title": "The Sky Inside",
   "art_theme": "p15b",
   "bg": "night",
@@ -2754,8 +1734,8 @@
   "frog_hint": false
  },
  {
-  "uid": "U082",
-  "scene": 34,
+  "uid": "U052",
+  "scene": 26,
   "title": "The Sky Inside",
   "art_theme": "p15b",
   "bg": "night",
@@ -2782,14 +1762,14 @@
   },
   "text": "However, their light is no longer spread across an open dome.",
   "dur": 5.93,
-  "transition_in": "seam",
+  "transition_in": "whip",
   "prev": "As you look back over your shoulder toward the cosmos you left behind, you can still see the stars shining.",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U083",
-  "scene": 35,
+  "uid": "U053",
+  "scene": 27,
   "title": "The Sky Inside",
   "art_theme": "p15c",
   "bg": "night",
@@ -2822,8 +1802,8 @@
   "frog_hint": false
  },
  {
-  "uid": "U084",
-  "scene": 35,
+  "uid": "U054",
+  "scene": 27,
   "title": "The Sky Inside",
   "art_theme": "p15c",
   "bg": "night",
@@ -2850,14 +1830,14 @@
   },
   "text": "shrinking as you fall, while darkness opens ahead.",
   "dur": 5.31,
-  "transition_in": "diamond",
+  "transition_in": "tilt",
   "prev": "Simulations of such a fall show the outside universe squeezed into a bright circle behind you,",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U085",
-  "scene": 36,
+  "uid": "U055",
+  "scene": 28,
   "title": "The Singularity",
   "art_theme": "p16a",
   "bg": "night",
@@ -2884,14 +1864,14 @@
   },
   "text": "Inside the horizon, the direction toward the center stops being just a direction in space.",
   "dur": 7.24,
-  "transition_in": "zigzag",
+  "transition_in": "diamond",
   "prev": "",
   "nxt": "It becomes the direction of your future, as unavoidable as tomorrow. The singularity is not a place ahead of you.",
   "frog_hint": false
  },
  {
-  "uid": "U086",
-  "scene": 36,
+  "uid": "U056",
+  "scene": 28,
   "title": "The Singularity",
   "art_theme": "p16a",
   "bg": "night",
@@ -2918,14 +1898,14 @@
   },
   "text": "It becomes the direction of your future, as unavoidable as tomorrow. The singularity is not a place ahead of you.",
   "dur": 7.24,
-  "transition_in": "wave",
+  "transition_in": "page",
   "prev": "Inside the horizon, the direction toward the center stops being just a direction in space.",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U087",
-  "scene": 37,
+  "uid": "U057",
+  "scene": 29,
   "title": "The Singularity",
   "art_theme": "p16b",
   "bg": "night",
@@ -2952,14 +1932,14 @@
   },
   "text": "It is a moment in time, an inevitable destination on your personal calendar.",
   "dur": 6.87,
-  "transition_in": "page",
+  "transition_in": "zigzag",
   "prev": "",
   "nxt": "In general relativity, it is where time ends for anyone who enters.",
   "frog_hint": false
  },
  {
-  "uid": "U088",
-  "scene": 37,
+  "uid": "U058",
+  "scene": 29,
   "title": "The Singularity",
   "art_theme": "p16b",
   "bg": "night",
@@ -2986,14 +1966,14 @@
   },
   "text": "In general relativity, it is where time ends for anyone who enters.",
   "dur": 6.87,
-  "transition_in": "match",
+  "transition_in": "wave",
   "prev": "It is a moment in time, an inevitable destination on your personal calendar.",
   "nxt": "Classical general relativity predicts that all the mass of the black hole has collapsed down to a point of zero volume and infinite density.",
   "frog_hint": true
  },
  {
-  "uid": "U089",
-  "scene": 37,
+  "uid": "U059",
+  "scene": 29,
   "title": "The Singularity",
   "art_theme": "p16b",
   "bg": "night",
@@ -3020,14 +2000,14 @@
   },
   "text": "Classical general relativity predicts that all the mass of the black hole has collapsed down to a point of zero volume and infinite density.",
   "dur": 6.87,
-  "transition_in": "diamond",
+  "transition_in": "match",
   "prev": "In general relativity, it is where time ends for anyone who enters.",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U090",
-  "scene": 38,
+  "uid": "U060",
+  "scene": 30,
   "title": "The Singularity",
   "art_theme": "p16c",
   "bg": "night",
@@ -3060,8 +2040,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U091",
-  "scene": 38,
+  "uid": "U061",
+  "scene": 30,
   "title": "The Singularity",
   "art_theme": "p16c",
   "bg": "night",
@@ -3094,8 +2074,8 @@
   "frog_hint": false
  },
  {
-  "uid": "U092",
-  "scene": 39,
+  "uid": "U062",
+  "scene": 31,
   "title": "The Stretch",
   "art_theme": "p17a",
   "bg": "night",
@@ -3122,14 +2102,14 @@
   },
   "text": "As you continue your inevitable descent toward the core of our supermassive black hole, the gentle ride finally comes to a terrifying close.",
   "dur": 6.99,
-  "transition_in": "tilt",
+  "transition_in": "wipe",
   "prev": "",
   "nxt": "No matter how massive the black hole was at the start, as you draw near the central singularity,",
   "frog_hint": true
  },
  {
-  "uid": "U093",
-  "scene": 39,
+  "uid": "U063",
+  "scene": 31,
   "title": "The Stretch",
   "art_theme": "p17a",
   "bg": "night",
@@ -3156,14 +2136,14 @@
   },
   "text": "No matter how massive the black hole was at the start, as you draw near the central singularity,",
   "dur": 6.99,
-  "transition_in": "seam",
+  "transition_in": "tilt",
   "prev": "As you continue your inevitable descent toward the core of our supermassive black hole, the gentle ride finally comes to a terrifying close.",
   "nxt": "the gravitational field lines converge with absolute brutality.",
   "frog_hint": false
  },
  {
-  "uid": "U094",
-  "scene": 39,
+  "uid": "U064",
+  "scene": 31,
   "title": "The Stretch",
   "art_theme": "p17a",
   "bg": "night",
@@ -3190,14 +2170,14 @@
   },
   "text": "the gravitational field lines converge with absolute brutality.",
   "dur": 6.99,
-  "transition_in": "page",
+  "transition_in": "seam",
   "prev": "No matter how massive the black hole was at the start, as you draw near the central singularity,",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U095",
-  "scene": 40,
+  "uid": "U065",
+  "scene": 32,
   "title": "The Stretch",
   "art_theme": "p17b",
   "bg": "night",
@@ -3230,8 +2210,8 @@
   "frog_hint": false
  },
  {
-  "uid": "U096",
-  "scene": 41,
+  "uid": "U066",
+  "scene": 33,
   "title": "The Stretch",
   "art_theme": "p18a",
   "bg": "night",
@@ -3258,14 +2238,14 @@
   },
   "text": "First, you feel a faint, persistent tension stretching your spine, as if someone were pulling your boots while holding your shoulders.",
   "dur": 7.55,
-  "transition_in": "wash",
+  "transition_in": "zoom",
   "prev": "",
   "nxt": "Within fractions of a second, that gentle tug turns into an irresistible, tearing force.",
   "frog_hint": true
  },
  {
-  "uid": "U097",
-  "scene": 41,
+  "uid": "U067",
+  "scene": 33,
   "title": "The Stretch",
   "art_theme": "p18a",
   "bg": "night",
@@ -3298,8 +2278,8 @@
   "frog_hint": false
  },
  {
-  "uid": "U098",
-  "scene": 42,
+  "uid": "U068",
+  "scene": 34,
   "title": "The Stretch",
   "art_theme": "p18b",
   "bg": "night",
@@ -3326,14 +2306,14 @@
   },
   "text": "The difference in gravitational acceleration between the top of your head and the soles of your feet spikes into thousands of gravities, then millions.",
   "dur": 7.06,
-  "transition_in": "wipe",
+  "transition_in": "wave",
   "prev": "",
   "nxt": "Your spacesuit is shredded, the bonds between your molecules are pulled apart,",
   "frog_hint": true
  },
  {
-  "uid": "U099",
-  "scene": 42,
+  "uid": "U069",
+  "scene": 34,
   "title": "The Stretch",
   "art_theme": "p18b",
   "bg": "night",
@@ -3360,14 +2340,14 @@
   },
   "text": "Your spacesuit is shredded, the bonds between your molecules are pulled apart,",
   "dur": 7.06,
-  "transition_in": "wave",
+  "transition_in": "wash",
   "prev": "The difference in gravitational acceleration between the top of your head and the soles of your feet spikes into thousands of gravities, then millions.",
   "nxt": "and finally, the very atoms of your body are stretched into long, thin ribbons of matter.",
   "frog_hint": false
  },
  {
-  "uid": "U100",
-  "scene": 42,
+  "uid": "U070",
+  "scene": 34,
   "title": "The Stretch",
   "art_theme": "p18b",
   "bg": "night",
@@ -3394,14 +2374,14 @@
   },
   "text": "and finally, the very atoms of your body are stretched into long, thin ribbons of matter.",
   "dur": 7.06,
-  "transition_in": "fade",
+  "transition_in": "match",
   "prev": "Your spacesuit is shredded, the bonds between your molecules are pulled apart,",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U101",
-  "scene": 43,
+  "uid": "U071",
+  "scene": 35,
   "title": "The Information Paradox",
   "art_theme": "p19a",
   "bg": "night",
@@ -3428,14 +2408,14 @@
   },
   "text": "All of your physical matter reaches the central singularity, merging completely with the mass of the black hole.",
   "dur": 7.86,
-  "transition_in": "wave",
+  "transition_in": "diamond",
   "prev": "",
   "nxt": "But here, at the boundary of the infinite, modern science runs headfirst into its greatest unresolved crisis.",
   "frog_hint": false
  },
  {
-  "uid": "U102",
-  "scene": 43,
+  "uid": "U072",
+  "scene": 35,
   "title": "The Information Paradox",
   "art_theme": "p19a",
   "bg": "night",
@@ -3468,8 +2448,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U103",
-  "scene": 44,
+  "uid": "U073",
+  "scene": 36,
   "title": "The Information Paradox",
   "art_theme": "p19b",
   "bg": "night",
@@ -3496,14 +2476,14 @@
   },
   "text": "Albert Einstein’s general relativity tells us that the singularity is a point of infinite density, where space and time simply terminate.",
   "dur": 10.02,
-  "transition_in": "diamond",
+  "transition_in": "tilt",
   "prev": "",
   "nxt": "Yet quantum mechanics, the rulebook governing the subatomic world, insists that fundamental information can never be truly destroyed.",
   "frog_hint": false
  },
  {
-  "uid": "U104",
-  "scene": 44,
+  "uid": "U074",
+  "scene": 36,
   "title": "The Information Paradox",
   "art_theme": "p19b",
   "bg": "night",
@@ -3530,14 +2510,14 @@
   },
   "text": "Yet quantum mechanics, the rulebook governing the subatomic world, insists that fundamental information can never be truly destroyed.",
   "dur": 9.72,
-  "transition_in": "seam",
+  "transition_in": "page",
   "prev": "Albert Einstein’s general relativity tells us that the singularity is a point of infinite density, where space and time simply terminate.",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U105",
-  "scene": 45,
+  "uid": "U075",
+  "scene": 37,
   "title": "The Information Paradox",
   "art_theme": "p19c",
   "bg": "night",
@@ -3564,14 +2544,14 @@
   },
   "text": "Most physicists suspect a deeper theory of quantum gravity will replace the infinite density.",
   "dur": 7.2,
-  "transition_in": "tilt",
+  "transition_in": "whip",
   "prev": "",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U106",
-  "scene": 46,
+  "uid": "U076",
+  "scene": 38,
   "title": "The Information Paradox",
   "art_theme": "p20a",
   "bg": "night",
@@ -3604,8 +2584,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U107",
-  "scene": 46,
+  "uid": "U077",
+  "scene": 38,
   "title": "The Information Paradox",
   "art_theme": "p20a",
   "bg": "night",
@@ -3632,14 +2612,14 @@
   },
   "text": "You had a specific arrangement of atoms, a unique DNA sequence, and a lifetime of thoughts, memories, and neural patterns.",
   "dur": 7.71,
-  "transition_in": "whip",
+  "transition_in": "seam",
   "prev": "When you fell into the black hole, you carried an enormous amount of complex information with you.",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U108",
-  "scene": 47,
+  "uid": "U078",
+  "scene": 39,
   "title": "The Information Paradox",
   "art_theme": "p20b",
   "bg": "night",
@@ -3666,14 +2646,14 @@
   },
   "text": "If the classical singularity simply crushes all of that into nonexistence, then one of the fundamental pillars of quantum physics is violated.",
   "dur": 6.79,
-  "transition_in": "slide",
+  "transition_in": "wipe",
   "prev": "",
   "nxt": "This deep intellectual collision is what physicists call the black hole information paradox,",
   "frog_hint": true
  },
  {
-  "uid": "U109",
-  "scene": 47,
+  "uid": "U079",
+  "scene": 39,
   "title": "The Information Paradox",
   "art_theme": "p20b",
   "bg": "night",
@@ -3700,14 +2680,14 @@
   },
   "text": "This deep intellectual collision is what physicists call the black hole information paradox,",
   "dur": 6.79,
-  "transition_in": "iris",
+  "transition_in": "diamond",
   "prev": "If the classical singularity simply crushes all of that into nonexistence, then one of the fundamental pillars of quantum physics is violated.",
   "nxt": "and it has baffled the brightest minds on Earth for decades.",
   "frog_hint": false
  },
  {
-  "uid": "U110",
-  "scene": 47,
+  "uid": "U080",
+  "scene": 39,
   "title": "The Information Paradox",
   "art_theme": "p20b",
   "bg": "night",
@@ -3734,14 +2714,14 @@
   },
   "text": "and it has baffled the brightest minds on Earth for decades.",
   "dur": 6.79,
-  "transition_in": "wipe",
+  "transition_in": "wave",
   "prev": "This deep intellectual collision is what physicists call the black hole information paradox,",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U111",
-  "scene": 48,
+  "uid": "U081",
+  "scene": 40,
   "title": "Hawking Radiation",
   "art_theme": "p21a",
   "bg": "night",
@@ -3774,8 +2754,8 @@
   "frog_hint": false
  },
  {
-  "uid": "U112",
-  "scene": 48,
+  "uid": "U082",
+  "scene": 40,
   "title": "Hawking Radiation",
   "art_theme": "p21a",
   "bg": "night",
@@ -3802,14 +2782,14 @@
   },
   "text": "Using the principles of quantum mechanics near the event horizon, he demonstrated that black holes are not completely black.",
   "dur": 8.53,
-  "transition_in": "slide",
+  "transition_in": "wipe",
   "prev": "In the 1970s, theoretical physicist Stephen Hawking added another layer of mystery to this cosmic puzzle.",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U113",
-  "scene": 49,
+  "uid": "U083",
+  "scene": 41,
   "title": "Hawking Radiation",
   "art_theme": "p21b",
   "bg": "night",
@@ -3842,8 +2822,8 @@
   "frog_hint": false
  },
  {
-  "uid": "U114",
-  "scene": 49,
+  "uid": "U084",
+  "scene": 41,
   "title": "Hawking Radiation",
   "art_theme": "p21b",
   "bg": "night",
@@ -3876,8 +2856,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U115",
-  "scene": 50,
+  "uid": "U085",
+  "scene": 42,
   "title": "Hawking Radiation",
   "art_theme": "p21c",
   "bg": "night",
@@ -3910,8 +2890,8 @@
   "frog_hint": false
  },
  {
-  "uid": "U116",
-  "scene": 51,
+  "uid": "U086",
+  "scene": 43,
   "title": "Hawking Radiation",
   "art_theme": "p22a",
   "bg": "night",
@@ -3938,14 +2918,14 @@
   },
   "text": "One particle can fall across the horizon into the black hole, while its partner escapes outward into the open universe before they can annihilate.",
   "dur": 8.85,
-  "transition_in": "push",
+  "transition_in": "eye",
   "prev": "",
   "nxt": "To a distant observer, the black hole appears to emit a faint, steady thermal glow known as Hawking radiation.",
   "frog_hint": true
  },
  {
-  "uid": "U117",
-  "scene": 51,
+  "uid": "U087",
+  "scene": 43,
   "title": "Hawking Radiation",
   "art_theme": "p22a",
   "bg": "night",
@@ -3972,14 +2952,14 @@
   },
   "text": "To a distant observer, the black hole appears to emit a faint, steady thermal glow known as Hawking radiation.",
   "dur": 8.5,
-  "transition_in": "diamond",
+  "transition_in": "wave",
   "prev": "One particle can fall across the horizon into the black hole, while its partner escapes outward into the open universe before they can annihilate.",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U118",
-  "scene": 52,
+  "uid": "U088",
+  "scene": 44,
   "title": "Hawking Radiation",
   "art_theme": "p22b",
   "bg": "night",
@@ -4012,8 +2992,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U119",
-  "scene": 52,
+  "uid": "U089",
+  "scene": 44,
   "title": "Hawking Radiation",
   "art_theme": "p22b",
   "bg": "night",
@@ -4040,14 +3020,14 @@
   },
   "text": "If given enough time, an isolated black hole will not last forever. It will slowly, quietly evaporate away into pure heat and light.",
   "dur": 9.3,
-  "transition_in": "iris",
+  "transition_in": "match",
   "prev": "Because the escaping particle carries away a tiny fraction of energy, the black hole must lose mass to balance the cosmic ledger.",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U120",
-  "scene": 53,
+  "uid": "U090",
+  "scene": 45,
   "title": "Where Did It Go?",
   "art_theme": "p23a",
   "bg": "night",
@@ -4080,8 +3060,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U121",
-  "scene": 53,
+  "uid": "U091",
+  "scene": 45,
   "title": "Where Did It Go?",
   "art_theme": "p23a",
   "bg": "night",
@@ -4108,14 +3088,14 @@
   },
   "text": "If a black hole eventually evaporates into a featureless mist of thermal radiation, what happened to the information of the astronaut who fell inside?",
   "dur": 6.47,
-  "transition_in": "tilt",
+  "transition_in": "push",
   "prev": "This opened up a haunting question.",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U122",
-  "scene": 54,
+  "uid": "U092",
+  "scene": 46,
   "title": "Where Did It Go?",
   "art_theme": "p23b",
   "bg": "night",
@@ -4148,8 +3128,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U123",
-  "scene": 54,
+  "uid": "U093",
+  "scene": 46,
   "title": "Where Did It Go?",
   "art_theme": "p23b",
   "bg": "night",
@@ -4176,14 +3156,14 @@
   },
   "text": "Or is that information somehow imprinted onto the faint whispers of Hawking radiation,",
   "dur": 6.1,
-  "transition_in": "seam",
+  "transition_in": "tilt",
   "prev": "Did all your memories, your atoms, and your personal history vanish from the cosmos forever?",
   "nxt": "scrambled beyond all recognition but still preserved in the quantum fabric of reality?",
   "frog_hint": false
  },
  {
-  "uid": "U124",
-  "scene": 54,
+  "uid": "U094",
+  "scene": 46,
   "title": "Where Did It Go?",
   "art_theme": "p23b",
   "bg": "night",
@@ -4210,14 +3190,14 @@
   },
   "text": "scrambled beyond all recognition but still preserved in the quantum fabric of reality?",
   "dur": 6.1,
-  "transition_in": "wipe",
+  "transition_in": "seam",
   "prev": "Or is that information somehow imprinted onto the faint whispers of Hawking radiation,",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U125",
-  "scene": 55,
+  "uid": "U095",
+  "scene": 47,
   "title": "What We Cannot Know",
   "art_theme": "p24a",
   "bg": "night",
@@ -4250,8 +3230,8 @@
   "frog_hint": false
  },
  {
-  "uid": "U126",
-  "scene": 55,
+  "uid": "U096",
+  "scene": 47,
   "title": "What We Cannot Know",
   "art_theme": "p24a",
   "bg": "night",
@@ -4278,14 +3258,14 @@
   },
   "text": "Because no signal, no radio wave, and no probe can ever escape from beneath the event horizon to report back to our laboratories,",
   "dur": 6.84,
-  "transition_in": "fade",
+  "transition_in": "iris",
   "prev": "Yet, as fascinating as these theoretical frameworks are, we must be honest about the boundaries of human knowledge.",
   "nxt": "we cannot verify what truly happens at the center.",
   "frog_hint": true
  },
  {
-  "uid": "U127",
-  "scene": 55,
+  "uid": "U097",
+  "scene": 47,
   "title": "What We Cannot Know",
   "art_theme": "p24a",
   "bg": "night",
@@ -4312,14 +3292,14 @@
   },
   "text": "we cannot verify what truly happens at the center.",
   "dur": 6.84,
-  "transition_in": "iris",
+  "transition_in": "fade",
   "prev": "Because no signal, no radio wave, and no probe can ever escape from beneath the event horizon to report back to our laboratories,",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U128",
-  "scene": 56,
+  "uid": "U098",
+  "scene": 48,
   "title": "What We Cannot Know",
   "art_theme": "p24b",
   "bg": "night",
@@ -4352,8 +3332,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U129",
-  "scene": 56,
+  "uid": "U099",
+  "scene": 48,
   "title": "What We Cannot Know",
   "art_theme": "p24b",
   "bg": "night",
@@ -4386,8 +3366,8 @@
   "frog_hint": false
  },
  {
-  "uid": "U130",
-  "scene": 57,
+  "uid": "U100",
+  "scene": 49,
   "title": "Look Up Tonight",
   "art_theme": "p25a",
   "bg": "night",
@@ -4420,8 +3400,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U131",
-  "scene": 57,
+  "uid": "U101",
+  "scene": 49,
   "title": "Look Up Tonight",
   "art_theme": "p25a",
   "bg": "night",
@@ -4448,14 +3428,14 @@
   },
   "text": "Remember that out there, hidden in the silent dark, time is bending, light is dancing in circles,",
   "dur": 7.58,
-  "transition_in": "page",
+  "transition_in": "zigzag",
   "prev": "The next time you look up into the clear night sky, gaze past the familiar constellations and into the deep velvet patches of black between the stars.",
   "nxt": "and the universe is keeping its greatest secrets locked behind horizons of pure shadow.",
   "frog_hint": false
  },
  {
-  "uid": "U132",
-  "scene": 57,
+  "uid": "U102",
+  "scene": 49,
   "title": "Look Up Tonight",
   "art_theme": "p25a",
   "bg": "night",
@@ -4488,8 +3468,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U133",
-  "scene": 58,
+  "uid": "U103",
+  "scene": 50,
   "title": "Look Up Tonight",
   "art_theme": "p25b",
   "bg": "night",
@@ -4516,14 +3496,14 @@
   },
   "text": "We may never stand on the threshold of an event horizon with our own feet, but with curiosity and reason,",
   "dur": 5.91,
-  "transition_in": "zigzag",
+  "transition_in": "page",
   "prev": "",
   "nxt": "human minds have already traveled all the way to the center and back.",
   "frog_hint": false
  },
  {
-  "uid": "U134",
-  "scene": 58,
+  "uid": "U104",
+  "scene": 50,
   "title": "Look Up Tonight",
   "art_theme": "p25b",
   "bg": "night",
@@ -4550,7 +3530,7 @@
   },
   "text": "human minds have already traveled all the way to the center and back.",
   "dur": 5.91,
-  "transition_in": "whip",
+  "transition_in": "seam",
   "prev": "We may never stand on the threshold of an event horizon with our own feet, but with curiosity and reason,",
   "nxt": "",
   "frog_hint": true

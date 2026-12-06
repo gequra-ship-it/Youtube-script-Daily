@@ -1,60 +1,18 @@
 {
- "centre": "a balance scale with your helmet (head) on one pan and your boot (toes) on the other, barely tipping",
- "focus": [
-  960,
-  500,
-  1.5
- ],
- "focus_word": "virtually imperceptible",
+ "centre": "an open rulebook: left page a spacetime well ending in a bright dot, right page a time arrow that stops at a bar",
+ "focus": null,
+ "focus_word": "",
  "labels": [
   {
    "type": "name",
-   "text": "Head",
-   "x": 560,
-   "y": 420,
+   "text": "General relativity",
+   "x": 740,
+   "y": 250,
    "to": [
-    705,
-    590
+    740,
+    380
    ],
-   "word": "head"
-  },
-  {
-   "type": "name",
-   "text": "Toes",
-   "x": 1380,
-   "y": 420,
-   "to": [
-    1225,
-    600
-   ],
-   "word": "toes"
+   "word": "general relativity"
   }
- ],
- "frog": {
-  "moods": [
-   {
-    "mood": "determined"
-   }
-  ],
-  "act": {
-   "type": "magnetwalk",
-   "dist": 461
-  },
-  "outfit": [
-   "helmet",
-   "antenna"
-  ],
-  "x": 260,
-  "y": 340,
-  "s": 0.85,
-  "flip": 1,
-  "kind": "bg",
-  "says": [
-   {
-    "text": "Magnet boots!",
-    "shout": true
-   }
-  ],
-  "bside": 1
- }
+ ]
 }

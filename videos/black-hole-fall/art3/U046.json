@@ -1,44 +1,41 @@
 {
- "centre": "a detector lens with one faint crimson photon arriving, friend at the telescope inside the mother ship window",
+ "centre": "your round capsule firing its engine and swinging around on a dotted U-turn back toward a small Earth, away from the black hole",
  "focus": null,
  "focus_word": null,
  "labels": [
   {
    "type": "name",
-   "text": "Instruments",
-   "x": 520,
-   "y": 760,
+   "text": "Earth",
+   "x": 330,
+   "y": 290,
    "to": [
-    700,
-    960
+    330,
+    400
    ],
-   "word": "instruments"
+   "word": "Earth"
   }
  ],
  "frog": {
   "moods": [
    {
-    "mood": "happy"
+    "mood": "dizzy"
    }
   ],
-  "act": "photo",
-  "kind": "bg",
-  "ride": null,
-  "behind": null,
-  "x": 1188,
-  "y": 690,
+  "act": {
+   "type": "dizzy"
+  },
+  "outfit": [
+   "helmet",
+   "jetpack"
+  ],
+  "ride": "mv-path-capsule-u075",
+  "kind": "ride",
+  "x": 976,
+  "y": 650,
   "s": 0.95,
   "flip": -1,
-  "bside": 1,
+  "bside": -1,
   "gaze": 1,
-  "outfit": [
-   "beanie"
-  ],
-  "says": [
-   {
-    "text": "Beep... beep.",
-    "shout": false
-   }
-  ]
+  "says": []
  }
 }

@@ -1,39 +1,16 @@
 {
- "centre": "you choosing the giant supermassive black hole over a tiny stellar-mass one",
- "focus": null,
- "focus_word": null,
+ "centre": "cockpit gauge whose needle trembles in the red zone, between the astronaut with a short head arrow and a long feet arrow and a growing stack of weights",
+ "focus": [
+  960,
+  500,
+  1.6
+ ],
+ "focus_word": "thousands of gravities",
  "labels": [
   {
-   "type": "name",
-   "text": "supermassive black hole",
-   "x": 1000,
-   "y": 140,
-   "to": [
-    1135,
-    295
-   ],
-   "word": "supermassive black hole"
+   "type": "num",
+   "text": "MILLIONS OF G",
+   "word": "then millions"
   }
- ],
- "frog": {
-  "moods": [
-   {
-    "mood": "scared"
-   }
-  ],
-  "act": {
-   "type": "pushaway"
-  },
-  "x": 1660,
-  "y": 780,
-  "s": 0.76,
-  "flip": -1,
-  "kind": "bg",
-  "outfit": [
-   "lab",
-   "bowtie"
-  ],
-  "says": [],
-  "bside": -1
- }
+ ]
 }

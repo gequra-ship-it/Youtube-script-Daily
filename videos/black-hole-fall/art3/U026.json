@@ -1,18 +1,34 @@
 {
- "centre": "a big dark shadow at right ringed by stretched, smeared star arcs",
+ "centre": "you falling head-first, faster and faster, toward the black shadow",
  "focus": null,
  "focus_word": null,
- "labels": [
-  {
-   "type": "name",
-   "text": "Arcs",
-   "x": 760,
-   "y": 230,
-   "to": [
-    850,
-    330
-   ],
-   "word": "arcs"
-  }
- ]
+ "track": false,
+ "frog": {
+  "moods": [
+   {
+    "mood": "excited"
+   }
+  ],
+  "act": {
+   "type": "jetpack"
+  },
+  "outfit": [
+   "helmet",
+   "jetpack"
+  ],
+  "ride": "mv-path-fall-astronaut",
+  "kind": "ride",
+  "x": 538,
+  "y": 385,
+  "s": 0.95,
+  "flip": 1,
+  "bside": 1,
+  "gaze": 1,
+  "says": [
+   {
+    "text": "Zoooom!",
+    "shout": true
+   }
+  ]
+ }
 }

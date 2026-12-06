@@ -1,54 +1,42 @@
 {
- "centre": "view through the telescope eyepiece: you near the glowing edge of the event horizon, faint ghost copies trail your slow movements",
+ "centre": "a dark horizon disc with a bright dot at the very middle, a short dashed arrow to the edge, and you floating just outside",
  "focus": [
-  860,
+  1060,
   500,
-  1.7
+  1.6
  ],
- "focus_word": "strangely sluggish",
- "labels": [
-  {
-   "type": "name",
-   "text": "Event horizon",
-   "x": 1060,
-   "y": 560,
-   "to": [
-    1010,
-    650
-   ],
-   "word": "event horizon"
-  }
- ],
+ "focus_word": "extraordinarily close",
+ "spot": false,
  "frog": {
   "moods": [
    {
-    "mood": "happy"
+    "mood": "scared"
    }
   ],
   "act": {
    "type": "pull",
    "to": [
     960,
-    540
-   ]
+    500
+   ],
+   "vanish": true
   },
+  "ride": null,
+  "kind": "bg",
+  "x": 390,
+  "y": 538,
+  "s": 0.9,
+  "flip": 1,
   "outfit": [
    "helmet",
-   "patch"
+   "jetpack"
   ],
-  "x": 708,
-  "y": 650,
-  "s": 0.95,
-  "flip": 1,
-  "kind": "bg",
-  "ride": null,
-  "bside": -1,
-  "gaze": 1,
   "says": [
    {
-    "text": "Nooo!",
+    "text": "Whoaaa!",
     "shout": true
    }
-  ]
+  ],
+  "bside": 1
  }
 }

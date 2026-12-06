@@ -1,22 +1,29 @@
 {
- "centre": "the black hole seen from the mother ship deck, a tiny reddened you stuck at its edge",
+ "centre": "you drifting freely over an open grid; a floating control pad lights left, right, forward, backward and hold",
  "focus": [
-  1240,
-  420,
-  1.8
+  1360,
+  500,
+  1.6
  ],
- "focus_word": "never actually cross",
- "labels": [
-  {
-   "type": "name",
-   "text": "event horizon",
-   "x": 1360,
-   "y": 290,
-   "to": [
-    1272,
-    322
-   ],
-   "word": "event horizon"
-  }
- ]
+ "focus_word": "left, right",
+ "frog": {
+  "moods": [
+   {
+    "mood": "happy"
+   }
+  ],
+  "act": "float",
+  "outfit": [
+   "helmet"
+  ],
+  "x": 391,
+  "y": 689,
+  "s": 0.95,
+  "flip": 1,
+  "kind": "bg",
+  "ride": null,
+  "bside": -1,
+  "gaze": 1,
+  "says": []
+ }
 }

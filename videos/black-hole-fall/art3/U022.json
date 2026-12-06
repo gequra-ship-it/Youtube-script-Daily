@@ -1,9 +1,33 @@
 {
- "centre": "the dark shadow with starlight bent into bright arcs and doubled star copies around it (gravitational lensing)",
- "focus": [
-  960,
-  500,
-  1.6
- ],
- "focus_word": "optical illusion"
+ "centre": "you floating relaxed beside a pocket watch that keeps ticking",
+ "focus": null,
+ "focus_word": null,
+ "track": false,
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": {
+   "type": "binocs"
+  },
+  "ride": "mv-path-drift-wrench",
+  "kind": "ride",
+  "x": 415,
+  "y": 706,
+  "s": 0.95,
+  "flip": 1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "cap"
+  ],
+  "says": [
+   {
+    "text": "Ooh!",
+    "shout": true
+   }
+  ]
+ }
 }

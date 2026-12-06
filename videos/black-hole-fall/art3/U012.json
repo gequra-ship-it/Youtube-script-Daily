@@ -1,28 +1,31 @@
 {
- "centre": "you drifting calmly; a dashed explosion outline fades out and a speaker is crossed out (no loud blast)",
+ "centre": "your friend in a teal jacket and headset on the mother ship's observation deck, telescope aimed at a far-away black hole where your tiny capsule drifts",
  "focus": null,
  "focus_word": null,
  "frog": {
   "moods": [
    {
-    "mood": "shock"
+    "mood": "happy"
    }
   ],
   "act": {
-   "type": "gasp"
+   "type": "moonbounce",
+   "dist": 461
   },
   "outfit": [
-   "helmet",
-   "patch"
+   "helmet"
   ],
-  "ride": "mv-path-drift-wrench-u012",
-  "kind": "ride",
-  "x": 880,
-  "y": 790,
-  "s": 0.95,
-  "flip": 1,
-  "bside": 1,
-  "gaze": 1,
-  "says": []
+  "x": 1660,
+  "y": 340,
+  "s": 0.77,
+  "flip": -1,
+  "kind": "bg",
+  "says": [
+   {
+    "text": "Boing!",
+    "shout": true
+   }
+  ],
+  "bside": -1
  }
 }

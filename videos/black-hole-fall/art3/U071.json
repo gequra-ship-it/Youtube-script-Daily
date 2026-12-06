@@ -1,43 +1,43 @@
 {
- "centre": "a small round capsule hovering just above the huge curved edge of a black hole horizon",
- "focus": null,
- "focus_word": null,
+ "centre": "a timeline of calendar columns runs into a dark central mass; glowing ribbons of matter fly in and merge at its bright singular point",
+ "focus": [
+  1500,
+  470,
+  1.6
+ ],
+ "focus_word": "central singularity",
  "labels": [
   {
    "type": "name",
-   "text": "horizon",
+   "text": "Singularity",
    "x": 1500,
-   "y": 420,
+   "y": 250,
    "to": [
-    1400,
-    590
+    1500,
+    400
    ],
-   "word": "horizon"
+   "word": "singularity"
   }
  ],
  "frog": {
   "moods": [
    {
-    "mood": "awe"
+    "mood": "scared"
    }
   ],
-  "act": "lean",
-  "outfit": [
-   "helmet"
-  ],
-  "ride": "mv-core-glide-capsule",
+  "act": {
+   "type": "leanback"
+  },
+  "ride": "mv-core-approach-central-mass",
   "kind": "ride",
-  "x": 1042,
-  "y": 462,
-  "s": 0.95,
+  "x": 1410,
+  "y": 354,
+  "s": 1.25,
   "flip": -1,
-  "bside": 1,
-  "gaze": 1,
-  "says": [
-   {
-    "text": "Steady...",
-    "shout": false
-   }
-  ]
+  "bside": -1,
+  "outfit": [
+   "beanie"
+  ],
+  "says": []
  }
 }

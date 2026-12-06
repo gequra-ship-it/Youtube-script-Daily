@@ -1,9 +1,41 @@
 {
- "centre": "you suspended in translucent layers of golden molasses that thicken downward, sinking very slowly",
- "focus": [
-  960,
-  520,
-  1.6
+ "centre": "a huge dark giant with a thin bright rim and lensed arcs, and our Sun only a tiny glowing dot beside it",
+ "focus": null,
+ "focus_word": null,
+ "labels": [
+  {
+   "type": "name",
+   "text": "Our Sun",
+   "x": 470,
+   "y": 620,
+   "to": [
+    336,
+    712
+   ],
+   "word": "our Sun"
+  }
  ],
- "focus_word": "thickening molasses"
+ "spot": false,
+ "frog": {
+  "moods": [
+   {
+    "mood": "dizzy"
+   }
+  ],
+  "act": {
+   "type": "dizzy"
+  },
+  "ride": null,
+  "kind": "bg",
+  "x": 219,
+  "y": 549,
+  "s": 0.9,
+  "flip": 1,
+  "outfit": [
+   "helmet",
+   "moonboots"
+  ],
+  "says": [],
+  "bside": 1
+ }
 }

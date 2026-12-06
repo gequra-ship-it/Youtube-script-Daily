@@ -1,12 +1,33 @@
 {
- "centre": "you floating calmly beside a 2-metre ruler, two tiny equal pull arrows at head and feet; giant gently curved horizon far below",
+ "centre": "a blue slab (relativity) and a gold slab (quantum) colliding with a glowing crack between them above a dark horizon",
  "focus": null,
  "focus_word": null,
- "labels": [
-  {
-   "type": "num",
-   "text": "2 M",
-   "word": "two-meter"
-  }
- ]
+ "frog": {
+  "moods": [
+   {
+    "mood": "happy"
+   }
+  ],
+  "act": {
+   "type": "starcatch"
+  },
+  "ride": "mv-slide-slab-left",
+  "kind": "ride",
+  "x": 968,
+  "y": 640,
+  "s": 0.95,
+  "flip": 1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "headband",
+   "bowtie"
+  ],
+  "says": [
+   {
+    "text": "Gotcha!",
+    "shout": true
+   }
+  ]
+ }
 }

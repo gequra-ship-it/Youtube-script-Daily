@@ -1,9 +1,39 @@
 {
- "centre": "close-up of your helmet turned back over your shoulder, visor reflecting the stars you left behind",
- "focus": [
-  1180,
-  470,
-  1.5
+ "centre": "a chalkboard sketch of a black hole at the centre, a generic silhouette at a desk, a decade calendar on the wall",
+ "focus": null,
+ "focus_word": null,
+ "labels": [
+  {
+   "type": "num",
+   "text": "THE 1970S",
+   "word": "1970s"
+  }
  ],
- "focus_word": "still see the stars"
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": "peek",
+  "outfit": [
+   "helmet",
+   "moonboots"
+  ],
+  "ride": null,
+  "kind": "bg",
+  "x": 1390,
+  "y": 602,
+  "s": 1.0,
+  "flip": -1,
+  "bside": -1,
+  "gaze": 1,
+  "behind": "mv-swing-calendar-page",
+  "says": [
+   {
+    "text": "Psst...",
+    "shout": false
+   }
+  ]
+ }
 }

@@ -1,41 +1,43 @@
 {
- "centre": "your round capsule firing its engine and swinging around on a dotted U-turn back toward a small Earth, away from the black hole",
+ "centre": "wide field: the astronaut drifts toward a far black hole with a tall glowing stack of books strapped on the back, one page slipping away",
  "focus": null,
  "focus_word": null,
  "labels": [
   {
    "type": "name",
-   "text": "Earth",
+   "text": "Information",
    "x": 330,
-   "y": 290,
+   "y": 200,
    "to": [
-    330,
-    400
+    560,
+    290
    ],
-   "word": "Earth"
+   "word": "information"
   }
  ],
  "frog": {
   "moods": [
    {
-    "mood": "dizzy"
+    "mood": "surprised"
    }
   ],
-  "act": {
-   "type": "dizzy"
-  },
-  "outfit": [
-   "helmet",
-   "patch"
-  ],
-  "ride": "mv-path-capsule-u075",
-  "kind": "ride",
-  "x": 976,
-  "y": 650,
+  "act": "look",
+  "x": 818,
+  "y": 590,
   "s": 0.95,
   "flip": -1,
-  "bside": -1,
+  "kind": "bg",
+  "ride": null,
+  "bside": 1,
   "gaze": 1,
-  "says": []
+  "outfit": [
+   "cap"
+  ],
+  "says": [
+   {
+    "text": "Whoa...",
+    "shout": false
+   }
+  ]
  }
 }

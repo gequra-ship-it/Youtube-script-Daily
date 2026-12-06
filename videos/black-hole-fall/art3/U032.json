@@ -1,22 +1,37 @@
 {
- "centre": "split diagram: a clock deep in a gravity well ticks slowly, a clock far away on flat space ticks fast",
- "focus": [
-  620,
-  640,
-  1.6
- ],
- "focus_word": "the slower your clock ticks",
- "labels": [
-  {
-   "type": "name",
-   "text": "Gravity",
-   "x": 420,
-   "y": 520,
+ "centre": "a gravity-well slope with four marbles and arrows that shrink with distance from the dark hole",
+ "focus": null,
+ "focus_word": null,
+ "spot": false,
+ "frog": {
+  "moods": [
+   {
+    "mood": "surprised"
+   }
+  ],
+  "act": {
+   "type": "slide",
    "to": [
-    575,
-    690
-   ],
-   "word": "gravity"
-  }
- ]
+    1620,
+    676
+   ]
+  },
+  "kind": "bg",
+  "ride": null,
+  "x": 1770,
+  "y": 460,
+  "s": 0.9,
+  "flip": -1,
+  "outfit": [
+   "helmet",
+   "moonboots"
+  ],
+  "says": [
+   {
+    "text": "Wheee!",
+    "shout": true
+   }
+  ],
+  "bside": -1
+ }
 }

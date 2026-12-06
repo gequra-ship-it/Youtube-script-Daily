@@ -1,9 +1,42 @@
 {
- "centre": "your open palm, close-up, with soft downward chevrons of the gravity pull toward the floor",
+ "centre": "cockpit view: your glove on the steering lever; a small still black hole in the front window",
  "focus": [
-  920,
-  620,
-  1.5
+  960,
+  360,
+  1.8
  ],
- "focus_word": "palm of your hand"
+ "focus_word": "non-rotating black hole",
+ "frog": {
+  "moods": [
+   {
+    "mood": "scared"
+   }
+  ],
+  "act": {
+   "type": "pull",
+   "to": [
+    960,
+    360
+   ]
+  },
+  "x": 260,
+  "y": 540,
+  "s": 0.8,
+  "flip": 1,
+  "kind": "bg",
+  "roam": {
+   "kind": "walk",
+   "dist": 288
+  },
+  "outfit": [
+   "bowler"
+  ],
+  "says": [
+   {
+    "text": "AAAAAH!",
+    "shout": true
+   }
+  ],
+  "bside": 1
+ }
 }

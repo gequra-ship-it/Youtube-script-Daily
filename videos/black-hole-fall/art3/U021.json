@@ -1,9 +1,31 @@
 {
- "centre": "a starless empty patch in a dense starfield where the invisible black hole hides; a dashed outline traces it",
- "focus": [
-  1080,
-  430,
-  1.6
- ],
- "focus_word": "cannot see the black hole"
+ "centre": "the friend's timeline as a road whose ticks crowd together before the horizon, you never arriving",
+ "focus": null,
+ "focus_word": null,
+ "track": false,
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": "scope",
+  "ride": "mv-path-approach-astronaut",
+  "kind": "ride",
+  "x": 877,
+  "y": 776,
+  "s": 0.95,
+  "flip": 1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "headband"
+  ],
+  "says": [
+   {
+    "text": "I see it!",
+    "shout": false
+   }
+  ]
+ }
 }

@@ -1,5 +1,32 @@
 {
- "centre": "split frame: the same wristwatch ticking on your suit in space and at home on Earth",
+ "centre": "the bright circle of the outside universe shrinking behind you while a deep darkness opens ahead",
  "focus": null,
- "focus_word": null
+ "focus_word": null,
+ "frog": {
+  "moods": [
+   {
+    "mood": "surprised"
+   }
+  ],
+  "act": {
+   "type": "shrinkdown"
+  },
+  "ride": "mv-path-fall-astronaut-u083",
+  "kind": "ride",
+  "x": 1057,
+  "y": 570,
+  "s": 0.95,
+  "flip": 1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "bowtie"
+  ],
+  "says": [
+   {
+    "text": "So small...",
+    "shout": false
+   }
+  ]
+ }
 }

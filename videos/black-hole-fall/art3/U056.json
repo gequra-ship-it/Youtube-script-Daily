@@ -1,34 +1,18 @@
 {
- "centre": "you falling head-first, faster and faster, toward the black shadow",
+ "centre": "you walking a one-way road toward a glowing vanishing point (your future); a map pin tips over: not a place",
  "focus": null,
  "focus_word": null,
- "track": false,
- "frog": {
-  "moods": [
-   {
-    "mood": "excited"
-   }
-  ],
-  "act": {
-   "type": "jetpack"
-  },
-  "outfit": [
-   "helmet",
-   "jetpack"
-  ],
-  "ride": "mv-path-fall-astronaut",
-  "kind": "ride",
-  "x": 538,
-  "y": 385,
-  "s": 0.95,
-  "flip": 1,
-  "bside": 1,
-  "gaze": 1,
-  "says": [
-   {
-    "text": "Zoooom!",
-    "shout": true
-   }
-  ]
- }
+ "labels": [
+  {
+   "type": "name",
+   "text": "Your future",
+   "x": 1250,
+   "y": 300,
+   "to": [
+    975,
+    398
+   ],
+   "word": "your future"
+  }
+ ]
 }

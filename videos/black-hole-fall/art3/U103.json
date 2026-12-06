@@ -1,18 +1,31 @@
 {
- "centre": "an open rulebook: left page a spacetime well ending in a bright dot, right page a time arrow that stops at a bar",
+ "centre": "a small astronaut seen from behind standing on a rock ledge beside a telescope, a huge dark horizon beyond a gap",
  "focus": null,
- "focus_word": "",
- "labels": [
-  {
-   "type": "name",
-   "text": "General relativity",
-   "x": 740,
-   "y": 250,
-   "to": [
-    740,
-    380
-   ],
-   "word": "general relativity"
-  }
- ]
+ "focus_word": null,
+ "frog": {
+  "moods": [
+   {
+    "mood": "surprised"
+   }
+  ],
+  "act": "look",
+  "outfit": [
+   "helmet",
+   "goldvisor"
+  ],
+  "x": 319,
+  "y": 790,
+  "s": 0.95,
+  "flip": 1,
+  "kind": "bg",
+  "ride": null,
+  "bside": -1,
+  "gaze": 1,
+  "says": [
+   {
+    "text": "Whoa...",
+    "shout": false
+   }
+  ]
+ }
 }

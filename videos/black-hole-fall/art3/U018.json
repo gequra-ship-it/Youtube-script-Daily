@@ -1,32 +1,46 @@
 {
- "centre": "you stepping out of a round capsule hatch and diving headfirst toward a huge black hole shadow",
- "focus": null,
- "focus_word": null,
+ "centre": "the black hole seen from the mother ship deck, a tiny reddened you stuck at its edge",
+ "focus": [
+  1240,
+  420,
+  1.8
+ ],
+ "focus_word": "never actually cross",
+ "labels": [
+  {
+   "type": "name",
+   "text": "event horizon",
+   "x": 1360,
+   "y": 290,
+   "to": [
+    1272,
+    322
+   ],
+   "word": "event horizon"
+  }
+ ],
  "frog": {
   "moods": [
    {
-    "mood": "curious"
+    "mood": "surprised"
    }
   ],
-  "act": {
-   "type": "countstars"
-  },
+  "act": "look",
   "outfit": [
-   "diver"
+   "helmet",
+   "patch"
   ],
-  "ride": "mv-path-fall-astronaut",
-  "kind": "ride",
-  "x": 801,
-  "y": 527,
-  "s": 0.95,
+  "x": 260,
+  "y": 460,
+  "s": 0.94,
   "flip": 1,
-  "bside": 1,
-  "gaze": 1,
+  "kind": "bg",
   "says": [
    {
-    "text": "So many...",
+    "text": "Whoa...",
     "shout": false
    }
-  ]
+  ],
+  "bside": 1
  }
 }

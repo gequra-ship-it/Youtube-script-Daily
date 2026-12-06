@@ -1,5 +1,45 @@
 {
- "centre": "a strip of calendar days that fades into a black wall at the right edge, a calendar page that has just landed on its last tile and a stopped clock above",
+ "centre": "a black hole shadow letting one glowing particle escape while a mass gauge drops, with an open ledger book",
  "focus": null,
- "focus_word": null
+ "focus_word": null,
+ "labels": [
+  {
+   "type": "name",
+   "text": "Escaping particle",
+   "x": 1250,
+   "y": 560,
+   "to": [
+    1070,
+    420
+   ],
+   "word": "escaping particle"
+  }
+ ],
+ "iris": [
+  1610,
+  555
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "scared"
+   }
+  ],
+  "act": {
+   "type": "leanback"
+  },
+  "outfit": [
+   "helmet",
+   "jetpack"
+  ],
+  "ride": "mv-path-escape-particle",
+  "kind": "ride",
+  "x": 1002,
+  "y": 450,
+  "s": 0.95,
+  "flip": 1,
+  "bside": -1,
+  "gaze": 1,
+  "says": []
+ }
 }

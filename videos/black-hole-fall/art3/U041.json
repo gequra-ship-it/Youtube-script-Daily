@@ -1,18 +1,44 @@
 {
- "centre": "a light wave leaving the suit near the hole, wavelength stretching and colour shifting white to crimson as it climbs",
+ "centre": "a small round capsule hovering just above the huge curved edge of a black hole horizon",
  "focus": null,
  "focus_word": null,
  "labels": [
   {
    "type": "name",
-   "text": "Wavelengths",
-   "x": 1260,
+   "text": "horizon",
+   "x": 1500,
    "y": 420,
    "to": [
-    1380,
-    520
+    1400,
+    590
    ],
-   "word": "wavelengths"
+   "word": "horizon"
   }
- ]
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "awe"
+   }
+  ],
+  "act": "lean",
+  "outfit": [
+   "helmet",
+   "goldvisor"
+  ],
+  "ride": "mv-core-glide-capsule",
+  "kind": "ride",
+  "x": 1042,
+  "y": 462,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "says": [
+   {
+    "text": "Off we go!",
+    "shout": false
+   }
+  ]
+ }
 }

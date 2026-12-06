@@ -1,31 +1,32 @@
 {
- "centre": "the friend's timeline as a road whose ticks crowd together before the horizon, you never arriving",
+ "centre": "dashed beams of starlight falling into the black hole right beside you as you fall",
  "focus": null,
  "focus_word": null,
- "track": false,
+ "attractor": [
+  1450,
+  640
+ ],
  "frog": {
   "moods": [
    {
-    "mood": "curious"
+    "mood": "scared"
    }
   ],
-  "act": "scope",
-  "ride": "mv-path-approach-astronaut",
+  "act": {
+   "type": "duck"
+  },
+  "outfit": [
+   "helmet",
+   "goldvisor"
+  ],
+  "ride": "mv-path-fall-astronaut-u079",
   "kind": "ride",
-  "x": 877,
-  "y": 776,
+  "x": 779,
+  "y": 429,
   "s": 0.95,
   "flip": 1,
   "bside": 1,
   "gaze": 1,
-  "outfit": [
-   "glasses"
-  ],
-  "says": [
-   {
-    "text": "I see it!",
-    "shout": false
-   }
-  ]
+  "says": []
  }
 }

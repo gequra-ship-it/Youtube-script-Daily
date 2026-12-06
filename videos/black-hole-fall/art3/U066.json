@@ -1,42 +1,9 @@
 {
- "centre": "a dark horizon disc with a bright dot at the very middle, a short dashed arrow to the edge, and you floating just outside",
+ "centre": "close-up of the astronaut being gently stretched: pale hands hold the shoulders from above while tethers on the boots pull down toward a glowing gulf",
  "focus": [
-  1060,
-  500,
-  1.6
+  960,
+  420,
+  1.5
  ],
- "focus_word": "extraordinarily close",
- "spot": false,
- "frog": {
-  "moods": [
-   {
-    "mood": "scared"
-   }
-  ],
-  "act": {
-   "type": "pull",
-   "to": [
-    960,
-    500
-   ],
-   "vanish": true
-  },
-  "ride": null,
-  "kind": "bg",
-  "x": 390,
-  "y": 538,
-  "s": 0.9,
-  "flip": 1,
-  "outfit": [
-   "helmet",
-   "antenna"
-  ],
-  "says": [
-   {
-    "text": "Whoaaa!",
-    "shout": true
-   }
-  ],
-  "bside": 1
- }
+ "focus_word": "stretching your spine"
 }

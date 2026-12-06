@@ -1,33 +1,52 @@
 {
- "centre": "you drifting freely over an open grid; a floating control pad lights left, right, forward, backward and hold",
- "focus": [
-  1360,
-  500,
-  1.6
+ "centre": "three glass display cases: a lattice of atoms, a DNA double helix, and a glowing brain with firing sparks and floating memory photos",
+ "focus": null,
+ "focus_word": null,
+ "labels": [
+  {
+   "type": "name",
+   "text": "DNA",
+   "x": 960,
+   "y": 860,
+   "to": [
+    960,
+    740
+   ],
+   "word": "DNA"
+  },
+  {
+   "type": "name",
+   "text": "Memories",
+   "x": 1500,
+   "y": 205,
+   "to": [
+    1440,
+    280
+   ],
+   "word": "memories"
+  }
  ],
- "focus_word": "left, right",
  "frog": {
   "moods": [
    {
-    "mood": "happy"
+    "mood": "sleepy"
    }
   ],
-  "act": "float",
-  "outfit": [
-   "helmet",
-   "moonboots"
-  ],
-  "x": 391,
-  "y": 689,
+  "act": "stretch",
+  "ride": "mv-core-sway-dna-helix",
+  "kind": "ride",
+  "x": 1078,
+  "y": 760,
   "s": 0.95,
-  "flip": 1,
-  "kind": "bg",
-  "ride": null,
-  "bside": -1,
+  "flip": -1,
+  "bside": 1,
   "gaze": 1,
+  "outfit": [
+   "glasses"
+  ],
   "says": [
    {
-    "text": "Wheee!",
+    "text": "Good morning!",
     "shout": false
    }
   ]

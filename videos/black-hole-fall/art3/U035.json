@@ -1,18 +1,39 @@
 {
- "centre": "your friend in a teal jacket and headset on the mother ship's observation deck, telescope aimed at a far-away black hole where your tiny capsule drifts",
- "focus": null,
- "focus_word": null,
+ "centre": "a very small black dot with a thin glowing edge and a little measuring bracket under it: tiny in a huge empty sky",
+ "focus": [
+  960,
+  540,
+  2.0
+ ],
+ "focus_word": "thirty kilometers",
  "labels": [
   {
-   "type": "name",
-   "text": "Telescope",
-   "x": 900,
-   "y": 250,
-   "to": [
-    900,
-    434
-   ],
-   "word": "telescope"
+   "type": "num",
+   "text": "30 KM",
+   "word": "thirty kilometers"
   }
- ]
+ ],
+ "spot": false,
+ "frog": {
+  "moods": [
+   {
+    "mood": "scared"
+   }
+  ],
+  "act": {
+   "type": "duck"
+  },
+  "outfit": [
+   "helmet",
+   "goldvisor"
+  ],
+  "ride": null,
+  "kind": "bg",
+  "x": 538,
+  "y": 508,
+  "s": 0.9,
+  "flip": 1,
+  "says": [],
+  "bside": 1
+ }
 }

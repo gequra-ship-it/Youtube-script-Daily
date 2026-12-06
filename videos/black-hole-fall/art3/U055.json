@@ -1,9 +1,18 @@
 {
- "centre": "an hourglass draining at its normal pace beside you",
- "focus": [
-  960,
-  480,
-  1.5
- ],
- "focus_word": "nothing freezes"
+ "centre": "a compass whose needle points along a one-way golden road toward the dark centre",
+ "focus": null,
+ "focus_word": null,
+ "labels": [
+  {
+   "type": "name",
+   "text": "center",
+   "x": 1560,
+   "y": 560,
+   "to": [
+    1560,
+    380
+   ],
+   "word": "center"
+  }
+ ]
 }

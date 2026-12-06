@@ -1,18 +1,28 @@
 {
- "centre": "you walking a one-way road toward a glowing vanishing point (your future); a map pin tips over: not a place",
+ "centre": "a gold particle escaping into open space while its blue partner falls into the dark horizon",
  "focus": null,
  "focus_word": null,
- "labels": [
-  {
-   "type": "name",
-   "text": "Your future",
-   "x": 1250,
-   "y": 300,
-   "to": [
-    975,
-    398
-   ],
-   "word": "your future"
-  }
- ]
+ "frog": {
+  "moods": [
+   {
+    "mood": "scared"
+   }
+  ],
+  "act": {
+   "type": "duck"
+  },
+  "outfit": [
+   "helmet",
+   "moonboots"
+  ],
+  "ride": "mv-path-escape-particle-gold",
+  "kind": "ride",
+  "x": 832,
+  "y": 654,
+  "s": 0.95,
+  "flip": 1,
+  "bside": 1,
+  "gaze": 1,
+  "says": []
+ }
 }

@@ -1,5 +1,44 @@
 {
- "centre": "a small quiet black hole disc far at right, a tiny capsule drifting calmly left",
+ "centre": "a growing pure black disc with mirrored twin star and galaxy images dancing round it",
  "focus": null,
- "focus_word": null
+ "focus_word": null,
+ "labels": [
+  {
+   "type": "name",
+   "text": "Darkness",
+   "x": 700,
+   "y": 200,
+   "to": [
+    900,
+    390
+   ],
+   "word": "darkness"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "proud"
+   }
+  ],
+  "act": "salute",
+  "ride": "mv-path-comet-streak",
+  "kind": "ride",
+  "x": 268,
+  "y": 230,
+  "s": 0.95,
+  "flip": 1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "helmet",
+   "antenna"
+  ],
+  "says": [
+   {
+    "text": "Aye aye!",
+    "shout": false
+   }
+  ]
+ }
 }

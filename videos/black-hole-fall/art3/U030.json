@@ -1,18 +1,35 @@
 {
- "centre": "one shared gold clock between you (left, by the capsule) and your friend on the mother ship deck (right), joined by dashed sync lines",
+ "centre": "you gliding smoothly through the thin glowing horizon line",
  "focus": null,
  "focus_word": null,
- "labels": [
-  {
-   "type": "name",
-   "text": "Mother ship",
-   "x": 1560,
-   "y": 240,
-   "to": [
-    1500,
-    770
-   ],
-   "word": "mother ship"
-  }
- ]
+ "iris": [
+  1000,
+  470
+ ],
+ "track": false,
+ "frog": {
+  "moods": [
+   {
+    "mood": "happy"
+   }
+  ],
+  "act": "lean",
+  "ride": "mv-path-glide-astronaut",
+  "kind": "ride",
+  "x": 866,
+  "y": 515,
+  "s": 0.95,
+  "flip": 1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "bowtie"
+  ],
+  "says": [
+   {
+    "text": "Steady...",
+    "shout": false
+   }
+  ]
+ }
 }

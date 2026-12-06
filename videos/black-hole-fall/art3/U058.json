@@ -1,41 +1,5 @@
 {
- "centre": "a quiet black disc with one thin glowing circle, a small round capsule gliding smoothly through the edge: the horizon is not a wall",
+ "centre": "a strip of calendar days that fades into a black wall at the right edge, a calendar page that has just landed on its last tile and a stopped clock above",
  "focus": null,
- "focus_word": "",
- "labels": [
-  {
-   "type": "name",
-   "text": "Event horizon",
-   "x": 1380,
-   "y": 300,
-   "to": [
-    1130,
-    420
-   ],
-   "word": "event horizon"
-  }
- ],
- "spot": false,
- "frog": {
-  "moods": [
-   {
-    "mood": "scared"
-   }
-  ],
-  "act": {
-   "type": "duck"
-  },
-  "outfit": [
-   "helmet",
-   "patch"
-  ],
-  "ride": null,
-  "kind": "bg",
-  "x": 390,
-  "y": 538,
-  "s": 0.9,
-  "flip": 1,
-  "says": [],
-  "bside": 1
- }
+ "focus_word": null
 }

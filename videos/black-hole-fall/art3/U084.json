@@ -1,32 +1,18 @@
 {
- "centre": "the bright circle of the outside universe shrinking behind you while a deep darkness opens ahead",
+ "centre": "pairs of tiny gold and blue virtual particles blinking into existence in a dark quantum foam, one pair ending in a flash",
  "focus": null,
  "focus_word": null,
- "frog": {
-  "moods": [
-   {
-    "mood": "surprised"
-   }
-  ],
-  "act": {
-   "type": "shrinkdown"
-  },
-  "ride": "mv-path-fall-astronaut-u083",
-  "kind": "ride",
-  "x": 1057,
-  "y": 570,
-  "s": 0.95,
-  "flip": 1,
-  "bside": 1,
-  "gaze": 1,
-  "outfit": [
-   "bowtie"
-  ],
-  "says": [
-   {
-    "text": "So small...",
-    "shout": false
-   }
-  ]
- }
+ "labels": [
+  {
+   "type": "name",
+   "text": "Virtual particles",
+   "x": 560,
+   "y": 170,
+   "to": [
+    528,
+    318
+   ],
+   "word": "virtual particles"
+  }
+ ]
 }

@@ -1,5 +1,48 @@
 {
- "centre": "close-up of you in the white suit waving one glove very slowly; fading ghost arms show the slow wave; the hole's dark edge in the corner",
- "focus": null,
- "focus_word": null
+ "centre": "you floating feet first toward the hole: a long coral arrow pulls the feet, a short gold arrow the head, a bracket marks two metres",
+ "focus": [
+  1380,
+  560,
+  1.5
+ ],
+ "focus_word": "two meters",
+ "labels": [
+  {
+   "type": "num",
+   "text": "2 M",
+   "word": "two meters"
+  }
+ ],
+ "spot": false,
+ "frog": {
+  "moods": [
+   {
+    "mood": "surprised"
+   }
+  ],
+  "act": {
+   "type": "slide",
+   "to": [
+    960,
+    576
+   ]
+  },
+  "outfit": [
+   "helmet",
+   "antenna"
+  ],
+  "kind": "bg",
+  "ride": null,
+  "x": 384,
+  "y": 360,
+  "s": 0.9,
+  "flip": 1,
+  "says": [
+   {
+    "text": "Down I go!",
+    "shout": true
+   }
+  ],
+  "bside": 1
+ }
 }

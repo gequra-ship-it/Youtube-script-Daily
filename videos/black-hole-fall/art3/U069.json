@@ -1,41 +1,18 @@
 {
- "centre": "a huge dark giant with a thin bright rim and lensed arcs, and our Sun only a tiny glowing dot beside it",
+ "centre": "the astronaut drifts calmly while strips of the white suit peel away, beside a glowing molecule whose atoms pull apart",
  "focus": null,
  "focus_word": null,
  "labels": [
   {
    "type": "name",
-   "text": "Our Sun",
-   "x": 470,
-   "y": 620,
+   "text": "Molecules",
+   "x": 1380,
+   "y": 250,
    "to": [
-    336,
-    712
+    1380,
+    440
    ],
-   "word": "our Sun"
+   "word": "molecules"
   }
- ],
- "spot": false,
- "frog": {
-  "moods": [
-   {
-    "mood": "dizzy"
-   }
-  ],
-  "act": {
-   "type": "dizzy"
-  },
-  "ride": null,
-  "kind": "bg",
-  "x": 219,
-  "y": 549,
-  "s": 0.9,
-  "flip": 1,
-  "outfit": [
-   "helmet",
-   "patch"
-  ],
-  "says": [],
-  "bside": 1
- }
+ ]
 }

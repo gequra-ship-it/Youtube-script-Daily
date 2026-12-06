@@ -1,18 +1,55 @@
 {
- "centre": "you frozen at the edge of the horizon, white turning red then fading",
+ "centre": "two panels: open axes of space on the left, a one-way time arrow with a clock on the right, a swap arrow between",
  "focus": null,
  "focus_word": null,
  "labels": [
   {
    "type": "name",
-   "text": "threshold",
-   "x": 1300,
-   "y": 330,
+   "text": "space",
+   "x": 510,
+   "y": 215,
    "to": [
-    1140,
-    545
+    510,
+    300
    ],
-   "word": "threshold"
+   "word": "space"
+  },
+  {
+   "type": "name",
+   "text": "time",
+   "x": 1410,
+   "y": 215,
+   "to": [
+    1410,
+    290
+   ],
+   "word": "time"
   }
- ]
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "surprised"
+   }
+  ],
+  "act": "look",
+  "outfit": [
+   "helmet",
+   "antenna"
+  ],
+  "ride": "mv-path-probe-capsule",
+  "kind": "ride",
+  "x": 578,
+  "y": 530,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "says": [
+   {
+    "text": "Whoa...",
+    "shout": false
+   }
+  ]
+ }
 }

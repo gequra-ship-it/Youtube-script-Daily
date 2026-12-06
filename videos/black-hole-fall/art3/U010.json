@@ -1,26 +1,22 @@
 {
- "centre": "top-down chart: the black hole stays put; a dashed ghost copy trying to chase you fades and is crossed out",
- "focus": null,
- "focus_word": null,
- "frog": {
-  "moods": [
-   {
-    "mood": "scared"
-   }
-  ],
-  "act": {
-   "type": "pushaway"
-  },
-  "x": 260,
-  "y": 740,
-  "s": 0.8,
-  "flip": 1,
-  "kind": "bg",
-  "outfit": [
-   "helmet",
-   "antenna"
-  ],
-  "says": [],
-  "bside": 1
- }
+ "centre": "split diagram: a clock deep in a gravity well ticks slowly, a clock far away on flat space ticks fast",
+ "focus": [
+  620,
+  640,
+  1.6
+ ],
+ "focus_word": "the slower your clock ticks",
+ "labels": [
+  {
+   "type": "name",
+   "text": "Gravity",
+   "x": 420,
+   "y": 520,
+   "to": [
+    575,
+    690
+   ],
+   "word": "gravity"
+  }
+ ]
 }

@@ -1,47 +1,18 @@
 {
- "centre": "a simulation screen: the whole outside universe squeezed into one bright circle behind you, darkness everywhere else",
+ "centre": "an empty wireframe cube floating in space with nothing inside, quiet wavy foam lines below",
  "focus": null,
  "focus_word": null,
  "labels": [
   {
    "type": "name",
-   "text": "Outside universe",
-   "x": 560,
-   "y": 260,
+   "text": "Vacuum",
+   "x": 1400,
+   "y": 240,
    "to": [
-    870,
-    400
+    1130,
+    420
    ],
-   "word": "outside universe"
+   "word": "vacuum"
   }
- ],
- "frog": {
-  "moods": [
-   {
-    "mood": "happy"
-   }
-  ],
-  "act": {
-   "type": "crawl",
-   "dist": 576
-  },
-  "outfit": [
-   "helmet",
-   "goldvisor"
-  ],
-  "x": 1660,
-  "y": 890,
-  "s": 0.8,
-  "flip": -1,
-  "kind": "bg",
-  "ride": null,
-  "behind": null,
-  "says": [
-   {
-    "text": "Hup...",
-    "shout": false
-   }
-  ],
-  "bside": -1
- }
+ ]
 }
