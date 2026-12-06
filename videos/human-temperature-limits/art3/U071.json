@@ -1,18 +1,46 @@
 {
- "centre": "round paradox emblem, half icy blue with a snowflake and half warm coral with a flame, on an open notebook between a cold thermometer sketch and a clothes-on-snow sketch",
+ "centre": "round frosted bedroom window glowing pale blue with moonlight above a bed with a dark gap underneath",
  "focus": null,
  "focus_word": null,
  "labels": [
   {
    "type": "name",
-   "text": "Paradoxical undressing",
-   "x": 960,
-   "y": 235,
+   "text": "terminal burrowing",
+   "x": 1180,
+   "y": 290,
    "to": [
-    960,
-    345
+    1050,
+    785
    ],
-   "word": "paradoxical undressing"
+   "word": "terminal burrowing"
   }
- ]
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "scared"
+   }
+  ],
+  "act": "shiver",
+  "x": 1660,
+  "y": 340,
+  "s": 0.76,
+  "flip": -1,
+  "kind": "bg",
+  "roam": {
+   "kind": "walk",
+   "dist": 288
+  },
+  "outfit": [
+   "scarf",
+   "explorer"
+  ],
+  "says": [
+   {
+    "text": "Gulp.",
+    "shout": false
+   }
+  ],
+  "bside": -1
+ }
 }

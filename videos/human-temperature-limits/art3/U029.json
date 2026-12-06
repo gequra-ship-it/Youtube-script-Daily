@@ -1,18 +1,34 @@
 {
- "centre": "round danger gauge with needle in the red zone",
- "focus": null,
- "focus_word": null,
- "labels": [
-  {
-   "type": "name",
-   "text": "Heat stroke",
-   "x": 960,
-   "y": 230,
-   "to": [
-    960,
-    385
-   ],
-   "word": "heat stroke"
-  }
- ]
+ "centre": "round clay water jug brimming with water between an oasis palm and a sweating man",
+ "focus": [
+  960,
+  500,
+  1.7
+ ],
+ "focus_word": "plenty of water",
+ "frog": {
+  "moods": [
+   {
+    "mood": "squint"
+   }
+  ],
+  "act": "balance",
+  "outfit": [
+   "goggles",
+   "scarf"
+  ],
+  "ride": "mv-core-glide-water-jug",
+  "kind": "ride",
+  "x": 1044,
+  "y": 439,
+  "s": 1.22,
+  "flip": -1,
+  "bside": -1,
+  "says": [
+   {
+    "text": "Steady...",
+    "shout": false
+   }
+  ]
+ }
 }

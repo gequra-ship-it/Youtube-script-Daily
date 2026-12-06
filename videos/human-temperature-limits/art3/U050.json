@@ -1,35 +1,27 @@
 {
- "centre": "thermostat dial with its needle turned from warm to cold",
+ "centre": "pale numb hand with icy fingertips by a frosted window, a match slipping from the fingers",
  "focus": [
-  960,
-  500,
-  1.6
+  870,
+  520,
+  1.7
  ],
- "focus_word": "turn the dial",
- "sfx": [
-  {
-   "name": "click",
-   "word": "turn the dial",
-   "vol": 0.5
-  }
- ],
+ "focus_word": "fingers",
  "frog": {
   "moods": [
    {
-    "mood": "scared"
+    "mood": "chilly"
    }
   ],
   "act": {
-   "type": "duck"
+   "type": "rubhands"
   },
   "x": 260,
-  "y": 740,
-  "s": 0.88,
+  "y": 340,
+  "s": 0.8,
   "flip": 1,
   "kind": "bg",
   "outfit": [
-   "scarf",
-   "headlamp"
+   "scarf"
   ],
   "says": [],
   "bside": 1

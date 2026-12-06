@@ -1,25 +1,37 @@
 {
- "centre": "heat meter filling up, fed by a contracting muscle, beside a stopwatch",
- "focus": null,
- "focus_word": null,
- "sfx": [
-  {
-   "name": "tick",
-   "word": "within minutes",
-   "vol": 0.5
-  }
+ "centre": "glass thermometer whose red column sinks below a dashed 35 degree line while cold arrows reach the Everyman's core",
+ "focus": [
+  1250,
+  440,
+  1.6
  ],
+ "focus_word": "thirty-five degrees Celsius",
  "labels": [
   {
-   "type": "name",
-   "text": "Heat production",
-   "x": 1240,
-   "y": 170,
-   "to": [
-    1000,
-    280
-   ],
-   "word": "heat production"
+   "type": "num",
+   "text": "BELOW 35 °C",
+   "word": "thirty-five degrees"
   }
- ]
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "scared"
+   }
+  ],
+  "act": {
+   "type": "shiver"
+  },
+  "x": 260,
+  "y": 540,
+  "s": 0.8,
+  "flip": 1,
+  "kind": "bg",
+  "outfit": [
+   "scarf",
+   "headlamp"
+  ],
+  "bside": 1,
+  "lock": true
+ }
 }

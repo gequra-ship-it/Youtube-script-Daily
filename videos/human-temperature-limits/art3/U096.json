@@ -1,33 +1,54 @@
 {
- "centre": "surgical lamp over a patient under a frosty cooling blanket",
- "focus": [
-  410,
-  390,
-  1.8
- ],
- "focus_word": "heart and brain surgery",
+ "centre": "a tall thermometer whose red column climbs from a frosty bulb (deep space) to a glowing top (star core)",
+ "focus": null,
+ "focus_word": null,
  "labels": [
   {
-   "type": "name",
-   "text": "Heart",
-   "x": 290,
-   "y": 215,
-   "to": [
-    330,
-    395
-   ],
-   "word": "heart"
+   "type": "num",
+   "text": "MILLIONS OF DEGREES",
+   "word": "millions of degrees"
   },
   {
    "type": "name",
-   "text": "Brain",
-   "x": 530,
-   "y": 215,
+   "text": "Deep space",
+   "x": 450,
+   "y": 800,
    "to": [
-    470,
-    385
+    450,
+    660
    ],
-   "word": "brain"
+   "word": "Deep space"
+  },
+  {
+   "type": "name",
+   "text": "stars",
+   "x": 1450,
+   "y": 760,
+   "to": [
+    1450,
+    620
+   ],
+   "word": "stars"
   }
- ]
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "excited"
+   }
+  ],
+  "act": {
+   "type": "awe"
+  },
+  "x": 260,
+  "y": 380,
+  "s": 0.85,
+  "flip": 1,
+  "kind": "bg",
+  "outfit": [
+   "diver"
+  ],
+  "bside": 1,
+  "lock": true
+ }
 }

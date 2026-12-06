@@ -1,26 +1,30 @@
 {
- "centre": "a round wall thermostat: blood cells flow in from a vessel on the left, its needle compares against a gold target mark, dashed order lines run out to a sweat drop and a warming flame",
- "focus": null,
- "focus_word": null,
+ "centre": "a frying pan on a flame with an egg: the clear egg white fades to solid white around a golden yolk",
+ "focus": [
+  930,
+  560,
+  1.6
+ ],
+ "focus_word": "egg whites",
  "sfx": [
   {
-   "name": "click",
-   "word": "thermostat",
-   "vol": 0.5
+   "name": "crackle",
+   "word": "frying pan",
+   "vol": 0.6
   }
  ],
  "labels": [
   {
    "type": "name",
-   "text": "thermostat",
-   "x": 960,
-   "y": 210,
+   "text": "egg whites",
+   "x": 520,
+   "y": 330,
    "to": [
-    960,
-    360
+    810,
+    560
    ],
-   "word": "thermostat"
+   "word": "egg whites"
   }
  ],
- "motion": "blood cells scroll along the vessel into the dial, the needle settles back and forth around the target (joint), orders march out along dashed lines (dash)"
+ "motion": "clear white fades to opaque solid white (irreversible change); steam rises, flame flickers"
 }

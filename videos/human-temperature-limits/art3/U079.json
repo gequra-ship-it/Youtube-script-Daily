@@ -1,29 +1,46 @@
 {
- "centre": "round pale wall clock between a bed with a dark gap underneath and a wardrobe pulled out from the corner",
- "focus": null,
- "focus_word": null,
+ "centre": "a pale coral heart quivering with jagged squiggles instead of a beat, above an ECG line that is chaotic then runs flat",
+ "focus": [
+  960,
+  500,
+  1.7
+ ],
+ "focus_word": "quiver",
  "labels": [
   {
    "type": "name",
-   "text": "beneath beds",
-   "x": 440,
-   "y": 430,
+   "text": "ventricular fibrillation",
+   "x": 1380,
+   "y": 300,
    "to": [
-    440,
-    785
+    1050,
+    440
    ],
-   "word": "beneath beds"
-  },
-  {
-   "type": "name",
-   "text": "behind furniture",
-   "x": 1480,
-   "y": 170,
-   "to": [
-    1730,
-    520
-   ],
-   "word": "behind furniture"
+   "word": "ventricular fibrillation"
   }
- ]
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "chilly"
+   },
+   {
+    "word": "Eventually it",
+    "mood": "happy"
+   }
+  ],
+  "act": {
+   "type": "hug"
+  },
+  "x": 260,
+  "y": 340,
+  "s": 0.8,
+  "flip": 1,
+  "kind": "bg",
+  "outfit": [
+   "glasses"
+  ],
+  "says": [],
+  "bside": 1
+ }
 }

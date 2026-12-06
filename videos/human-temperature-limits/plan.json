@@ -26,11 +26,11 @@
     "#5f7a8a"
    ]
   },
-  "text": "Take a moment to feel the warmth of your own breath against the palm of your hand.",
-  "dur": 5.21,
+  "text": "A creature capable of exploring deep oceans and outer space can be thrown into danger by just three degrees.",
+  "dur": 7.37,
   "transition_in": "hard",
   "prev": "",
-  "nxt": "That ordinary heat hides a narrow margin: a shift of just three degrees,",
+  "nxt": "Beneath your skin, an invisible furnace burns day and night without a single break.",
   "frog_hint": false
  },
  {
@@ -60,18 +60,18 @@
     "#5f7a8a"
    ]
   },
-  "text": "That ordinary heat hides a narrow margin: a shift of just three degrees,",
-  "dur": 5.21,
-  "transition_in": "wave",
-  "prev": "Take a moment to feel the warmth of your own breath against the palm of your hand.",
-  "nxt": "up or down, can push you toward a medical emergency.",
+  "text": "Beneath your skin, an invisible furnace burns day and night without a single break.",
+  "dur": 7.37,
+  "transition_in": "zigzag",
+  "prev": "A creature capable of exploring deep oceans and outer space can be thrown into danger by just three degrees.",
+  "nxt": "",
   "frog_hint": true
  },
  {
   "uid": "U003",
-  "scene": 1,
+  "scene": 2,
   "title": "Your Inner Furnace",
-  "art_theme": "p01a",
+  "art_theme": "p01b",
   "bg": "paper",
   "pal": {
    "palette": "body",
@@ -94,11 +94,11 @@
     "#5f7a8a"
    ]
   },
-  "text": "up or down, can push you toward a medical emergency.",
-  "dur": 5.21,
-  "transition_in": "zigzag",
-  "prev": "That ordinary heat hides a narrow margin: a shift of just three degrees,",
-  "nxt": "",
+  "text": "Your body works relentlessly to hold an internal temperature of around thirty-seven degrees Celsius.",
+  "dur": 6.63,
+  "transition_in": "fade",
+  "prev": "",
+  "nxt": "A shift of just three degrees, up or down, can push you toward a medical emergency.",
   "frog_hint": false
  },
  {
@@ -128,18 +128,18 @@
     "#5f7a8a"
    ]
   },
-  "text": "Beneath your skin, an invisible furnace burns day and night without a single break.",
-  "dur": 6.66,
-  "transition_in": "fade",
-  "prev": "",
-  "nxt": "Your body works relentlessly to hold an internal temperature of around thirty-seven degrees Celsius.",
+  "text": "A shift of just three degrees, up or down, can push you toward a medical emergency.",
+  "dur": 6.63,
+  "transition_in": "page",
+  "prev": "Your body works relentlessly to hold an internal temperature of around thirty-seven degrees Celsius.",
+  "nxt": "",
   "frog_hint": true
  },
  {
   "uid": "U005",
-  "scene": 2,
-  "title": "Your Inner Furnace",
-  "art_theme": "p01b",
+  "scene": 3,
+  "title": "Proteins Under Heat",
+  "art_theme": "p04c",
   "bg": "paper",
   "pal": {
    "palette": "body",
@@ -162,18 +162,18 @@
     "#5f7a8a"
    ]
   },
-  "text": "Your body works relentlessly to hold an internal temperature of around thirty-seven degrees Celsius.",
-  "dur": 6.66,
-  "transition_in": "diamond",
-  "prev": "Beneath your skin, an invisible furnace burns day and night without a single break.",
-  "nxt": "",
+  "text": "Almost every process keeping you alive relies on proteins called enzymes.",
+  "dur": 5.69,
+  "transition_in": "wave",
+  "prev": "",
+  "nxt": "When your core temperature climbs past forty degrees Celsius, their carefully folded structures begin to unravel.",
   "frog_hint": false
  },
  {
   "uid": "U006",
   "scene": 3,
-  "title": "Your Inner Furnace",
-  "art_theme": "p01c",
+  "title": "Proteins Under Heat",
+  "art_theme": "p04c",
   "bg": "paper",
   "pal": {
    "palette": "body",
@@ -196,16 +196,254 @@
     "#5f7a8a"
    ]
   },
-  "text": "How is it that a creature capable of exploring deep oceans and outer space can be thrown into danger by a few degrees?",
-  "dur": 8.35,
-  "transition_in": "page",
+  "text": "When your core temperature climbs past forty degrees Celsius, their carefully folded structures begin to unravel.",
+  "dur": 5.69,
+  "transition_in": "push",
+  "prev": "Almost every process keeping you alive relies on proteins called enzymes.",
+  "nxt": "Biochemists call this process denaturation.",
+  "frog_hint": true
+ },
+ {
+  "uid": "U007",
+  "scene": 3,
+  "title": "Proteins Under Heat",
+  "art_theme": "p04c",
+  "bg": "paper",
+  "pal": {
+   "palette": "body",
+   "paper_base": "#eadfd6",
+   "paper_ink": "#2b1f1f",
+   "night_top": "#120c10",
+   "night_bottom": "#241820",
+   "night_line": "#e8b0a8",
+   "night_glow": "#f2c14e",
+   "dusk_stops": [
+    "#f4d4c0",
+    "#d68f8a",
+    "#7a4a5a"
+   ],
+   "dusk_ink": "#2b1f1f",
+   "accents": [
+    "#b5483b",
+    "#d68f8a",
+    "#e8c27a",
+    "#5f7a8a"
+   ]
+  },
+  "text": "Biochemists call this process denaturation.",
+  "dur": 5.69,
+  "transition_in": "tilt",
+  "prev": "When your core temperature climbs past forty degrees Celsius, their carefully folded structures begin to unravel.",
+  "nxt": "",
+  "frog_hint": false
+ },
+ {
+  "uid": "U008",
+  "scene": 4,
+  "title": "Proteins Under Heat",
+  "art_theme": "p04d",
+  "bg": "paper",
+  "pal": {
+   "palette": "body",
+   "paper_base": "#eadfd6",
+   "paper_ink": "#2b1f1f",
+   "night_top": "#120c10",
+   "night_bottom": "#241820",
+   "night_line": "#e8b0a8",
+   "night_glow": "#f2c14e",
+   "dusk_stops": [
+    "#f4d4c0",
+    "#d68f8a",
+    "#7a4a5a"
+   ],
+   "dusk_ink": "#2b1f1f",
+   "accents": [
+    "#b5483b",
+    "#d68f8a",
+    "#e8c27a",
+    "#5f7a8a"
+   ]
+  },
+  "text": "It is the same kind of irreversible change you see when clear egg whites turn solid and white in a hot frying pan.",
+  "dur": 8.37,
+  "transition_in": "seam",
   "prev": "",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U007",
-  "scene": 4,
+  "uid": "U009",
+  "scene": 5,
+  "title": "Heat Stroke",
+  "art_theme": "p05a",
+  "bg": "paper",
+  "pal": {
+   "palette": "desert",
+   "paper_base": "#ebe0c8",
+   "paper_ink": "#3a2a1a",
+   "night_top": "#14100f",
+   "night_bottom": "#2a1c18",
+   "night_line": "#f0c070",
+   "night_glow": "#ffd98a",
+   "dusk_stops": [
+    "#f6d9a0",
+    "#d9935a",
+    "#8a4a3a"
+   ],
+   "dusk_ink": "#3a2a1a",
+   "accents": [
+    "#c9833a",
+    "#a9532f",
+    "#e8c27a",
+    "#5f7a6a"
+   ]
+  },
+  "text": "Your brain is among the first organs to suffer. Confusion sets in, speech slurs, and coordination disappears.",
+  "dur": 8.5,
+  "transition_in": "diamond",
+  "prev": "",
+  "nxt": "",
+  "frog_hint": false
+ },
+ {
+  "uid": "U010",
+  "scene": 6,
+  "title": "Heat Stroke",
+  "art_theme": "p05b",
+  "bg": "paper",
+  "pal": {
+   "palette": "desert",
+   "paper_base": "#ebe0c8",
+   "paper_ink": "#3a2a1a",
+   "night_top": "#14100f",
+   "night_bottom": "#2a1c18",
+   "night_line": "#f0c070",
+   "night_glow": "#ffd98a",
+   "dusk_stops": [
+    "#f6d9a0",
+    "#d9935a",
+    "#8a4a3a"
+   ],
+   "dusk_ink": "#3a2a1a",
+   "accents": [
+    "#c9833a",
+    "#a9532f",
+    "#e8c27a",
+    "#5f7a6a"
+   ]
+  },
+  "text": "This dangerous threshold is what doctors call heat stroke.",
+  "dur": 6.09,
+  "transition_in": "whip",
+  "prev": "",
+  "nxt": "In heat stroke, the cooling system is overwhelmed or breaks down entirely, and you might even stop sweating.",
+  "frog_hint": true
+ },
+ {
+  "uid": "U011",
+  "scene": 6,
+  "title": "Heat Stroke",
+  "art_theme": "p05b",
+  "bg": "paper",
+  "pal": {
+   "palette": "desert",
+   "paper_base": "#ebe0c8",
+   "paper_ink": "#3a2a1a",
+   "night_top": "#14100f",
+   "night_bottom": "#2a1c18",
+   "night_line": "#f0c070",
+   "night_glow": "#ffd98a",
+   "dusk_stops": [
+    "#f6d9a0",
+    "#d9935a",
+    "#8a4a3a"
+   ],
+   "dusk_ink": "#3a2a1a",
+   "accents": [
+    "#c9833a",
+    "#a9532f",
+    "#e8c27a",
+    "#5f7a6a"
+   ]
+  },
+  "text": "In heat stroke, the cooling system is overwhelmed or breaks down entirely, and you might even stop sweating.",
+  "dur": 6.09,
+  "transition_in": "iris",
+  "prev": "This dangerous threshold is what doctors call heat stroke.",
+  "nxt": "",
+  "frog_hint": false
+ },
+ {
+  "uid": "U012",
+  "scene": 7,
+  "title": "Heat Stroke",
+  "art_theme": "p05c",
+  "bg": "paper",
+  "pal": {
+   "palette": "desert",
+   "paper_base": "#ebe0c8",
+   "paper_ink": "#3a2a1a",
+   "night_top": "#14100f",
+   "night_bottom": "#2a1c18",
+   "night_line": "#f0c070",
+   "night_glow": "#ffd98a",
+   "dusk_stops": [
+    "#f6d9a0",
+    "#d9935a",
+    "#8a4a3a"
+   ],
+   "dusk_ink": "#3a2a1a",
+   "accents": [
+    "#c9833a",
+    "#a9532f",
+    "#e8c27a",
+    "#5f7a6a"
+   ]
+  },
+  "text": "Blood vessels dilate so widely that blood pressure drops, starving vital organs of oxygen.",
+  "dur": 6.33,
+  "transition_in": "eye",
+  "prev": "",
+  "nxt": "Without fast, aggressive cooling, permanent damage or death can follow.",
+  "frog_hint": true
+ },
+ {
+  "uid": "U013",
+  "scene": 7,
+  "title": "Heat Stroke",
+  "art_theme": "p05c",
+  "bg": "paper",
+  "pal": {
+   "palette": "desert",
+   "paper_base": "#ebe0c8",
+   "paper_ink": "#3a2a1a",
+   "night_top": "#14100f",
+   "night_bottom": "#2a1c18",
+   "night_line": "#f0c070",
+   "night_glow": "#ffd98a",
+   "dusk_stops": [
+    "#f6d9a0",
+    "#d9935a",
+    "#8a4a3a"
+   ],
+   "dusk_ink": "#3a2a1a",
+   "accents": [
+    "#c9833a",
+    "#a9532f",
+    "#e8c27a",
+    "#5f7a6a"
+   ]
+  },
+  "text": "Without fast, aggressive cooling, permanent damage or death can follow.",
+  "dur": 6.33,
+  "transition_in": "wash",
+  "prev": "Blood vessels dilate so widely that blood pressure drops, starving vital organs of oxygen.",
+  "nxt": "",
+  "frog_hint": false
+ },
+ {
+  "uid": "U014",
+  "scene": 8,
   "title": "The Brain Thermostat",
   "art_theme": "p02a",
   "bg": "paper",
@@ -232,14 +470,14 @@
   },
   "text": "The control room for this furnace is a small region deep in your brain called the hypothalamus.",
   "dur": 7.65,
-  "transition_in": "slide",
+  "transition_in": "wipe",
   "prev": "",
   "nxt": "It works like a thermostat, comparing the blood temperature it senses with a target and sending out orders to correct any difference.",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U008",
-  "scene": 4,
+  "uid": "U015",
+  "scene": 8,
   "title": "The Brain Thermostat",
   "art_theme": "p02a",
   "bg": "paper",
@@ -266,14 +504,14 @@
   },
   "text": "It works like a thermostat, comparing the blood temperature it senses with a target and sending out orders to correct any difference.",
   "dur": 7.65,
-  "transition_in": "whip",
+  "transition_in": "slide",
   "prev": "The control room for this furnace is a small region deep in your brain called the hypothalamus.",
   "nxt": "",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U009",
-  "scene": 5,
+  "uid": "U016",
+  "scene": 9,
   "title": "The Brain Thermostat",
   "art_theme": "p02b",
   "bg": "paper",
@@ -300,14 +538,14 @@
   },
   "text": "Your core temperature is not perfectly fixed, either.",
   "dur": 5.69,
-  "transition_in": "tilt",
+  "transition_in": "wash",
   "prev": "",
   "nxt": "It drifts by about one degree across the day, lowest in the early morning and highest in the late afternoon.",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U010",
-  "scene": 5,
+  "uid": "U017",
+  "scene": 9,
   "title": "The Brain Thermostat",
   "art_theme": "p02b",
   "bg": "paper",
@@ -334,14 +572,14 @@
   },
   "text": "It drifts by about one degree across the day, lowest in the early morning and highest in the late afternoon.",
   "dur": 5.69,
-  "transition_in": "eye",
+  "transition_in": "zigzag",
   "prev": "Your core temperature is not perfectly fixed, either.",
   "nxt": "",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U011",
-  "scene": 6,
+  "uid": "U018",
+  "scene": 10,
   "title": "The Brain Thermostat",
   "art_theme": "p02c",
   "bg": "paper",
@@ -368,14 +606,14 @@
   },
   "text": "The thermostat tolerates that gentle rhythm.",
   "dur": 6.25,
-  "transition_in": "iris",
+  "transition_in": "eye",
   "prev": "",
   "nxt": "What it cannot tolerate is a long fight against the environment, because each side of the range has its own way of breaking the machine.",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U012",
-  "scene": 6,
+  "uid": "U019",
+  "scene": 10,
   "title": "The Brain Thermostat",
   "art_theme": "p02c",
   "bg": "paper",
@@ -402,14 +640,14 @@
   },
   "text": "What it cannot tolerate is a long fight against the environment, because each side of the range has its own way of breaking the machine.",
   "dur": 6.25,
-  "transition_in": "slide",
+  "transition_in": "iris",
   "prev": "The thermostat tolerates that gentle rhythm.",
   "nxt": "",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U013",
-  "scene": 7,
+  "uid": "U020",
+  "scene": 11,
   "title": "A Summer Afternoon",
   "art_theme": "p03a",
   "bg": "paper",
@@ -436,14 +674,14 @@
   },
   "text": "Think about an ordinary summer afternoon. You step outside, and the blazing sun wraps around your shoulders.",
   "dur": 6.99,
-  "transition_in": "push",
+  "transition_in": "wave",
   "prev": "",
   "nxt": "Your forehead begins to glisten with tiny beads of sweat, and your heart beats a little faster.",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U014",
-  "scene": 7,
+  "uid": "U021",
+  "scene": 11,
   "title": "A Summer Afternoon",
   "art_theme": "p03a",
   "bg": "paper",
@@ -470,14 +708,14 @@
   },
   "text": "Your forehead begins to glisten with tiny beads of sweat, and your heart beats a little faster.",
   "dur": 6.99,
-  "transition_in": "wash",
+  "transition_in": "zoom",
   "prev": "Think about an ordinary summer afternoon. You step outside, and the blazing sun wraps around your shoulders.",
   "nxt": "",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U015",
-  "scene": 8,
+  "uid": "U022",
+  "scene": 12,
   "title": "A Summer Afternoon",
   "art_theme": "p03b",
   "bg": "paper",
@@ -504,14 +742,14 @@
   },
   "text": "You might complain about the humidity, but your body is already fighting a quiet battle.",
   "dur": 7.29,
-  "transition_in": "wipe",
+  "transition_in": "page",
   "prev": "",
   "nxt": "It widens your blood vessels to push heat outward, and it releases water onto your skin to cool you down through evaporation.",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U016",
-  "scene": 8,
+  "uid": "U023",
+  "scene": 12,
   "title": "A Summer Afternoon",
   "art_theme": "p03b",
   "bg": "paper",
@@ -538,14 +776,14 @@
   },
   "text": "It widens your blood vessels to push heat outward, and it releases water onto your skin to cool you down through evaporation.",
   "dur": 7.29,
-  "transition_in": "wave",
+  "transition_in": "push",
   "prev": "You might complain about the humidity, but your body is already fighting a quiet battle.",
   "nxt": "",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U017",
-  "scene": 9,
+  "uid": "U024",
+  "scene": 13,
   "title": "A Summer Afternoon",
   "art_theme": "p03c",
   "bg": "paper",
@@ -575,11 +813,11 @@
   "transition_in": "fade",
   "prev": "",
   "nxt": "The cooling comes from the evaporation, because turning liquid water into vapor pulls heat away from the skin.",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U018",
-  "scene": 9,
+  "uid": "U025",
+  "scene": 13,
   "title": "A Summer Afternoon",
   "art_theme": "p03c",
   "bg": "paper",
@@ -606,14 +844,14 @@
   },
   "text": "The cooling comes from the evaporation, because turning liquid water into vapor pulls heat away from the skin.",
   "dur": 5.38,
-  "transition_in": "eye",
+  "transition_in": "slide",
   "prev": "Notice that sweat itself does not cool you.",
   "nxt": "",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U019",
-  "scene": 10,
+  "uid": "U026",
+  "scene": 14,
   "title": "A Summer Afternoon",
   "art_theme": "p03d",
   "bg": "paper",
@@ -640,244 +878,6 @@
   },
   "text": "So what happens when the air is too hot, or so wet that your sweat can no longer evaporate?",
   "dur": 6.88,
-  "transition_in": "seam",
-  "prev": "",
-  "nxt": "",
-  "frog_hint": false
- },
- {
-  "uid": "U020",
-  "scene": 11,
-  "title": "Proteins Under Heat",
-  "art_theme": "p04a",
-  "bg": "paper",
-  "pal": {
-   "palette": "body",
-   "paper_base": "#eadfd6",
-   "paper_ink": "#2b1f1f",
-   "night_top": "#120c10",
-   "night_bottom": "#241820",
-   "night_line": "#e8b0a8",
-   "night_glow": "#f2c14e",
-   "dusk_stops": [
-    "#f4d4c0",
-    "#d68f8a",
-    "#7a4a5a"
-   ],
-   "dusk_ink": "#2b1f1f",
-   "accents": [
-    "#b5483b",
-    "#d68f8a",
-    "#e8c27a",
-    "#5f7a8a"
-   ]
-  },
-  "text": "To understand how heat turns dangerous, we have to look inside our cells.",
-  "dur": 6.02,
-  "transition_in": "wash",
-  "prev": "",
-  "nxt": "Almost every process keeping you alive relies on specialized proteins called enzymes.",
-  "frog_hint": true
- },
- {
-  "uid": "U021",
-  "scene": 11,
-  "title": "Proteins Under Heat",
-  "art_theme": "p04a",
-  "bg": "paper",
-  "pal": {
-   "palette": "body",
-   "paper_base": "#eadfd6",
-   "paper_ink": "#2b1f1f",
-   "night_top": "#120c10",
-   "night_bottom": "#241820",
-   "night_line": "#e8b0a8",
-   "night_glow": "#f2c14e",
-   "dusk_stops": [
-    "#f4d4c0",
-    "#d68f8a",
-    "#7a4a5a"
-   ],
-   "dusk_ink": "#2b1f1f",
-   "accents": [
-    "#b5483b",
-    "#d68f8a",
-    "#e8c27a",
-    "#5f7a8a"
-   ]
-  },
-  "text": "Almost every process keeping you alive relies on specialized proteins called enzymes.",
-  "dur": 6.02,
-  "transition_in": "zoom",
-  "prev": "To understand how heat turns dangerous, we have to look inside our cells.",
-  "nxt": "",
-  "frog_hint": false
- },
- {
-  "uid": "U022",
-  "scene": 12,
-  "title": "Proteins Under Heat",
-  "art_theme": "p04b",
-  "bg": "paper",
-  "pal": {
-   "palette": "body",
-   "paper_base": "#eadfd6",
-   "paper_ink": "#2b1f1f",
-   "night_top": "#120c10",
-   "night_bottom": "#241820",
-   "night_line": "#e8b0a8",
-   "night_glow": "#f2c14e",
-   "dusk_stops": [
-    "#f4d4c0",
-    "#d68f8a",
-    "#7a4a5a"
-   ],
-   "dusk_ink": "#2b1f1f",
-   "accents": [
-    "#b5483b",
-    "#d68f8a",
-    "#e8c27a",
-    "#5f7a8a"
-   ]
-  },
-  "text": "These microscopic machines fold into precise,",
-  "dur": 6.29,
-  "transition_in": "page",
-  "prev": "",
-  "nxt": "delicate shapes to digest your food, repair tissue, and generate energy. But these proteins are remarkably fragile.",
-  "frog_hint": true
- },
- {
-  "uid": "U023",
-  "scene": 12,
-  "title": "Proteins Under Heat",
-  "art_theme": "p04b",
-  "bg": "paper",
-  "pal": {
-   "palette": "body",
-   "paper_base": "#eadfd6",
-   "paper_ink": "#2b1f1f",
-   "night_top": "#120c10",
-   "night_bottom": "#241820",
-   "night_line": "#e8b0a8",
-   "night_glow": "#f2c14e",
-   "dusk_stops": [
-    "#f4d4c0",
-    "#d68f8a",
-    "#7a4a5a"
-   ],
-   "dusk_ink": "#2b1f1f",
-   "accents": [
-    "#b5483b",
-    "#d68f8a",
-    "#e8c27a",
-    "#5f7a8a"
-   ]
-  },
-  "text": "delicate shapes to digest your food, repair tissue, and generate energy. But these proteins are remarkably fragile.",
-  "dur": 6.29,
-  "transition_in": "push",
-  "prev": "These microscopic machines fold into precise,",
-  "nxt": "",
-  "frog_hint": false
- },
- {
-  "uid": "U024",
-  "scene": 13,
-  "title": "Proteins Under Heat",
-  "art_theme": "p04c",
-  "bg": "paper",
-  "pal": {
-   "palette": "body",
-   "paper_base": "#eadfd6",
-   "paper_ink": "#2b1f1f",
-   "night_top": "#120c10",
-   "night_bottom": "#241820",
-   "night_line": "#e8b0a8",
-   "night_glow": "#f2c14e",
-   "dusk_stops": [
-    "#f4d4c0",
-    "#d68f8a",
-    "#7a4a5a"
-   ],
-   "dusk_ink": "#2b1f1f",
-   "accents": [
-    "#b5483b",
-    "#d68f8a",
-    "#e8c27a",
-    "#5f7a8a"
-   ]
-  },
-  "text": "When your core temperature climbs past forty degrees Celsius, those carefully folded structures begin to unravel.",
-  "dur": 5.79,
-  "transition_in": "seam",
-  "prev": "",
-  "nxt": "Biochemists call this process denaturation.",
-  "frog_hint": true
- },
- {
-  "uid": "U025",
-  "scene": 13,
-  "title": "Proteins Under Heat",
-  "art_theme": "p04c",
-  "bg": "paper",
-  "pal": {
-   "palette": "body",
-   "paper_base": "#eadfd6",
-   "paper_ink": "#2b1f1f",
-   "night_top": "#120c10",
-   "night_bottom": "#241820",
-   "night_line": "#e8b0a8",
-   "night_glow": "#f2c14e",
-   "dusk_stops": [
-    "#f4d4c0",
-    "#d68f8a",
-    "#7a4a5a"
-   ],
-   "dusk_ink": "#2b1f1f",
-   "accents": [
-    "#b5483b",
-    "#d68f8a",
-    "#e8c27a",
-    "#5f7a8a"
-   ]
-  },
-  "text": "Biochemists call this process denaturation.",
-  "dur": 5.79,
-  "transition_in": "iris",
-  "prev": "When your core temperature climbs past forty degrees Celsius, those carefully folded structures begin to unravel.",
-  "nxt": "",
-  "frog_hint": false
- },
- {
-  "uid": "U026",
-  "scene": 14,
-  "title": "Proteins Under Heat",
-  "art_theme": "p04d",
-  "bg": "paper",
-  "pal": {
-   "palette": "body",
-   "paper_base": "#eadfd6",
-   "paper_ink": "#2b1f1f",
-   "night_top": "#120c10",
-   "night_bottom": "#241820",
-   "night_line": "#e8b0a8",
-   "night_glow": "#f2c14e",
-   "dusk_stops": [
-    "#f4d4c0",
-    "#d68f8a",
-    "#7a4a5a"
-   ],
-   "dusk_ink": "#2b1f1f",
-   "accents": [
-    "#b5483b",
-    "#d68f8a",
-    "#e8c27a",
-    "#5f7a8a"
-   ]
-  },
-  "text": "It is the same kind of irreversible change you see when clear egg whites turn solid and white in a hot frying pan.",
-  "dur": 8.37,
   "transition_in": "whip",
   "prev": "",
   "nxt": "",
@@ -886,244 +886,6 @@
  {
   "uid": "U027",
   "scene": 15,
-  "title": "Heat Stroke",
-  "art_theme": "p05a",
-  "bg": "paper",
-  "pal": {
-   "palette": "desert",
-   "paper_base": "#ebe0c8",
-   "paper_ink": "#3a2a1a",
-   "night_top": "#14100f",
-   "night_bottom": "#2a1c18",
-   "night_line": "#f0c070",
-   "night_glow": "#ffd98a",
-   "dusk_stops": [
-    "#f6d9a0",
-    "#d9935a",
-    "#8a4a3a"
-   ],
-   "dusk_ink": "#3a2a1a",
-   "accents": [
-    "#c9833a",
-    "#a9532f",
-    "#e8c27a",
-    "#5f7a6a"
-   ]
-  },
-  "text": "Once proteins begin to unravel, the dominoes fall quickly. Your brain is among the first organs to suffer.",
-  "dur": 6.53,
-  "transition_in": "push",
-  "prev": "",
-  "nxt": "Confusion sets in, speech slurs, and coordination disappears.",
-  "frog_hint": false
- },
- {
-  "uid": "U028",
-  "scene": 15,
-  "title": "Heat Stroke",
-  "art_theme": "p05a",
-  "bg": "paper",
-  "pal": {
-   "palette": "desert",
-   "paper_base": "#ebe0c8",
-   "paper_ink": "#3a2a1a",
-   "night_top": "#14100f",
-   "night_bottom": "#2a1c18",
-   "night_line": "#f0c070",
-   "night_glow": "#ffd98a",
-   "dusk_stops": [
-    "#f6d9a0",
-    "#d9935a",
-    "#8a4a3a"
-   ],
-   "dusk_ink": "#3a2a1a",
-   "accents": [
-    "#c9833a",
-    "#a9532f",
-    "#e8c27a",
-    "#5f7a6a"
-   ]
-  },
-  "text": "Confusion sets in, speech slurs, and coordination disappears.",
-  "dur": 6.53,
-  "transition_in": "wipe",
-  "prev": "Once proteins begin to unravel, the dominoes fall quickly. Your brain is among the first organs to suffer.",
-  "nxt": "",
-  "frog_hint": true
- },
- {
-  "uid": "U029",
-  "scene": 16,
-  "title": "Heat Stroke",
-  "art_theme": "p05b",
-  "bg": "paper",
-  "pal": {
-   "palette": "desert",
-   "paper_base": "#ebe0c8",
-   "paper_ink": "#3a2a1a",
-   "night_top": "#14100f",
-   "night_bottom": "#2a1c18",
-   "night_line": "#f0c070",
-   "night_glow": "#ffd98a",
-   "dusk_stops": [
-    "#f6d9a0",
-    "#d9935a",
-    "#8a4a3a"
-   ],
-   "dusk_ink": "#3a2a1a",
-   "accents": [
-    "#c9833a",
-    "#a9532f",
-    "#e8c27a",
-    "#5f7a6a"
-   ]
-  },
-  "text": "This dangerous threshold is what doctors call heat stroke. This is not the same as a fever.",
-  "dur": 5.51,
-  "transition_in": "tilt",
-  "prev": "",
-  "nxt": "In a fever, the brain deliberately raises the target.",
-  "frog_hint": false
- },
- {
-  "uid": "U030",
-  "scene": 16,
-  "title": "Heat Stroke",
-  "art_theme": "p05b",
-  "bg": "paper",
-  "pal": {
-   "palette": "desert",
-   "paper_base": "#ebe0c8",
-   "paper_ink": "#3a2a1a",
-   "night_top": "#14100f",
-   "night_bottom": "#2a1c18",
-   "night_line": "#f0c070",
-   "night_glow": "#ffd98a",
-   "dusk_stops": [
-    "#f6d9a0",
-    "#d9935a",
-    "#8a4a3a"
-   ],
-   "dusk_ink": "#3a2a1a",
-   "accents": [
-    "#c9833a",
-    "#a9532f",
-    "#e8c27a",
-    "#5f7a6a"
-   ]
-  },
-  "text": "In a fever, the brain deliberately raises the target.",
-  "dur": 5.51,
-  "transition_in": "match",
-  "prev": "This dangerous threshold is what doctors call heat stroke. This is not the same as a fever.",
-  "nxt": "",
-  "frog_hint": true
- },
- {
-  "uid": "U031",
-  "scene": 17,
-  "title": "Heat Stroke",
-  "art_theme": "p05c",
-  "bg": "paper",
-  "pal": {
-   "palette": "desert",
-   "paper_base": "#ebe0c8",
-   "paper_ink": "#3a2a1a",
-   "night_top": "#14100f",
-   "night_bottom": "#2a1c18",
-   "night_line": "#f0c070",
-   "night_glow": "#ffd98a",
-   "dusk_stops": [
-    "#f6d9a0",
-    "#d9935a",
-    "#8a4a3a"
-   ],
-   "dusk_ink": "#3a2a1a",
-   "accents": [
-    "#c9833a",
-    "#a9532f",
-    "#e8c27a",
-    "#5f7a6a"
-   ]
-  },
-  "text": "In heat stroke, the cooling system is overwhelmed or breaks down entirely, and you might even stop sweating.",
-  "dur": 7.5,
-  "transition_in": "zigzag",
-  "prev": "",
-  "nxt": "Blood vessels dilate so widely that blood pressure drops, starving vital organs of oxygen.",
-  "frog_hint": false
- },
- {
-  "uid": "U032",
-  "scene": 17,
-  "title": "Heat Stroke",
-  "art_theme": "p05c",
-  "bg": "paper",
-  "pal": {
-   "palette": "desert",
-   "paper_base": "#ebe0c8",
-   "paper_ink": "#3a2a1a",
-   "night_top": "#14100f",
-   "night_bottom": "#2a1c18",
-   "night_line": "#f0c070",
-   "night_glow": "#ffd98a",
-   "dusk_stops": [
-    "#f6d9a0",
-    "#d9935a",
-    "#8a4a3a"
-   ],
-   "dusk_ink": "#3a2a1a",
-   "accents": [
-    "#c9833a",
-    "#a9532f",
-    "#e8c27a",
-    "#5f7a6a"
-   ]
-  },
-  "text": "Blood vessels dilate so widely that blood pressure drops, starving vital organs of oxygen.",
-  "dur": 7.5,
-  "transition_in": "match",
-  "prev": "In heat stroke, the cooling system is overwhelmed or breaks down entirely, and you might even stop sweating.",
-  "nxt": "",
-  "frog_hint": true
- },
- {
-  "uid": "U033",
-  "scene": 18,
-  "title": "Heat Stroke",
-  "art_theme": "p05d",
-  "bg": "paper",
-  "pal": {
-   "palette": "desert",
-   "paper_base": "#ebe0c8",
-   "paper_ink": "#3a2a1a",
-   "night_top": "#14100f",
-   "night_bottom": "#2a1c18",
-   "night_line": "#f0c070",
-   "night_glow": "#ffd98a",
-   "dusk_stops": [
-    "#f6d9a0",
-    "#d9935a",
-    "#8a4a3a"
-   ],
-   "dusk_ink": "#3a2a1a",
-   "accents": [
-    "#c9833a",
-    "#a9532f",
-    "#e8c27a",
-    "#5f7a6a"
-   ]
-  },
-  "text": "Without fast, aggressive cooling, permanent damage or death can follow.",
-  "dur": 5.43,
-  "transition_in": "diamond",
-  "prev": "",
-  "nxt": "",
-  "frog_hint": false
- },
- {
-  "uid": "U034",
-  "scene": 19,
   "title": "The Wet-Bulb Limit",
   "art_theme": "p06a",
   "bg": "paper",
@@ -1150,14 +912,14 @@
   },
   "text": "What is the true limit of human heat tolerance?",
   "dur": 4.91,
-  "transition_in": "zoom",
+  "transition_in": "tilt",
   "prev": "",
   "nxt": "In completely dry air, people can endure temperatures of fifty degrees Celsius or more for short periods,",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U035",
-  "scene": 19,
+  "uid": "U028",
+  "scene": 15,
   "title": "The Wet-Bulb Limit",
   "art_theme": "p06a",
   "bg": "paper",
@@ -1184,14 +946,14 @@
   },
   "text": "In completely dry air, people can endure temperatures of fifty degrees Celsius or more for short periods,",
   "dur": 4.91,
-  "transition_in": "zigzag",
+  "transition_in": "wipe",
   "prev": "What is the true limit of human heat tolerance?",
   "nxt": "as long as they have plenty of water and can keep sweating.",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U036",
-  "scene": 19,
+  "uid": "U029",
+  "scene": 15,
   "title": "The Wet-Bulb Limit",
   "art_theme": "p06a",
   "bg": "paper",
@@ -1221,11 +983,11 @@
   "transition_in": "wave",
   "prev": "In completely dry air, people can endure temperatures of fifty degrees Celsius or more for short periods,",
   "nxt": "",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U037",
-  "scene": 20,
+  "uid": "U030",
+  "scene": 16,
   "title": "The Wet-Bulb Limit",
   "art_theme": "p06b",
   "bg": "paper",
@@ -1255,11 +1017,11 @@
   "transition_in": "zoom",
   "prev": "",
   "nxt": "Scientists measure dangerous combinations of heat and moisture with something called the wet-bulb temperature.",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U038",
-  "scene": 20,
+  "uid": "U031",
+  "scene": 16,
   "title": "The Wet-Bulb Limit",
   "art_theme": "p06b",
   "bg": "paper",
@@ -1286,14 +1048,14 @@
   },
   "text": "Scientists measure dangerous combinations of heat and moisture with something called the wet-bulb temperature.",
   "dur": 5.02,
-  "transition_in": "eye",
+  "transition_in": "match",
   "prev": "But humidity changes the equation.",
   "nxt": "It is the lowest temperature that evaporating water can cool the air to.",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U039",
-  "scene": 20,
+  "uid": "U032",
+  "scene": 16,
   "title": "The Wet-Bulb Limit",
   "art_theme": "p06b",
   "bg": "paper",
@@ -1320,14 +1082,14 @@
   },
   "text": "It is the lowest temperature that evaporating water can cool the air to.",
   "dur": 5.02,
-  "transition_in": "iris",
+  "transition_in": "eye",
   "prev": "Scientists measure dangerous combinations of heat and moisture with something called the wet-bulb temperature.",
   "nxt": "",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U040",
-  "scene": 21,
+  "uid": "U033",
+  "scene": 17,
   "title": "The Wet-Bulb Limit",
   "art_theme": "p06c",
   "bg": "paper",
@@ -1357,11 +1119,11 @@
   "transition_in": "seam",
   "prev": "",
   "nxt": "",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U041",
-  "scene": 22,
+  "uid": "U034",
+  "scene": 18,
   "title": "A Sealed Oven",
   "art_theme": "p07a",
   "bg": "paper",
@@ -1388,14 +1150,14 @@
   },
   "text": "In an environment at that theoretical ceiling, even a young, healthy person resting in deep shade is expected to overheat.",
   "dur": 8.97,
-  "transition_in": "tilt",
+  "transition_in": "diamond",
   "prev": "",
   "nxt": "",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U042",
-  "scene": 23,
+  "uid": "U035",
+  "scene": 19,
   "title": "A Sealed Oven",
   "art_theme": "p07b",
   "bg": "paper",
@@ -1422,14 +1184,14 @@
   },
   "text": "Your body keeps generating metabolic heat, and with nowhere to go,",
   "dur": 4.72,
-  "transition_in": "whip",
+  "transition_in": "slide",
   "prev": "",
   "nxt": "it builds up inside you like an oven with the door sealed shut.",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U043",
-  "scene": 23,
+  "uid": "U036",
+  "scene": 19,
   "title": "A Sealed Oven",
   "art_theme": "p07b",
   "bg": "paper",
@@ -1456,14 +1218,14 @@
   },
   "text": "it builds up inside you like an oven with the door sealed shut.",
   "dur": 4.72,
-  "transition_in": "fade",
+  "transition_in": "match",
   "prev": "Your body keeps generating metabolic heat, and with nowhere to go,",
   "nxt": "",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U044",
-  "scene": 24,
+  "uid": "U037",
+  "scene": 20,
   "title": "A Sealed Oven",
   "art_theme": "p07c",
   "bg": "paper",
@@ -1490,14 +1252,14 @@
   },
   "text": "Recent studies suspect that in real-world conditions,",
   "dur": 5.69,
-  "transition_in": "diamond",
+  "transition_in": "zoom",
   "prev": "",
   "nxt": "vulnerable people might be in danger at wet-bulb temperatures well below thirty-five.",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U045",
-  "scene": 24,
+  "uid": "U038",
+  "scene": 20,
   "title": "A Sealed Oven",
   "art_theme": "p07c",
   "bg": "paper",
@@ -1524,14 +1286,14 @@
   },
   "text": "vulnerable people might be in danger at wet-bulb temperatures well below thirty-five.",
   "dur": 5.69,
-  "transition_in": "slide",
+  "transition_in": "push",
   "prev": "Recent studies suspect that in real-world conditions,",
   "nxt": "It is not only the warmth of the sun that threatens us, but the invisible moisture floating in the air.",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U046",
-  "scene": 24,
+  "uid": "U039",
+  "scene": 20,
   "title": "A Sealed Oven",
   "art_theme": "p07c",
   "bg": "paper",
@@ -1558,14 +1320,14 @@
   },
   "text": "It is not only the warmth of the sun that threatens us, but the invisible moisture floating in the air.",
   "dur": 5.69,
-  "transition_in": "match",
+  "transition_in": "iris",
   "prev": "vulnerable people might be in danger at wet-bulb temperatures well below thirty-five.",
   "nxt": "",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U047",
-  "scene": 25,
+  "uid": "U040",
+  "scene": 21,
   "title": "A Sealed Oven",
   "art_theme": "p07d",
   "bg": "paper",
@@ -1595,11 +1357,11 @@
   "transition_in": "fade",
   "prev": "",
   "nxt": "It is a negotiation between your body, the temperature, and the water in the air.",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U048",
-  "scene": 25,
+  "uid": "U041",
+  "scene": 21,
   "title": "A Sealed Oven",
   "art_theme": "p07d",
   "bg": "paper",
@@ -1629,11 +1391,11 @@
   "transition_in": "slide",
   "prev": "Heat, in other words, is not just a number on a thermometer.",
   "nxt": "But the cold breaks the machine in a stranger way, one that makes people do things that look impossible.",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U049",
-  "scene": 25,
+  "uid": "U042",
+  "scene": 21,
   "title": "A Sealed Oven",
   "art_theme": "p07d",
   "bg": "paper",
@@ -1660,14 +1422,14 @@
   },
   "text": "But the cold breaks the machine in a stranger way, one that makes people do things that look impossible.",
   "dur": 5.54,
-  "transition_in": "iris",
+  "transition_in": "eye",
   "prev": "It is a negotiation between your body, the temperature, and the water in the air.",
   "nxt": "",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U050",
-  "scene": 26,
+  "uid": "U043",
+  "scene": 22,
   "title": "Into the Cold",
   "art_theme": "p08a",
   "bg": "paper",
@@ -1694,14 +1456,14 @@
   },
   "text": "Now let us turn the dial the other way and step into extreme cold.",
   "dur": 6.18,
-  "transition_in": "eye",
+  "transition_in": "fade",
   "prev": "",
   "nxt": "Water is especially dangerous, because it pulls heat out of the body much faster than air of the same temperature.",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U051",
-  "scene": 26,
+  "uid": "U044",
+  "scene": 22,
   "title": "Into the Cold",
   "art_theme": "p08a",
   "bg": "paper",
@@ -1731,11 +1493,11 @@
   "transition_in": "iris",
   "prev": "Now let us turn the dial the other way and step into extreme cold.",
   "nxt": "",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U052",
-  "scene": 27,
+  "uid": "U045",
+  "scene": 23,
   "title": "Into the Cold",
   "art_theme": "p08b",
   "bg": "paper",
@@ -1762,14 +1524,14 @@
   },
   "text": "Now picture yourself caught outside on a freezing winter night in thin clothing. At first, your body mounts a violent defense.",
   "dur": 9.18,
-  "transition_in": "wash",
+  "transition_in": "whip",
   "prev": "",
   "nxt": "",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U053",
-  "scene": 28,
+  "uid": "U046",
+  "scene": 24,
   "title": "Into the Cold",
   "art_theme": "p08c",
   "bg": "paper",
@@ -1796,14 +1558,14 @@
   },
   "text": "Muscles contract rapidly across your limbs, making your teeth chatter and your whole body shiver.",
   "dur": 6.1,
-  "transition_in": "wipe",
+  "transition_in": "tilt",
   "prev": "",
   "nxt": "This involuntary shivering can sharply boost your heat production within minutes.",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U054",
-  "scene": 28,
+  "uid": "U047",
+  "scene": 24,
   "title": "Into the Cold",
   "art_theme": "p08c",
   "bg": "paper",
@@ -1830,14 +1592,14 @@
   },
   "text": "This involuntary shivering can sharply boost your heat production within minutes.",
   "dur": 6.1,
-  "transition_in": "page",
+  "transition_in": "diamond",
   "prev": "Muscles contract rapidly across your limbs, making your teeth chatter and your whole body shiver.",
   "nxt": "",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U055",
-  "scene": 29,
+  "uid": "U048",
+  "scene": 25,
   "title": "Into the Cold",
   "art_theme": "p08d",
   "bg": "paper",
@@ -1864,14 +1626,14 @@
   },
   "text": "Your body acts like a fortress under siege, narrowing blood vessels in your fingers, toes,",
   "dur": 6.03,
-  "transition_in": "diamond",
+  "transition_in": "wash",
   "prev": "",
   "nxt": "ears, and nose to protect the warm core where your heart and brain reside.",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U056",
-  "scene": 29,
+  "uid": "U049",
+  "scene": 25,
   "title": "Into the Cold",
   "art_theme": "p08d",
   "bg": "paper",
@@ -1898,14 +1660,14 @@
   },
   "text": "ears, and nose to protect the warm core where your heart and brain reside.",
   "dur": 6.03,
-  "transition_in": "wash",
+  "transition_in": "seam",
   "prev": "Your body acts like a fortress under siege, narrowing blood vessels in your fingers, toes,",
   "nxt": "",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U057",
-  "scene": 30,
+  "uid": "U050",
+  "scene": 26,
   "title": "Frostbite",
   "art_theme": "p09a",
   "bg": "paper",
@@ -1932,14 +1694,14 @@
   },
   "text": "As the cold bites deeper, your skin turns pale, and your fingers grow numb and clumsy.",
   "dur": 5.23,
-  "transition_in": "tilt",
+  "transition_in": "wipe",
   "prev": "",
   "nxt": "Freezing of tissue like this is what we call frostbite.",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U058",
-  "scene": 30,
+  "uid": "U051",
+  "scene": 26,
   "title": "Frostbite",
   "art_theme": "p09a",
   "bg": "paper",
@@ -1966,14 +1728,14 @@
   },
   "text": "Freezing of tissue like this is what we call frostbite.",
   "dur": 5.23,
-  "transition_in": "wave",
+  "transition_in": "page",
   "prev": "As the cold bites deeper, your skin turns pale, and your fingers grow numb and clumsy.",
   "nxt": "",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U059",
-  "scene": 31,
+  "uid": "U052",
+  "scene": 27,
   "title": "Frostbite",
   "art_theme": "p09b",
   "bg": "paper",
@@ -2003,11 +1765,11 @@
   "transition_in": "wave",
   "prev": "",
   "nxt": "But frostbite is a local injury.",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U060",
-  "scene": 31,
+  "uid": "U053",
+  "scene": 27,
   "title": "Frostbite",
   "art_theme": "p09b",
   "bg": "paper",
@@ -2034,14 +1796,14 @@
   },
   "text": "But frostbite is a local injury.",
   "dur": 5.45,
-  "transition_in": "page",
+  "transition_in": "zigzag",
   "prev": "The water inside cells can form microscopic ice crystals that damage cell membranes and destroy tissue.",
   "nxt": "",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U061",
-  "scene": 32,
+  "uid": "U054",
+  "scene": 28,
   "title": "Frostbite",
   "art_theme": "p09c",
   "bg": "paper",
@@ -2068,14 +1830,14 @@
   },
   "text": "The real catastrophe begins when the cold reaches your core and pulls your internal temperature below thirty-five degrees Celsius,",
   "dur": 6.3,
-  "transition_in": "push",
+  "transition_in": "page",
   "prev": "",
   "nxt": "into the territory of clinical hypothermia.",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U062",
-  "scene": 32,
+  "uid": "U055",
+  "scene": 28,
   "title": "Frostbite",
   "art_theme": "p09c",
   "bg": "paper",
@@ -2102,14 +1864,14 @@
   },
   "text": "into the territory of clinical hypothermia.",
   "dur": 6.3,
-  "transition_in": "seam",
+  "transition_in": "wash",
   "prev": "The real catastrophe begins when the cold reaches your core and pulls your internal temperature below thirty-five degrees Celsius,",
   "nxt": "",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U063",
-  "scene": 33,
+  "uid": "U056",
+  "scene": 29,
   "title": "Falling Core Temperature",
   "art_theme": "p10a",
   "bg": "paper",
@@ -2139,11 +1901,11 @@
   "transition_in": "push",
   "prev": "",
   "nxt": "As your body cools toward thirty-two degrees, the violent shivering stops.",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U064",
-  "scene": 33,
+  "uid": "U057",
+  "scene": 29,
   "title": "Falling Core Temperature",
   "art_theme": "p10a",
   "bg": "paper",
@@ -2170,14 +1932,14 @@
   },
   "text": "As your body cools toward thirty-two degrees, the violent shivering stops.",
   "dur": 5.23,
-  "transition_in": "whip",
+  "transition_in": "wipe",
   "prev": "What happens to a conscious mind as the core temperature keeps falling?",
   "nxt": "",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U065",
-  "scene": 34,
+  "uid": "U058",
+  "scene": 30,
   "title": "Falling Core Temperature",
   "art_theme": "p10b",
   "bg": "paper",
@@ -2204,14 +1966,14 @@
   },
   "text": "Your muscles stiffen, and your speech turns slow and slurred. A strange apathy washes over you, replacing fear with deep fatigue.",
   "dur": 7.11,
-  "transition_in": "wipe",
+  "transition_in": "whip",
   "prev": "",
   "nxt": "Nerve signals slow down, and clear thinking becomes impossible.",
-  "frog_hint": false
+  "frog_hint": true
  },
  {
-  "uid": "U066",
-  "scene": 34,
+  "uid": "U059",
+  "scene": 30,
   "title": "Falling Core Temperature",
   "art_theme": "p10b",
   "bg": "paper",
@@ -2241,11 +2003,11 @@
   "transition_in": "zigzag",
   "prev": "Your muscles stiffen, and your speech turns slow and slurred. A strange apathy washes over you, replacing fear with deep fatigue.",
   "nxt": "",
-  "frog_hint": true
+  "frog_hint": false
  },
  {
-  "uid": "U068",
-  "scene": 36,
+  "uid": "U061",
+  "scene": 32,
   "title": "Falling Core Temperature",
   "art_theme": "p10d",
   "bg": "paper",
@@ -2278,8 +2040,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U069",
-  "scene": 37,
+  "uid": "U062",
+  "scene": 33,
   "title": "Paradoxical Undressing",
   "art_theme": "p11a",
   "bg": "paper",
@@ -2312,8 +2074,8 @@
   "frog_hint": false
  },
  {
-  "uid": "U070",
-  "scene": 37,
+  "uid": "U063",
+  "scene": 33,
   "title": "Paradoxical Undressing",
   "art_theme": "p11a",
   "bg": "paper",
@@ -2340,14 +2102,14 @@
   },
   "text": "Victims are found partly or completely undressed in the snow.",
   "dur": 6.04,
-  "transition_in": "zoom",
+  "transition_in": "tilt",
   "prev": "In the final stages of hypothermia, rescuers sometimes discover something deeply unsettling.",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U071",
-  "scene": 38,
+  "uid": "U064",
+  "scene": 34,
   "title": "Paradoxical Undressing",
   "art_theme": "p11b",
   "bg": "paper",
@@ -2374,14 +2136,14 @@
   },
   "text": "This strange phenomenon is called paradoxical undressing.",
   "dur": 5.71,
-  "transition_in": "diamond",
+  "transition_in": "seam",
   "prev": "",
   "nxt": "In one forensic study of fatal hypothermia cases, about one in four victims showed it.",
   "frog_hint": false
  },
  {
-  "uid": "U072",
-  "scene": 38,
+  "uid": "U065",
+  "scene": 34,
   "title": "Paradoxical Undressing",
   "art_theme": "p11b",
   "bg": "paper",
@@ -2408,14 +2170,14 @@
   },
   "text": "In one forensic study of fatal hypothermia cases, about one in four victims showed it.",
   "dur": 5.71,
-  "transition_in": "fade",
+  "transition_in": "diamond",
   "prev": "This strange phenomenon is called paradoxical undressing.",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U073",
-  "scene": 39,
+  "uid": "U066",
+  "scene": 35,
   "title": "Paradoxical Undressing",
   "art_theme": "p11c",
   "bg": "paper",
@@ -2442,14 +2204,14 @@
   },
   "text": "Why would someone freezing to death strip off their clothes?",
   "dur": 5.33,
-  "transition_in": "tilt",
+  "transition_in": "fade",
   "prev": "",
   "nxt": "One widely accepted hypothesis suggests that as the brain's temperature control fails,",
   "frog_hint": false
  },
  {
-  "uid": "U074",
-  "scene": 39,
+  "uid": "U067",
+  "scene": 35,
   "title": "Paradoxical Undressing",
   "art_theme": "p11c",
   "bg": "paper",
@@ -2476,14 +2238,14 @@
   },
   "text": "One widely accepted hypothesis suggests that as the brain's temperature control fails,",
   "dur": 5.33,
-  "transition_in": "page",
+  "transition_in": "iris",
   "prev": "Why would someone freezing to death strip off their clothes?",
   "nxt": "the constricted blood vessels in the limbs suddenly relax and open wide.",
   "frog_hint": true
  },
  {
-  "uid": "U075",
-  "scene": 39,
+  "uid": "U068",
+  "scene": 35,
   "title": "Paradoxical Undressing",
   "art_theme": "p11c",
   "bg": "paper",
@@ -2516,8 +2278,8 @@
   "frog_hint": false
  },
  {
-  "uid": "U076",
-  "scene": 40,
+  "uid": "U069",
+  "scene": 36,
   "title": "Paradoxical Undressing",
   "art_theme": "p11d",
   "bg": "paper",
@@ -2550,8 +2312,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U077",
-  "scene": 40,
+  "uid": "U070",
+  "scene": 36,
   "title": "Paradoxical Undressing",
   "art_theme": "p11d",
   "bg": "paper",
@@ -2584,8 +2346,8 @@
   "frog_hint": false
  },
  {
-  "uid": "U078",
-  "scene": 41,
+  "uid": "U071",
+  "scene": 37,
   "title": "Terminal Burrowing",
   "art_theme": "p12a",
   "bg": "paper",
@@ -2612,14 +2374,14 @@
   },
   "text": "Another strange behavior seen in freezing victims is known as terminal burrowing.",
   "dur": 8.1,
-  "transition_in": "wipe",
+  "transition_in": "zoom",
   "prev": "",
   "nxt": "In their last moments of consciousness, people have been found wedged into tight, enclosed spaces, such as beneath beds or behind furniture.",
   "frog_hint": true
  },
  {
-  "uid": "U079",
-  "scene": 41,
+  "uid": "U072",
+  "scene": 37,
   "title": "Terminal Burrowing",
   "art_theme": "p12a",
   "bg": "paper",
@@ -2646,14 +2408,14 @@
   },
   "text": "In their last moments of consciousness, people have been found wedged into tight, enclosed spaces, such as beneath beds or behind furniture.",
   "dur": 8.1,
-  "transition_in": "seam",
+  "transition_in": "wave",
   "prev": "Another strange behavior seen in freezing victims is known as terminal burrowing.",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U080",
-  "scene": 42,
+  "uid": "U073",
+  "scene": 38,
   "title": "Terminal Burrowing",
   "art_theme": "p12b",
   "bg": "paper",
@@ -2680,14 +2442,14 @@
   },
   "text": "The same study found it in roughly one case in five.",
   "dur": 5.88,
-  "transition_in": "slide",
+  "transition_in": "tilt",
   "prev": "",
   "nxt": "It resembles the instinct of a hibernating animal seeking shelter, even though the rational mind has shut down.",
   "frog_hint": true
  },
  {
-  "uid": "U081",
-  "scene": 42,
+  "uid": "U074",
+  "scene": 38,
   "title": "Terminal Burrowing",
   "art_theme": "p12b",
   "bg": "paper",
@@ -2714,14 +2476,14 @@
   },
   "text": "It resembles the instinct of a hibernating animal seeking shelter, even though the rational mind has shut down.",
   "dur": 5.88,
-  "transition_in": "wash",
+  "transition_in": "page",
   "prev": "The same study found it in roughly one case in five.",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U082",
-  "scene": 43,
+  "uid": "U075",
+  "scene": 39,
   "title": "Terminal Burrowing",
   "art_theme": "p12c",
   "bg": "paper",
@@ -2748,14 +2510,14 @@
   },
   "text": "Some researchers suspect that primitive reflexes deep in the brain take over once higher thinking fails.",
   "dur": 7.01,
-  "transition_in": "zoom",
+  "transition_in": "push",
   "prev": "",
   "nxt": "Stripped of logic by the cold, the brain seems to retreat into raw survival instinct.",
   "frog_hint": true
  },
  {
-  "uid": "U083",
-  "scene": 43,
+  "uid": "U076",
+  "scene": 39,
   "title": "Terminal Burrowing",
   "art_theme": "p12c",
   "bg": "paper",
@@ -2782,14 +2544,14 @@
   },
   "text": "Stripped of logic by the cold, the brain seems to retreat into raw survival instinct.",
   "dur": 7.01,
-  "transition_in": "match",
+  "transition_in": "seam",
   "prev": "Some researchers suspect that primitive reflexes deep in the brain take over once higher thinking fails.",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U084",
-  "scene": 44,
+  "uid": "U077",
+  "scene": 40,
   "title": "The Heart Below 28",
   "art_theme": "p13a",
   "bg": "paper",
@@ -2822,8 +2584,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U085",
-  "scene": 44,
+  "uid": "U078",
+  "scene": 40,
   "title": "The Heart Below 28",
   "art_theme": "p13a",
   "bg": "paper",
@@ -2850,14 +2612,14 @@
   },
   "text": "The rhythm of the heartbeat depends on chemical pumps moving ions across cell membranes, and cold disrupts them.",
   "dur": 7.33,
-  "transition_in": "match",
+  "transition_in": "diamond",
   "prev": "When the core temperature drops below twenty-eight degrees Celsius, the heart enters extreme danger.",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U086",
-  "scene": 45,
+  "uid": "U079",
+  "scene": 41,
   "title": "The Heart Below 28",
   "art_theme": "p13b",
   "bg": "paper",
@@ -2884,14 +2646,14 @@
   },
   "text": "The heart can quiver uselessly instead of pumping blood, a deadly condition called ventricular fibrillation. Eventually it may stop altogether.",
   "dur": 10.61,
-  "transition_in": "iris",
+  "transition_in": "wash",
   "prev": "",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U087",
-  "scene": 46,
+  "uid": "U080",
+  "scene": 42,
   "title": "The Heart Below 28",
   "art_theme": "p13c",
   "bg": "paper",
@@ -2918,14 +2680,14 @@
   },
   "text": "The pupils dilate, breathing ceases, and to any observer, the person appears completely dead.",
   "dur": 7.63,
-  "transition_in": "wipe",
+  "transition_in": "slide",
   "prev": "",
   "nxt": "Yet emergency medicine has a famous saying: a hypothermia patient is not dead until they are warm and dead.",
   "frog_hint": false
  },
  {
-  "uid": "U088",
-  "scene": 46,
+  "uid": "U081",
+  "scene": 42,
   "title": "The Heart Below 28",
   "art_theme": "p13c",
   "bg": "paper",
@@ -2952,14 +2714,14 @@
   },
   "text": "Yet emergency medicine has a famous saying: a hypothermia patient is not dead until they are warm and dead.",
   "dur": 7.63,
-  "transition_in": "tilt",
+  "transition_in": "wipe",
   "prev": "The pupils dilate, breathing ceases, and to any observer, the person appears completely dead.",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U089",
-  "scene": 47,
+  "uid": "U082",
+  "scene": 43,
   "title": "Not Dead Until Warm",
   "art_theme": "p14a",
   "bg": "paper",
@@ -2986,14 +2748,14 @@
   },
   "text": "Why do physicians repeat that phrase? Because profound cold is a double-edged sword.",
   "dur": 5.91,
-  "transition_in": "eye",
+  "transition_in": "fade",
   "prev": "",
   "nxt": "It paralyzes cell function, but it also dramatically slows metabolism.",
   "frog_hint": false
  },
  {
-  "uid": "U090",
-  "scene": 47,
+  "uid": "U083",
+  "scene": 43,
   "title": "Not Dead Until Warm",
   "art_theme": "p14a",
   "bg": "paper",
@@ -3020,14 +2782,14 @@
   },
   "text": "It paralyzes cell function, but it also dramatically slows metabolism.",
   "dur": 5.91,
-  "transition_in": "fade",
+  "transition_in": "match",
   "prev": "Why do physicians repeat that phrase? Because profound cold is a double-edged sword.",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U091",
-  "scene": 48,
+  "uid": "U084",
+  "scene": 44,
   "title": "Not Dead Until Warm",
   "art_theme": "p14b",
   "bg": "paper",
@@ -3054,14 +2816,14 @@
   },
   "text": "At very low temperatures, brain cells need far less oxygen to survive. One famous case happened in Norway in 1999.",
   "dur": 10.38,
-  "transition_in": "seam",
+  "transition_in": "zoom",
   "prev": "",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U092",
-  "scene": 49,
+  "uid": "U085",
+  "scene": 45,
   "title": "Not Dead Until Warm",
   "art_theme": "p14c",
   "bg": "paper",
@@ -3094,8 +2856,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U093",
-  "scene": 50,
+  "uid": "U086",
+  "scene": 46,
   "title": "Not Dead Until Warm",
   "art_theme": "p14d",
   "bg": "paper",
@@ -3122,14 +2884,14 @@
   },
   "text": "By the time rescuers reached her, her core temperature had dropped to about thirteen point seven degrees Celsius and her heart had stopped.",
   "dur": 9.35,
-  "transition_in": "push",
+  "transition_in": "iris",
   "prev": "",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U094",
-  "scene": 51,
+  "uid": "U087",
+  "scene": 47,
   "title": "Not Dead Until Warm",
   "art_theme": "p14e",
   "bg": "paper",
@@ -3156,14 +2918,14 @@
   },
   "text": "Doctors warmed her blood outside the body, and she recovered.",
   "dur": 7.29,
-  "transition_in": "diamond",
+  "transition_in": "wipe",
   "prev": "",
   "nxt": "Cases like hers are rare, and each one depends on many lucky details, but they show why doctors do not give up on a cold patient too soon.",
   "frog_hint": true
  },
  {
-  "uid": "U095",
-  "scene": 51,
+  "uid": "U088",
+  "scene": 47,
   "title": "Not Dead Until Warm",
   "art_theme": "p14e",
   "bg": "paper",
@@ -3190,14 +2952,14 @@
   },
   "text": "Cases like hers are rare, and each one depends on many lucky details, but they show why doctors do not give up on a cold patient too soon.",
   "dur": 7.29,
-  "transition_in": "page",
+  "transition_in": "match",
   "prev": "Doctors warmed her blood outside the body, and she recovered.",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U096",
-  "scene": 52,
+  "uid": "U089",
+  "scene": 48,
   "title": "Not Dead Until Warm",
   "art_theme": "p14f",
   "bg": "paper",
@@ -3230,8 +2992,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U097",
-  "scene": 53,
+  "uid": "U090",
+  "scene": 49,
   "title": "The Fourteen-Degree Window",
   "art_theme": "p15a",
   "bg": "paper",
@@ -3258,14 +3020,14 @@
   },
   "text": "So where do the boundaries of human survival lie?",
   "dur": 3.87,
-  "transition_in": "wash",
+  "transition_in": "tilt",
   "prev": "",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U099",
-  "scene": 55,
+  "uid": "U092",
+  "scene": 51,
   "title": "The Fourteen-Degree Window",
   "art_theme": "p15c",
   "bg": "paper",
@@ -3298,8 +3060,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U100",
-  "scene": 55,
+  "uid": "U093",
+  "scene": 51,
   "title": "The Fourteen-Degree Window",
   "art_theme": "p15c",
   "bg": "paper",
@@ -3326,14 +3088,14 @@
   },
   "text": "There are rare survivors outside that window, but it is a useful picture of how narrow our margin really is.",
   "dur": 7.05,
-  "transition_in": "wave",
+  "transition_in": "seam",
   "prev": "A window of roughly fourteen degrees Celsius separates a living body from the edge of death.",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U101",
-  "scene": 56,
+  "uid": "U094",
+  "scene": 52,
   "title": "Against the Universe",
   "art_theme": "p16a",
   "bg": "paper",
@@ -3360,14 +3122,14 @@
   },
   "text": "Contrast that with the rest of the universe.",
   "dur": 5.58,
-  "transition_in": "zigzag",
+  "transition_in": "eye",
   "prev": "",
   "nxt": "The surface of the Moon swings from above one hundred degrees Celsius in daylight to well below minus one hundred at night.",
   "frog_hint": true
  },
  {
-  "uid": "U102",
-  "scene": 56,
+  "uid": "U095",
+  "scene": 52,
   "title": "Against the Universe",
   "art_theme": "p16a",
   "bg": "paper",
@@ -3394,14 +3156,14 @@
   },
   "text": "The surface of the Moon swings from above one hundred degrees Celsius in daylight to well below minus one hundred at night.",
   "dur": 5.58,
-  "transition_in": "page",
+  "transition_in": "diamond",
   "prev": "Contrast that with the rest of the universe.",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U103",
-  "scene": 57,
+  "uid": "U096",
+  "scene": 53,
   "title": "Against the Universe",
   "art_theme": "p16b",
   "bg": "paper",
@@ -3428,14 +3190,14 @@
   },
   "text": "Deep space hovers barely above absolute zero, while the centers of stars burn at millions of degrees.",
   "dur": 6.41,
-  "transition_in": "diamond",
+  "transition_in": "wash",
   "prev": "",
   "nxt": "Even on Earth, some microbes thrive in near-boiling hot springs.",
   "frog_hint": true
  },
  {
-  "uid": "U104",
-  "scene": 57,
+  "uid": "U097",
+  "scene": 53,
   "title": "Against the Universe",
   "art_theme": "p16b",
   "bg": "paper",
@@ -3462,14 +3224,14 @@
   },
   "text": "Even on Earth, some microbes thrive in near-boiling hot springs.",
   "dur": 6.41,
-  "transition_in": "seam",
+  "transition_in": "page",
   "prev": "Deep space hovers barely above absolute zero, while the centers of stars burn at millions of degrees.",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U105",
-  "scene": 58,
+  "uid": "U098",
+  "scene": 54,
   "title": "Against the Universe",
   "art_theme": "p16c",
   "bg": "paper",
@@ -3496,14 +3258,14 @@
   },
   "text": "Meanwhile, we humans require an unbroken internal climate within a span",
   "dur": 5.49,
-  "transition_in": "tilt",
+  "transition_in": "zigzag",
   "prev": "",
   "nxt": "no wider than the difference between morning and afternoon on an ordinary day.",
   "frog_hint": true
  },
  {
-  "uid": "U106",
-  "scene": 58,
+  "uid": "U099",
+  "scene": 54,
   "title": "Against the Universe",
   "art_theme": "p16c",
   "bg": "paper",
@@ -3530,14 +3292,14 @@
   },
   "text": "no wider than the difference between morning and afternoon on an ordinary day.",
   "dur": 5.49,
-  "transition_in": "whip",
+  "transition_in": "match",
   "prev": "Meanwhile, we humans require an unbroken internal climate within a span",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U107",
-  "scene": 59,
+  "uid": "U100",
+  "scene": 55,
   "title": "Beyond Biology",
   "art_theme": "p17a",
   "bg": "paper",
@@ -3570,8 +3332,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U108",
-  "scene": 60,
+  "uid": "U101",
+  "scene": 56,
   "title": "Beyond Biology",
   "art_theme": "p17b",
   "bg": "paper",
@@ -3598,14 +3360,14 @@
   },
   "text": "Polar bears evolved thick blubber, and desert foxes grew large, heat-radiating ears.",
   "dur": 5.74,
-  "transition_in": "eye",
+  "transition_in": "wave",
   "prev": "",
   "nxt": "Our ancestors developed tools, culture, and cooperation.",
   "frog_hint": false
  },
  {
-  "uid": "U109",
-  "scene": 60,
+  "uid": "U102",
+  "scene": 56,
   "title": "Beyond Biology",
   "art_theme": "p17b",
   "bg": "paper",
@@ -3632,14 +3394,14 @@
   },
   "text": "Our ancestors developed tools, culture, and cooperation.",
   "dur": 5.74,
-  "transition_in": "iris",
+  "transition_in": "page",
   "prev": "Polar bears evolved thick blubber, and desert foxes grew large, heat-radiating ears.",
   "nxt": "We mastered fire long ago, creating pockets of warmth in the middle of ice ages.",
   "frog_hint": true
  },
  {
-  "uid": "U110",
-  "scene": 60,
+  "uid": "U103",
+  "scene": 56,
   "title": "Beyond Biology",
   "art_theme": "p17b",
   "bg": "paper",
@@ -3666,14 +3428,14 @@
   },
   "text": "We mastered fire long ago, creating pockets of warmth in the middle of ice ages.",
   "dur": 5.74,
-  "transition_in": "wipe",
+  "transition_in": "zigzag",
   "prev": "Our ancestors developed tools, culture, and cooperation.",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U111",
-  "scene": 61,
+  "uid": "U104",
+  "scene": 57,
   "title": "Beyond Biology",
   "art_theme": "p17c",
   "bg": "paper",
@@ -3700,14 +3462,14 @@
   },
   "text": "We learned to sew animal hides into clothing, to build shelters, and later to invent heating and air conditioning.",
   "dur": 8.2,
-  "transition_in": "wash",
+  "transition_in": "seam",
   "prev": "",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U112",
-  "scene": 62,
+  "uid": "U105",
+  "scene": 58,
   "title": "Cities as Life Support",
   "art_theme": "p18a",
   "bg": "paper",
@@ -3734,14 +3496,14 @@
   },
   "text": "Every city you see today, from the freezing streets of northern capitals to the scorching desert metropolises, is a life-support system.",
   "dur": 10.1,
-  "transition_in": "slide",
+  "transition_in": "tilt",
   "prev": "",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U113",
-  "scene": 63,
+  "uid": "U106",
+  "scene": 59,
   "title": "Cities as Life Support",
   "art_theme": "p18b",
   "bg": "paper",
@@ -3768,14 +3530,14 @@
   },
   "text": "Our buildings, windows, insulated walls, and humming climate units are external extensions of our biology.",
   "dur": 7.39,
-  "transition_in": "fade",
+  "transition_in": "whip",
   "prev": "",
   "nxt": "We built an artificial environment to keep our internal core inside that narrow window.",
   "frog_hint": true
  },
  {
-  "uid": "U114",
-  "scene": 63,
+  "uid": "U107",
+  "scene": 59,
   "title": "Cities as Life Support",
   "art_theme": "p18b",
   "bg": "paper",
@@ -3808,8 +3570,8 @@
   "frog_hint": false
  },
  {
-  "uid": "U115",
-  "scene": 64,
+  "uid": "U108",
+  "scene": 60,
   "title": "Cities as Life Support",
   "art_theme": "p18c",
   "bg": "paper",
@@ -3836,14 +3598,14 @@
   },
   "text": "Without the energy that powers our shelters and vehicles, life would be far harder in many corners of the globe.",
   "dur": 7.88,
-  "transition_in": "zigzag",
+  "transition_in": "eye",
   "prev": "",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U116",
-  "scene": 65,
+  "uid": "U109",
+  "scene": 61,
   "title": "The Hidden Balancing Act",
   "art_theme": "p19a",
   "bg": "paper",
@@ -3870,14 +3632,14 @@
   },
   "text": "Think about how remarkable this balancing act truly is.",
   "dur": 6.19,
-  "transition_in": "wave",
+  "transition_in": "iris",
   "prev": "",
   "nxt": "Right now, as you listen to these words, your heart is pumping warm blood through an enormous network of vessels.",
   "frog_hint": false
  },
  {
-  "uid": "U117",
-  "scene": 65,
+  "uid": "U110",
+  "scene": 61,
   "title": "The Hidden Balancing Act",
   "art_theme": "p19a",
   "bg": "paper",
@@ -3904,14 +3666,14 @@
   },
   "text": "Right now, as you listen to these words, your heart is pumping warm blood through an enormous network of vessels.",
   "dur": 6.19,
-  "transition_in": "zoom",
+  "transition_in": "wipe",
   "prev": "Think about how remarkable this balancing act truly is.",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U118",
-  "scene": 66,
+  "uid": "U111",
+  "scene": 62,
   "title": "The Hidden Balancing Act",
   "art_theme": "p19b",
   "bg": "paper",
@@ -3938,14 +3700,14 @@
   },
   "text": "Your skin adjusts its moisture, your lungs release excess heat with every breath, and your brain keeps calculating what your body needs.",
   "dur": 9.67,
-  "transition_in": "page",
+  "transition_in": "wash",
   "prev": "",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U119",
-  "scene": 67,
+  "uid": "U112",
+  "scene": 63,
   "title": "The Hidden Balancing Act",
   "art_theme": "p19c",
   "bg": "paper",
@@ -3978,8 +3740,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U120",
-  "scene": 68,
+  "uid": "U113",
+  "scene": 64,
   "title": "A Delicate Balance",
   "art_theme": "p20a",
   "bg": "paper",
@@ -4006,14 +3768,14 @@
   },
   "text": "We often imagine strength as something rugged and unyielding, like stone, steel, or mountains. But life is not rigid like stone.",
   "dur": 9.95,
-  "transition_in": "slide",
+  "transition_in": "fade",
   "prev": "",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U121",
-  "scene": 69,
+  "uid": "U114",
+  "scene": 65,
   "title": "A Delicate Balance",
   "art_theme": "p20b",
   "bg": "paper",
@@ -4040,14 +3802,14 @@
   },
   "text": "Human life is a dynamic balance, dancing on the edge between burning up and freezing over.",
   "dur": 8.12,
-  "transition_in": "tilt",
+  "transition_in": "slide",
   "prev": "",
   "nxt": "We are fragile creatures made mostly of warm water and soft proteins, yet that very fragility drove us to invent, build, and explore.",
   "frog_hint": true
  },
  {
-  "uid": "U122",
-  "scene": 69,
+  "uid": "U115",
+  "scene": 65,
   "title": "A Delicate Balance",
   "art_theme": "p20b",
   "bg": "paper",
@@ -4080,8 +3842,8 @@
   "frog_hint": false
  },
  {
-  "uid": "U123",
-  "scene": 70,
+  "uid": "U116",
+  "scene": 66,
   "title": "A Delicate Balance",
   "art_theme": "p20c",
   "bg": "paper",
@@ -4108,14 +3870,14 @@
   },
   "text": "Our limits did not hold us back. They pushed us to invent clothing, fire, shelter, and medicine, and to reshape the world around us.",
   "dur": 9.42,
-  "transition_in": "whip",
+  "transition_in": "fade",
   "prev": "",
   "nxt": "",
   "frog_hint": true
  },
  {
-  "uid": "U124",
-  "scene": 71,
+  "uid": "U117",
+  "scene": 67,
   "title": "Tonight",
   "art_theme": "p21a",
   "bg": "paper",
@@ -4142,14 +3904,14 @@
   },
   "text": "Tonight, when you step inside your home and adjust the thermostat, notice how pleasant the air feels against your skin.",
   "dur": 7.78,
-  "transition_in": "seam",
+  "transition_in": "zigzag",
   "prev": "",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U125",
-  "scene": 72,
+  "uid": "U118",
+  "scene": 68,
   "title": "Tonight",
   "art_theme": "p21b",
   "bg": "paper",
@@ -4182,8 +3944,8 @@
   "frog_hint": true
  },
  {
-  "uid": "U126",
-  "scene": 72,
+  "uid": "U119",
+  "scene": 68,
   "title": "Tonight",
   "art_theme": "p21b",
   "bg": "paper",
@@ -4210,14 +3972,14 @@
   },
   "text": "Outside your window, the seasons will keep cycling between blistering heat and bitter frost.",
   "dur": 6.39,
-  "transition_in": "wash",
+  "transition_in": "tilt",
   "prev": "You can slip beneath a warm blanket or pour a cold glass of water without a second thought.",
   "nxt": "",
   "frog_hint": false
  },
  {
-  "uid": "U127",
-  "scene": 73,
+  "uid": "U120",
+  "scene": 69,
   "title": "Tonight",
   "art_theme": "p21c",
   "bg": "paper",
@@ -4244,14 +4006,14 @@
   },
   "text": "But beneath your chest, that faithful little furnace will keep burning at thirty-seven degrees,",
   "dur": 5.66,
-  "transition_in": "zoom",
+  "transition_in": "seam",
   "prev": "",
   "nxt": "quietly holding back the vast, indifferent extremes of the universe.",
   "frog_hint": true
  },
  {
-  "uid": "U128",
-  "scene": 73,
+  "uid": "U121",
+  "scene": 69,
   "title": "Tonight",
   "art_theme": "p21c",
   "bg": "paper",
@@ -4278,7 +4040,7 @@
   },
   "text": "quietly holding back the vast, indifferent extremes of the universe.",
   "dur": 5.66,
-  "transition_in": "fade",
+  "transition_in": "push",
   "prev": "But beneath your chest, that faithful little furnace will keep burning at thirty-seven degrees,",
   "nxt": "",
   "frog_hint": false

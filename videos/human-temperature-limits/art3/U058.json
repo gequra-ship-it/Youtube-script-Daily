@@ -1,46 +1,50 @@
 {
- "centre": "close-up fingertip in a notebook sketch, white frost and ice crystals creeping from the tip",
+ "centre": "sleepy Everyman in scarf and beanie with frost on his body, a sagging slurred speech trail drifting from his mouth",
  "focus": null,
  "focus_word": null,
  "labels": [
   {
-   "type": "name",
-   "text": "Frostbite",
-   "x": 720,
-   "y": 730,
+   "type": "say",
+   "text": "Sooo... tiiired...",
+   "x": 1120,
+   "y": 300,
    "to": [
-    700,
-    560
+    828,
+    419
    ],
-   "word": "frostbite"
+   "word": "slow and slurred"
   }
  ],
  "frog": {
   "moods": [
    {
-    "mood": "scared"
+    "mood": "happy"
+   },
+   {
+    "word": "A strange",
+    "mood": "confused"
    }
   ],
-  "act": "shiver",
-  "x": 1660,
-  "y": 740,
-  "s": 0.72,
-  "flip": -1,
-  "kind": "bg",
-  "roam": {
-   "kind": "walk",
-   "dist": 288
+  "act": {
+   "type": "swimstroke",
+   "dist": 422
   },
   "outfit": [
-   "scarf",
-   "raincoat"
+   "diver"
   ],
+  "x": 260,
+  "y": 890,
+  "s": 0.8,
+  "flip": 1,
+  "kind": "bg",
+  "ride": null,
+  "behind": null,
   "says": [
    {
-    "text": "Brrrr...",
-    "shout": false
+    "text": "Blub blub!",
+    "shout": true
    }
   ],
-  "bside": -1
+  "bside": 1
  }
 }

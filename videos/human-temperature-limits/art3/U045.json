@@ -1,16 +1,30 @@
 {
- "centre": "a round street wet-bulb gauge whose needle already sits in the red well below the top mark, between an elder with a cane and a child",
- "focus": [
-  960,
-  480,
-  1.6
- ],
- "focus_word": "danger",
- "labels": [
-  {
-   "type": "num",
-   "text": "BELOW 35 °C",
-   "word": "thirty-five"
-  }
- ]
+ "centre": "person in thin clothing alone on a freezing snowy night under a street lamp",
+ "focus": null,
+ "focus_word": null,
+ "frog": {
+  "moods": [
+   {
+    "mood": "chilly"
+   },
+   {
+    "word": "At first",
+    "mood": "happy"
+   }
+  ],
+  "act": {
+   "type": "hug"
+  },
+  "x": 1660,
+  "y": 340,
+  "s": 0.76,
+  "flip": -1,
+  "kind": "bg",
+  "outfit": [
+   "scarf",
+   "explorer"
+  ],
+  "says": [],
+  "bside": -1
+ }
 }

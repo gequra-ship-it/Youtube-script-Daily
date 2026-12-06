@@ -1,44 +1,13 @@
 {
- "centre": "a tall thermometer whose red column climbs past forty, beside a folded protein that unravels into a loose strand",
- "focus": null,
- "focus_word": null,
- "labels": [
-  {
-   "type": "num",
-   "text": "40 °C",
-   "word": "forty degrees"
-  },
-  {
-   "type": "name",
-   "text": "folded structures",
-   "x": 1560,
-   "y": 250,
-   "to": [
-    1371,
-    356
-   ],
-   "word": "folded structures"
-  }
+ "centre": "a magnifying glass over a sweaty forearm, a big friendly sweat drop inside the lens, a thermometer beside it still reading hot",
+ "focus": [
+  900,
+  520,
+  1.7
  ],
- "motion": "red column rises past the 40 tick, then the folded ribbon morphs into a loose strand (unravel)",
- "frog": {
-  "moods": [
-   {
-    "mood": "dizzy"
-   }
-  ],
-  "act": {
-   "type": "dizzy"
-  },
-  "x": 1660,
-  "y": 890,
-  "s": 0.72,
-  "flip": -1,
-  "kind": "bg",
-  "outfit": [
-   "nightcap"
-  ],
-  "says": [],
-  "bside": -1
- }
+ "focus_word": "sweat itself",
+ "iris": [
+  1500,
+  420
+ ]
 }

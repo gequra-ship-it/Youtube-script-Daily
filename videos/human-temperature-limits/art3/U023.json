@@ -1,41 +1,44 @@
 {
- "centre": "three folded protein figurines on a museum shelf (food, tissue patch, energy spark); the middle one is cracked and teeters",
- "focus": null,
- "focus_word": null,
+ "centre": "a skin cross-section: a blood vessel widening and pushing heat up, a sweat gland putting a water drop on the surface that turns to vapour",
+ "focus": [
+  1100,
+  470,
+  1.5
+ ],
+ "focus_word": "widens your blood vessels",
  "labels": [
   {
    "type": "name",
-   "text": "food",
-   "x": 720,
-   "y": 450,
+   "text": "blood vessels",
+   "x": 760,
+   "y": 670,
    "to": [
-    670,
-    590
+    700,
+    604
    ],
-   "word": "food"
+   "word": "blood vessels"
   },
   {
    "type": "name",
-   "text": "tissue",
-   "x": 960,
-   "y": 330,
-   "to": [
-    985,
-    556
-   ],
-   "word": "tissue"
-  },
-  {
-   "type": "name",
-   "text": "energy",
+   "text": "water",
    "x": 1640,
-   "y": 400,
+   "y": 300,
    "to": [
-    1536,
-    540
+    1446,
+    334
    ],
-   "word": "energy"
+   "word": "water"
+  },
+  {
+   "type": "name",
+   "text": "evaporation",
+   "x": 1130,
+   "y": 180,
+   "to": [
+    1424,
+    180
+   ],
+   "word": "evaporation"
   }
- ],
- "motion": "the cracked middle protein teeters on its stand (fragile)"
+ ]
 }

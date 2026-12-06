@@ -1,18 +1,29 @@
 {
- "centre": "Everyman thinking at a signpost between icy peaks and hot dunes",
- "focus": null,
- "focus_word": null,
+ "centre": "a hot spring pool with steam, and a magnifying lens showing smiling microbes",
+ "focus": [
+  1400,
+  430,
+  1.8
+ ],
+ "focus_word": "microbes",
+ "sfx": [
+  {
+   "name": "bubble",
+   "word": "hot springs",
+   "vol": 0.6
+  }
+ ],
  "labels": [
   {
-   "type": "say",
-   "text": "Where's the edge?",
-   "x": 560,
-   "y": 260,
+   "type": "name",
+   "text": "hot springs",
+   "x": 1090,
+   "y": 585,
    "to": [
-    830,
-    410
+    930,
+    680
    ],
-   "word": "boundaries"
+   "word": "hot springs"
   }
  ]
 }

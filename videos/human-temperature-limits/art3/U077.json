@@ -1,25 +1,55 @@
 {
- "centre": "a thick blue jacket flung through the air by a person tearing off layers in the snow",
- "focus": null,
- "focus_word": null,
- "sfx": [
-  {
-   "name": "cloth",
-   "word": "tears off",
-   "vol": 0.6
-  }
+ "centre": "pale frost-dusted coral heart with a faint rhythm line, beside a thermometer whose red column has dropped below the 28 mark",
+ "focus": [
+  960,
+  500,
+  1.7
  ],
+ "focus_word": "heart",
  "labels": [
   {
-   "type": "say",
-   "text": "Too hot!",
-   "x": 420,
-   "y": 250,
+   "type": "num",
+   "text": "BELOW 28 °C",
+   "word": "twenty-eight"
+  },
+  {
+   "type": "name",
+   "text": "heart",
+   "x": 1300,
+   "y": 360,
    "to": [
-    640,
-    481.84000000000003
+    1050,
+    440
    ],
-   "word": "tears off"
+   "word": "heart"
   }
- ]
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "dizzy"
+   }
+  ],
+  "act": {
+   "type": "dizzy"
+  },
+  "kind": "bg",
+  "ride": null,
+  "behind": null,
+  "x": 796,
+  "y": 631,
+  "s": 0.95,
+  "flip": 1,
+  "bside": -1,
+  "gaze": 1,
+  "outfit": [
+   "doctor"
+  ],
+  "says": [
+   {
+    "text": "Thump... thump.",
+    "shout": false
+   }
+  ]
+ }
 }

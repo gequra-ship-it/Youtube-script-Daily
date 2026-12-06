@@ -1,18 +1,33 @@
 {
- "centre": "an upright double-edged sword: icy blade with crystals on the left, flaming blade on the right, and a half-ice half-fire gem in the guard",
- "focus": null,
- "focus_word": null,
+ "centre": "surgical lamp over a patient under a frosty cooling blanket",
+ "focus": [
+  410,
+  390,
+  1.8
+ ],
+ "focus_word": "heart and brain surgery",
  "labels": [
   {
    "type": "name",
-   "text": "double-edged sword",
-   "x": 1450,
-   "y": 250,
+   "text": "Heart",
+   "x": 290,
+   "y": 215,
    "to": [
-    1000,
-    300
+    330,
+    395
    ],
-   "word": "double-edged sword"
+   "word": "heart"
+  },
+  {
+   "type": "name",
+   "text": "Brain",
+   "x": 530,
+   "y": 215,
+   "to": [
+    470,
+    385
+   ],
+   "word": "brain"
   }
  ]
 }

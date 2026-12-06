@@ -1,16 +1,22 @@
 {
- "centre": "one highlighted bed card with a dark gap underneath, glowing blue, in a row of five bed cards",
+ "centre": "a big calm open eye with fully dilated black pupil and pale blue iris, a monitor with a flat line beside it",
  "focus": [
   960,
   500,
-  1.7
+  1.9
  ],
- "focus_word": "one case",
+ "focus_word": "pupils",
  "labels": [
   {
-   "type": "num",
-   "text": "1 IN 5",
-   "word": "one case in five"
+   "type": "name",
+   "text": "pupils",
+   "x": 1250,
+   "y": 330,
+   "to": [
+    1030,
+    450
+   ],
+   "word": "pupils"
   }
  ]
 }

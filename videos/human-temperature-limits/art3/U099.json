@@ -1,16 +1,30 @@
 {
- "centre": "narrow glowing arched window between an ice wall and a fire wall, a tiny person inside",
- "focus": [
-  960,
-  480,
-  1.7
- ],
- "focus_word": "fourteen degrees Celsius",
+ "centre": "a sun gliding along its arc from the morning clock to the afternoon clock above two thermometers that barely differ",
+ "focus": null,
+ "focus_word": null,
+ "track": false,
  "labels": [
   {
-   "type": "num",
-   "text": "14 °C",
-   "word": "fourteen degrees"
+   "type": "name",
+   "text": "morning",
+   "x": 330,
+   "y": 830,
+   "to": [
+    330,
+    740
+   ],
+   "word": "morning"
+  },
+  {
+   "type": "name",
+   "text": "afternoon",
+   "x": 1560,
+   "y": 640,
+   "to": [
+    1560,
+    560
+   ],
+   "word": "afternoon"
   }
  ]
 }

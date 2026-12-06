@@ -1,30 +1,33 @@
 {
- "centre": "snowy landscape where a power line carries glowing energy over pylons to a lit cabin while a car with headlights drives the road",
- "focus": null,
- "focus_word": null,
+ "centre": "dashed glass-like human body filled with warm water and a coiled protein ribbon, an arrow leading to a light bulb, a brick stack and a compass",
+ "focus": [
+  750,
+  600,
+  1.7
+ ],
+ "focus_word": "warm water",
  "labels": [
   {
    "type": "name",
-   "text": "Shelter",
-   "x": 1240,
-   "y": 330,
+   "text": "Warm water",
+   "x": 400,
+   "y": 560,
    "to": [
-    1440,
-    560
+    690,
+    790
    ],
-   "word": "shelters"
+   "word": "warm water"
   },
   {
    "type": "name",
-   "text": "Vehicle",
-   "x": 560,
-   "y": 680,
+   "text": "Soft proteins",
+   "x": 420,
+   "y": 420,
    "to": [
-    720,
-    780
+    760,
+    600
    ],
-   "word": "vehicles"
+   "word": "soft proteins"
   }
- ],
- "motion": "energy dashes march along the power cable (dash), car rolls by on the road (rollby), cabin windows glow, chimney smoke"
+ ]
 }

@@ -1,18 +1,33 @@
 {
- "centre": "the brain's thermostat dial (hypothalamus) with its needle rocking gently in the comfortable band",
- "focus": null,
- "focus_word": null,
- "labels": [
-  {
-   "type": "name",
-   "text": "thermostat",
-   "x": 960,
-   "y": 300,
-   "to": [
-    960,
-    400
-   ],
-   "word": "thermostat"
-  }
- ]
+ "centre": "coral thermostat dial in the middle of a brain, pointer turned up to a higher target mark",
+ "focus": [
+  960,
+  500,
+  1.8
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "hot"
+   }
+  ],
+  "act": "lean",
+  "ride": "mv-core-glide-thermostat-dial",
+  "kind": "ride",
+  "x": 1106,
+  "y": 608,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "hardhat"
+  ],
+  "says": [
+   {
+    "text": "Steady...",
+    "shout": false
+   }
+  ]
+ }
 }

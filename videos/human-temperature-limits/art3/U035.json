@@ -1,12 +1,22 @@
 {
- "centre": "round dial thermometer on a post with the needle far into the hot zone, in a dry cracked desert",
- "focus": null,
- "focus_word": null,
+ "centre": "a little glowing furnace burning inside the chest of the Everyman's body silhouette, heat arrows bouncing back at the skin",
+ "focus": [
+  960,
+  760,
+  1.6
+ ],
+ "focus_word": "metabolic heat",
  "labels": [
   {
-   "type": "num",
-   "text": "50 C",
-   "word": "fifty degrees"
+   "type": "name",
+   "text": "metabolic heat",
+   "x": 1300,
+   "y": 640,
+   "to": [
+    1000,
+    760
+   ],
+   "word": "metabolic heat"
   }
  ]
 }

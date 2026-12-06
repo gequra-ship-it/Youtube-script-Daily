@@ -1,22 +1,18 @@
 {
- "centre": "a big calm open eye with fully dilated black pupil and pale blue iris, a monitor with a flat line beside it",
- "focus": [
-  960,
-  500,
-  1.9
- ],
- "focus_word": "pupils",
+ "centre": "round amber warming window of a blood-warmer machine with a glowing coil",
+ "focus": null,
+ "focus_word": null,
  "labels": [
   {
-   "type": "name",
-   "text": "pupils",
-   "x": 1250,
-   "y": 330,
+   "type": "say",
+   "text": "Warm again!",
+   "x": 1560,
+   "y": 280,
    "to": [
-    1030,
-    450
+    1420,
+    552
    ],
-   "word": "pupils"
+   "word": "recovered"
   }
  ]
 }

@@ -1,46 +1,18 @@
 {
- "centre": "round frosted bedroom window glowing pale blue with moonlight above a bed with a dark gap underneath",
+ "centre": "a gold ion glowing inside a coral pump protein that spans a cell membrane; another pump to the right is frozen over with ice",
  "focus": null,
  "focus_word": null,
  "labels": [
   {
    "type": "name",
-   "text": "terminal burrowing",
-   "x": 1180,
-   "y": 290,
+   "text": "ions",
+   "x": 1230,
+   "y": 220,
    "to": [
-    1050,
-    785
+    1200,
+    300
    ],
-   "word": "terminal burrowing"
+   "word": "ions"
   }
- ],
- "frog": {
-  "moods": [
-   {
-    "mood": "scared"
-   }
-  ],
-  "act": "shiver",
-  "x": 1660,
-  "y": 340,
-  "s": 0.76,
-  "flip": -1,
-  "kind": "bg",
-  "roam": {
-   "kind": "walk",
-   "dist": 288
-  },
-  "outfit": [
-   "scarf",
-   "explorer"
-  ],
-  "says": [
-   {
-    "text": "Gulp.",
-    "shout": false
-   }
-  ],
-  "bside": -1
- }
+ ]
 }

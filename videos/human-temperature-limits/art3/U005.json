@@ -1,13 +1,26 @@
 {
- "centre": "a big glass thermometer whose red column rises and stops at the 37 degree mark, the everyman pointing at it on squared notebook paper",
+ "centre": "a tall thermometer whose red column climbs past forty, beside a folded protein that unravels into a loose strand",
  "focus": null,
  "focus_word": null,
- "labels": [
-  {
-   "type": "num",
-   "text": "37 °C",
-   "word": "thirty-seven degrees"
-  }
- ],
- "motion": "red column fills up to the 37 mark (fill), person breathes"
+ "motion": "red column rises past the 40 tick, then the folded ribbon morphs into a loose strand (unravel)",
+ "frog": {
+  "moods": [
+   {
+    "mood": "dizzy"
+   }
+  ],
+  "act": {
+   "type": "dizzy"
+  },
+  "x": 1660,
+  "y": 890,
+  "s": 0.72,
+  "flip": -1,
+  "kind": "bg",
+  "outfit": [
+   "nightcap"
+  ],
+  "says": [],
+  "bside": -1
+ }
 }

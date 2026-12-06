@@ -1,27 +1,40 @@
 {
- "centre": "half-hot half-cold temperature dial on a post on the Moon, needle swinging",
- "focus": [
-  960,
-  500,
-  1.6
- ],
- "focus_word": "swings",
+ "centre": "ancestors in a cave: one with a stone hammer at a flint block, a deer painting drawing itself on the wall, two people carrying a log together",
+ "focus": null,
+ "focus_word": null,
  "labels": [
   {
-   "type": "num",
-   "text": "ABOVE 100 °C",
-   "word": "one hundred degrees"
+   "type": "name",
+   "text": "tools",
+   "x": 200,
+   "y": 300,
+   "to": [
+    463.6,
+    549.5
+   ],
+   "word": "tools"
   },
   {
    "type": "name",
-   "text": "Moon",
-   "x": 480,
-   "y": 690,
+   "text": "culture",
+   "x": 950,
+   "y": 520,
    "to": [
-    620,
-    668
+    950,
+    380
    ],
-   "word": "Moon"
+   "word": "culture"
+  },
+  {
+   "type": "name",
+   "text": "cooperation",
+   "x": 1430,
+   "y": 300,
+   "to": [
+    1430,
+    568.8
+   ],
+   "word": "cooperation"
   }
  ]
 }

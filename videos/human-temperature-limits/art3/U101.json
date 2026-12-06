@@ -1,28 +1,22 @@
 {
- "centre": "round brass porthole showing dark space with a star and a crescent Moon",
- "focus": null,
- "focus_word": null,
- "frog": {
-  "moods": [
-   {
-    "mood": "shock"
-   }
-  ],
-  "act": {
-   "type": "gasp"
-  },
-  "outfit": [
-   "helmet",
-   "patch"
-  ],
-  "ride": "mv-core-approach-universe-window",
-  "kind": "ride",
-  "x": 1128,
-  "y": 630,
-  "s": 0.95,
-  "flip": -1,
-  "bside": 1,
-  "gaze": 1,
-  "says": []
- }
+ "centre": "split scene: a polar bear with a cut-away showing its thick blubber layer, and a fennec fox with huge heat-radiating ears",
+ "focus": [
+  430,
+  560,
+  1.7
+ ],
+ "focus_word": "thick blubber",
+ "labels": [
+  {
+   "type": "name",
+   "text": "thick blubber",
+   "x": 330,
+   "y": 720,
+   "to": [
+    420,
+    590
+   ],
+   "word": "thick blubber"
+  }
+ ]
 }

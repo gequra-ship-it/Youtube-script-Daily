@@ -1,42 +1,25 @@
 {
- "centre": "an Everyman's blue coat lying open on the snow with a faint warm glow, scarf, beanie, mittens and boots scattered around",
- "focus": [
-  960,
-  500,
-  1.6
- ],
- "focus_word": "undressed in the snow",
+ "centre": "a thick blue jacket flung through the air by a person tearing off layers in the snow",
+ "focus": null,
+ "focus_word": null,
  "sfx": [
   {
    "name": "cloth",
-   "word": "undressed",
-   "vol": 0.5
+   "word": "tears off",
+   "vol": 0.6
   }
  ],
- "frog": {
-  "moods": [
-   {
-    "mood": "chilly"
-   }
-  ],
-  "act": "shiver",
-  "ride": "mv-core-approach-coat",
-  "kind": "ride",
-  "x": 1188,
-  "y": 650,
-  "s": 0.95,
-  "flip": -1,
-  "bside": 1,
-  "gaze": 1,
-  "outfit": [
-   "scarf",
-   "sunglasses"
-  ],
-  "says": [
-   {
-    "text": "Eek...",
-    "shout": false
-   }
-  ]
- }
+ "labels": [
+  {
+   "type": "say",
+   "text": "Too hot!",
+   "x": 420,
+   "y": 250,
+   "to": [
+    640,
+    481.84000000000003
+   ],
+   "word": "tears off"
+  }
+ ]
 }

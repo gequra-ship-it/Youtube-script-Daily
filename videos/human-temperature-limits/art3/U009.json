@@ -1,26 +1,19 @@
 {
- "centre": "a wall thermometer hanging by its cord from a single nail on a cork board, swinging a little, while the push pin that held it pops out",
+ "centre": "a row of protein-marked dominoes toppling one by one toward a worried, overheated brain",
  "focus": null,
  "focus_word": null,
- "sfx": [
-  {
-   "name": "pop",
-   "word": "not perfectly fixed",
-   "vol": 0.5
-  }
- ],
  "labels": [
   {
-   "type": "say",
-   "text": "Not fixed!",
-   "x": 1320,
-   "y": 360,
+   "type": "name",
+   "text": "brain",
+   "x": 1480,
+   "y": 220,
    "to": [
-    1040,
-    400
+    1480,
+    330
    ],
-   "word": "not perfectly fixed"
+   "word": "brain"
   }
  ],
- "motion": "thermometer swings from its nail (swing), the push pin pops loose and is tossed away (toss)"
+ "motion": "six dominoes topple in sequence (camera follows), brain heat-glow pulses"
 }

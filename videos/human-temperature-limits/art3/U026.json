@@ -1,30 +1,19 @@
 {
- "centre": "a frying pan on a flame with an egg: the clear egg white fades to solid white around a golden yolk",
- "focus": [
-  930,
-  560,
-  1.6
- ],
- "focus_word": "egg whites",
- "sfx": [
-  {
-   "name": "crackle",
-   "word": "frying pan",
-   "vol": 0.6
-  }
- ],
+ "centre": "everyman shrugging between dry desert heat (left) and wet misty air (right), a sweat drop on his temple",
+ "focus": null,
+ "focus_word": null,
  "labels": [
   {
    "type": "name",
-   "text": "egg whites",
-   "x": 520,
-   "y": 330,
+   "text": "sweat",
+   "x": 640,
+   "y": 480,
    "to": [
-    810,
-    560
+    919,
+    406.0
    ],
-   "word": "egg whites"
+   "word": "sweat"
   }
  ],
- "motion": "clear white fades to opaque solid white (irreversible change); steam rises, flame flickers"
+ "motion": "sweat drop drips from the temple; sun pulses; humid mist drifts up; everyman breathes"
 }

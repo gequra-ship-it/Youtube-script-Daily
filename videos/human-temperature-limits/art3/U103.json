@@ -1,54 +1,40 @@
 {
- "centre": "a tall thermometer whose red column climbs from a frosty bulb (deep space) to a glowing top (star core)",
- "focus": null,
- "focus_word": null,
- "labels": [
+ "centre": "a crackling campfire glowing as a warm pocket in an ice-age snowfield, two people warming their hands",
+ "focus": [
+  960,
+  560,
+  1.6
+ ],
+ "focus_word": "pockets of warmth",
+ "sfx": [
   {
-   "type": "num",
-   "text": "MILLIONS OF DEGREES",
-   "word": "millions of degrees"
-  },
-  {
-   "type": "name",
-   "text": "Deep space",
-   "x": 450,
-   "y": 800,
-   "to": [
-    450,
-    660
-   ],
-   "word": "Deep space"
-  },
-  {
-   "type": "name",
-   "text": "stars",
-   "x": 1450,
-   "y": 760,
-   "to": [
-    1450,
-    620
-   ],
-   "word": "stars"
+   "name": "crackle",
+   "word": "fire",
+   "vol": 0.6
   }
  ],
- "frog": {
-  "moods": [
-   {
-    "mood": "excited"
-   }
-  ],
-  "act": {
-   "type": "awe"
+ "labels": [
+  {
+   "type": "name",
+   "text": "ice ages",
+   "x": 1400,
+   "y": 300,
+   "to": [
+    1470,
+    420
+   ],
+   "word": "ice ages"
   },
-  "x": 260,
-  "y": 380,
-  "s": 0.85,
-  "flip": 1,
-  "kind": "bg",
-  "outfit": [
-   "diver"
-  ],
-  "bside": 1,
-  "lock": true
- }
+  {
+   "type": "name",
+   "text": "fire",
+   "x": 1160,
+   "y": 420,
+   "to": [
+    990,
+    520
+   ],
+   "word": "fire"
+  }
+ ]
 }

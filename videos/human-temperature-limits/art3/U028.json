@@ -1,34 +1,12 @@
 {
- "centre": "thought bubble with a tangled scribble (confusion), beside a wobbling man",
- "focus": [
-  960,
-  500,
-  1.8
- ],
- "focus_word": "Confusion",
- "frog": {
-  "moods": [
-   {
-    "mood": "confused"
-   }
-  ],
-  "act": "lean",
-  "ride": "mv-core-glide-thought-bubble",
-  "kind": "ride",
-  "x": 1110,
-  "y": 612,
-  "s": 0.95,
-  "flip": -1,
-  "bside": 1,
-  "gaze": 1,
-  "outfit": [
-   "sunglasses"
-  ],
-  "says": [
-   {
-    "text": "Here we go!",
-    "shout": false
-   }
-  ]
- }
+ "centre": "round dial thermometer on a post with the needle far into the hot zone, in a dry cracked desert",
+ "focus": null,
+ "focus_word": null,
+ "labels": [
+  {
+   "type": "num",
+   "text": "50 C",
+   "word": "fifty degrees"
+  }
+ ]
 }

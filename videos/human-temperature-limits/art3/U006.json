@@ -1,9 +1,16 @@
 {
- "centre": "a round temperature gauge on a stand whose needle swings from the green middle into the cold blue or hot red zone, frost on the left, flame on the right, hospital corridor behind",
+ "centre": "a biochemist at a lab bench points to a beaker on a hot plate holding a tangled, unfolded protein strand",
  "focus": [
-  960,
-  470,
+  1180,
+  540,
   1.7
  ],
- "motion": "gauge needle swings both ways into the danger zones (joint), flame flickers"
+ "labels": [
+  {
+   "type": "num",
+   "text": "40 °C",
+   "word": "forty degrees"
+  }
+ ],
+ "motion": "bubbles rise in the warmed beaker; biochemist breathes"
 }

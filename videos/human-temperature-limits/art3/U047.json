@@ -1,22 +1,25 @@
 {
- "centre": "glass thermometer with a rising red column and a blank hanging tag",
+ "centre": "heat meter filling up, fed by a contracting muscle, beside a stopwatch",
  "focus": null,
  "focus_word": null,
- "iris": [
-  760,
-  480
+ "sfx": [
+  {
+   "name": "tick",
+   "word": "within minutes",
+   "vol": 0.5
+  }
  ],
  "labels": [
   {
    "type": "name",
-   "text": "Thermometer",
-   "x": 1060,
-   "y": 190,
+   "text": "Heat production",
+   "x": 1240,
+   "y": 170,
    "to": [
-    760,
-    220
+    1000,
+    280
    ],
-   "word": "thermometer"
+   "word": "heat production"
   }
  ]
 }

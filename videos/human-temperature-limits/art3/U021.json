@@ -1,23 +1,42 @@
 {
- "centre": "a cute folded enzyme blob with a notch holding a chain of beads, inside a cell",
+ "centre": "close-up of the person with glistening sweat beads on the forehead and a coral heart beating on the chest",
  "focus": [
-  960,
-  500,
-  1.7
+  830,
+  340,
+  1.9
  ],
- "focus_word": "enzymes",
+ "focus_word": "tiny beads of sweat",
  "labels": [
   {
    "type": "name",
-   "text": "enzymes",
-   "x": 650,
+   "text": "sweat",
+   "x": 1130,
    "y": 250,
    "to": [
-    905,
-    430
+    850,
+    296
    ],
-   "word": "enzymes"
+   "word": "sweat"
   }
  ],
- "motion": "centre enzyme glides gently and blinks; beads converge onto the right enzyme (building)"
+ "frog": {
+  "moods": [
+   {
+    "mood": "squint"
+   }
+  ],
+  "act": {
+   "type": "leanback"
+  },
+  "x": 260,
+  "y": 890,
+  "s": 0.8,
+  "flip": 1,
+  "kind": "bg",
+  "outfit": [
+   "raincoat"
+  ],
+  "says": [],
+  "bside": 1
+ }
 }

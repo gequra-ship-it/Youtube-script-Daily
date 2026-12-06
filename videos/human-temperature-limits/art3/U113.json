@@ -1,23 +1,41 @@
 {
- "centre": "round fan grille of a humming wall climate unit on an insulated brick facade, everyman comfortable behind a window",
- "focus": [
-  960,
-  500,
-  1.7
- ],
- "focus_word": "humming climate units",
+ "centre": "a big rugged granite boulder between a stack of steel beams and a supple young sapling bending in front of rugged mountains",
+ "focus": null,
+ "focus_word": null,
  "labels": [
   {
    "type": "name",
-   "text": "Climate unit",
-   "x": 960,
-   "y": 290,
+   "text": "Steel",
+   "x": 420,
+   "y": 470,
    "to": [
-    960,
-    380
+    420,
+    610
    ],
-   "word": "climate units"
+   "word": "steel"
+  },
+  {
+   "type": "name",
+   "text": "Mountains",
+   "x": 1180,
+   "y": 150,
+   "to": [
+    1310,
+    300
+   ],
+   "word": "mountains"
+  },
+  {
+   "type": "name",
+   "text": "Stone",
+   "x": 960,
+   "y": 360,
+   "to": [
+    980,
+    480
+   ],
+   "word": "stone"
   }
  ],
- "motion": "fan blades turn (rotor) as the unit hums, window lamp glows, everyman breathes"
+ "motion": "the sapling sways (life bends), steel beam glints; stone and mountains stay still"
 }

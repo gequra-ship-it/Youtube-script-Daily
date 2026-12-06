@@ -1,5 +1,42 @@
 {
- "centre": "warm glowing lamp of the mind inside a profile head, frost creeping over the back of the head",
- "focus": null,
- "focus_word": null
+ "centre": "an Everyman's blue coat lying open on the snow with a faint warm glow, scarf, beanie, mittens and boots scattered around",
+ "focus": [
+  960,
+  500,
+  1.6
+ ],
+ "focus_word": "undressed in the snow",
+ "sfx": [
+  {
+   "name": "cloth",
+   "word": "undressed",
+   "vol": 0.5
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "chilly"
+   }
+  ],
+  "act": "shiver",
+  "ride": "mv-core-approach-coat",
+  "kind": "ride",
+  "x": 1188,
+  "y": 650,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "scarf",
+   "sunglasses"
+  ],
+  "says": [
+   {
+    "text": "Eek...",
+    "shout": false
+   }
+  ]
+ }
 }

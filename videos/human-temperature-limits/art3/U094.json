@@ -1,18 +1,28 @@
 {
- "centre": "round amber warming window of a blood-warmer machine with a glowing coil",
+ "centre": "round brass porthole showing dark space with a star and a crescent Moon",
  "focus": null,
  "focus_word": null,
- "labels": [
-  {
-   "type": "say",
-   "text": "Warm again!",
-   "x": 1560,
-   "y": 280,
-   "to": [
-    1420,
-    552
-   ],
-   "word": "recovered"
-  }
- ]
+ "frog": {
+  "moods": [
+   {
+    "mood": "shock"
+   }
+  ],
+  "act": {
+   "type": "gasp"
+  },
+  "outfit": [
+   "helmet",
+   "patch"
+  ],
+  "ride": "mv-core-approach-universe-window",
+  "kind": "ride",
+  "x": 1128,
+  "y": 630,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "says": []
+ }
 }

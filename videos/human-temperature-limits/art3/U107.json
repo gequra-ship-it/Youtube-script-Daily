@@ -1,43 +1,23 @@
 {
- "centre": "a small glass-windowed furnace glowing in the chest of a body silhouette, with cracks in its glass",
+ "centre": "round wall thermostat dial whose needle sits inside a narrow glowing band between a blue cold arc and a red hot arc",
  "focus": [
   960,
-  500,
+  480,
   1.8
  ],
- "focus_word": "fragile furnace",
+ "focus_word": "narrow window",
  "labels": [
   {
    "type": "name",
-   "text": "fragile furnace",
-   "x": 1290,
-   "y": 380,
+   "text": "Narrow window",
+   "x": 960,
+   "y": 300,
    "to": [
-    1040,
-    470
+    960,
+    424
    ],
-   "word": "fragile furnace"
+   "word": "narrow window"
   }
  ],
- "frog": {
-  "moods": [
-   {
-    "mood": "worried"
-   }
-  ],
-  "act": {
-   "type": "shrug"
-  },
-  "outfit": [
-   "helmet",
-   "goldvisor"
-  ],
-  "x": 1660,
-  "y": 740,
-  "s": 0.72,
-  "flip": -1,
-  "kind": "bg",
-  "bside": -1,
-  "lock": true
- }
+ "motion": "needle trembles inside the narrow band (joint), band and body core glow, everyman breathes"
 }

@@ -1,30 +1,23 @@
 {
- "centre": "a sun gliding along its arc from the morning clock to the afternoon clock above two thermometers that barely differ",
- "focus": null,
- "focus_word": null,
- "track": false,
+ "centre": "round fan grille of a humming wall climate unit on an insulated brick facade, everyman comfortable behind a window",
+ "focus": [
+  960,
+  500,
+  1.7
+ ],
+ "focus_word": "humming climate units",
  "labels": [
   {
    "type": "name",
-   "text": "morning",
-   "x": 330,
-   "y": 830,
+   "text": "Climate unit",
+   "x": 960,
+   "y": 290,
    "to": [
-    330,
-    740
+    960,
+    380
    ],
-   "word": "morning"
-  },
-  {
-   "type": "name",
-   "text": "afternoon",
-   "x": 1560,
-   "y": 640,
-   "to": [
-    1560,
-    560
-   ],
-   "word": "afternoon"
+   "word": "climate units"
   }
- ]
+ ],
+ "motion": "fan blades turn (rotor) as the unit hums, window lamp glows, everyman breathes"
 }

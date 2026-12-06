@@ -1,29 +1,18 @@
 {
- "centre": "split view: a person in cold air vs. a person wading in icy water losing heat fast",
+ "centre": "close-up fingertip in a notebook sketch, white frost and ice crystals creeping from the tip",
  "focus": null,
  "focus_word": null,
  "labels": [
   {
    "type": "name",
-   "text": "Air",
-   "x": 700,
-   "y": 300,
+   "text": "Frostbite",
+   "x": 720,
+   "y": 730,
    "to": [
-    640,
-    360
+    700,
+    560
    ],
-   "word": "air"
-  },
-  {
-   "type": "name",
-   "text": "Water",
-   "x": 1160,
-   "y": 420,
-   "to": [
-    1180,
-    760
-   ],
-   "word": "Water"
+   "word": "frostbite"
   }
  ],
  "frog": {
@@ -32,21 +21,26 @@
     "mood": "scared"
    }
   ],
-  "act": {
-   "type": "startle"
+  "act": "shiver",
+  "x": 1660,
+  "y": 740,
+  "s": 0.72,
+  "flip": -1,
+  "kind": "bg",
+  "roam": {
+   "kind": "walk",
+   "dist": 288
   },
   "outfit": [
-   "goggles",
-   "scarf"
+   "scarf",
+   "raincoat"
   ],
-  "x": 260,
-  "y": 890,
-  "s": 0.8,
-  "flip": 1,
-  "kind": "bg",
-  "ride": null,
-  "behind": null,
-  "bside": 1,
-  "lock": true
+  "says": [
+   {
+    "text": "Brrrr...",
+    "shout": false
+   }
+  ],
+  "bside": -1
  }
 }

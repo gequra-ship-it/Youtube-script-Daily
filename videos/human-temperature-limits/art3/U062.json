@@ -1,18 +1,25 @@
 {
- "centre": "map with a warm land and a cold land, a dashed border, footprints crossing into the cold side and a snowflake flag planted there",
+ "centre": "two orange-jacket rescuers on a snowy slope, one pointing along a headlamp beam at a scarf and beanie half buried in snow",
  "focus": null,
  "focus_word": null,
+ "sfx": [
+  {
+   "name": "step",
+   "word": "rescuers",
+   "vol": 0.5
+  }
+ ],
  "labels": [
   {
-   "type": "name",
-   "text": "Hypothermia",
-   "x": 1470,
-   "y": 220,
+   "type": "say",
+   "text": "What is that?",
+   "x": 760,
+   "y": 250,
    "to": [
-    1460,
-    300
+    526,
+    435
    ],
-   "word": "clinical hypothermia"
+   "word": "unsettling"
   }
  ]
 }

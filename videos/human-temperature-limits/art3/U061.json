@@ -1,37 +1,35 @@
 {
- "centre": "glass thermometer whose red column sinks below a dashed 35 degree line while cold arrows reach the Everyman's core",
+ "centre": "coral heart whose rhythm line slows on a monitor strip beside a drowsy Everyman and an inviting snow bed",
  "focus": [
-  1250,
-  440,
-  1.6
+  1450,
+  420,
+  1.7
  ],
- "focus_word": "thirty-five degrees Celsius",
- "labels": [
-  {
-   "type": "num",
-   "text": "BELOW 35 °C",
-   "word": "thirty-five degrees"
-  }
- ],
+ "focus_word": "heart rate is dropping",
  "frog": {
   "moods": [
    {
-    "mood": "scared"
+    "mood": "chilly"
    }
   ],
-  "act": {
-   "type": "shiver"
-  },
-  "x": 260,
-  "y": 540,
-  "s": 0.8,
+  "act": "listen",
+  "ride": "mv-core-drop-snow-clump",
+  "kind": "ride",
+  "x": 370,
+  "y": 782,
+  "s": 0.95,
   "flip": 1,
-  "kind": "bg",
+  "bside": -1,
+  "gaze": 1,
   "outfit": [
-   "scarf",
-   "headlamp"
+   "nightcap",
+   "scarf"
   ],
-  "bside": 1,
-  "lock": true
+  "says": [
+   {
+    "text": "Did you hear that?",
+    "shout": false
+   }
+  ]
  }
 }

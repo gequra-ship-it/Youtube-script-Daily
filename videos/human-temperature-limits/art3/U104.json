@@ -1,29 +1,40 @@
 {
- "centre": "a hot spring pool with steam, and a magnifying lens showing smiling microbes",
- "focus": [
-  1400,
-  430,
-  1.8
- ],
- "focus_word": "microbes",
- "sfx": [
-  {
-   "name": "bubble",
-   "word": "hot springs",
-   "vol": 0.6
-  }
- ],
+ "centre": "a museum timeline of comfort: hide clothing with a stitched seam, a hide shelter, a radiator, an air conditioner with a turning fan",
+ "focus": null,
+ "focus_word": null,
  "labels": [
   {
    "type": "name",
-   "text": "hot springs",
-   "x": 1090,
-   "y": 585,
+   "text": "clothing",
+   "x": 330,
+   "y": 260,
    "to": [
-    930,
-    680
+    330,
+    420
    ],
-   "word": "hot springs"
+   "word": "clothing"
+  },
+  {
+   "type": "name",
+   "text": "shelters",
+   "x": 760,
+   "y": 290,
+   "to": [
+    760,
+    460
+   ],
+   "word": "shelters"
+  },
+  {
+   "type": "name",
+   "text": "air conditioning",
+   "x": 1500,
+   "y": 290,
+   "to": [
+    1530,
+    400
+   ],
+   "word": "air conditioning"
   }
  ]
 }

@@ -1,40 +1,41 @@
 {
- "centre": "a museum timeline of comfort: hide clothing with a stitched seam, a hide shelter, a radiator, an air conditioner with a turning fan",
+ "centre": "notebook diagram: skin patch with a sweat drop, breathing lungs exhaling warm air, brain with a glowing hypothalamus",
  "focus": null,
  "focus_word": null,
  "labels": [
   {
    "type": "name",
-   "text": "clothing",
-   "x": 330,
-   "y": 260,
+   "text": "Skin",
+   "x": 410,
+   "y": 330,
    "to": [
-    330,
-    420
+    410,
+    440
    ],
-   "word": "clothing"
+   "word": "skin"
   },
   {
    "type": "name",
-   "text": "shelters",
-   "x": 760,
-   "y": 290,
+   "text": "Lungs",
+   "x": 720,
+   "y": 740,
    "to": [
-    760,
-    460
+    870,
+    600
    ],
-   "word": "shelters"
+   "word": "lungs"
   },
   {
    "type": "name",
-   "text": "air conditioning",
+   "text": "Brain",
    "x": 1500,
-   "y": 290,
+   "y": 690,
    "to": [
-    1530,
-    400
+    1500,
+    590
    ],
-   "word": "air conditioning"
+   "word": "brain"
   }
- ]
+ ],
+ "motion": "sweat drop drips from the skin (drip), lungs swell with breath, warm breath curls rise (steam), hypothalamus glints"
 }

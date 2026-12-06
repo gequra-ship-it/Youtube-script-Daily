@@ -1,13 +1,34 @@
 {
- "centre": "a magnifying glass over a sweaty forearm, a big friendly sweat drop inside the lens, a thermometer beside it still reading hot",
- "focus": [
-  900,
-  520,
-  1.7
- ],
- "focus_word": "sweat itself",
- "iris": [
-  1500,
-  420
+ "centre": "a day-long body-temperature curve on graph paper, low at dawn, peaking in the late afternoon",
+ "focus": null,
+ "focus_word": null,
+ "labels": [
+  {
+   "type": "num",
+   "text": "1 DEGREE",
+   "word": "one degree"
+  },
+  {
+   "type": "name",
+   "text": "early morning",
+   "x": 640,
+   "y": 690,
+   "to": [
+    410,
+    640
+   ],
+   "word": "early morning"
+  },
+  {
+   "type": "name",
+   "text": "late afternoon",
+   "x": 1150,
+   "y": 300,
+   "to": [
+    1440,
+    378
+   ],
+   "word": "late afternoon"
+  }
  ]
 }
