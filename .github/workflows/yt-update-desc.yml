@@ -37,7 +37,7 @@ jobs:
       - name: Update
         run: |
           if [ -z "$YT_REFRESH_TOKEN" ]; then echo "ERROR: YT_REFRESH_TOKEN secret is empty"; exit 1; fi
-          if [ "$DRY_RUN" != "1" ]; then
+          if true; then
             if [ -z "$RCLONE_CONF" ]; then echo "ERROR: RCLONE_CONF secret is empty"; exit 1; fi
             sudo apt-get update -y && sudo apt-get install -y rclone
             mkdir -p ~/.config/rclone
