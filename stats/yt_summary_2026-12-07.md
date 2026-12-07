@@ -2,8 +2,8 @@
 
 | Kind | Videos | Views | Watch mins | wAVD (s) | wAVP (%) | Subs |
 |---|---:|---:|---:|---:|---:|---:|
-| Long | 21 | 1148 | 4123 | 273.1 | 30.8% | 8 |
-| Short | 102 | 15651 | 12975 | 86.8 | 58.7% | 29 |
+| Long | 21 | 1148 | 4123 | 272.4 | 30.7% | 8 |
+| Short | 103 | 15651 | 12975 | 86.8 | 58.7% | 29 |
 
 ## Top Growth Since Previous Snapshot
 | Delta | Total | Kind | AVP | Title |
@@ -24,13 +24,13 @@
 ## Traffic Sources (Cumulative)
 | Source | Views | Share | Mins |
 |---|---:|---:|---:|
-| SHORTS | 14402 | 85.2% | 12226 |
-| YT_SEARCH | 840 | 5.0% | 333 |
+| SHORTS | 14414 | 85.2% | 12227 |
+| YT_SEARCH | 837 | 4.9% | 333 |
 | RELATED_VIDEO | 694 | 4.1% | 3553 |
 | SUBSCRIBER | 456 | 2.7% | 240 |
-| YT_OTHER_PAGE | 314 | 1.9% | 289 |
+| YT_OTHER_PAGE | 315 | 1.9% | 289 |
 | YT_CHANNEL | 98 | 0.6% | 114 |
-| NO_LINK_OTHER | 43 | 0.3% | 165 |
+| NO_LINK_OTHER | 42 | 0.2% | 153 |
 | SHORTS_CONTENT_LINKS | 41 | 0.2% | 154 |
 | EXT_URL | 12 | 0.1% | 25 |
 | SOUND_PAGE | 4 | 0.0% | 0 |
