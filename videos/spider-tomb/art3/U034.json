@@ -1,0 +1,50 @@
+{
+ "centre": "macro close-up: sticky spiral with glue beads across the spokes, a flying insect heading in",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "sticky spiral",
+   "x": 1380,
+   "y": 250,
+   "to": [
+    1260,
+    420
+   ],
+   "word": "sticky spiral"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": {
+   "type": "dripped",
+   "obj": "mv-drip-dew-drop",
+   "serious": false
+  },
+  "x": 520,
+  "y": 746,
+  "s": 0.95,
+  "flip": 1,
+  "kind": "bg",
+  "ride": null,
+  "behind": null,
+  "enter": "cut",
+  "delay": 0.02,
+  "outfit": [
+   "aviator"
+  ],
+  "says": [
+   {
+    "text": "Drip...",
+    "shout": false
+   }
+  ],
+  "bside": 1
+ }
+}

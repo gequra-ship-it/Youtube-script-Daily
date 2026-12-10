@@ -1,0 +1,614 @@
+[
+ {
+  "uid": "U001",
+  "scene": 1,
+  "title": "Part 1",
+  "art_theme": "sh4_1",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "A wasp larva sits on a spider's back and changes how the spider builds. The part nobody has solved is how.",
+  "dur": 8.27,
+  "transition_in": "hard",
+  "prev": "",
+  "nxt": "",
+  "frog_hint": false
+ },
+ {
+  "uid": "U002",
+  "scene": 2,
+  "title": "Part 2",
+  "art_theme": "sh4_2",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "The larva has no wires to the spider's brain. It lives on the outside of the body. Yet on the last night, the spider drops its lifelong habits.",
+  "dur": 7.55,
+  "transition_in": "push",
+  "prev": "",
+  "nxt": "The scientist who first described it called the change fast-acting and apparently chemical.",
+  "frog_hint": true
+ },
+ {
+  "uid": "U003",
+  "scene": 2,
+  "title": "Part 2",
+  "art_theme": "sh4_2",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "The scientist who first described it called the change fast-acting and apparently chemical.",
+  "dur": 7.55,
+  "transition_in": "zigzag",
+  "prev": "The larva has no wires to the spider's brain. It lives on the outside of the body. Yet on the last night, the spider drops its lifelong habits.",
+  "nxt": "Researchers suspect the larva releases substances into the spider's blood that reach its nervous system.",
+  "frog_hint": false
+ },
+ {
+  "uid": "U004",
+  "scene": 2,
+  "title": "Part 2",
+  "art_theme": "sh4_2",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "Researchers suspect the larva releases substances into the spider's blood that reach its nervous system.",
+  "dur": 7.55,
+  "transition_in": "page",
+  "prev": "The scientist who first described it called the change fast-acting and apparently chemical.",
+  "nxt": "",
+  "frog_hint": true
+ },
+ {
+  "uid": "U005",
+  "scene": 3,
+  "title": "Part 3",
+  "art_theme": "sh4_3",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "As far as I could find, the exact chemicals have not been identified. That is a real gap.",
+  "dur": 6.46,
+  "transition_in": "wave",
+  "prev": "",
+  "nxt": "We do not know the recipe, and we do not know how a signal from the outside of the body reaches the part of the spider that plans a web.",
+  "frog_hint": false
+ },
+ {
+  "uid": "U006",
+  "scene": 3,
+  "title": "Part 3",
+  "art_theme": "sh4_3",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "We do not know the recipe, and we do not know how a signal from the outside of the body reaches the part of the spider that plans a web.",
+  "dur": 6.46,
+  "transition_in": "seam",
+  "prev": "As far as I could find, the exact chemicals have not been identified. That is a real gap.",
+  "nxt": "And in most spiders, nobody has watched this happen at all.",
+  "frog_hint": true
+ },
+ {
+  "uid": "U007",
+  "scene": 3,
+  "title": "Part 3",
+  "art_theme": "sh4_3",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "And in most spiders, nobody has watched this happen at all.",
+  "dur": 6.46,
+  "transition_in": "tilt",
+  "prev": "We do not know the recipe, and we do not know how a signal from the outside of the body reaches the part of the spider that plans a web.",
+  "nxt": "",
+  "frog_hint": false
+ },
+ {
+  "uid": "U008",
+  "scene": 4,
+  "title": "Part 4",
+  "art_theme": "sh4_4",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "There is a clue, though. Experiments on a Japanese wasp, Reclinervellus nielseni, looked at a spider of the genus Cyclosa.",
+  "dur": 8.33,
+  "transition_in": "diamond",
+  "prev": "",
+  "nxt": "That spider normally builds a resting web before it molts. The wasp makes it build a reinforced web that looks a lot like that resting web.",
+  "frog_hint": true
+ },
+ {
+  "uid": "U009",
+  "scene": 4,
+  "title": "Part 4",
+  "art_theme": "sh4_4",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "That spider normally builds a resting web before it molts. The wasp makes it build a reinforced web that looks a lot like that resting web.",
+  "dur": 8.33,
+  "transition_in": "whip",
+  "prev": "There is a clue, though. Experiments on a Japanese wasp, Reclinervellus nielseni, looked at a spider of the genus Cyclosa.",
+  "nxt": "The researchers suggest the larva may be pushing an old, built-in program, rather than inventing a new one.",
+  "frog_hint": false
+ },
+ {
+  "uid": "U010",
+  "scene": 4,
+  "title": "Part 4",
+  "art_theme": "sh4_4",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "The researchers suggest the larva may be pushing an old, built-in program, rather than inventing a new one.",
+  "dur": 8.33,
+  "transition_in": "eye",
+  "prev": "That spider normally builds a resting web before it molts. The wasp makes it build a reinforced web that looks a lot like that resting web.",
+  "nxt": "",
+  "frog_hint": true
+ },
+ {
+  "uid": "U011",
+  "scene": 5,
+  "title": "Part 5",
+  "art_theme": "sh4_5",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "The Japanese cocoon web also has extra decorations of fibrous silk, and the same decorations appear on the resting web.",
+  "dur": 7.23,
+  "transition_in": "zoom",
+  "prev": "",
+  "nxt": "The researchers found that these decorations reflect ultraviolet light. They suggest this might warn off flying animals that could wreck the web.",
+  "frog_hint": false
+ },
+ {
+  "uid": "U012",
+  "scene": 5,
+  "title": "Part 5",
+  "art_theme": "sh4_5",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "The researchers found that these decorations reflect ultraviolet light. They suggest this might warn off flying animals that could wreck the web.",
+  "dur": 7.23,
+  "transition_in": "wipe",
+  "prev": "The Japanese cocoon web also has extra decorations of fibrous silk, and the same decorations appear on the resting web.",
+  "nxt": "That is a possible explanation, not a proven one.",
+  "frog_hint": true
+ },
+ {
+  "uid": "U013",
+  "scene": 5,
+  "title": "Part 5",
+  "art_theme": "sh4_5",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "That is a possible explanation, not a proven one.",
+  "dur": 7.23,
+  "transition_in": "wash",
+  "prev": "The researchers found that these decorations reflect ultraviolet light. They suggest this might warn off flying animals that could wreck the web.",
+  "nxt": "",
+  "frog_hint": false
+ },
+ {
+  "uid": "U014",
+  "scene": 6,
+  "title": "Part 6",
+  "art_theme": "sh4_6",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "It helps to remember how strange the question is. A tiny animal on the outside of a body is steering a much larger animal. Yet the result is not chaos.",
+  "dur": 7.42,
+  "transition_in": "seam",
+  "prev": "",
+  "nxt": "The spider builds a neat, useful structure.",
+  "frog_hint": true
+ },
+ {
+  "uid": "U015",
+  "scene": 6,
+  "title": "Part 6",
+  "art_theme": "sh4_6",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "The spider builds a neat, useful structure.",
+  "dur": 7.42,
+  "transition_in": "slide",
+  "prev": "It helps to remember how strange the question is. A tiny animal on the outside of a body is steering a much larger animal. Yet the result is not chaos.",
+  "nxt": "Whatever the larva is doing, it is gentle enough to leave the spider's skills intact, and precise enough to point them somewhere new.",
+  "frog_hint": false
+ },
+ {
+  "uid": "U016",
+  "scene": 6,
+  "title": "Part 6",
+  "art_theme": "sh4_6",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "Whatever the larva is doing, it is gentle enough to leave the spider's skills intact, and precise enough to point them somewhere new.",
+  "dur": 7.42,
+  "transition_in": "fade",
+  "prev": "The spider builds a neat, useful structure.",
+  "nxt": "",
+  "frog_hint": true
+ },
+ {
+  "uid": "U017",
+  "scene": 7,
+  "title": "Part 7",
+  "art_theme": "sh4_7",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "So the picture is partly clear and partly empty. The wasp seems to borrow what the spider already knows how to do. How it does that is still an open question.",
+  "dur": 7.61,
+  "transition_in": "eye",
+  "prev": "",
+  "nxt": "The full story is in the long video on this channel.",
+  "frog_hint": false
+ },
+ {
+  "uid": "U018",
+  "scene": 7,
+  "title": "Part 7",
+  "art_theme": "sh4_7",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "The full story is in the long video on this channel.",
+  "dur": 7.61,
+  "transition_in": "page",
+  "prev": "So the picture is partly clear and partly empty. The wasp seems to borrow what the spider already knows how to do. How it does that is still an open question.",
+  "nxt": "",
+  "frog_hint": true
+ }
+]

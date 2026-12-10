@@ -1,0 +1,53 @@
+{
+ "centre": "spore dust falling from a dead spider high under the top leaf onto the leaves below, where a new spider walks",
+ "focus": [
+  960,
+  500,
+  1.6
+ ],
+ "focus_word": "fall like dust",
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "Spores",
+   "x": 700,
+   "y": 400,
+   "to": [
+    890,
+    495
+   ],
+   "word": "spores"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   },
+   {
+    "word": "Researchers think",
+    "mood": "happy"
+   }
+  ],
+  "act": "magnify",
+  "ride": "mv-core-drop-spore-dust",
+  "kind": "ride",
+  "x": 1095,
+  "y": 570,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "lab",
+   "strawhat"
+  ],
+  "says": [
+   {
+    "text": "A clue!",
+    "shout": false
+   }
+  ]
+ }
+}

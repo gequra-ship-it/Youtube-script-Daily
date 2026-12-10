@@ -1,0 +1,56 @@
+{
+ "centre": "the fat pale larva lying on the outside of the spider's abdomen, sipping pale hemolymph through tiny holes",
+ "focus": [
+  1080,
+  540,
+  1.7
+ ],
+ "focus_word": "hemolymph",
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "hemolymph",
+   "x": 1450,
+   "y": 470,
+   "to": [
+    1150,
+    625
+   ],
+   "word": "hemolymph"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "surprised"
+   },
+   {
+    "word": "Through those",
+    "mood": "happy"
+   }
+  ],
+  "act": {
+   "type": "backstep",
+   "obj": "mv-core-swell-larva-belly"
+  },
+  "kind": "bg",
+  "ride": null,
+  "behind": null,
+  "x": 727,
+  "y": 565,
+  "s": 0.95,
+  "flip": 1,
+  "bside": -1,
+  "gaze": 1,
+  "outfit": [
+   "lab"
+  ],
+  "says": [
+   {
+    "text": "Whoa, it grows!",
+    "shout": true
+   }
+  ]
+ }
+}

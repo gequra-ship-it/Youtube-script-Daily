@@ -1,0 +1,546 @@
+[
+ {
+  "uid": "U001",
+  "scene": 1,
+  "title": "Part 1",
+  "art_theme": "sh2_1",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "A soft white larva rides on a living spider and drinks its blood. The spider keeps hunting anyway, and nobody knows what it feels.",
+  "dur": 9.63,
+  "transition_in": "hard",
+  "prev": "",
+  "nxt": "",
+  "frog_hint": false
+ },
+ {
+  "uid": "U002",
+  "scene": 2,
+  "title": "Part 2",
+  "art_theme": "sh2_2",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "A few days after the sting, the egg hatches. The larva is pale and legless, and it stays on the outside of the spider.",
+  "dur": 6.8,
+  "transition_in": "zoom",
+  "prev": "",
+  "nxt": "It makes small holes in the spider's skin and sucks hemolymph, which is the spider's blood. From this moment, two animals share one body.",
+  "frog_hint": true
+ },
+ {
+  "uid": "U003",
+  "scene": 2,
+  "title": "Part 2",
+  "art_theme": "sh2_2",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "It makes small holes in the spider's skin and sucks hemolymph, which is the spider's blood. From this moment, two animals share one body.",
+  "dur": 6.8,
+  "transition_in": "zigzag",
+  "prev": "A few days after the sting, the egg hatches. The larva is pale and legless, and it stays on the outside of the spider.",
+  "nxt": "One of them is feeding, and the other is paying for it.",
+  "frog_hint": false
+ },
+ {
+  "uid": "U004",
+  "scene": 2,
+  "title": "Part 2",
+  "art_theme": "sh2_2",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "One of them is feeding, and the other is paying for it.",
+  "dur": 6.8,
+  "transition_in": "page",
+  "prev": "It makes small holes in the spider's skin and sucks hemolymph, which is the spider's blood. From this moment, two animals share one body.",
+  "nxt": "",
+  "frog_hint": true
+ },
+ {
+  "uid": "U005",
+  "scene": 3,
+  "title": "Part 3",
+  "art_theme": "sh2_3",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "Biologists have a word for this animal: a parasitoid. An ordinary parasite, like a tick, usually keeps its host alive as long as possible.",
+  "dur": 10.09,
+  "transition_in": "wave",
+  "prev": "",
+  "nxt": "A parasitoid always kills its host in the end. The only question is when, and what the host does for it before then.",
+  "frog_hint": false
+ },
+ {
+  "uid": "U006",
+  "scene": 3,
+  "title": "Part 3",
+  "art_theme": "sh2_3",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "A parasitoid always kills its host in the end. The only question is when, and what the host does for it before then.",
+  "dur": 8.5,
+  "transition_in": "seam",
+  "prev": "Biologists have a word for this animal: a parasitoid. An ordinary parasite, like a tick, usually keeps its host alive as long as possible.",
+  "nxt": "",
+  "frog_hint": true
+ },
+ {
+  "uid": "U007",
+  "scene": 4,
+  "title": "Part 4",
+  "art_theme": "sh2_4",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "That is why the larva walks a fine line. It needs the spider alive, because a dead spider cannot build anything. A dying spider cannot hunt.",
+  "dur": 9.82,
+  "transition_in": "fade",
+  "prev": "",
+  "nxt": "So the larva takes some blood, and the spider keeps eating to make more. Over days, the larva grows fat, and the spider keeps up its routine.",
+  "frog_hint": false
+ },
+ {
+  "uid": "U008",
+  "scene": 4,
+  "title": "Part 4",
+  "art_theme": "sh2_4",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "So the larva takes some blood, and the spider keeps eating to make more. Over days, the larva grows fat, and the spider keeps up its routine.",
+  "dur": 9.82,
+  "transition_in": "eye",
+  "prev": "That is why the larva walks a fine line. It needs the spider alive, because a dead spider cannot build anything. A dying spider cannot hunt.",
+  "nxt": "",
+  "frog_hint": true
+ },
+ {
+  "uid": "U009",
+  "scene": 5,
+  "title": "Part 5",
+  "art_theme": "sh2_5",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "Like a tenant who never quite stops paying the rent, the spider carries a growing debt it cannot see. It still repairs its web. It still catches flies.",
+  "dur": 7.81,
+  "transition_in": "diamond",
+  "prev": "",
+  "nxt": "Researchers who watched these spiders saw ordinary webs, night after night.",
+  "frog_hint": false
+ },
+ {
+  "uid": "U010",
+  "scene": 5,
+  "title": "Part 5",
+  "art_theme": "sh2_5",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "Researchers who watched these spiders saw ordinary webs, night after night.",
+  "dur": 7.81,
+  "transition_in": "push",
+  "prev": "Like a tenant who never quite stops paying the rent, the spider carries a growing debt it cannot see. It still repairs its web. It still catches flies.",
+  "nxt": "",
+  "frog_hint": true
+ },
+ {
+  "uid": "U011",
+  "scene": 6,
+  "title": "Part 6",
+  "art_theme": "sh2_6",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "It is worth asking why a spider would simply carry this. As far as I could find, no study shows the spider noticing.",
+  "dur": 6.94,
+  "transition_in": "whip",
+  "prev": "",
+  "nxt": "It keeps eating, and it keeps building ordinary webs, so the larva gets exactly what it needs.",
+  "frog_hint": false
+ },
+ {
+  "uid": "U012",
+  "scene": 6,
+  "title": "Part 6",
+  "art_theme": "sh2_6",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "It keeps eating, and it keeps building ordinary webs, so the larva gets exactly what it needs.",
+  "dur": 6.94,
+  "transition_in": "wipe",
+  "prev": "It is worth asking why a spider would simply carry this. As far as I could find, no study shows the spider noticing.",
+  "nxt": "The spider is both the home and the supply line, and for days it keeps playing that role.",
+  "frog_hint": true
+ },
+ {
+  "uid": "U013",
+  "scene": 6,
+  "title": "Part 6",
+  "art_theme": "sh2_6",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "The spider is both the home and the supply line, and for days it keeps playing that role.",
+  "dur": 6.94,
+  "transition_in": "wash",
+  "prev": "It keeps eating, and it keeps building ordinary webs, so the larva gets exactly what it needs.",
+  "nxt": "",
+  "frog_hint": false
+ },
+ {
+  "uid": "U014",
+  "scene": 7,
+  "title": "Part 7",
+  "art_theme": "sh2_7",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "The larva grows, and the clock keeps running. Soon it will need something that it cannot build for itself: a safe place to change into an adult wasp.",
+  "dur": 7.72,
+  "transition_in": "iris",
+  "prev": "",
+  "nxt": "A cocoon hanging in the open would not last long in rain and wind. So it will ask the spider for one last job.",
+  "frog_hint": true
+ },
+ {
+  "uid": "U015",
+  "scene": 7,
+  "title": "Part 7",
+  "art_theme": "sh2_7",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "A cocoon hanging in the open would not last long in rain and wind. So it will ask the spider for one last job.",
+  "dur": 7.72,
+  "transition_in": "eye",
+  "prev": "The larva grows, and the clock keeps running. Soon it will need something that it cannot build for itself: a safe place to change into an adult wasp.",
+  "nxt": "What it asks for is stranger than you would guess, and you can see it in the next short.",
+  "frog_hint": false
+ },
+ {
+  "uid": "U016",
+  "scene": 7,
+  "title": "Part 7",
+  "art_theme": "sh2_7",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "What it asks for is stranger than you would guess, and you can see it in the next short.",
+  "dur": 7.72,
+  "transition_in": "slide",
+  "prev": "A cocoon hanging in the open would not last long in rain and wind. So it will ask the spider for one last job.",
+  "nxt": "",
+  "frog_hint": true
+ }
+]

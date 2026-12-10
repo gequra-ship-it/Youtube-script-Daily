@@ -1,0 +1,40 @@
+{
+ "centre": "sunset at the forest edge: the sun sinks while the spider pulls down its web, loose threads swinging",
+ "focus": [
+  820,
+  440,
+  1.6
+ ],
+ "focus_word": "take down its web",
+ "sfx": [],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "dizzy"
+   }
+  ],
+  "act": {
+   "type": "dizzy"
+  },
+  "ride": "mv-swing-silk-thread",
+  "kind": "ride",
+  "x": 560,
+  "y": 470,
+  "s": 0.95,
+  "flip": 1,
+  "bside": -1,
+  "gaze": 1,
+  "behind": null,
+  "outfit": [
+   "umbrella",
+   "hardhat"
+  ],
+  "says": [
+   {
+    "text": "Wheee!",
+    "shout": true
+   }
+  ]
+ }
+}

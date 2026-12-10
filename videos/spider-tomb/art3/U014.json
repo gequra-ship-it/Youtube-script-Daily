@@ -1,0 +1,22 @@
+{
+ "centre": "orb-weaving spider with a cream egg on its abdomen, mending a torn gap in its web",
+ "focus": [
+  1200,
+  450,
+  1.6
+ ],
+ "focus_word": "repairs a torn thread",
+ "sfx": [],
+ "labels": [
+  {
+   "type": "say",
+   "text": "Back to work.",
+   "x": 760,
+   "y": 300,
+   "to": [
+    1050,
+    400
+   ]
+  }
+ ]
+}

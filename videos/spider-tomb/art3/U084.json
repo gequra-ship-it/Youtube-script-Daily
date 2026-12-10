@@ -1,0 +1,53 @@
+{
+ "centre": "a dead spider clamped flat onto the underside of a big leaf, seen from below, spores drifting in",
+ "focus": [
+  980,
+  420,
+  1.7
+ ],
+ "focus_word": "underside of a leaf",
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "Spores",
+   "x": 520,
+   "y": 560,
+   "to": [
+    690,
+    600
+   ],
+   "word": "spores"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "squint"
+   },
+   {
+    "word": "Infected spiders",
+    "mood": "happy"
+   }
+  ],
+  "act": "sneeze",
+  "ride": "mv-core-sway-leaf",
+  "kind": "ride",
+  "x": 602,
+  "y": 510,
+  "s": 0.95,
+  "flip": 1,
+  "bside": -1,
+  "gaze": 1,
+  "outfit": [
+   "doctor",
+   "bee"
+  ],
+  "says": [
+   {
+    "text": "Achoo!",
+    "shout": false
+   }
+  ]
+ }
+}

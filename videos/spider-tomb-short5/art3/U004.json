@@ -1,0 +1,61 @@
+{
+ "centre": "lab tank: a healthy earwig stays high on the sand while the infected earwig walks down the slope into the water",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "Infected earwig",
+   "x": 640,
+   "y": 740,
+   "to": [
+    480,
+    772
+   ],
+   "word": "earwigs"
+  },
+  {
+   "type": "name",
+   "text": "Healthy",
+   "x": 330,
+   "y": 520,
+   "to": [
+    330,
+    630
+   ]
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   },
+   {
+    "word": "Mermithidinfected earwigs",
+    "mood": "happy"
+   }
+  ],
+  "act": {
+   "type": "peer"
+  },
+  "outfit": [
+   "goggles",
+   "backpack"
+  ],
+  "ride": "mv-path-descend-earwig-infected",
+  "kind": "ride",
+  "x": 614,
+  "y": 858,
+  "s": 1.09,
+  "flip": 1,
+  "bside": 1,
+  "gaze": 1,
+  "says": [
+   {
+    "text": "Hmm?",
+    "shout": false
+   }
+  ]
+ }
+}

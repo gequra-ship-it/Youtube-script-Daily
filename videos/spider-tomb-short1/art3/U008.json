@@ -1,0 +1,41 @@
+{
+ "centre": "spider resting at the hub of its web under a hot sun, a silk-wrapped fly hanging beside it",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "Fly",
+   "x": 860,
+   "y": 1080,
+   "to": [
+    800,
+    950
+   ],
+   "word": "a fly"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "dizzy"
+   }
+  ],
+  "act": {
+   "type": "dizzy"
+  },
+  "ride": "mv-swing-fly-bundle",
+  "kind": "ride",
+  "x": 875,
+  "y": 987,
+  "s": 1.09,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "sunglasses"
+  ],
+  "says": []
+ }
+}

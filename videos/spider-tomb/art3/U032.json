@@ -1,0 +1,43 @@
+{
+ "centre": "lab shelf at night: a row of sample vials with one empty dashed slot under a hanging lamp",
+ "focus": [
+  962,
+  580,
+  1.7
+ ],
+ "focus_word": "a real gap",
+ "sfx": [],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "proud"
+   },
+   {
+    "word": "That is",
+    "mood": "happy"
+   }
+  ],
+  "act": {
+   "type": "present"
+  },
+  "ride": "mv-core-sway-lantern",
+  "kind": "ride",
+  "x": 1120,
+  "y": 370,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "lab",
+   "headlamp"
+  ],
+  "says": [
+   {
+    "text": "Look!",
+    "shout": true
+   }
+  ]
+ }
+}

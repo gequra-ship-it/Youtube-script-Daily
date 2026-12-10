@@ -1,0 +1,48 @@
+{
+ "centre": "dew-covered orb web strung between two garden stems at dawn, low sun, fence behind",
+ "focus": [
+  960,
+  470,
+  1.6
+ ],
+ "focus_word": "Dew sits on silk threads",
+ "sfx": [],
+ "labels": [],
+ "wind": "right",
+ "frog": {
+  "moods": [
+   {
+    "mood": "squint"
+   },
+   {
+    "word": "Dew sits",
+    "mood": "happy"
+   },
+   {
+    "word": "It looks",
+    "mood": "happy"
+   }
+  ],
+  "act": {
+   "type": "blown"
+  },
+  "x": 1190,
+  "y": 890,
+  "s": 0.95,
+  "flip": -1,
+  "kind": "bg",
+  "ride": null,
+  "behind": null,
+  "outfit": [
+   "strawhat",
+   "pocketwatch"
+  ],
+  "says": [
+   {
+    "text": "Whoaaa!",
+    "shout": true
+   }
+  ],
+  "bside": -1
+ }
+}

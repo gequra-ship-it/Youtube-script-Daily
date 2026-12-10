@@ -1,0 +1,37 @@
+{
+ "centre": "the wasp flies up and away between the forest trunks, leaving the small spider and its egg below",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "squint"
+   },
+   {
+    "word": "She will",
+    "mood": "worried"
+   }
+  ],
+  "act": "wind",
+  "ride": "mv-path-wasp-escape",
+  "kind": "ride",
+  "x": 396,
+  "y": 1340,
+  "s": 1.09,
+  "flip": 1,
+  "bside": -1,
+  "gaze": 1,
+  "outfit": [
+   "aviator",
+   "backpack"
+  ],
+  "says": [
+   {
+    "text": "Whooosh!",
+    "shout": true
+   }
+  ]
+ }
+}

@@ -1,0 +1,50 @@
+{
+ "centre": "the pale larva balancing with a little pole on one silk line between a living web and an empty torn one",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "iris": [
+  420,
+  700
+ ],
+ "labels": [
+  {
+   "type": "say",
+   "text": "Easy now...",
+   "x": 1220,
+   "y": 340,
+   "to": [
+    1040,
+    440
+   ]
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "sad"
+   },
+   {
+    "word": "It needs",
+    "mood": "happy"
+   }
+  ],
+  "act": "cry",
+  "x": 1660,
+  "y": 890,
+  "s": 0.72,
+  "flip": -1,
+  "kind": "bg",
+  "outfit": [
+   "hardhat",
+   "backpack"
+  ],
+  "says": [
+   {
+    "text": "Sniff...",
+    "shout": false
+   }
+  ],
+  "bside": -1
+ }
+}

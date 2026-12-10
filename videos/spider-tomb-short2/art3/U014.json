@@ -1,0 +1,52 @@
+{
+ "centre": "a pocket watch ticking above the fat larva, with a faint ghost of the adult wasp it will become",
+ "focus": [
+  540,
+  640,
+  1.5
+ ],
+ "focus_word": "the clock keeps running",
+ "labels": [
+  {
+   "type": "name",
+   "text": "adult wasp",
+   "x": 780,
+   "y": 900,
+   "to": [
+    520,
+    1000
+   ],
+   "word": "adult wasp"
+  }
+ ],
+ "sfx": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "determined"
+   },
+   {
+    "word": "Soon it",
+    "mood": "happy"
+   }
+  ],
+  "act": {
+   "type": "dig2"
+  },
+  "x": 260,
+  "y": 1560,
+  "s": 1.05,
+  "flip": 1,
+  "kind": "bg",
+  "outfit": [
+   "hardhat"
+  ],
+  "says": [
+   {
+    "text": "Dig, dig!",
+    "shout": true
+   }
+  ],
+  "bside": 1
+ }
+}

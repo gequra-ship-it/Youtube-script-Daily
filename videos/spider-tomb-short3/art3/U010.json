@@ -1,0 +1,40 @@
+{
+ "centre": "the moon crosses the sky above the treeline while the spider keeps working on its thick lines",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [],
+ "track": false,
+ "frog": {
+  "moods": [
+   {
+    "mood": "happy"
+   },
+   {
+    "word": "It does",
+    "mood": "happy"
+   }
+  ],
+  "act": {
+   "type": "flap"
+  },
+  "ride": "mv-path-moon",
+  "kind": "ride",
+  "x": 304,
+  "y": 730,
+  "s": 1.09,
+  "flip": 1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "backpack",
+   "leafhat"
+  ],
+  "says": [
+   {
+    "text": "Migrating!",
+    "shout": true
+   }
+  ]
+ }
+}

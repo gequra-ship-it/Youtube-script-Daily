@@ -1,0 +1,54 @@
+{
+ "centre": "magnifying glass over a leaf revealing a tiny parasitoid wasp leaving an egg on a caterpillar",
+ "focus": [
+  960,
+  480,
+  1.7
+ ],
+ "focus_word": "almost never see them",
+ "sfx": [],
+ "labels": [
+  {
+   "type": "say",
+   "text": "Shh!",
+   "x": 1260,
+   "y": 300,
+   "to": [
+    1052,
+    384
+   ]
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": {
+   "type": "dripped",
+   "obj": "mv-drip-dew",
+   "serious": false
+  },
+  "ride": null,
+  "kind": "bg",
+  "x": 370,
+  "y": 464,
+  "s": 0.95,
+  "flip": 1,
+  "bside": 1,
+  "gaze": 1,
+  "behind": null,
+  "enter": "cut",
+  "delay": 0.02,
+  "outfit": [
+   "explorer"
+  ],
+  "says": [
+   {
+    "text": "Drip...",
+    "shout": false
+   }
+  ]
+ }
+}

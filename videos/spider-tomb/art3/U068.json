@@ -1,0 +1,41 @@
+{
+ "centre": "cut-away cocoon: the larva inside turns into a pupa with wing pads; left a larva cocoon, right an adult wasp folded in its cocoon; row of day dots fills in",
+ "focus": [
+  960,
+  480,
+  1.5
+ ],
+ "focus_word": "turns into an adult wasp",
+ "sfx": [],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "happy"
+   },
+   {
+    "word": "Over the",
+    "mood": "happy"
+   }
+  ],
+  "act": "lean",
+  "ride": "mv-core-approach-cocoon-pupa",
+  "kind": "ride",
+  "x": 1118,
+  "y": 660,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "bee",
+   "backpack"
+  ],
+  "says": [
+   {
+    "text": "Here we go!",
+    "shout": false
+   }
+  ]
+ }
+}

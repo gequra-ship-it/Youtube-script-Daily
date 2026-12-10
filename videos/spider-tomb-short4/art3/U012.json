@@ -1,0 +1,48 @@
+{
+ "centre": "cocoon web whose silk decorations glow with ultraviolet light, a bird veering away above it",
+ "focus": null,
+ "focus_word": null,
+ "labels": [
+  {
+   "type": "say",
+   "text": "Not that way!",
+   "x": 640,
+   "y": 380,
+   "to": [
+    750,
+    560
+   ]
+  }
+ ],
+ "sfx": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "squint"
+   },
+   {
+    "word": "They suggest",
+    "mood": "happy"
+   }
+  ],
+  "act": "wind",
+  "outfit": [
+   "helmet",
+   "backpack"
+  ],
+  "ride": "mv-path-bird",
+  "kind": "ride",
+  "x": 694,
+  "y": 577,
+  "s": 1.09,
+  "flip": -1,
+  "bside": -1,
+  "gaze": 1,
+  "says": [
+   {
+    "text": "Whooosh!",
+    "shout": true
+   }
+  ]
+ }
+}

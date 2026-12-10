@@ -1,0 +1,43 @@
+{
+ "centre": "cut-away spider under the microscope: chemical drops travel from the larva through the blood to the nervous system",
+ "focus": null,
+ "focus_word": null,
+ "labels": [
+  {
+   "type": "name",
+   "text": "nervous system",
+   "x": 640,
+   "y": 620,
+   "to": [
+    710,
+    904
+   ],
+   "word": "nervous system"
+  }
+ ],
+ "sfx": [],
+ "frog": {
+  "act": "magnify",
+  "kind": "bg",
+  "x": 260,
+  "y": 1560,
+  "s": 1.05,
+  "flip": 1,
+  "bside": 1,
+  "outfit": [
+   "explorer"
+  ],
+  "says": [
+   {
+    "text": "A clue!",
+    "shout": false
+   }
+  ],
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "lock": true
+ }
+}

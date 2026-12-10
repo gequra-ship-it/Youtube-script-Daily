@@ -1,0 +1,58 @@
+{
+ "centre": "web hub with bright fibrous silk decorations acting as a warning; a bird veers up and over, a large moth zigzags away",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [
+  {
+   "name": "flutter",
+   "word": "flying animals",
+   "vol": 0.5
+  }
+ ],
+ "labels": [
+  {
+   "type": "name",
+   "text": "Birds",
+   "x": 330,
+   "y": 620,
+   "to": [
+    330,
+    480
+   ],
+   "word": "birds"
+  },
+  {
+   "type": "name",
+   "text": "Large insects",
+   "x": 1500,
+   "y": 620,
+   "to": [
+    1500,
+    440
+   ],
+   "word": "large insects"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "excited"
+   }
+  ],
+  "act": {
+   "type": "pointfar"
+  },
+  "ride": "mv-path-bird-veer",
+  "kind": "ride",
+  "x": 460,
+  "y": 492,
+  "s": 0.95,
+  "flip": 1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "aviator"
+  ],
+  "says": []
+ }
+}

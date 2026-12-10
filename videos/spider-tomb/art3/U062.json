@@ -1,0 +1,50 @@
+{
+ "centre": "cut-away spider on a lightbox: a glowing brain in the front body, a broken dashed signal path from the larva outside",
+ "focus": [
+  900,
+  490,
+  1.7
+ ],
+ "focus_word": "the part of the spider that plans a web",
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "Signal",
+   "x": 1150,
+   "y": 300,
+   "to": [
+    985,
+    432
+   ],
+   "word": "signal"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": "listen",
+  "kind": "bg",
+  "ride": null,
+  "behind": null,
+  "x": 727,
+  "y": 595,
+  "s": 0.95,
+  "flip": 1,
+  "bside": -1,
+  "gaze": 1,
+  "outfit": [
+   "headphones",
+   "doctor"
+  ],
+  "says": [
+   {
+    "text": "Beep... beep.",
+    "shout": false
+   }
+  ]
+ }
+}

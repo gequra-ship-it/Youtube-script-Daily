@@ -1,0 +1,48 @@
+{
+ "centre": "spider seen from above with a cut-away abdomen holding a tightly coiled worm; below, the worm stretched out grows longer than the spider's length bar",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [
+  {
+   "type": "say",
+   "text": "Still growing...",
+   "x": 1500,
+   "y": 690,
+   "to": [
+    1420,
+    795
+   ]
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "surprised"
+   }
+  ],
+  "act": {
+   "type": "backstep",
+   "obj": "mv-core-swell-spider-abdomen"
+  },
+  "kind": "bg",
+  "ride": null,
+  "behind": null,
+  "x": 1110,
+  "y": 540,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "lab",
+   "glasses"
+  ],
+  "says": [
+   {
+    "text": "Whoa, it grows!",
+    "shout": true
+   }
+  ]
+ }
+}

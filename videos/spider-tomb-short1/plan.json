@@ -1,0 +1,546 @@
+[
+ {
+  "uid": "U001",
+  "scene": 1,
+  "title": "Part 1",
+  "art_theme": "sh1_1",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "A wasp drops onto an orb-weaving spider and stings it once. What it does in the next fifteen minutes is real, and it is chilling.",
+  "dur": 9.38,
+  "transition_in": "hard",
+  "prev": "",
+  "nxt": "",
+  "frog_hint": false
+ },
+ {
+  "uid": "U002",
+  "scene": 2,
+  "title": "Part 2",
+  "art_theme": "sh1_2",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "The wasp is a female of the genus Hymenoepimecis, and she is not hunting for food. She is looking for a nursery.",
+  "dur": 8.27,
+  "transition_in": "zoom",
+  "prev": "",
+  "nxt": "The spider hangs at the center of its web, waiting for a meal. She drops in, delivers one sting, and the spider freezes.",
+  "frog_hint": true
+ },
+ {
+  "uid": "U003",
+  "scene": 2,
+  "title": "Part 2",
+  "art_theme": "sh1_2",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "The spider hangs at the center of its web, waiting for a meal. She drops in, delivers one sting, and the spider freezes.",
+  "dur": 8.27,
+  "transition_in": "push",
+  "prev": "The wasp is a female of the genus Hymenoepimecis, and she is not hunting for food. She is looking for a nursery.",
+  "nxt": "In the best-studied case, in Costa Rica, the paralysis lasts about ten to fifteen minutes. The spider stays awake, but it cannot move.",
+  "frog_hint": false
+ },
+ {
+  "uid": "U004",
+  "scene": 2,
+  "title": "Part 2",
+  "art_theme": "sh1_2",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "In the best-studied case, in Costa Rica, the paralysis lasts about ten to fifteen minutes. The spider stays awake, but it cannot move.",
+  "dur": 8.27,
+  "transition_in": "eye",
+  "prev": "The spider hangs at the center of its web, waiting for a meal. She drops in, delivers one sting, and the spider freezes.",
+  "nxt": "",
+  "frog_hint": true
+ },
+ {
+  "uid": "U005",
+  "scene": 3,
+  "title": "Part 3",
+  "art_theme": "sh1_3",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "That is long enough for the wasp to do her work. She finds a spot on the spider's abdomen and glues one egg to its skin. The job takes only moments.",
+  "dur": 8.72,
+  "transition_in": "wave",
+  "prev": "",
+  "nxt": "Then she flies off into the forest and never returns. She will never see her child, and she will never need to.",
+  "frog_hint": false
+ },
+ {
+  "uid": "U006",
+  "scene": 3,
+  "title": "Part 3",
+  "art_theme": "sh1_3",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "Then she flies off into the forest and never returns. She will never see her child, and she will never need to.",
+  "dur": 8.5,
+  "transition_in": "seam",
+  "prev": "That is long enough for the wasp to do her work. She finds a spot on the spider's abdomen and glues one egg to its skin. The job takes only moments.",
+  "nxt": "",
+  "frog_hint": true
+ },
+ {
+  "uid": "U007",
+  "scene": 4,
+  "title": "Part 4",
+  "art_theme": "sh1_4",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "When the paralysis fades, the spider moves again. It stretches its legs, tests its silk, and goes back to its routine. It repairs a torn thread.",
+  "dur": 7.32,
+  "transition_in": "page",
+  "prev": "",
+  "nxt": "It catches a fly. It rests in the heat of the day.",
+  "frog_hint": false
+ },
+ {
+  "uid": "U008",
+  "scene": 4,
+  "title": "Part 4",
+  "art_theme": "sh1_4",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "It catches a fly. It rests in the heat of the day.",
+  "dur": 7.32,
+  "transition_in": "whip",
+  "prev": "When the paralysis fades, the spider moves again. It stretches its legs, tests its silk, and goes back to its routine. It repairs a torn thread.",
+  "nxt": "Researchers who watched spiders carrying a wasp egg or a young larva saw them building ordinary webs, night after night.",
+  "frog_hint": true
+ },
+ {
+  "uid": "U009",
+  "scene": 4,
+  "title": "Part 4",
+  "art_theme": "sh1_4",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "Researchers who watched spiders carrying a wasp egg or a young larva saw them building ordinary webs, night after night.",
+  "dur": 7.32,
+  "transition_in": "tilt",
+  "prev": "It catches a fly. It rests in the heat of the day.",
+  "nxt": "",
+  "frog_hint": false
+ },
+ {
+  "uid": "U010",
+  "scene": 5,
+  "title": "Part 5",
+  "art_theme": "sh1_5",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "From the outside, nothing is wrong. There is no mark on the web, and no change in the spider's behavior that anyone could point to.",
+  "dur": 7.63,
+  "transition_in": "diamond",
+  "prev": "",
+  "nxt": "The spider carries a tiny passenger on its back and goes on living as if nothing happened.",
+  "frog_hint": true
+ },
+ {
+  "uid": "U011",
+  "scene": 5,
+  "title": "Part 5",
+  "art_theme": "sh1_5",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "The spider carries a tiny passenger on its back and goes on living as if nothing happened.",
+  "dur": 7.63,
+  "transition_in": "iris",
+  "prev": "From the outside, nothing is wrong. There is no mark on the web, and no change in the spider's behavior that anyone could point to.",
+  "nxt": "",
+  "frog_hint": false
+ },
+ {
+  "uid": "U012",
+  "scene": 6,
+  "title": "Part 6",
+  "art_theme": "sh1_6",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "Think about how small this is. One wasp, one sting, one egg. There is no fight and no chase.",
+  "dur": 7.14,
+  "transition_in": "zigzag",
+  "prev": "",
+  "nxt": "The spider is awake the whole time, but it cannot move, and by the time it can, the important part is already finished.",
+  "frog_hint": true
+ },
+ {
+  "uid": "U013",
+  "scene": 6,
+  "title": "Part 6",
+  "art_theme": "sh1_6",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "The spider is awake the whole time, but it cannot move, and by the time it can, the important part is already finished.",
+  "dur": 7.14,
+  "transition_in": "wash",
+  "prev": "Think about how small this is. One wasp, one sting, one egg. There is no fight and no chase.",
+  "nxt": "That is what makes this one of the most efficient attacks in the animal world. It looks gentle, and it works.",
+  "frog_hint": false
+ },
+ {
+  "uid": "U014",
+  "scene": 6,
+  "title": "Part 6",
+  "art_theme": "sh1_6",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "That is what makes this one of the most efficient attacks in the animal world. It looks gentle, and it works.",
+  "dur": 7.14,
+  "transition_in": "match",
+  "prev": "The spider is awake the whole time, but it cannot move, and by the time it can, the important part is already finished.",
+  "nxt": "",
+  "frog_hint": true
+ },
+ {
+  "uid": "U015",
+  "scene": 7,
+  "title": "Part 7",
+  "art_theme": "sh1_7",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "But the clock has started. The egg is already waiting to hatch.",
+  "dur": 7.71,
+  "transition_in": "wipe",
+  "prev": "",
+  "nxt": "And what the larva will do next will turn this quiet little hunter into a builder with only one job left. The whole story is in the full video on this channel.",
+  "frog_hint": false
+ },
+ {
+  "uid": "U016",
+  "scene": 7,
+  "title": "Part 7",
+  "art_theme": "sh1_7",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "And what the larva will do next will turn this quiet little hunter into a builder with only one job left. The whole story is in the full video on this channel.",
+  "dur": 7.71,
+  "transition_in": "page",
+  "prev": "But the clock has started. The egg is already waiting to hatch.",
+  "nxt": "",
+  "frog_hint": true
+ }
+]

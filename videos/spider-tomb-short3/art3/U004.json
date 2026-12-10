@@ -1,0 +1,42 @@
+{
+ "centre": "a design sheet of a full orb web fades away; only a few thick lines remain",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [
+  {
+   "type": "say",
+   "text": "Not tonight.",
+   "x": 790,
+   "y": 1180,
+   "to": [
+    690,
+    1050
+   ]
+  }
+ ],
+ "frog": {
+  "act": "magnify",
+  "kind": "bg",
+  "x": 260,
+  "y": 1560,
+  "s": 1.05,
+  "flip": 1,
+  "bside": 1,
+  "outfit": [
+   "explorer"
+  ],
+  "says": [
+   {
+    "text": "A clue!",
+    "shout": false
+   }
+  ],
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "lock": true
+ }
+}

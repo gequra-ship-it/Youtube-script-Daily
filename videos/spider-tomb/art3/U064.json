@@ -1,0 +1,63 @@
+{
+ "centre": "a pale dawn sun rising over misty hills; at left the finished thick-line platform with the exhausted spider curled at its hub",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "Platform",
+   "x": 430,
+   "y": 820,
+   "to": [
+    560,
+    700
+   ],
+   "word": "platform"
+  },
+  {
+   "type": "say",
+   "text": "So tired...",
+   "x": 760,
+   "y": 300,
+   "to": [
+    440,
+    420
+   ]
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "surprised"
+   },
+   {
+    "word": "The platform",
+    "mood": "happy"
+   }
+  ],
+  "act": {
+   "type": "backstep",
+   "obj": "mv-core-swell-dawn-sun"
+  },
+  "kind": "bg",
+  "ride": null,
+  "behind": null,
+  "x": 1218,
+  "y": 720,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "umbrella",
+   "scarf"
+  ],
+  "says": [
+   {
+    "text": "Whoa, it grows!",
+    "shout": true
+   }
+  ]
+ }
+}

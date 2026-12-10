@@ -1,0 +1,57 @@
+{
+ "centre": "a tall plant: the fungus-covered husk sits high on the top leaf and a wide soft cloud of spores spreads far over the ground",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "High position",
+   "x": 330,
+   "y": 400,
+   "to": [
+    660,
+    470
+   ],
+   "word": "high position"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "surprised"
+   },
+   {
+    "word": "The behavior",
+    "mood": "curious"
+   },
+   {
+    "word": "The spider",
+    "mood": "happy"
+   }
+  ],
+  "act": {
+   "type": "backstep",
+   "obj": "mv-core-swell-spore-cloud"
+  },
+  "kind": "bg",
+  "ride": null,
+  "behind": null,
+  "x": 914,
+  "y": 1050,
+  "s": 1.09,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "lab",
+   "leafhat"
+  ],
+  "says": [
+   {
+    "text": "Whoa, it grows!",
+    "shout": true
+   }
+  ]
+ }
+}

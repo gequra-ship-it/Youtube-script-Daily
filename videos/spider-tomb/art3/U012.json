@@ -1,0 +1,59 @@
+{
+ "centre": "close-up of the spider's abdomen with one glossy cream egg glued on top; the wasp flying away",
+ "focus": [
+  814,
+  450,
+  1.9
+ ],
+ "focus_word": "glue one egg",
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "Egg",
+   "x": 854,
+   "y": 310,
+   "to": [
+    814,
+    450
+   ],
+   "word": "one egg"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   },
+   {
+    "word": "Then she",
+    "mood": "worried"
+   }
+  ],
+  "act": {
+   "type": "launched",
+   "obj": "mv-popin-egg",
+   "h": 38
+  },
+  "ride": null,
+  "kind": "bg",
+  "x": 814,
+  "y": 469,
+  "s": 0.95,
+  "flip": 1,
+  "bside": -1,
+  "behind": null,
+  "enter": "cut",
+  "delay": 0.02,
+  "outfit": [
+   "bee",
+   "backpack"
+  ],
+  "says": [
+   {
+    "text": "Whoa!",
+    "shout": true
+   }
+  ]
+ }
+}

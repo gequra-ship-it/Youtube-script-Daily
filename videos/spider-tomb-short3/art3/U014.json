@@ -1,0 +1,33 @@
+{
+ "centre": "a round woven silk hub with identical wraps repeated on every line; above, a wheel outline turns into a cocoon shape",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [],
+ "frog": {
+  "act": {
+   "type": "dig2"
+  },
+  "kind": "bg",
+  "x": 800,
+  "y": 1560,
+  "s": 1.05,
+  "flip": -1,
+  "bside": -1,
+  "outfit": [
+   "hardhat"
+  ],
+  "says": [
+   {
+    "text": "Dig, dig!",
+    "shout": true
+   }
+  ],
+  "moods": [
+   {
+    "mood": "determined"
+   }
+  ],
+  "lock": true
+ }
+}

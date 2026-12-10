@@ -1,0 +1,36 @@
+{
+ "centre": "top-down orb web with the spider at the hub; the wasp dives in to sting it",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "happy"
+   },
+   {
+    "word": "The wasp",
+    "mood": "hurt"
+   }
+  ],
+  "act": "eat",
+  "ride": "mv-path-wasp-dive",
+  "kind": "ride",
+  "x": 1355,
+  "y": 252,
+  "s": 1.25,
+  "flip": -1,
+  "bside": -1,
+  "outfit": [
+   "scarf",
+   "leafhat"
+  ],
+  "says": [
+   {
+    "text": "Nom nom.",
+    "shout": false
+   }
+  ]
+ }
+}

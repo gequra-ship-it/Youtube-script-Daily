@@ -1,0 +1,580 @@
+[
+ {
+  "uid": "U001",
+  "scene": 1,
+  "title": "Part 1",
+  "art_theme": "sh3_1",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "At sunset, a spider tears down its own web and builds a bed for the animal that will eat it.",
+  "dur": 6.62,
+  "transition_in": "hard",
+  "prev": "",
+  "nxt": "",
+  "frog_hint": false
+ },
+ {
+  "uid": "U002",
+  "scene": 2,
+  "title": "Part 2",
+  "art_theme": "sh3_2",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "An orb weaver normally builds a wheel. First come the straight spokes, called radii.",
+  "dur": 6.89,
+  "transition_in": "zoom",
+  "prev": "",
+  "nxt": "Then it lays a sticky spiral across them, with gaps spaced to catch flying insects. Many orb weavers take down their web and build a fresh one on a regular schedule.",
+  "frog_hint": true
+ },
+ {
+  "uid": "U003",
+  "scene": 2,
+  "title": "Part 2",
+  "art_theme": "sh3_2",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "Then it lays a sticky spiral across them, with gaps spaced to catch flying insects. Many orb weavers take down their web and build a fresh one on a regular schedule.",
+  "dur": 6.89,
+  "transition_in": "zigzag",
+  "prev": "An orb weaver normally builds a wheel. First come the straight spokes, called radii.",
+  "nxt": "But on this night, the spider skips most of that design.",
+  "frog_hint": false
+ },
+ {
+  "uid": "U004",
+  "scene": 2,
+  "title": "Part 2",
+  "art_theme": "sh3_2",
+  "bg": "paper",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "But on this night, the spider skips most of that design.",
+  "dur": 6.89,
+  "transition_in": "page",
+  "prev": "Then it lays a sticky spiral across them, with gaps spaced to catch flying insects. Many orb weavers take down their web and build a fresh one on a regular schedule.",
+  "nxt": "",
+  "frog_hint": true
+ },
+ {
+  "uid": "U005",
+  "scene": 3,
+  "title": "Part 3",
+  "art_theme": "sh3_3",
+  "bg": "night",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "What it builds instead is a few lines of thick, non-sticky silk, anchored to nearby twigs and leaves.",
+  "dur": 8.5,
+  "transition_in": "wave",
+  "prev": "",
+  "nxt": "In careful studies, the spider repeats one short sequence of movements again and again. These are movements it already uses in the early stages of an ordinary orb web.",
+  "frog_hint": false
+ },
+ {
+  "uid": "U006",
+  "scene": 3,
+  "title": "Part 3",
+  "art_theme": "sh3_3",
+  "bg": "night",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "In careful studies, the spider repeats one short sequence of movements again and again. These are movements it already uses in the early stages of an ordinary orb web.",
+  "dur": 8.89,
+  "transition_in": "seam",
+  "prev": "What it builds instead is a few lines of thick, non-sticky silk, anchored to nearby twigs and leaves.",
+  "nxt": "The wasp does not teach the spider anything new. It picks one piece of the spider's own skill and sets it on repeat.",
+  "frog_hint": true
+ },
+ {
+  "uid": "U007",
+  "scene": 3,
+  "title": "Part 3",
+  "art_theme": "sh3_3",
+  "bg": "night",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "The wasp does not teach the spider anything new. It picks one piece of the spider's own skill and sets it on repeat.",
+  "dur": 8.5,
+  "transition_in": "tilt",
+  "prev": "In careful studies, the spider repeats one short sequence of movements again and again. These are movements it already uses in the early stages of an ordinary orb web.",
+  "nxt": "",
+  "frog_hint": false
+ },
+ {
+  "uid": "U008",
+  "scene": 4,
+  "title": "Part 4",
+  "art_theme": "sh3_4",
+  "bg": "night",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "Scientists call the result a cocoon web. The biologist William Eberhard described it in Costa Rica as a durable support for the wasp's cocoon.",
+  "dur": 10.58,
+  "transition_in": "diamond",
+  "prev": "",
+  "nxt": "A normal web tears in the rain. This one is built to hold a cocoon through wind and weather. It protects the larva and costs the spider everything.",
+  "frog_hint": true
+ },
+ {
+  "uid": "U009",
+  "scene": 4,
+  "title": "Part 4",
+  "art_theme": "sh3_4",
+  "bg": "night",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "A normal web tears in the rain. This one is built to hold a cocoon through wind and weather. It protects the larva and costs the spider everything.",
+  "dur": 10.12,
+  "transition_in": "push",
+  "prev": "Scientists call the result a cocoon web. The biologist William Eberhard described it in Costa Rica as a durable support for the wasp's cocoon.",
+  "nxt": "",
+  "frog_hint": false
+ },
+ {
+  "uid": "U010",
+  "scene": 5,
+  "title": "Part 5",
+  "art_theme": "sh3_5",
+  "bg": "night",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "The spider works through the evening and into the night. It does not wander, and it does not stop.",
+  "dur": 6.46,
+  "transition_in": "fade",
+  "prev": "",
+  "nxt": "Hour after hour, it adds thick line after thick line, and not one of them is sticky.",
+  "frog_hint": true
+ },
+ {
+  "uid": "U011",
+  "scene": 5,
+  "title": "Part 5",
+  "art_theme": "sh3_5",
+  "bg": "night",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "Hour after hour, it adds thick line after thick line, and not one of them is sticky.",
+  "dur": 6.46,
+  "transition_in": "iris",
+  "prev": "The spider works through the evening and into the night. It does not wander, and it does not stop.",
+  "nxt": "It uses its last hours and the last of its energy to build a safe place for the animal that is about to kill it.",
+  "frog_hint": false
+ },
+ {
+  "uid": "U012",
+  "scene": 5,
+  "title": "Part 5",
+  "art_theme": "sh3_5",
+  "bg": "night",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "It uses its last hours and the last of its energy to build a safe place for the animal that is about to kill it.",
+  "dur": 6.46,
+  "transition_in": "wipe",
+  "prev": "Hour after hour, it adds thick line after thick line, and not one of them is sticky.",
+  "nxt": "",
+  "frog_hint": true
+ },
+ {
+  "uid": "U013",
+  "scene": 6,
+  "title": "Part 6",
+  "art_theme": "sh3_6",
+  "bg": "night",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "There is something quietly remarkable about the quality of the work. The spider does not look confused or clumsy.",
+  "dur": 6.55,
+  "transition_in": "eye",
+  "prev": "",
+  "nxt": "It builds in a steady, repeated pattern, using movements it already knows. Only the purpose has changed.",
+  "frog_hint": false
+ },
+ {
+  "uid": "U014",
+  "scene": 6,
+  "title": "Part 6",
+  "art_theme": "sh3_6",
+  "bg": "night",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "It builds in a steady, repeated pattern, using movements it already knows. Only the purpose has changed.",
+  "dur": 6.55,
+  "transition_in": "match",
+  "prev": "There is something quietly remarkable about the quality of the work. The spider does not look confused or clumsy.",
+  "nxt": "The skill is still its own, but the plan seems to belong to someone else.",
+  "frog_hint": true
+ },
+ {
+  "uid": "U015",
+  "scene": 6,
+  "title": "Part 6",
+  "art_theme": "sh3_6",
+  "bg": "night",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "The skill is still its own, but the plan seems to belong to someone else.",
+  "dur": 6.55,
+  "transition_in": "slide",
+  "prev": "It builds in a steady, repeated pattern, using movements it already knows. Only the purpose has changed.",
+  "nxt": "",
+  "frog_hint": false
+ },
+ {
+  "uid": "U016",
+  "scene": 7,
+  "title": "Part 7",
+  "art_theme": "sh3_7",
+  "bg": "night",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "By the time the first light arrives, the platform is finished. The spider settles in the middle and goes still. It has done exactly what it was driven to do.",
+  "dur": 6.8,
+  "transition_in": "wash",
+  "prev": "",
+  "nxt": "And at dawn, the larva finishes its meal.",
+  "frog_hint": true
+ },
+ {
+  "uid": "U017",
+  "scene": 7,
+  "title": "Part 7",
+  "art_theme": "sh3_7",
+  "bg": "night",
+  "pal": {
+   "palette": "forest",
+   "paper_base": "#e3e5d6",
+   "paper_ink": "#1d2b1c",
+   "night_top": "#07140e",
+   "night_bottom": "#122a1f",
+   "night_line": "#9fdca0",
+   "night_glow": "#d8e87a",
+   "dusk_stops": [
+    "#e9d9a0",
+    "#8fae6a",
+    "#3b6b4a"
+   ],
+   "dusk_ink": "#1d2b1c",
+   "accents": [
+    "#3f7d4e",
+    "#8fb86a",
+    "#c9a64a",
+    "#7a5233"
+   ]
+  },
+  "text": "And at dawn, the larva finishes its meal.",
+  "dur": 6.8,
+  "transition_in": "whip",
+  "prev": "By the time the first light arrives, the platform is finished. The spider settles in the middle and goes still. It has done exactly what it was driven to do.",
+  "nxt": "",
+  "frog_hint": false
+ }
+]
