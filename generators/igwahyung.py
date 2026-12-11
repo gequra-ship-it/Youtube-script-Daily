@@ -163,7 +163,7 @@ def get_video_transcript(video_id):
 def fetch_gemini_response(api_key, prompt, return_dict):
     try:
         client = genai.Client(api_key=api_key)
-        response = client.models.generate_content(model='gemini-3.8-flash', contents=prompt)
+        response = client.models.generate_content(model='gemini-4-hydrogen', contents=prompt)
         return_dict['status'] = 'SUCCESS'
         return_dict['text'] = response.text
     except Exception as e:
