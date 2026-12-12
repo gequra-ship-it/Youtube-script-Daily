@@ -6,7 +6,9 @@ import multiprocessing
 from datetime import datetime, timezone, timedelta
 from google import genai
 from googleapiclient.discovery import build
-from youtube_transcript_api import YouTubeTranscriptApi
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import source_notes as sn  # noqa: E402  소재 노트·사실 확인·Gemini 호출 공용 모듈
+from source_notes import fetch_gemini_response, add_usage  # noqa: E402
 
 YOUTUBE_API_KEY = os.environ.get("YOUTUBE_API_KEY")
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
@@ -105,86 +107,6 @@ def get_unprocessed_top_video():
             print(f"❌ 유튜브 검색 중 에러 발생: {e}", flush=True)
         return None, None
 
-CAPTION_LANGS = ['ko', 'en', 'ja']
-TRANSCRIPT_SOURCE = None  # "captions" | "auto" | None(제목)
-
-def fetch_caption_segments(video_id):
-    """자막 → 유튜브 자동 생성 자막 → None(제목) 순으로 찾는다. (segments, source) 반환.
-    segments는 {'text', 'start', 'duration'} dict 리스트."""
-    try:
-        ytt = YouTubeTranscriptApi()
-        tl = ytt.list(video_id)
-    except AttributeError:
-        # youtube-transcript-api 1.0 이전 버전: 정적 get_transcript만 있음 (수동/자동 구분 불가)
-        try:
-            return YouTubeTranscriptApi.get_transcript(video_id, languages=CAPTION_LANGS), "captions"
-        except Exception as e:
-            print(f"⚠️ 자막 목록 조회 실패 ({type(e).__name__}).", flush=True)
-            return None, None
-    except Exception as e:
-        print(f"⚠️ 자막 목록 조회 실패 ({type(e).__name__}: {(str(e).strip().splitlines() or [''])[0][:150]}).", flush=True)
-        return None, None
-
-    transcripts = list(tl)
-    steps = [
-        ("captions", "업로더 자막", lambda: tl.find_manually_created_transcript(CAPTION_LANGS),
-         [t for t in transcripts if not t.is_generated]),
-        ("auto", "유튜브 자동 생성 자막", lambda: tl.find_generated_transcript(CAPTION_LANGS),
-         [t for t in transcripts if t.is_generated]),
-    ]
-    for source, label, find_preferred, others in steps:
-        candidates = []
-        try:
-            candidates.append(find_preferred())
-        except Exception:
-            pass
-        candidates += [t for t in others if t not in candidates]  # ko/en/ja가 없으면 다른 언어라도 사용
-        for t in candidates:
-            try:
-                segments = t.fetch().to_raw_data()
-            except Exception as e:
-                print(f"⚠️ {label}({t.language_code}) 내려받기 실패 ({type(e).__name__}).", flush=True)
-                continue
-            if segments:
-                print(f"✅ {label} 사용 (언어: {t.language_code}, {len(segments)}줄)", flush=True)
-                return segments, source
-        print(f"ℹ️ {label} 없음.", flush=True)
-    return None, None
-
-def get_video_transcript(video_id):
-    global TRANSCRIPT_SOURCE
-    print("📜 원본 유튜브 영상 자막 추출 시도 중... (순서: 자막 → 자동 생성 자막 → 제목)", flush=True)
-    segments, TRANSCRIPT_SOURCE = fetch_caption_segments(video_id)
-    if not segments:
-        print("⚠️ 자막·자동 생성 자막 모두 없음. 제목만으로 대본을 창작합니다.", flush=True)
-        return None
-    chunks = []
-    current_chunk = []
-    chunk_limit = 1200
-
-    for t in segments:
-        if t['start'] >= chunk_limit:
-            chunks.append(" ".join(current_chunk))
-            current_chunk = []
-            chunk_limit += 1200
-        current_chunk.append(t['text'])
-
-    if current_chunk:
-        chunks.append(" ".join(current_chunk))
-
-    print(f"✅ 원본 자막 추출 성공! (20분 단위로 총 {len(chunks)}개의 파트로 나눔)", flush=True)
-    return chunks
-
-def fetch_gemini_response(api_key, prompt, return_dict):
-    try:
-        client = genai.Client(api_key=api_key)
-        response = client.models.generate_content(model='gemini-4-hydrogen', contents=prompt)
-        return_dict['status'] = 'SUCCESS'
-        return_dict['text'] = response.text
-    except Exception as e:
-        return_dict['status'] = 'ERROR'
-        return_dict['text'] = str(e)
-
 def count_narration_words(script_text):
     """[1부] TTS 입력용 전문의 영어 단어 수를 센다."""
     if not script_text:
@@ -224,7 +146,7 @@ def log_word_count(script_text, low, high):
     else:
         print(f"📊 [1부] 영어 단어 수 {words}개 (Kokoro 남성 약 145단어/분 기준 약 {words/145:.1f}분)", flush=True)
 
-def create_ai_studio_script(youtube_title, transcript_text, part_num, total_parts):
+def create_ai_studio_script(youtube_title, source_material, part_num, total_parts):
     print(f"🤖 제미나이 영어 내레이션 대본 기획 시작... (시리즈 Part {part_num}/{total_parts})", flush=True)
     if not GEMINI_API_KEY:
         print("❌ 에러: GEMINI_API_KEY가 없습니다.", flush=True)
@@ -238,21 +160,6 @@ def create_ai_studio_script(youtube_title, transcript_text, part_num, total_part
     else:
         connection_instruction = "이 대본은 단일 영상으로 끝나는 대본이야. 기승전결이 완벽하게 마무리되도록 해줘."
 
-    if transcript_text and TRANSCRIPT_SOURCE == "auto":
-        transcript_text = ("(아래는 유튜브 자동 생성 자막이라 음성 인식 오류·문장부호 누락이 있을 수 있음. 문맥상 명백한 오인식은 바로잡고, "
-                           "확실하지 않은 고유명사·숫자는 쓰지 말 것.)\n" + transcript_text)
-    if transcript_text:
-        source_material = f"""
-[원본 영상 제목]: "{youtube_title}" (전체 시리즈 중 Part {part_num}/{total_parts})
-[원본 영상 실제 대본 내용 (이 내용에 있는 사실만 근거로 삼아 우리만의 영어 내레이션으로 재구성할 것)]:
-{transcript_text}
-"""
-    else:
-        source_material = f"""
-[원본 영상 제목]: "{youtube_title}"
-(원본 자막을 구할 수 없습니다. 제목의 핵심 주제를 바탕으로 쓰되, 확실히 아는 일반 지식만 사용하고 구체적인 숫자·연도·인명·연구는 지어내지 마세요. 확신이 없는 내용은 B등급(가설 표현)으로만 쓰세요.)
-"""
-
     prompt = f"""
 너는 'Miya's Note' 채널의 영어 내레이션 작가야. 글로벌 시청자에게 우주·과학 지식을 몰입감 있게 전달하는 롱폼 영상의 **영어 내레이션 대본**을 쓴다. 이 대본은 그대로 TTS 음성과 모션그래픽(SVG 일러스트) 영상으로 만들어질 예정이야.
 
@@ -260,17 +167,17 @@ def create_ai_studio_script(youtube_title, transcript_text, part_num, total_part
 
 [작성 규칙 - 지침서 기준, 절대 어기지 마!]:
 1. **언어**: 영상에 들리고 보이는 것은 전부 영어야. [1부]는 영어 내레이션만 쓰고 한글, 이모지, 괄호 연출 메모, 타임코드, 장면 번호를 절대 넣지 마(TTS에 그대로 붙여 넣을 글이야). 원본이 한국어·일본어여도 자연스러운 영어로 옮겨 써. 숫자·단위·날짜는 영어 표기(예: "2.461 billion years ago", "380,000 km").
-2. **분량**: [1부] 영어 단어 수는 **약 2,050단어(허용 1,900~2,200단어, 영상 15분 이내)**로 맞춰. 원본이 더 길면 가장 중요한 내용 위주로 줄이고, 짧으면 원본에 있는 사례·수치·디테일을 풀어 쓰고 원리 설명과 일상 비유로만 보강해. (원본에 없는 사실·숫자·인물·연구를 지어내지는 마.)
+2. **분량**: [1부] 영어 단어 수는 **약 2,050단어(허용 1,900~2,200단어, 영상 15분 이내)**로 맞춰. 소재가 많으면 가장 중요한 내용 위주로 줄이고, 적으면 소재 노트와 사실 확인 결과의 사실·수치를 풀어 쓰고 원리 설명과 **새로 만든** 일상 비유로 보강해. (자료에 없는 사실·숫자·인물·연구를 지어내지는 마. 원본의 예시·비유를 짐작해 쓰지 마.)
 3. **문단 = 장면 하나**: [1부]는 문단마다 빈 줄로 구분해. 한 문단은 같은 장소·같은 생각을 다루는 장면 하나이고 **약 60~110단어(문장 4~7개, 약 25~40초)**로 써. 장면이 바뀔 때(장소·시대·예시·질문이 바뀔 때)만 문단을 나눠. 숫자 비교가 중심인 문단은 그 숫자들을 한 문단에 모아(영상에서 데이터 카드 한 장이 돼). 문장은 짧게(평균 15단어 안팎), 평서문과 의문문을 섞어.
 4. **말투**: 한 사람에게 이야기하듯 따뜻하고 공손한 대화체. 시청자를 "you"로 부르고 축약형(it's, don't)을 써도 돼. 수사 의문문은 영상 전체에서 8~18개.
 5. **구성**: ① 처음 5분(약 725단어)은 설명보다 끌어당김이 먼저야: 첫 1~2문장은 시청자의 통념을 뒤집는 구체적 주장(예: '우주의 끝은 아무리 빨라도 도달할 수 없다')으로 열고 바로 이유를 예고해(질문만으로 열지 마). 질문은 5분 안에 3개 이하로 쓰고, 던진 질문은 같은 문단 안에서 답해. 5분 안에 확인된 구체적 숫자·연도·장소·사건을 4개 이상 넣어(수치는 A등급만). 일상 도입('Take a look at…')은 30초 이내로 하고, **첫 30초~2분 안에 핵심 미스터리·충격 사실 1차 보상을 반드시 배치해(추상적인 배경·정의 설명으로 2분 이상 끌지 마)**. **첫 문장이 던진 약속(뒤집는 주장)은 2분(약 290단어) 안에 결과 장면으로 풀어 줘: 약속 직후의 상황 묘사·대상 소개·연구 소개·원리 설명은 합쳐서 150단어 안으로 줄이고, 결과 장면을 먼저 보여 준 뒤 '어떻게'를 설명해. 잠들기 전·분위기형 소재도 첫 문장은 구체적 사실로 열고, 분위기 도입만으로 시작하지 마(첫 40초 안에 놀라운 사실 하나).** 1분마다 새 정보나 장면을 바꾸고, 5분 지점에는 다음 반전을 예고해. 가정 상황('만약 ~라면?', 가정임을 밝히고 수치는 A등급만)과 친숙한 영화 장면(영화의 실제 내용만, 확인 못 하면 쓰지 말 것)은 이 구조 안에서 쓸 수 있어. 처음 60초 훅은 의외의 숫자나 사실 / 뒤집기 / 일상적인 감각 / 출발 선언 중에서 골라 시작해. ② 본문은 구체적인 장면 묘사로 열고, 원리를 설명하고, 일상 비유를 들어. ③ 도입과 결말에 현대인의 일상 장면을 넣어. ④ 결말은 시청자의 현재로 돌아와 감성적으로 정리하고, 마지막은 주제의 여운을 남기는 한두 문장으로 끝내고, 구독·좋아요 요청은 쓰지 마(영상 끝에 고정 아웃트로가 따로 붙어서 중복돼). '서재(library)'라는 표현과 원본 채널 이름은 절대 쓰지 마.
 6. **사실 확인 (지어내기 금지)**: 존재하지 않는 사례·연구·숫자·인용·인물을 절대 만들지 마. 자극적으로 만드는 방법은 오직 '사실의 배열'(가장 놀라운 확인된 사실을 앞에, 반전은 확인된 사실로, 질문과 긴장감 있는 문장)이야. 모든 사실 주장을 아래 등급으로 나눠서 처리해:
-   - A: 아래 원본에 사실로 적혀 있는 내용 → 단정해서 써.
-   - B: 원본이 가설·추정·"의심된다"로 말한 내용, 또는 원본에는 없고 네 배경지식으로만 아는 내용 → "scientists suspect…", "one hypothesis is…"처럼 가설임을 밝혀서만 써. 구체적인 숫자·연도·인명·논문은 쓰지 마.
+   - A: 위 자료의 [사실 등급 기준]에서 A인 내용 → 단정해서 써.
+   - B: [사실 등급 기준]에서 B인 내용, 또는 자료에 없고 네 배경지식으로만 아는 내용 → "scientists suspect…", "one hypothesis is…"처럼 가설임을 밝혀서만 써. 구체적인 숫자·연도·인명·논문은 쓰지 마.
    - C: 근거를 모르는 주장 → 쓰지 마. 모른다는 사실 자체가 확실할 때만 "No one knows for sure" 같은 미스터리 훅으로 바꿔.
-   - D: 원본이나 확실한 지식과 모순되는 틀린 주장 → 반드시 고쳐서 써.
+   - D: 사실 확인 결과나 확실한 지식과 모순되는 틀린 주장 → 반드시 고쳐서 써.
    등급이 애매하면 한 단계 보수적으로(A가 아니라 B로) 처리해. 너는 인터넷 검색을 할 수 없으니 네가 직접 확인했다고 말하지 마.
-7. **영화 내용 완전 삭제**: 원본에 '영화(movie)', '시네마', '마블', 특정 영화 제목이나 영화 속 설정에 대한 언급·비유·예시가 있으면 **한 줄도 남기지 말고 삭제**하고, 실제 과학적·역사적 사실과 지식만으로 재구성해.
+7. **영화 내용 완전 삭제**: 소재에 '영화(movie)', '시네마', '마블', 특정 영화 제목이나 영화 속 설정에 대한 언급·비유·예시가 있으면 **한 줄도 남기지 말고 삭제**하고, 실제 과학적·역사적 사실과 지식만으로 재구성해.
 8. **몰입감 (사실 범위 안에서)**: 사실을 바꾸거나 지어내지 않는 선에서, 확인된 사실을 긴장감 있게 배열하고 소름 돋는 묘사와 호기심을 자극하는 질문을 써. 숫자·사례를 과장하거나 만들어내는 것은 금지야.
 9. **시리즈 연결**: {connection_instruction}
 
@@ -281,7 +188,7 @@ def create_ai_studio_script(youtube_title, transcript_text, part_num, total_part
 <영어 내레이션 문단들, 문단 사이 빈 줄>
 
 === 2부: 사실 확인 표 (한국어) ===
-| 항목 | 원문(또는 요지) | 등급(A~D) | 처리·근거 |
+| 항목 | 내용(요지) | 등급(A~D) | 처리·근거(소재 노트 F번호·확인 결과 N번호) |
 |---|---|---|---|
 <대본에 쓴 주요 사실 주장을 전부 한 줄씩. B등급·D등급 처리를 반영한 항목은 처리 칸에 표시>
 
@@ -331,6 +238,7 @@ def create_ai_studio_script(youtube_title, transcript_text, part_num, total_part
                 text = return_dict.get('text') or ''
                 
                 if status == 'SUCCESS' and text:
+                    add_usage(return_dict)
                     print(f"✅ 대본 생성 성공! (Part {part_num}/{total_parts})", flush=True)
                     log_word_count(text, 1900, 2200)
                     log_hook_score(text)
@@ -405,6 +313,7 @@ def create_korean_summary(script_text, label=""):
                 status = return_dict.get('status')
                 text = return_dict.get('text') or ''
                 if status == 'SUCCESS' and text:
+                    add_usage(return_dict)
                     print("✅ 한국어 요약본 생성 성공!", flush=True)
                     return text
                 else:
@@ -415,48 +324,78 @@ def create_korean_summary(script_text, label=""):
     return None
 
 
+PART_SEC = 1200  # 원본 20분마다 대본 한 편
+
+
+def plan_parts(video_id, total_override=None):
+    """(segments, source, [(start, end), ...]). 자막이 있으면 예전처럼 자막 시각으로 20분씩,
+    없으면 영상 길이로 20분씩 나눈다(영상 직접 분석 구간)."""
+    print("📜 원본 자막 받기 시도... (순서: 업로더 자막 → 자동 생성 자막 → 영상 직접 분석 → 제목)", flush=True)
+    segments, source = sn.fetch_caption_segments(video_id)
+    if segments:
+        last = max(seg['start'] for seg in segments)
+        n = int(last // PART_SEC) + 1
+    else:
+        try:
+            youtube = build("youtube", "v3", developerKey=YOUTUBE_API_KEY)
+            dur = sn.video_duration_sec(youtube, video_id)
+        except Exception:
+            dur = None
+        n = max(1, -(-int(dur) // PART_SEC)) if dur else 1
+        source = "none"
+    if total_override:
+        n = total_override  # 다시 쓰기: 원래 파일의 'N부작'을 따른다
+    ranges = [(i * PART_SEC, (i + 1) * PART_SEC) if n > 1 else (None, None) for i in range(n)]
+    print(f"✂️ 원본을 {n}개 파트로 나눕니다 (20분 단위).", flush=True)
+    return segments, source, ranges
+
+
+def write_parts(title, video_id, date_str, save_dir=None, only_part=None, extra_header="", total_override=None):
+    """파트마다 소재 노트 → 사실 확인 → 대본 → 요약 → 저장. 저장한 경로 목록, 실패하면 None.
+    only_part를 주면 그 파트만 쓴다(rework.py)."""
+    save_dir = save_dir or SAVE_DIR
+    segments, source, ranges = plan_parts(video_id, total_override)
+    total_parts = len(ranges)
+    paths = []
+    for i, (start, end) in enumerate(ranges):
+        part_num = i + 1
+        if only_part and part_num != only_part:
+            continue
+        hint = f" (전체 {total_parts}개 구간 중 {part_num}번째: {start // 60}~{end // 60}분)" if start is not None else ""
+        source_material, mode = sn.make_source(GEMINI_API_KEY, title, video_id, segments=segments,
+                                               segments_source=source, start=start, end=end, part_hint=hint)
+        script_text = create_ai_studio_script(title, source_material, part_num, total_parts)
+        if not script_text:
+            print(f"⚠ Part {part_num} 대본 생성 실패.", flush=True)
+            return None
+        summary = create_korean_summary(script_text, f" (Part {part_num}/{total_parts})")
+        filename = f"{date_str}_{safe_title(korean_title_of(script_text, summary, video_title_of(script_text, title)))}_Part{part_num}.txt"
+        text_file_path = sn.unique_path(os.path.join(save_dir, filename))
+        with open(text_file_path, "w", encoding="utf-8") as f:
+            f.write(f"날짜: {date_str}\n제목: {video_title_of(script_text, title)}\n레퍼런스 주제: {title} (총 {total_parts}부작 중 {part_num}부)\n")
+            f.write(f"레퍼런스 영상: {video_id}\n" + sn.source_header(mode) + extra_header + "\n")
+            if summary:
+                f.write("=== 한국어 요약 (전체 번역이 아닌 요약본) ===\n" + summary.strip() + "\n\n")
+            f.write(script_text)
+        print(f"🎉 Part {part_num} 작업 성공! 파일 저장 완료: {text_file_path}", flush=True)
+        paths.append(text_file_path)
+        if part_num < total_parts and not only_part:
+            print("⏳ 다음 파트 생성을 위해 10초 대기 중...", flush=True)
+            time.sleep(10)
+    return paths
+
+
 if __name__ == "__main__":
     print("🚀 리뷰엉이 채널 전용 클라우드 대본 공장 가동!", flush=True)
     if not os.path.exists(SAVE_DIR):
         os.makedirs(SAVE_DIR)
-            
+
     title, video_id = get_unprocessed_top_video()
-    
+
     if title and video_id:
-        transcript_chunks = get_video_transcript(video_id)
-        
-        if not transcript_chunks:
-            transcript_chunks = [None] 
-            
-        total_parts = len(transcript_chunks)
-        all_parts_success = True
-        
-        for i, chunk_text in enumerate(transcript_chunks):
-            part_num = i + 1
-            script_text = create_ai_studio_script(title, chunk_text, part_num, total_parts)
-            
-            if script_text:
-                summary = create_korean_summary(script_text, f" (Part {part_num}/{total_parts})")
-                filename = f"{script_date()}_{safe_title(korean_title_of(script_text, summary, video_title_of(script_text, title)))}_Part{part_num}.txt"
-                text_file_path = os.path.join(SAVE_DIR, filename)
-                
-                with open(text_file_path, "w", encoding="utf-8") as f:
-                    f.write(f"날짜: {script_date()}\n제목: {video_title_of(script_text, title)}\n레퍼런스 주제: {title} (총 {total_parts}부작 중 {part_num}부)\n\n")
-                    if summary:
-                        f.write("=== 한국어 요약 (전체 번역이 아닌 요약본) ===\n" + summary.strip() + "\n\n")
-                    f.write(script_text)
-                    
-                print(f"🎉 Part {part_num} 작업 성공! 파일 저장 완료: {text_file_path}", flush=True)
-            else:
-                print(f"⚠ Part {part_num} 대본 생성 실패.", flush=True)
-                all_parts_success = False
-                break 
-                
-            if part_num < total_parts:
-                print("⏳ 다음 파트 생성을 위해 10초 대기 중...", flush=True)
-                time.sleep(10)
-        
-        if all_parts_success:
+        paths = write_parts(title, video_id, script_date())
+        print(sn.usage_report(), flush=True)
+        if paths:
             with open(HISTORY_FILE, "a", encoding="utf-8") as f:
                 f.write(f"{video_id}\n")
             print("🏁 타겟 영상의 모든 파트 처리가 완료되어 진도표에 기록되었습니다.", flush=True)
