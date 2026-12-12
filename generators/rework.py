@@ -11,6 +11,7 @@
 """
 import argparse
 import glob
+import html
 import importlib
 import os
 import re
@@ -29,7 +30,7 @@ CHANNELS = {
 
 
 def norm(t):
-    t = unicodedata.normalize("NFC", t or "")
+    t = unicodedata.normalize("NFC", html.unescape(t or ""))  # 검색 API 제목은 &#39; 같은 HTML 문자로 옴
     t = re.sub(r"[\s​]+", " ", t)
     return re.sub(r"[^\w가-힣]", "", t).lower()
 
@@ -70,6 +71,21 @@ def channel_uploads(youtube, conf, max_pages=40):
         if not token:
             break
     sn.log(f"📺 원본 채널 업로드 {len(out)}개 확인")
+    return out
+
+
+def history_titles(youtube, history_file):
+    """history.txt의 영상 ID들의 제목 {정규화 제목: (video_id, 제목)}. 예전 원본 채널(일본어 채널 등)도 찾는다.
+    videos.list는 50개당 1포인트."""
+    if not os.path.exists(history_file):
+        return {}
+    ids = [x.strip() for x in open(history_file, encoding="utf-8") if re.fullmatch(r"[\w-]{11}", x.strip())]
+    out = {}
+    for i in range(0, len(ids), 50):
+        res = youtube.videos().list(part="snippet", id=",".join(ids[i:i + 50])).execute()
+        for it in res.get("items", []):
+            out.setdefault(norm(it["snippet"]["title"]), (it["id"], it["snippet"]["title"]))
+    sn.log(f"📜 진도표(history.txt) 영상 {len(out)}/{len(ids)}개 제목 확인")
     return out
 
 
@@ -115,7 +131,12 @@ def main():
             continue
         if not vid:
             if uploads is None:
-                uploads = channel_uploads(youtube, CHANNELS[args.channel])
+                uploads = history_titles(youtube, os.path.join(save_dir, "history.txt"))
+                try:
+                    for k, v in channel_uploads(youtube, CHANNELS[args.channel]).items():
+                        uploads.setdefault(k, v)
+                except Exception as e:
+                    sn.log(f"⚠️ 채널 업로드 목록 실패 ({type(e).__name__}).")
             hit = uploads.get(norm(ref)) if ref else None
             if not hit:
                 skipped.append((name, f"원본 영상을 못 찾음(레퍼런스 주제: {ref})"))

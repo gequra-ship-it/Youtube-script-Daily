@@ -1,6 +1,6 @@
 name: Test source notes (temporary)
 
-# 브랜치 시험용(PR 병합 전에 지움). 2회차: 채널 구성 규칙 우선. 이 파일이 바뀔 때만 돈다. 저장소에는 아무것도 커밋하지 않는다.
+# 브랜치 시험용(PR 병합 전에 지움). 3회차: 원본 찾기만(비용 없음). 이 파일이 바뀔 때만 돈다. 저장소에는 아무것도 커밋하지 않는다.
 on:
   push:
     branches: [feat/source-notes]
@@ -23,15 +23,4 @@ jobs:
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: |
-          for c in daily igwahyung owl; do python generators/rework.py --channel $c --dry-run --limit 200 2>&1 | sed -n '/===== 결과/,$p'; done
-      - name: 실제 1편 (최신 daily, /tmp에만 저장)
-        env:
-          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          DEBUG_NOTES_DIR: /tmp/out/notes
-        run: python generators/rework.py --channel daily --limit 1 --newest-first --out /tmp/out
-      - name: 결과 보기
-        if: always()
-        run: |
-          for f in /tmp/out/notes/*.txt; do echo "##### $f"; cat "$f"; done
-          for f in /tmp/out/*.txt; do echo "##### $f"; head -c 14000 "$f"; done
+          for c in daily igwahyung owl; do python generators/rework.py --channel $c --dry-run --limit 200 2>&1 | grep -E '진도표|업로드|===== 결과|⏭️' ; python generators/rework.py --channel $c --dry-run --limit 200 2>&1 | grep -c '^✅' ; done
