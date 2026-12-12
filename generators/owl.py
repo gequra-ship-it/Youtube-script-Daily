@@ -61,32 +61,40 @@ def get_unprocessed_top_video():
             with open(HISTORY_FILE, "r", encoding="utf-8") as f:
                 processed_videos = f.read().splitlines()
         
-        video_request = youtube.search().list(
-            part="snippet", channelId=channel_id, type="video", order="viewCount", maxResults=50
-        )
-        video_response = video_request.execute()
-        
-        for item in video_response.get("items", []):
-            video_id = item["id"]["videoId"]
-            video_title = item["snippet"]["title"]
+        # 조회수 순으로 50개씩, 처리 안 한 영상이 나올 때까지 최대 4페이지(200개) 찾아봄 (페이지당 검색 100포인트)
+        page_token = None
+        checked = 0
+        for _ in range(4):
+            video_response = youtube.search().list(
+                part="snippet", channelId=channel_id, type="video", order="viewCount",
+                maxResults=50, pageToken=page_token
+            ).execute()
+            checked += len(video_response.get("items", []))
+            for item in video_response.get("items", []):
+                video_id = item["id"]["videoId"]
+                video_title = item["snippet"]["title"]
             
-            # 💡 [핵심 수정] 우주/과학 영상만 골라내는 엄격한 필터링 로직
-            allowed_keywords = ['우주', '지구', '태양', '행성', '블랙홀', '양자', '과학', '외계', '은하', '물리', '상대성', '차원', '빛', '빅뱅', '다중우주', '달', '별', '중력', '우주선', 'NASA', '나사', '엔트로피', '타임머신', '시간', '입자', '광속', '우주인']
-            excluded_keywords = ['영화', '마블', '어벤져스', '결말', '스포', '리뷰', '예고편', '쿠키', '드라마', '애니', '스파이더맨', '배트맨', '아이언맨', 'DC', 'MCU', '해석', '디즈니', '넷플릭스', '극장']
+                # 💡 [핵심 수정] 우주/과학 영상만 골라내는 엄격한 필터링 로직
+                allowed_keywords = ['우주', '지구', '태양', '행성', '블랙홀', '양자', '과학', '외계', '은하', '물리', '상대성', '차원', '빛', '빅뱅', '다중우주', '달', '별', '중력', '우주선', 'NASA', '나사', '엔트로피', '타임머신', '시간', '입자', '광속', '우주인']
+                excluded_keywords = ['영화', '마블', '어벤져스', '결말', '스포', '리뷰', '예고편', '쿠키', '드라마', '애니', '스파이더맨', '배트맨', '아이언맨', 'DC', 'MCU', '해석', '디즈니', '넷플릭스', '극장']
             
-            # 1. 영화/애니메이션 관련 키워드가 제목에 하나라도 있으면 즉시 건너뜀
-            if any(ext_kw in video_title.upper() for ext_kw in excluded_keywords):
-                continue
+                # 1. 영화/애니메이션 관련 키워드가 제목에 하나라도 있으면 즉시 건너뜀
+                if any(ext_kw in video_title.upper() for ext_kw in excluded_keywords):
+                    continue
                 
-            # 2. 우주/과학 관련 키워드가 제목에 단 하나라도 있어야만 통과 (NASA 등 영문 대소문자 무시)
-            if not any(allow_kw.upper() in video_title.upper() for allow_kw in allowed_keywords):
-                continue
+                # 2. 우주/과학 관련 키워드가 제목에 단 하나라도 있어야만 통과 (NASA 등 영문 대소문자 무시)
+                if not any(allow_kw.upper() in video_title.upper() for allow_kw in allowed_keywords):
+                    continue
 
-            if video_id not in processed_videos:
-                print(f"✅ 우주/과학 타겟 영상 발견: {video_title}", flush=True)
-                return video_title, video_id
+                if video_id not in processed_videos:
+                    print(f"✅ 우주/과학 타겟 영상 발견: {video_title}", flush=True)
+                    return video_title, video_id
+
+            page_token = video_response.get("nextPageToken")
+            if not page_token:
+                break
                 
-        print("⚠️ 상위 50개 영상 중 조건(우주/과학)에 맞는 새로운 영상을 찾지 못했습니다!", flush=True)
+        print(f"⚠️ 상위 {checked}개 영상 중 조건(우주/과학)에 맞는 새로운 영상을 찾지 못했습니다!", flush=True)
         return None, None
         
     except Exception as e:
