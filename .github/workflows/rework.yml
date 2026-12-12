@@ -1,0 +1,70 @@
+name: Rework Unused Scripts
+
+# 안 쓴 대본을 새 방식(소재 노트 + 사실 확인 + 새로 쓰기)으로 다시 쓴다. 수동 실행만.
+# 대본 한 편에 제미나이를 4~7번 부르므로 크레딧을 쓴다. limit로 편수를 정한다.
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: '종류'
+        type: choice
+        options: [daily, igwahyung, owl]
+        required: true
+      limit:
+        description: '다시 쓸 편수(최대)'
+        default: '1'
+        required: true
+      files:
+        description: '특정 파일만(이름, 여러 개면 줄바꿈). 비우면 오래된 것부터'
+        required: false
+        default: ''
+      newest_first:
+        description: '최근 대본부터'
+        type: boolean
+        default: false
+      dry_run:
+        description: '원본 영상만 찾고 제미나이는 부르지 않음(비용 없음)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: main-bot-push
+  cancel-in-progress: false
+
+jobs:
+  rework:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install google-genai google-api-python-client youtube-transcript-api
+      - name: 다시 쓰기
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CHANNEL: ${{ inputs.channel }}
+          LIMIT: ${{ inputs.limit }}
+          REWORK_FILES: ${{ inputs.files }}
+          NEWEST: ${{ inputs.newest_first }}
+          DRY: ${{ inputs.dry_run }}
+        run: |
+          set -- --channel "$CHANNEL" --limit "$LIMIT"
+          [ "$NEWEST" = "true" ] && set -- "$@" --newest-first
+          [ "$DRY" = "true" ] && set -- "$@" --dry-run
+          python generators/rework.py "$@"
+      - name: 저장
+        if: ${{ !inputs.dry_run }}
+        env:
+          CHANNEL: ${{ inputs.channel }}
+        run: |
+          git config --global user.email "bot@github.com"
+          git config --global user.name "Auto Bot"
+          git add -A "scripts/$CHANNEL/"
+          git commit -m "♻️ 안 쓴 대본 새 방식으로 다시 쓰기 ($CHANNEL)" || exit 0
+          git pull --rebase origin main && git push
