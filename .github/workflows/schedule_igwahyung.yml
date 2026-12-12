@@ -3,7 +3,7 @@ name: Daily Auto Script (Igwahyung)
 on:
   schedule:
      # 한국 시간 아침 9시에 실행 (UTC 00:00)
-     - cron: '0 0 * * *'
+     - cron: '0 0 * * 3' # 한국 시간 수 아침 9시 (주 1회)
 
   workflow_dispatch:
 

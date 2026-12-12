@@ -2,7 +2,7 @@ name: Daily Auto Script
 
 on:
   schedule:
-     - cron: '0 21 * * *' # 한국 시간 아침 6시 실행 (UTC 21:00)
+     - cron: '0 21 * * 1,4' # 한국 시간 화·금 아침 6시 (주 2회, 무료 크레딧 안에서 돌리려고 줄임)
 
   workflow_dispatch: # 수동으로 버튼 눌러서 실행하는 기능
 

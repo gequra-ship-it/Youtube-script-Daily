@@ -3,7 +3,7 @@ name: Daily Auto Script (Review Owl)
 on:
   schedule:
      # 💡 과학드림(6시)과 안 겹치게, 한국 시간 아침 7시에 실행 (UTC 22:00)
-     - cron: '0 22 * * *'
+     - cron: '0 22 * * 5' # 한국 시간 토 아침 7시 (주 1회)
 
   workflow_dispatch:
 
