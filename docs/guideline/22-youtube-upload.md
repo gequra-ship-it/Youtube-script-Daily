@@ -39,7 +39,7 @@
 - 채널 상태(마지막 예약일, 재생목록)는 매번 YouTube에서 읽는다. 두 영상을 동시에 올려도 `concurrency`로 차례대로 돈다.
 
 ### 22-4. 도구와 비밀값
-- Actions: `youtube-upload.yml` → `tools/publish/yt_upload.py` (이미 예약된 숏츠 간격 일괄 조정은 `tools/publish/yt_reschedule_shorts.py`). 주간 통계 `yt-stats.yml` → `tools/publish/yt_stats.py`(`stats/yt_stats_<날짜>.csv`, `yt_traffic_<날짜>.csv`, `yt_summary_<날짜>.md`, 예약 실행은 기본 브랜치 `main`에서만 돈다. 직전 스냅샷과 동일하면 중복 커밋을 건너뛴다. 노출수·CTR은 Studio에서 본다).
+- Actions: `youtube-upload.yml` → `tools/publish/yt_upload.py` (이미 예약된 숏츠 간격 일괄 조정은 `tools/publish/yt_reschedule_shorts.py`). 주간 통계 `yt-stats.yml` → `tools/publish/yt_stats.py`(`stats/yt_stats_<날짜>.csv`, `yt_traffic_<날짜>.csv`, `yt_summary_<날짜>.md`, 예약 실행은 기본 브랜치 `main`에서만 돈다. 직전 스냅샷과 동일하면 중복 커밋을 건너뛴다). 롱폼 시청 지속 곡선 `yt_retention_<날짜>.csv`, 노출수·CTR `yt_reach_daily.csv`(누적)·`yt_reach_<날짜>.csv`도 쓴다. 노출수·CTR은 YouTube Reporting API에서 오며, Cloud 프로젝트에서 이 API를 켜고 `yt-analytics.readonly` 범위가 든 refresh token이 있어야 한다(없으면 그 항목만 건너뛴다). 숏츠 '본 것 vs 스와이프', 순시청자·재방문 시청자, 실시간 조회, 썸네일 테스트 결과는 API가 없어 Studio에서 본다.
 - miya PC(`Desktop\miya's note`, 원본은 프로젝트 파일 `youtube-api/`): `upload_new.py`(Drive에만 있고 채널에 없는 영상 올리기: `python upload_new.py --skip=<폴더> --go`), `reupload.py`(다시 렌더한 영상으로 교체), `fix_thumbs.py`(숏츠 썸네일 재설정). 같은 규칙을 쓴다.
 - 비밀값은 GitHub Actions secrets `YT_CLIENT_ID`·`YT_CLIENT_SECRET`·`YT_REFRESH_TOKEN`·`RCLONE_CONF`. **읽거나 출력하지 않는다.**
 
@@ -50,3 +50,4 @@
 - 2026-11-22 (miya): 렌더 확인 → OK → `render/.upload`로 올리는 방식으로 확정. 분류 번갈아 배치, 설명란 `<` `>` 제거, 숏츠 썸네일은 처리 완료 뒤 설정, 제목 중복 점검(`title_unique.py`) 추가. 근거: 66개 교체 업로드 중 설명란 거절과 숏츠 썸네일 덮어쓰기, Drive 숏츠 제목이 다른 영상과 같아 중복으로 걸러진 일.
 - 2026-11-30: 숏츠 예약 시각을 30분 간격(08:00~10:00) → 3시간 간격(08:00·11:00·14:00·17:00·20:00)으로 분산, miya Studio 체크리스트에 숏츠→롱폼 관련 동영상 연결 추가, `yt_reschedule_shorts.py`·`yt_summary` 반영. 근거: 2026-11-30 통계(08:00 첫 슬롯 266뷰 vs 08:30 119뷰 편중, `SHORTS_CONTENT_LINKS` 0.2%).
 - 2026-12-02 (miya): 숏츠 예약 시각을 3시간 간격 → 2시간 간격(08:00·10:00·12:00·14:00·16:00)으로 변경, 이미 예약된 숏츠도 `yt_reschedule_shorts.py`로 일괄 변경.
+- 2026-12-12 (miya): 주간 통계에 노출수·CTR(Reporting API), 롱폼 시청 지속 곡선, `engagedViews` 추가.
