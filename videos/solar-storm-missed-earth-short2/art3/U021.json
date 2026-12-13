@@ -1,0 +1,47 @@
+{
+ "centre": "Earth with glowing power grids as a giant golden storm cloud arrives",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "power grids",
+   "x": 540,
+   "y": 1180,
+   "to": [
+    480,
+    1260
+   ],
+   "word": "power grids"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "proud"
+   },
+   {
+    "word": "A Carringtonsized",
+    "mood": "happy"
+   }
+  ],
+  "act": "flex",
+  "ride": "mv-slide-cme-cloud-front",
+  "kind": "ride",
+  "x": 288,
+  "y": 595,
+  "s": 1.44,
+  "flip": 1,
+  "bside": 1,
+  "outfit": [
+   "bowtie"
+  ],
+  "says": [
+   {
+    "text": "Hnnng!",
+    "shout": false
+   }
+  ]
+ }
+}

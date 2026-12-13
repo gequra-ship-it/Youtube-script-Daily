@@ -1,0 +1,47 @@
+{
+ "centre": "STEREO-A spacecraft with two solar panels far along Earth's orbit from a small Earth, two huge bubble-shaped eruptions racing out from the Sun",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [
+  {
+   "name": "pulse",
+   "word": "recorded",
+   "vol": 0.5
+  }
+ ],
+ "labels": [
+  {
+   "type": "name",
+   "text": "STEREO-A",
+   "x": 1230,
+   "y": 330,
+   "to": [
+    1010,
+    470
+   ],
+   "word": "STEREO-A"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "dizzy"
+   }
+  ],
+  "act": {
+   "type": "dizzy"
+  },
+  "outfit": [
+   "helmet",
+   "jetpack"
+  ],
+  "ride": "mv-core-glide-spacecraft",
+  "kind": "ride",
+  "x": 1095,
+  "y": 638,
+  "s": 1.2,
+  "flip": -1,
+  "bside": -1,
+  "says": []
+ }
+}

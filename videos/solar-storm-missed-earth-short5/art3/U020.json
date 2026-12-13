@@ -1,0 +1,38 @@
+{
+ "centre": "dark disk making an artificial eclipse with gas clouds around it",
+ "focus": [
+  540,
+  860,
+  1.6
+ ],
+ "focus_word": "artificial eclipse",
+ "sfx": [],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "dizzy"
+   }
+  ],
+  "act": {
+   "type": "dizzy"
+  },
+  "ride": "mv-core-glide-moon-disk",
+  "kind": "ride",
+  "x": 724,
+  "y": 1000,
+  "s": 1.09,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "sunglasses"
+  ],
+  "says": [
+   {
+    "text": "So dizzy...",
+    "shout": false
+   }
+  ]
+ }
+}

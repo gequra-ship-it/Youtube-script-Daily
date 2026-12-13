@@ -1,0 +1,55 @@
+{
+ "centre": "letters flying from a ship at sea and a hilltop observatory to a scientist's desk",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "Ships",
+   "x": 200,
+   "y": 560,
+   "to": [
+    230,
+    855
+   ],
+   "word": "ships"
+  },
+  {
+   "type": "name",
+   "text": "Observatories",
+   "x": 720,
+   "y": 500,
+   "to": [
+    835,
+    610
+   ],
+   "word": "observatories"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "determined"
+   }
+  ],
+  "act": "scope",
+  "ride": "mv-path-envelope-from-ship",
+  "kind": "ride",
+  "x": 408,
+  "y": 782,
+  "s": 1.09,
+  "flip": 1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "lab"
+  ],
+  "says": [
+   {
+    "text": "I see it!",
+    "shout": false
+   }
+  ]
+ }
+}

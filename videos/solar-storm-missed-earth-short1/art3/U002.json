@@ -1,0 +1,47 @@
+{
+ "centre": "brass telegraph key tapping with no battery, wire glowing from the aurora sky",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [
+  {
+   "type": "say",
+   "text": "Power from the sky?",
+   "x": 700,
+   "y": 860,
+   "to": [
+    866,
+    1020
+   ]
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "proud"
+   },
+   {
+    "word": "The power",
+    "mood": "happy"
+   }
+  ],
+  "act": "flex",
+  "ride": "mv-swing-cable-plug",
+  "kind": "ride",
+  "x": 192,
+  "y": 1182,
+  "s": 1.09,
+  "flip": 1,
+  "bside": -1,
+  "gaze": 1,
+  "outfit": [
+   "cap"
+  ],
+  "says": [
+   {
+    "text": "So strong!",
+    "shout": false
+   }
+  ]
+ }
+}

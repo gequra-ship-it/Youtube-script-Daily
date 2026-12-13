@@ -1,0 +1,33 @@
+{
+ "centre": "screen showing the Sun with a play button",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": "write",
+  "ride": "mv-swing-hanging-telescope",
+  "kind": "ride",
+  "x": 924,
+  "y": 540,
+  "s": 1.09,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "umbrella",
+   "beanie"
+  ],
+  "says": [
+   {
+    "text": "Noted!",
+    "shout": false
+   }
+  ]
+ }
+}

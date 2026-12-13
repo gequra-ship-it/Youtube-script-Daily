@@ -1,0 +1,23 @@
+{
+ "centre": "close portrait of an astronaut on a tether outside the station, the Sun shining on them",
+ "focus": [
+  960,
+  380,
+  1.5
+ ],
+ "focus_word": "Astronauts",
+ "sfx": [],
+ "light": "right",
+ "labels": [
+  {
+   "type": "say",
+   "text": "Hmm, risky.",
+   "x": 1240,
+   "y": 250,
+   "to": [
+    1000,
+    320
+   ]
+  }
+ ]
+}

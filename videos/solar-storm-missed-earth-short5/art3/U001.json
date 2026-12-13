@@ -1,0 +1,44 @@
+{
+ "centre": "three small spacecraft hovering high above Earth, a dashed distance line between",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [
+  {
+   "type": "num",
+   "text": "1.5 MILLION KM",
+   "word": "one point five million"
+  },
+  {
+   "type": "name",
+   "text": "Earth",
+   "x": 820,
+   "y": 1250,
+   "to": [
+    640,
+    1270
+   ],
+   "word": "Earth"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "shock"
+   }
+  ],
+  "act": {
+   "type": "gasp"
+  },
+  "x": 260,
+  "y": 880,
+  "s": 1.05,
+  "flip": 1,
+  "kind": "bg",
+  "outfit": [
+   "bowler"
+  ],
+  "says": [],
+  "bside": 1
+ }
+}

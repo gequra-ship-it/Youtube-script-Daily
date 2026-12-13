@@ -1,0 +1,38 @@
+{
+ "centre": "Sun disk covered by a small dark disk",
+ "focus": [
+  540,
+  860,
+  1.7
+ ],
+ "focus_word": "coronagraph",
+ "sfx": [],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "dizzy"
+   }
+  ],
+  "act": {
+   "type": "dizzy"
+  },
+  "ride": "mv-core-glide-sun-disk",
+  "kind": "ride",
+  "x": 791,
+  "y": 534,
+  "s": 1.44,
+  "flip": -1,
+  "bside": -1,
+  "outfit": [
+   "sunglasses",
+   "bowtie"
+  ],
+  "says": [
+   {
+    "text": "Wooo-ooo...",
+    "shout": false
+   }
+  ]
+ }
+}

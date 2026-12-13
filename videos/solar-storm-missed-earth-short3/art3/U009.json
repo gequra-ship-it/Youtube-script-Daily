@@ -1,0 +1,41 @@
+{
+ "centre": "dashed ghost Earth sitting in the storm cloud's line of fire, nine day-marks back to the real Earth",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [
+  {
+   "type": "num",
+   "text": "9 DAYS",
+   "word": "nine days"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "dizzy"
+   }
+  ],
+  "act": {
+   "type": "dizzy"
+  },
+  "kind": "bg",
+  "ride": null,
+  "behind": null,
+  "x": 316,
+  "y": 779,
+  "s": 1.09,
+  "flip": 1,
+  "bside": -1,
+  "gaze": 1,
+  "outfit": [
+   "glasses"
+  ],
+  "says": [
+   {
+    "text": "Whoa, it grows!",
+    "shout": true
+   }
+  ]
+ }
+}

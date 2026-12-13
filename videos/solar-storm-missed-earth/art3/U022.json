@@ -1,0 +1,52 @@
+{
+ "centre": "Earth wrapped in a teardrop magnetic shield hit by a CME wavefront",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [
+  {
+   "name": "thud",
+   "word": "strikes",
+   "vol": 0.55
+  }
+ ],
+ "labels": [
+  {
+   "type": "name",
+   "text": "Magnetic field",
+   "x": 1380,
+   "y": 300,
+   "to": [
+    1230,
+    420
+   ],
+   "word": "magnetic field"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": "peek",
+  "outfit": [
+   "helmet",
+   "antenna"
+  ],
+  "ride": null,
+  "kind": "bg",
+  "x": 745,
+  "y": 710,
+  "s": 1.0,
+  "flip": -1,
+  "bside": -1,
+  "gaze": 1,
+  "behind": "mv-core-tremble-earth",
+  "says": [
+   {
+    "text": "Peek-a-boo!",
+    "shout": true
+   }
+  ]
+ }
+}

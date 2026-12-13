@@ -1,0 +1,45 @@
+{
+ "centre": "satellite folding its panels into safe mode while being raised to a higher orbit; rocket held on its tower",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "safe mode",
+   "x": 1260,
+   "y": 560,
+   "to": [
+    1170,
+    430
+   ],
+   "word": "safe mode"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "squint"
+   },
+   {
+    "word": "They can",
+    "mood": "happy"
+   }
+  ],
+  "act": {
+   "type": "helmetwipe"
+  },
+  "ride": "mv-path-lift-satellite",
+  "kind": "ride",
+  "x": 837,
+  "y": 475,
+  "s": 1.25,
+  "flip": -1,
+  "bside": 1,
+  "outfit": [
+   "helmet",
+   "patch"
+  ],
+  "says": []
+ }
+}

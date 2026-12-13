@@ -1,0 +1,51 @@
+{
+ "centre": "the Sun far left, a storm cloud crossing the dashed distance to Earth, and a city whose lights go out",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [
+  {
+   "type": "num",
+   "text": "150 MILLION KM",
+   "word": "a hundred and fifty million kilometers"
+  },
+  {
+   "type": "name",
+   "text": "city",
+   "x": 900,
+   "y": 800,
+   "to": [
+    1060,
+    760
+   ],
+   "word": "a city"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "surprised"
+   },
+   {
+    "word": "It shows",
+    "mood": "happy"
+   }
+  ],
+  "act": {
+   "type": "shrinkdown"
+  },
+  "outfit": [
+   "helmet",
+   "jetpack"
+  ],
+  "ride": "mv-path-cme-cloud",
+  "kind": "ride",
+  "x": 698,
+  "y": 450,
+  "s": 0.95,
+  "flip": 1,
+  "bside": 1,
+  "gaze": 1,
+  "says": []
+ }
+}

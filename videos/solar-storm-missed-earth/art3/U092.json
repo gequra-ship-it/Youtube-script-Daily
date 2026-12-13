@@ -1,0 +1,45 @@
+{
+ "centre": "space-weather forecast board with a Sun and magnetic swirl icons beside a radar screen",
+ "focus": [
+  960,
+  470,
+  1.4
+ ],
+ "focus_word": "forecasting",
+ "sfx": [
+  {
+   "name": "tick",
+   "word": "forecasting",
+   "vol": 0.5
+  }
+ ],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "squint"
+   }
+  ],
+  "act": {
+   "type": "sunshade"
+  },
+  "outfit": [
+   "helmet",
+   "scarf"
+  ],
+  "ride": "mv-core-glide-forecast-board",
+  "kind": "ride",
+  "x": 1268,
+  "y": 690,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "says": [
+   {
+    "text": "Bright!",
+    "shout": true
+   }
+  ]
+ }
+}

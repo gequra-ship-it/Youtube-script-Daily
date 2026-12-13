@@ -1,0 +1,44 @@
+{
+ "centre": "bubble-shaped CME crossing the dotted orbit line at a spot Earth has already passed; Earth is further down the orbit, moving away, with fading copies marking where it just was",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "Earth",
+   "x": 1230,
+   "y": 800,
+   "to": [
+    913,
+    763
+   ],
+   "word": "Earth"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "excited"
+   },
+   {
+    "word": "But Earth",
+    "mood": "curious"
+   }
+  ],
+  "act": {
+   "type": "pointfar"
+  },
+  "outfit": [
+   "helmet",
+   "goldvisor"
+  ],
+  "x": 1660,
+  "y": 890,
+  "s": 0.76,
+  "flip": -1,
+  "kind": "bg",
+  "says": [],
+  "bside": -1
+ }
+}

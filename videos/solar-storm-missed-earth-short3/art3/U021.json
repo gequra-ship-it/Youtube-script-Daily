@@ -1,0 +1,45 @@
+{
+ "centre": "a storm cloud leaving the Sun on a dashed line aimed straight down at Earth",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "Earth",
+   "x": 820,
+   "y": 1250,
+   "to": [
+    610,
+    1245
+   ],
+   "word": "Earth"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "dizzy"
+   }
+  ],
+  "act": {
+   "type": "dizzy"
+  },
+  "ride": "mv-path-cme-cloud",
+  "kind": "ride",
+  "x": 438,
+  "y": 642,
+  "s": 1.44,
+  "flip": 1,
+  "bside": 1,
+  "outfit": [
+   "sunglasses"
+  ],
+  "says": [
+   {
+    "text": "Hot!",
+    "shout": true
+   }
+  ]
+ }
+}

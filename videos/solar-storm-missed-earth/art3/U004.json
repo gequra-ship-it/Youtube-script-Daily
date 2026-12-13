@@ -1,0 +1,41 @@
+{
+ "centre": "expanding CME bubble blasting from the Sun past Earth on its orbit",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [
+  {
+   "name": "thrust",
+   "word": "blasted",
+   "vol": 0.55
+  }
+ ],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "proud"
+   },
+   {
+    "word": "We missed",
+    "mood": "happy"
+   }
+  ],
+  "act": "float",
+  "outfit": [
+   "helmet",
+   "moonboots"
+  ],
+  "x": 260,
+  "y": 340,
+  "s": 0.85,
+  "flip": 1,
+  "kind": "bg",
+  "says": [
+   {
+    "text": "Wheee!",
+    "shout": false
+   }
+  ],
+  "bside": 1
+ }
+}

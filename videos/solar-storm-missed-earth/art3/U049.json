@@ -1,0 +1,49 @@
+{
+ "centre": "storm cloud sailing through the empty spot on Earth's orbit that Earth has just passed; Earth further down the orbit, moving away, fading copies behind it",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "Earth",
+   "x": 1080,
+   "y": 800,
+   "to": [
+    856,
+    750
+   ],
+   "word": "Earth"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "sleepy"
+   },
+   {
+    "word": "It simply",
+    "mood": "curious"
+   }
+  ],
+  "act": "snooze",
+  "outfit": [
+   "helmet",
+   "patch"
+  ],
+  "ride": "mv-path-cme-cloud",
+  "kind": "ride",
+  "x": 879,
+  "y": 439,
+  "s": 0.95,
+  "flip": 1,
+  "bside": 1,
+  "gaze": 1,
+  "says": [
+   {
+    "text": "Zzz...",
+    "shout": false
+   }
+  ]
+ }
+}

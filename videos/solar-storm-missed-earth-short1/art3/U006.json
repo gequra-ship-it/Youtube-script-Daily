@@ -1,0 +1,34 @@
+{
+ "centre": "huge expanding CME particle cloud heading for Earth",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "proud"
+   }
+  ],
+  "act": {
+   "type": "growtall"
+  },
+  "ride": "mv-core-approach-cloud",
+  "kind": "ride",
+  "x": 784,
+  "y": 1060,
+  "s": 1.09,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "bowler"
+  ],
+  "says": [
+   {
+    "text": "Big!",
+    "shout": true
+   }
+  ]
+ }
+}

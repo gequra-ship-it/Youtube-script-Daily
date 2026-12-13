@@ -1,0 +1,52 @@
+{
+ "centre": "Earth inside its teardrop magnetic field bubble, storm cloud bending around it",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "light": "left",
+ "labels": [
+  {
+   "type": "name",
+   "text": "magnetic field",
+   "x": 760,
+   "y": 200,
+   "to": [
+    800,
+    400
+   ],
+   "word": "magnetic field"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "happy"
+   },
+   {
+    "word": "What a",
+    "mood": "happy"
+   }
+  ],
+  "act": {
+   "type": "rockheels"
+  },
+  "ride": "mv-path-satellite",
+  "kind": "ride",
+  "x": 1253,
+  "y": 268,
+  "s": 0.95,
+  "flip": 1,
+  "bside": -1,
+  "gaze": 1,
+  "outfit": [
+   "helmet",
+   "raincoat"
+  ],
+  "says": [
+   {
+    "text": "Home~",
+    "shout": false
+   }
+  ]
+ }
+}

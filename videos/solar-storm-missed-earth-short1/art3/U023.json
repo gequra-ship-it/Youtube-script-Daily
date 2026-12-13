@@ -1,0 +1,33 @@
+{
+ "centre": "Earth with a storm cloud sweeping past close by",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "surprised"
+   }
+  ],
+  "act": "lean",
+  "ride": "mv-core-glide-earth",
+  "kind": "ride",
+  "x": 883,
+  "y": 1035,
+  "s": 1.09,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "umbrella",
+   "bowler"
+  ],
+  "says": [
+   {
+    "text": "Here we go!",
+    "shout": false
+   }
+  ]
+ }
+}

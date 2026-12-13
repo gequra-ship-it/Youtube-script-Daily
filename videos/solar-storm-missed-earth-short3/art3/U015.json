@@ -1,0 +1,45 @@
+{
+ "centre": "empty dashed spot on Earth's orbit, the storm cloud fading away past it while Earth, which has just passed the spot, moves on away from it",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "empty space",
+   "x": 300,
+   "y": 720,
+   "to": [
+    470,
+    830
+   ],
+   "word": "empty space"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "worried"
+   }
+  ],
+  "act": "nervous",
+  "outfit": [
+   "helmet",
+   "jetpack"
+  ],
+  "ride": "mv-path-earth-planet",
+  "kind": "ride",
+  "x": 439,
+  "y": 1154,
+  "s": 1.09,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "says": [
+   {
+    "text": "Uh-oh...",
+    "shout": false
+   }
+  ]
+ }
+}

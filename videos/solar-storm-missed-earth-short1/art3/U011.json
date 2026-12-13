@@ -1,0 +1,55 @@
+{
+ "centre": "brass telegraph sounder with sparks leaping from its terminals; paper tape catching fire",
+ "focus": [
+  500,
+  760,
+  1.7
+ ],
+ "focus_word": "sparks leaping",
+ "sfx": [
+  {
+   "name": "crackle",
+   "word": "paper catching fire",
+   "vol": 0.6
+  }
+ ],
+ "labels": [
+  {
+   "type": "say",
+   "text": "Too hot!",
+   "x": 330,
+   "y": 820,
+   "to": [
+    190,
+    930
+   ]
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "dizzy"
+   }
+  ],
+  "act": {
+   "type": "dizzy"
+  },
+  "ride": "mv-swing-oil-lantern",
+  "kind": "ride",
+  "x": 914,
+  "y": 545,
+  "s": 1.09,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "glasses"
+  ],
+  "says": [
+   {
+    "text": "Hot!",
+    "shout": true
+   }
+  ]
+ }
+}

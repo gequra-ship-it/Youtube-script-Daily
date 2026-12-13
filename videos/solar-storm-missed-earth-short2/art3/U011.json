@@ -1,0 +1,35 @@
+{
+ "centre": "subway train skidding to a stop in a dark tunnel under a school and shop",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "excited"
+   }
+  ],
+  "act": {
+   "type": "swingride",
+   "obj": "mv-swing-shop-lantern"
+  },
+  "x": 200,
+  "y": 878,
+  "s": 1.09,
+  "flip": 1,
+  "kind": "ride",
+  "ride": "mv-swing-shop-lantern",
+  "behind": null,
+  "outfit": [
+   "gradcap"
+  ],
+  "says": [
+   {
+    "text": "Wheee!",
+    "shout": true
+   }
+  ],
+  "bside": 1
+ }
+}

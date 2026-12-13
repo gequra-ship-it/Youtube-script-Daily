@@ -1,0 +1,44 @@
+{
+ "centre": "Earth from space with polar aurora and a second glow reaching toward the Caribbean",
+ "focus": [
+  985,
+  655,
+  2.0
+ ],
+ "focus_word": "Caribbean",
+ "sfx": [
+  {
+   "name": "glimmer",
+   "word": "Caribbean",
+   "vol": 0.5
+  }
+ ],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "hot"
+   }
+  ],
+  "act": {
+   "type": "fan"
+  },
+  "ride": "mv-core-glide-earth-globe",
+  "kind": "ride",
+  "x": 1248,
+  "y": 750,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "bowler"
+  ],
+  "says": [
+   {
+    "text": "Phew...",
+    "shout": false
+   }
+  ]
+ }
+}

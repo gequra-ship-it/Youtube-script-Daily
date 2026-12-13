@@ -1,0 +1,38 @@
+{
+ "centre": "a light bulb that has gone out, hanging over a dark snowy city",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [
+  {
+   "type": "num",
+   "text": "6 MILLION",
+   "word": "six million"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "squint"
+   }
+  ],
+  "act": "search",
+  "ride": "mv-swing-bulb",
+  "kind": "ride",
+  "x": 734,
+  "y": 1010,
+  "s": 1.09,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "bowler"
+  ],
+  "says": [
+   {
+    "text": "Where is it?",
+    "shout": false
+   }
+  ]
+ }
+}

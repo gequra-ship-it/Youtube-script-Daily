@@ -1,0 +1,50 @@
+{
+ "centre": "close-up of the STEREO-A spacecraft with solar panels, its imager turned to the Sun",
+ "focus": [
+  540,
+  860,
+  1.6
+ ],
+ "focus_word": "STEREO-A",
+ "sfx": [],
+ "labels": [
+  {
+   "type": "num",
+   "text": "2012",
+   "word": "2012"
+  },
+  {
+   "type": "name",
+   "text": "STEREO-A",
+   "x": 540,
+   "y": 1000,
+   "to": [
+    540,
+    900
+   ],
+   "word": "STEREO-A"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "squint"
+   }
+  ],
+  "act": {
+   "type": "leanback"
+  },
+  "ride": "mv-core-glide-spacecraft",
+  "kind": "ride",
+  "x": 771,
+  "y": 900,
+  "s": 0.9,
+  "flip": -1,
+  "bside": -1,
+  "outfit": [
+   "lifevest",
+   "bowtie"
+  ],
+  "says": []
+ }
+}

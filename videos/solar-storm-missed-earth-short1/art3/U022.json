@@ -1,0 +1,48 @@
+{
+ "centre": "the Sun on a lab monitor with a flare loop; old Carrington sketch pinned on the wall",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "Carrington event",
+   "x": 400,
+   "y": 340,
+   "to": [
+    230,
+    450
+   ],
+   "word": "Carrington event"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "dizzy"
+   }
+  ],
+  "act": {
+   "type": "dizzy"
+  },
+  "kind": "bg",
+  "ride": null,
+  "behind": null,
+  "x": 756,
+  "y": 982,
+  "s": 1.09,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "lab",
+   "cap"
+  ],
+  "says": [
+   {
+    "text": "Whoa, it grows!",
+    "shout": true
+   }
+  ]
+ }
+}

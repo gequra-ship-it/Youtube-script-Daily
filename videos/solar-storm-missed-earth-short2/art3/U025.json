@@ -1,0 +1,41 @@
+{
+ "centre": "a spacecraft tumbling off its dashed track above Earth, a worried operator at a console",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [
+  {
+   "type": "say",
+   "text": "Where did it go?",
+   "x": 330,
+   "y": 1000,
+   "to": [
+    335,
+    1090
+   ]
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "squint"
+   }
+  ],
+  "act": "search",
+  "x": 260,
+  "y": 760,
+  "s": 1.21,
+  "flip": 1,
+  "kind": "bg",
+  "outfit": [
+   "glasses"
+  ],
+  "says": [
+   {
+    "text": "Over there?",
+    "shout": false
+   }
+  ],
+  "bside": 1
+ }
+}

@@ -1,0 +1,34 @@
+{
+ "centre": "blue protective shield above a transformer between pylons with a lit city behind",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "surprised"
+   }
+  ],
+  "act": {
+   "type": "gasp"
+  },
+  "ride": "mv-core-glide-transformer",
+  "kind": "ride",
+  "x": 832,
+  "y": 1364,
+  "s": 1.09,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "headband"
+  ],
+  "says": [
+   {
+    "text": "A new star!",
+    "shout": true
+   }
+  ]
+ }
+}

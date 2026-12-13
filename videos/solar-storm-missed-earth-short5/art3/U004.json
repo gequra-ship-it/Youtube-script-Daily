@@ -1,0 +1,57 @@
+{
+ "centre": "a spacecraft held still between two equal gravity pulls from the Sun and Earth",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "Sun",
+   "x": 760,
+   "y": 680,
+   "to": [
+    800,
+    520
+   ],
+   "word": "the Sun"
+  },
+  {
+   "type": "name",
+   "text": "Earth",
+   "x": 420,
+   "y": 1250,
+   "to": [
+    280,
+    1240
+   ],
+   "word": "Earth"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "dizzy"
+   }
+  ],
+  "act": {
+   "type": "dizzy"
+  },
+  "kind": "bg",
+  "ride": null,
+  "x": 930,
+  "y": 291,
+  "s": 1.15,
+  "flip": -1,
+  "outfit": [
+   "sunglasses",
+   "bowtie"
+  ],
+  "says": [
+   {
+    "text": "Wooo-ooo...",
+    "shout": false
+   }
+  ],
+  "bside": -1
+ }
+}

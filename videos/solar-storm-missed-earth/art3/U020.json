@@ -1,0 +1,54 @@
+{
+ "centre": "Sun hidden by a coronagraph disc with a bubble-shaped CME leaving the corona",
+ "focus": [
+  1400,
+  500,
+  1.7
+ ],
+ "focus_word": "coronal mass ejection",
+ "sfx": [
+  {
+   "name": "pop",
+   "word": "CME",
+   "vol": 0.5
+  }
+ ],
+ "labels": [
+  {
+   "type": "name",
+   "text": "CME",
+   "x": 1400,
+   "y": 240,
+   "to": [
+    1400,
+    420
+   ],
+   "word": "CME"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "happy"
+   }
+  ],
+  "act": "lean",
+  "ride": "mv-core-approach-cme-bubble",
+  "kind": "ride",
+  "x": 1662,
+  "y": 710,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "glasses"
+  ],
+  "says": [
+   {
+    "text": "Here we go!",
+    "shout": false
+   }
+  ]
+ }
+}

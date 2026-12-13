@@ -1,0 +1,39 @@
+{
+ "centre": "clock face with a wedge of minutes",
+ "focus": [
+  540,
+  860,
+  1.6
+ ],
+ "focus_word": "fifteen to sixty minutes",
+ "sfx": [],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "scared"
+   }
+  ],
+  "act": {
+   "type": "duck"
+  },
+  "ride": "mv-core-glide-clock",
+  "kind": "ride",
+  "x": 754,
+  "y": 1030,
+  "s": 1.09,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "umbrella",
+   "cap"
+  ],
+  "says": [
+   {
+    "text": "Incoming!",
+    "shout": true
+   }
+  ]
+ }
+}

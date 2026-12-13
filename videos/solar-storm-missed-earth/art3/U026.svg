@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080"><defs><linearGradient id="U026g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3dcb0" stop-opacity="1"/><stop offset="0.55" stop-color="#6f78c8" stop-opacity="1"/><stop offset="1" stop-color="#161c52" stop-opacity="1"/></linearGradient><radialGradient id="U026g2" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff6c8" stop-opacity="0.9"/><stop offset="0.4" stop-color="#ffc65a" stop-opacity="0.4"/><stop offset="1" stop-color="#ffc65a" stop-opacity="0"/></radialGradient></defs>
+<rect width="1920" height="1080" fill="url(#U026g1)"/>
+<path id="soft-hills" d="M0 780 C400 700 800 760 1200 720 C1500 690 1700 740 1920 720 V1080 H0z" fill="#2b2f5c" opacity=".7"/>
+<path id="dirt-road" d="M0 860 C600 820 1300 880 1920 840 V1080 H0z" fill="#4a3f4a" opacity=".6"/>
+<g id="ghost-pylon-outline" ><g id="gp" fill="none" stroke="#12182c" stroke-dasharray="10 10" opacity=".4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M345.0 780 L389.0 400 M455.0 780 L411.0 400 M360.4 647.0 H439.6 M375.8 514.0 H424.2 M345.0 780 L439.6 647.0 M455.0 780 L360.4 647.0"/><path d="M312.0 400 H488.0 M339.5 468.40000000000003 H460.5"/></g></g>
+<g id="ghost-satellite-outline" ><g fill="none" stroke="#12182c" stroke-width="3" stroke-dasharray="10 10" opacity=".4"><rect x="1380" y="260" width="70" height="46" rx="6"/><rect x="1250" y="272" width="110" height="22"/><rect x="1470" y="272" width="110" height="22"/></g></g>
+<g id="ghost-signal-tower-outline" ><g fill="none" stroke="#12182c" stroke-width="3" stroke-dasharray="10 10" opacity=".4"><path d="M1600 780 L1650 480 L1700 780 M1615 700 H1685 M1630 600 H1670"/></g></g>
+<g id="lamp-post" ><path d="M960 600 V840" stroke="#2a2418" stroke-width="12" stroke-linecap="round"/><path d="M935 840 H985" stroke="#2a2418" stroke-width="10"/></g>
+<g id="mv-core-flicker-gas-lamp" ><circle cx="960" cy="500" r="130" fill="url(#U026g2)"/><rect x="920" y="455" width="80" height="110" rx="14" fill="#ffe08a" stroke="#2a2418" stroke-width="5"/><path d="M910 455 L960 415 L1010 455z" fill="#2a2418"/></g>
+<g id="mv-rollby-cart-wheel" data-dx="900" data-dur="6"><circle cx="260" cy="900" r="56" fill="none" stroke="#6b4a2a" stroke-width="8"/><path d="M260 844 V956 M204 900 H316 M220 860 L300 940 M300 860 L220 940" stroke="#6b4a2a" stroke-width="4"/></g>
+<g id="mv-glint-s1" ><path d="M1100 160 q4 20 24 24 q-20 4 -24 24 q-4 -20 -24 -24 q20 -4 24 -24z" fill="#fff" opacity=".8"/></g>
+<g id="mv-glint-s2" ><path d="M600 220 q4 16 20 20 q-16 4 -20 20 q-4 -16 -20 -20 q16 -4 20 -20z" fill="#fff" opacity=".8"/></g>
+<g id="mv-glint-s3" ><path d="M1500 120 q4 16 20 20 q-16 4 -20 20 q-4 -16 -20 -20 q16 -4 20 -20z" fill="#fff" opacity=".7"/></g>
+</svg>

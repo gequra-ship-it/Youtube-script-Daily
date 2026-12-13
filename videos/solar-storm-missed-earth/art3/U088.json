@@ -1,0 +1,42 @@
+{
+ "centre": "domed radiation shelter on the Moon with Mars and Earth in the sky",
+ "focus": [
+  960,
+  640,
+  1.5
+ ],
+ "focus_word": "shelters",
+ "sfx": [
+  {
+   "name": "step",
+   "word": "shelters",
+   "vol": 0.5
+  }
+ ],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "happy"
+   }
+  ],
+  "act": "rest",
+  "ride": "mv-core-approach-shelter-dome",
+  "kind": "ride",
+  "x": 1258,
+  "y": 780,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "cap"
+  ],
+  "says": [
+   {
+    "text": "Ahh...",
+    "shout": false
+   }
+  ]
+ }
+}

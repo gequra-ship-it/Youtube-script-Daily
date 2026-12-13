@@ -1,0 +1,42 @@
+{
+ "centre": "Large clock face with a slowly turning minute hand over a repair progress bar that fills slowly",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [
+  {
+   "name": "clock",
+   "word": "slow repair",
+   "vol": 0.5
+  }
+ ],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "worried"
+   },
+   {
+    "word": "The slow",
+    "mood": "happy"
+   }
+  ],
+  "act": "nervous",
+  "ride": "mv-core-glide-clock",
+  "kind": "ride",
+  "x": 1123,
+  "y": 625,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "cap"
+  ],
+  "says": [
+   {
+    "text": "Uh-oh...",
+    "shout": false
+   }
+  ]
+ }
+}

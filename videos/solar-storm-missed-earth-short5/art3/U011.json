@@ -1,0 +1,44 @@
+{
+ "centre": "a huge translucent storm cloud sweeping down over a lone spacecraft at the L1 spot",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [
+  {
+   "type": "say",
+   "text": "Here it comes!",
+   "x": 790,
+   "y": 840,
+   "to": [
+    640,
+    930
+   ]
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "happy"
+   }
+  ],
+  "act": {
+   "type": "starcatch"
+  },
+  "ride": "mv-path-cme-cloud",
+  "kind": "ride",
+  "x": 549,
+  "y": 384,
+  "s": 1.44,
+  "flip": 1,
+  "bside": -1,
+  "outfit": [
+   "headband"
+  ],
+  "says": [
+   {
+    "text": "Gotcha!",
+    "shout": true
+   }
+  ]
+ }
+}

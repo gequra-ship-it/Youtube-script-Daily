@@ -1,0 +1,38 @@
+{
+ "centre": "spacecraft parked at the dashed Lagrange marker between the Sun and Earth",
+ "focus": [
+  1130,
+  470,
+  1.8
+ ],
+ "focus_word": "Lagrange point one",
+ "sfx": [],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "dizzy"
+   }
+  ],
+  "act": {
+   "type": "dizzy"
+  },
+  "ride": "mv-core-glide-sun",
+  "kind": "ride",
+  "x": 525,
+  "y": 814,
+  "s": 1.2,
+  "flip": -1,
+  "bside": 1,
+  "outfit": [
+   "sunglasses",
+   "bowtie"
+  ],
+  "says": [
+   {
+    "text": "So dizzy...",
+    "shout": false
+   }
+  ]
+ }
+}

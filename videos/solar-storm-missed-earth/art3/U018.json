@@ -1,0 +1,48 @@
+{
+ "centre": "clock face between Sun and Earth with a light pulse crossing",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [
+  {
+   "name": "tick",
+   "word": "eight minutes",
+   "vol": 0.6
+  }
+ ],
+ "labels": [
+  {
+   "type": "num",
+   "text": "8 MINUTES",
+   "word": "eight minutes"
+  }
+ ],
+ "track": false,
+ "frog": {
+  "moods": [
+   {
+    "mood": "excited"
+   }
+  ],
+  "act": {
+   "type": "jetpack"
+  },
+  "outfit": [
+   "helmet",
+   "jetpack"
+  ],
+  "ride": "mv-path-flash-pulse",
+  "kind": "ride",
+  "x": 598,
+  "y": 540,
+  "s": 0.95,
+  "flip": 1,
+  "bside": 1,
+  "gaze": 1,
+  "says": [
+   {
+    "text": "Whoosh!",
+    "shout": true
+   }
+  ]
+ }
+}

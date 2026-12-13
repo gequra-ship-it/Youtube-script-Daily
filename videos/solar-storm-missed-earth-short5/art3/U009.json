@@ -1,0 +1,39 @@
+{
+ "centre": "the Sun launching a glowing translucent bubble of charged gas with field loops",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "coronal mass ejection",
+   "x": 520,
+   "y": 1290,
+   "to": [
+    640,
+    1120
+   ],
+   "word": "coronal mass ejection"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "dizzy"
+   }
+  ],
+  "act": {
+   "type": "dizzy"
+  },
+  "x": 260,
+  "y": 1560,
+  "s": 1.16,
+  "flip": 1,
+  "kind": "bg",
+  "outfit": [
+   "sunglasses"
+  ],
+  "says": [],
+  "bside": 1
+ }
+}

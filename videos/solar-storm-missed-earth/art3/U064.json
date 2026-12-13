@@ -1,0 +1,37 @@
+{
+ "centre": "amber-filled vial between a tree-ring core and an ice core, each with one glowing band",
+ "focus": [
+  960,
+  520,
+  1.6
+ ],
+ "focus_word": "chemical fingerprint",
+ "sfx": [],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": "magnify",
+  "ride": "mv-core-glide-vial",
+  "kind": "ride",
+  "x": 1033,
+  "y": 610,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "scarf",
+   "beanie"
+  ],
+  "says": [
+   {
+    "text": "A clue!",
+    "shout": false
+   }
+  ]
+ }
+}

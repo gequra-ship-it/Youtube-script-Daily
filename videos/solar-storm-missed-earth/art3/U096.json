@@ -1,0 +1,38 @@
+{
+ "centre": "power transformer being lifted by a crane for quick repair",
+ "focus": [
+  960,
+  520,
+  1.4
+ ],
+ "focus_word": "repaired faster",
+ "sfx": [
+  {
+   "name": "click",
+   "word": "repaired faster",
+   "vol": 0.5
+  }
+ ],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": {
+   "type": "binocs"
+  },
+  "ride": "mv-core-approach-transformer",
+  "kind": "ride",
+  "x": 0,
+  "y": 122,
+  "s": 1.0,
+  "flip": 1,
+  "outfit": [
+   "beanie"
+  ],
+  "says": [],
+  "bside": 1
+ }
+}

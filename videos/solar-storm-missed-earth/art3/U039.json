@@ -1,0 +1,46 @@
+{
+ "centre": "Gold custom-order seal stamped on a blueprint of a transformer, a toy trailer carrying a load on the desk below",
+ "focus": [
+  960,
+  500,
+  1.8
+ ],
+ "focus_word": "made to order",
+ "sfx": [
+  {
+   "name": "woodblock",
+   "word": "made to order",
+   "vol": 0.5
+  }
+ ],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "scared"
+   }
+  ],
+  "act": {
+   "type": "duck",
+   "obj": "mv-core-stamp-seal"
+  },
+  "kind": "bg",
+  "ride": null,
+  "behind": null,
+  "x": 1198,
+  "y": 700,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "beanie"
+  ],
+  "says": [
+   {
+    "text": "Eek!",
+    "shout": true
+   }
+  ]
+ }
+}

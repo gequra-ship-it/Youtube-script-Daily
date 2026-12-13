@@ -1,0 +1,35 @@
+{
+ "centre": "big granite boulder blocking a thin current inside a hard rock wall",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": {
+   "type": "countstars"
+  },
+  "ride": "mv-core-glide-boulder",
+  "kind": "ride",
+  "x": 748,
+  "y": 1016,
+  "s": 1.09,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "laurel",
+   "bowtie"
+  ],
+  "says": [
+   {
+    "text": "So many...",
+    "shout": false
+   }
+  ]
+ }
+}
