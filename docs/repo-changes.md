@@ -5,7 +5,7 @@
 ## 현재 구조
 | 브랜치 | 내용 |
 |---|---|
-| `main` (기본) | 매일 대본 생성: `generators/daily.py`(6시), `owl.py`(7시), `igwahyung.py`(9시, KST) + 워크플로 `schedule.yml`·`schedule_owl.yml`·`schedule_igwahyung.yml`, 봇이 커밋하는 `scripts/daily/`·`scripts/owl/`·`scripts/igwahyung/`. `docs/`·`tools/`는 `render-pipeline`의 사본. `render/`·`videos/`는 넣지 않는다 |
+| `main` (기본) | 대본 생성(주 3회, KST): `generators/daily.py`(화 6시), `igwahyung.py`(수 9시), `owl.py`(토 7시), 공용 `source_notes.py`(원본 → 소재 노트·사실 확인), 다시 쓰기 `rework.py` + 워크플로 `schedule.yml`·`schedule_owl.yml`·`schedule_igwahyung.yml`, 봇이 커밋하는 `scripts/daily/`·`scripts/owl/`·`scripts/igwahyung/`. `docs/`·`tools/`는 `render-pipeline`의 사본. `render/`·`videos/`는 넣지 않는다 |
 | `render-pipeline` | 영상 제작 원본: `tools/`, `docs/`, `videos/<슬러그>/`, `render/<슬러그>/`, 워크플로 `render-chunked.yml`(`render/.chunked`의 `<슬러그> <구간 수>`, `0`이면 `deliver/`만 업로드) |
 | `archive/miyas-lab-2026-10-24` | 옛 영상·3D·옛 문서 보관 |
 - `cine-test/`(3D 보관)와 `docs/archive/`는 2026-10-24에 지웠다. 필요하면 브랜치 `archive/miyas-lab-2026-10-24`에서 꺼낸다.
@@ -141,3 +141,4 @@
 - 2026-11-18 (miya): 롱폼 제목·썸네일 문구 규칙(17-3, 16-2) 변경, `tools/writing/title_lint.py`에 추상 설명형 시작 검사 추가, `docs/upload-log.md` 신설(올린 썸네일 안 기록).
 - 2026-11-22 (miya): YouTube 업로드 추가. `tools/publish/yt_upload.py`·`yt_stats.py`, `tools/check/title_unique.py`, 워크플로 `youtube-upload.yml`(`render/.upload`의 롱폼 슬러그 → 비공개 예약 업로드, 렌더 워크플로와 별개)·`yt-stats.yml`(주간 통계, 예약 실행은 `main`에서만), 지침서 22장·12-1 ⑥·17-3·18-3, CLAUDE.md·project-instructions. 비밀값 `YT_CLIENT_ID`·`YT_CLIENT_SECRET`·`YT_REFRESH_TOKEN`.
 - 2026-11-30: 전체 레포 점검·수정 — `yt_upload.py` 예약 슬롯 소비/중복 태그(`Miya`)/`uploads` 조회 수정, 워크플로 보안(입력값 `env:` 전달·시크릿 스텝 축소)·월요일 `git push` 충돌 해소, `build3.py`(`is_cosmic`·`corefix→axisfix` 순서·`SameFileError`), `motions.py`(`circle`·`FLASHW`·`miyaSpiral`·`wiggle` 기본 주기), `axis_lib.py:158` 주석 버그, `fxlib.py` `CustomWiggle` 완전 제거, `'short' in slug` 5개 파일 정규식 통일, `final_check.py` WARN 출력 복구, `fix/`·`preview/` 안정화, 지침서·브리프·`tools/README.md` 동기화.
+- 2026-12-12 (miya): 대본 생성기 개편(PR #11): 새 `generators/source_notes.py`(원본 자막 → 자동 자막 → Gemini 영상 분석 순으로 소재 노트를 뽑고 사실을 따로 확인, 모델 `gemini-4-hydrogen`), `generators/rework.py`(안 쓴 대본 다시 쓰기), 생성기 3개가 소재 노트로 새로 쓰고 2부 사실 확인 표를 넣음. 무료 크레딧 안에서 돌리려고 예약 실행을 채널마다 주 1회(화 daily, 수 igwahyung, 토 owl)로 줄임. 이미 만든 주제의 안 쓴 대본 10편을 `scripts/<종류>/used/already-made/`로 옮기고, 나머지 안 쓴 대본 67편은 Claude가 새 규칙으로 직접 다시 씀(Gemini 미사용, 머리말 `다시 씀: 2026-12-12`). 지침서 10-2B·09·12-1, 결정 연표, CLAUDE.md.
