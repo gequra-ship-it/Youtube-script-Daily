@@ -1,0 +1,852 @@
+[
+ {
+  "uid": "U001",
+  "scene": 1,
+  "title": "Part 1",
+  "art_theme": "sh4_1a",
+  "bg": "paper",
+  "pal": {
+   "palette": "storm",
+   "paper_base": "#dcdcd8",
+   "paper_ink": "#222428",
+   "night_top": "#0c0e12",
+   "night_bottom": "#1a1e26",
+   "night_line": "#b8c2d0",
+   "night_glow": "#e0c27a",
+   "dusk_stops": [
+    "#d8d4cc",
+    "#8a8f9a",
+    "#454c5c"
+   ],
+   "dusk_ink": "#222428",
+   "accents": [
+    "#5c6b80",
+    "#a35a4a",
+    "#c9b27a",
+    "#8a9aa8"
+   ]
+  },
+  "text": "If you double the size of an explosive charge, its dangerous blast zone does not double.",
+  "dur": 4.77,
+  "transition_in": "hard",
+  "prev": "",
+  "nxt": "It grows by only about a quarter.",
+  "frog_hint": false
+ },
+ {
+  "uid": "U002",
+  "scene": 1,
+  "title": "Part 1",
+  "art_theme": "sh4_1a",
+  "bg": "paper",
+  "pal": {
+   "palette": "storm",
+   "paper_base": "#dcdcd8",
+   "paper_ink": "#222428",
+   "night_top": "#0c0e12",
+   "night_bottom": "#1a1e26",
+   "night_line": "#b8c2d0",
+   "night_glow": "#e0c27a",
+   "dusk_stops": [
+    "#d8d4cc",
+    "#8a8f9a",
+    "#454c5c"
+   ],
+   "dusk_ink": "#222428",
+   "accents": [
+    "#5c6b80",
+    "#a35a4a",
+    "#c9b27a",
+    "#8a9aa8"
+   ]
+  },
+  "text": "It grows by only about a quarter.",
+  "dur": 4.77,
+  "transition_in": "wave",
+  "prev": "If you double the size of an explosive charge, its dangerous blast zone does not double.",
+  "nxt": "",
+  "frog_hint": true
+ },
+ {
+  "uid": "U003",
+  "scene": 2,
+  "title": "Part 2",
+  "art_theme": "sh4_2a",
+  "bg": "paper",
+  "pal": {
+   "palette": "storm",
+   "paper_base": "#dcdcd8",
+   "paper_ink": "#222428",
+   "night_top": "#0c0e12",
+   "night_bottom": "#1a1e26",
+   "night_line": "#b8c2d0",
+   "night_glow": "#e0c27a",
+   "dusk_stops": [
+    "#d8d4cc",
+    "#8a8f9a",
+    "#454c5c"
+   ],
+   "dusk_ink": "#222428",
+   "accents": [
+    "#5c6b80",
+    "#a35a4a",
+    "#c9b27a",
+    "#8a9aa8"
+   ]
+  },
+  "text": "This surprising rule comes from the way shock waves spread.",
+  "dur": 4.84,
+  "transition_in": "tilt",
+  "prev": "",
+  "nxt": "When an explosive detonates, it turns into hot gas almost instantly.",
+  "frog_hint": false
+ },
+ {
+  "uid": "U004",
+  "scene": 2,
+  "title": "Part 2",
+  "art_theme": "sh4_2a",
+  "bg": "paper",
+  "pal": {
+   "palette": "storm",
+   "paper_base": "#dcdcd8",
+   "paper_ink": "#222428",
+   "night_top": "#0c0e12",
+   "night_bottom": "#1a1e26",
+   "night_line": "#b8c2d0",
+   "night_glow": "#e0c27a",
+   "dusk_stops": [
+    "#d8d4cc",
+    "#8a8f9a",
+    "#454c5c"
+   ],
+   "dusk_ink": "#222428",
+   "accents": [
+    "#5c6b80",
+    "#a35a4a",
+    "#c9b27a",
+    "#8a9aa8"
+   ]
+  },
+  "text": "When an explosive detonates, it turns into hot gas almost instantly.",
+  "dur": 4.84,
+  "transition_in": "whip",
+  "prev": "This surprising rule comes from the way shock waves spread.",
+  "nxt": "That gas pushes the surrounding air outward in a wave of sudden high pressure.",
+  "frog_hint": true
+ },
+ {
+  "uid": "U005",
+  "scene": 2,
+  "title": "Part 2",
+  "art_theme": "sh4_2a",
+  "bg": "paper",
+  "pal": {
+   "palette": "storm",
+   "paper_base": "#dcdcd8",
+   "paper_ink": "#222428",
+   "night_top": "#0c0e12",
+   "night_bottom": "#1a1e26",
+   "night_line": "#b8c2d0",
+   "night_glow": "#e0c27a",
+   "dusk_stops": [
+    "#d8d4cc",
+    "#8a8f9a",
+    "#454c5c"
+   ],
+   "dusk_ink": "#222428",
+   "accents": [
+    "#5c6b80",
+    "#a35a4a",
+    "#c9b27a",
+    "#8a9aa8"
+   ]
+  },
+  "text": "That gas pushes the surrounding air outward in a wave of sudden high pressure.",
+  "dur": 4.84,
+  "transition_in": "diamond",
+  "prev": "When an explosive detonates, it turns into hot gas almost instantly.",
+  "nxt": "",
+  "frog_hint": false
+ },
+ {
+  "uid": "U006",
+  "scene": 3,
+  "title": "Part 3",
+  "art_theme": "sh4_3a",
+  "bg": "paper",
+  "pal": {
+   "palette": "storm",
+   "paper_base": "#dcdcd8",
+   "paper_ink": "#222428",
+   "night_top": "#0c0e12",
+   "night_bottom": "#1a1e26",
+   "night_line": "#b8c2d0",
+   "night_glow": "#e0c27a",
+   "dusk_stops": [
+    "#d8d4cc",
+    "#8a8f9a",
+    "#454c5c"
+   ],
+   "dusk_ink": "#222428",
+   "accents": [
+    "#5c6b80",
+    "#a35a4a",
+    "#c9b27a",
+    "#8a9aa8"
+   ]
+  },
+  "text": "As the wave expands, its energy spreads over a larger and larger volume of air.",
+  "dur": 6.1,
+  "transition_in": "zigzag",
+  "prev": "",
+  "nxt": "Engineers describe the result with a rule based on the cube root of the explosive's mass.",
+  "frog_hint": true
+ },
+ {
+  "uid": "U007",
+  "scene": 3,
+  "title": "Part 3",
+  "art_theme": "sh4_3a",
+  "bg": "paper",
+  "pal": {
+   "palette": "storm",
+   "paper_base": "#dcdcd8",
+   "paper_ink": "#222428",
+   "night_top": "#0c0e12",
+   "night_bottom": "#1a1e26",
+   "night_line": "#b8c2d0",
+   "night_glow": "#e0c27a",
+   "dusk_stops": [
+    "#d8d4cc",
+    "#8a8f9a",
+    "#454c5c"
+   ],
+   "dusk_ink": "#222428",
+   "accents": [
+    "#5c6b80",
+    "#a35a4a",
+    "#c9b27a",
+    "#8a9aa8"
+   ]
+  },
+  "text": "Engineers describe the result with a rule based on the cube root of the explosive's mass.",
+  "dur": 6.1,
+  "transition_in": "seam",
+  "prev": "As the wave expands, its energy spreads over a larger and larger volume of air.",
+  "nxt": "",
+  "frog_hint": false
+ },
+ {
+  "uid": "U008",
+  "scene": 4,
+  "title": "Part 4",
+  "art_theme": "sh4_4a",
+  "bg": "paper",
+  "pal": {
+   "palette": "storm",
+   "paper_base": "#dcdcd8",
+   "paper_ink": "#222428",
+   "night_top": "#0c0e12",
+   "night_bottom": "#1a1e26",
+   "night_line": "#b8c2d0",
+   "night_glow": "#e0c27a",
+   "dusk_stops": [
+    "#d8d4cc",
+    "#8a8f9a",
+    "#454c5c"
+   ],
+   "dusk_ink": "#222428",
+   "accents": [
+    "#5c6b80",
+    "#a35a4a",
+    "#c9b27a",
+    "#8a9aa8"
+   ]
+  },
+  "text": "Here is what that means in practice.",
+  "dur": 5.21,
+  "transition_in": "zoom",
+  "prev": "",
+  "nxt": "Doubling the charge increases the distance at which a given blast pressure is reached by only about twenty-six percent.",
+  "frog_hint": true
+ },
+ {
+  "uid": "U009",
+  "scene": 4,
+  "title": "Part 4",
+  "art_theme": "sh4_4a",
+  "bg": "paper",
+  "pal": {
+   "palette": "storm",
+   "paper_base": "#dcdcd8",
+   "paper_ink": "#222428",
+   "night_top": "#0c0e12",
+   "night_bottom": "#1a1e26",
+   "night_line": "#b8c2d0",
+   "night_glow": "#e0c27a",
+   "dusk_stops": [
+    "#d8d4cc",
+    "#8a8f9a",
+    "#454c5c"
+   ],
+   "dusk_ink": "#222428",
+   "accents": [
+    "#5c6b80",
+    "#a35a4a",
+    "#c9b27a",
+    "#8a9aa8"
+   ]
+  },
+  "text": "Doubling the charge increases the distance at which a given blast pressure is reached by only about twenty-six percent.",
+  "dur": 5.21,
+  "transition_in": "iris",
+  "prev": "Here is what that means in practice.",
+  "nxt": "To double that distance, you would need roughly eight times as much explosive.",
+  "frog_hint": false
+ },
+ {
+  "uid": "U010",
+  "scene": 4,
+  "title": "Part 4",
+  "art_theme": "sh4_4a",
+  "bg": "paper",
+  "pal": {
+   "palette": "storm",
+   "paper_base": "#dcdcd8",
+   "paper_ink": "#222428",
+   "night_top": "#0c0e12",
+   "night_bottom": "#1a1e26",
+   "night_line": "#b8c2d0",
+   "night_glow": "#e0c27a",
+   "dusk_stops": [
+    "#d8d4cc",
+    "#8a8f9a",
+    "#454c5c"
+   ],
+   "dusk_ink": "#222428",
+   "accents": [
+    "#5c6b80",
+    "#a35a4a",
+    "#c9b27a",
+    "#8a9aa8"
+   ]
+  },
+  "text": "To double that distance, you would need roughly eight times as much explosive.",
+  "dur": 5.21,
+  "transition_in": "match",
+  "prev": "Doubling the charge increases the distance at which a given blast pressure is reached by only about twenty-six percent.",
+  "nxt": "",
+  "frog_hint": true
+ },
+ {
+  "uid": "U011",
+  "scene": 5,
+  "title": "Part 5",
+  "art_theme": "sh4_5a",
+  "bg": "paper",
+  "pal": {
+   "palette": "storm",
+   "paper_base": "#dcdcd8",
+   "paper_ink": "#222428",
+   "night_top": "#0c0e12",
+   "night_bottom": "#1a1e26",
+   "night_line": "#b8c2d0",
+   "night_glow": "#e0c27a",
+   "dusk_stops": [
+    "#d8d4cc",
+    "#8a8f9a",
+    "#454c5c"
+   ],
+   "dusk_ink": "#222428",
+   "accents": [
+    "#5c6b80",
+    "#a35a4a",
+    "#c9b27a",
+    "#8a9aa8"
+   ]
+  },
+  "text": "For a small hand grenade, that means the shock wave itself is mostly dangerous within a few meters.",
+  "dur": 5.41,
+  "transition_in": "eye",
+  "prev": "",
+  "nxt": "The body parts most at risk are those that contain air, such as the ears and lungs.",
+  "frog_hint": false
+ },
+ {
+  "uid": "U012",
+  "scene": 5,
+  "title": "Part 5",
+  "art_theme": "sh4_5a",
+  "bg": "paper",
+  "pal": {
+   "palette": "storm",
+   "paper_base": "#dcdcd8",
+   "paper_ink": "#222428",
+   "night_top": "#0c0e12",
+   "night_bottom": "#1a1e26",
+   "night_line": "#b8c2d0",
+   "night_glow": "#e0c27a",
+   "dusk_stops": [
+    "#d8d4cc",
+    "#8a8f9a",
+    "#454c5c"
+   ],
+   "dusk_ink": "#222428",
+   "accents": [
+    "#5c6b80",
+    "#a35a4a",
+    "#c9b27a",
+    "#8a9aa8"
+   ]
+  },
+  "text": "The body parts most at risk are those that contain air, such as the ears and lungs.",
+  "dur": 5.41,
+  "transition_in": "fade",
+  "prev": "For a small hand grenade, that means the shock wave itself is mostly dangerous within a few meters.",
+  "nxt": "An eardrum can rupture from a sudden pressure jump of only around thirty-five kilopascals,",
+  "frog_hint": true
+ },
+ {
+  "uid": "U013",
+  "scene": 5,
+  "title": "Part 5",
+  "art_theme": "sh4_5a",
+  "bg": "paper",
+  "pal": {
+   "palette": "storm",
+   "paper_base": "#dcdcd8",
+   "paper_ink": "#222428",
+   "night_top": "#0c0e12",
+   "night_bottom": "#1a1e26",
+   "night_line": "#b8c2d0",
+   "night_glow": "#e0c27a",
+   "dusk_stops": [
+    "#d8d4cc",
+    "#8a8f9a",
+    "#454c5c"
+   ],
+   "dusk_ink": "#222428",
+   "accents": [
+    "#5c6b80",
+    "#a35a4a",
+    "#c9b27a",
+    "#8a9aa8"
+   ]
+  },
+  "text": "An eardrum can rupture from a sudden pressure jump of only around thirty-five kilopascals,",
+  "dur": 5.41,
+  "transition_in": "slide",
+  "prev": "The body parts most at risk are those that contain air, such as the ears and lungs.",
+  "nxt": "about a third of normal air pressure.",
+  "frog_hint": false
+ },
+ {
+  "uid": "U014",
+  "scene": 5,
+  "title": "Part 5",
+  "art_theme": "sh4_5a",
+  "bg": "paper",
+  "pal": {
+   "palette": "storm",
+   "paper_base": "#dcdcd8",
+   "paper_ink": "#222428",
+   "night_top": "#0c0e12",
+   "night_bottom": "#1a1e26",
+   "night_line": "#b8c2d0",
+   "night_glow": "#e0c27a",
+   "dusk_stops": [
+    "#d8d4cc",
+    "#8a8f9a",
+    "#454c5c"
+   ],
+   "dusk_ink": "#222428",
+   "accents": [
+    "#5c6b80",
+    "#a35a4a",
+    "#c9b27a",
+    "#8a9aa8"
+   ]
+  },
+  "text": "about a third of normal air pressure.",
+  "dur": 5.41,
+  "transition_in": "eye",
+  "prev": "An eardrum can rupture from a sudden pressure jump of only around thirty-five kilopascals,",
+  "nxt": "",
+  "frog_hint": true
+ },
+ {
+  "uid": "U015",
+  "scene": 6,
+  "title": "Part 6",
+  "art_theme": "sh4_6a",
+  "bg": "paper",
+  "pal": {
+   "palette": "storm",
+   "paper_base": "#dcdcd8",
+   "paper_ink": "#222428",
+   "night_top": "#0c0e12",
+   "night_bottom": "#1a1e26",
+   "night_line": "#b8c2d0",
+   "night_glow": "#e0c27a",
+   "dusk_stops": [
+    "#d8d4cc",
+    "#8a8f9a",
+    "#454c5c"
+   ],
+   "dusk_ink": "#222428",
+   "accents": [
+    "#5c6b80",
+    "#a35a4a",
+    "#c9b27a",
+    "#8a9aa8"
+   ]
+  },
+  "text": "The pressure wave also lasts only a tiny fraction of a second.",
+  "dur": 5.68,
+  "transition_in": "wave",
+  "prev": "",
+  "nxt": "For a small charge, the sudden jump and drop in pressure are over in a few thousandths of a second,",
+  "frog_hint": false
+ },
+ {
+  "uid": "U016",
+  "scene": 6,
+  "title": "Part 6",
+  "art_theme": "sh4_6a",
+  "bg": "paper",
+  "pal": {
+   "palette": "storm",
+   "paper_base": "#dcdcd8",
+   "paper_ink": "#222428",
+   "night_top": "#0c0e12",
+   "night_bottom": "#1a1e26",
+   "night_line": "#b8c2d0",
+   "night_glow": "#e0c27a",
+   "dusk_stops": [
+    "#d8d4cc",
+    "#8a8f9a",
+    "#454c5c"
+   ],
+   "dusk_ink": "#222428",
+   "accents": [
+    "#5c6b80",
+    "#a35a4a",
+    "#c9b27a",
+    "#8a9aa8"
+   ]
+  },
+  "text": "For a small charge, the sudden jump and drop in pressure are over in a few thousandths of a second,",
+  "dur": 5.68,
+  "transition_in": "push",
+  "prev": "The pressure wave also lasts only a tiny fraction of a second.",
+  "nxt": "which is why the damage happens long before anyone has time to react or even notice.",
+  "frog_hint": true
+ },
+ {
+  "uid": "U017",
+  "scene": 6,
+  "title": "Part 6",
+  "art_theme": "sh4_6a",
+  "bg": "paper",
+  "pal": {
+   "palette": "storm",
+   "paper_base": "#dcdcd8",
+   "paper_ink": "#222428",
+   "night_top": "#0c0e12",
+   "night_bottom": "#1a1e26",
+   "night_line": "#b8c2d0",
+   "night_glow": "#e0c27a",
+   "dusk_stops": [
+    "#d8d4cc",
+    "#8a8f9a",
+    "#454c5c"
+   ],
+   "dusk_ink": "#222428",
+   "accents": [
+    "#5c6b80",
+    "#a35a4a",
+    "#c9b27a",
+    "#8a9aa8"
+   ]
+  },
+  "text": "which is why the damage happens long before anyone has time to react or even notice.",
+  "dur": 5.68,
+  "transition_in": "wash",
+  "prev": "For a small charge, the sudden jump and drop in pressure are over in a few thousandths of a second,",
+  "nxt": "",
+  "frog_hint": false
+ },
+ {
+  "uid": "U018",
+  "scene": 7,
+  "title": "Part 7",
+  "art_theme": "sh4_7a",
+  "bg": "paper",
+  "pal": {
+   "palette": "storm",
+   "paper_base": "#dcdcd8",
+   "paper_ink": "#222428",
+   "night_top": "#0c0e12",
+   "night_bottom": "#1a1e26",
+   "night_line": "#b8c2d0",
+   "night_glow": "#e0c27a",
+   "dusk_stops": [
+    "#d8d4cc",
+    "#8a8f9a",
+    "#454c5c"
+   ],
+   "dusk_ink": "#222428",
+   "accents": [
+    "#5c6b80",
+    "#a35a4a",
+    "#c9b27a",
+    "#8a9aa8"
+   ]
+  },
+  "text": "Beyond those first few meters, a different danger takes over: the flying metal fragments.",
+  "dur": 6.18,
+  "transition_in": "wipe",
+  "prev": "",
+  "nxt": "They travel much farther than the pressure wave, behaving more like bullets than like wind.",
+  "frog_hint": true
+ },
+ {
+  "uid": "U019",
+  "scene": 7,
+  "title": "Part 7",
+  "art_theme": "sh4_7a",
+  "bg": "paper",
+  "pal": {
+   "palette": "storm",
+   "paper_base": "#dcdcd8",
+   "paper_ink": "#222428",
+   "night_top": "#0c0e12",
+   "night_bottom": "#1a1e26",
+   "night_line": "#b8c2d0",
+   "night_glow": "#e0c27a",
+   "dusk_stops": [
+    "#d8d4cc",
+    "#8a8f9a",
+    "#454c5c"
+   ],
+   "dusk_ink": "#222428",
+   "accents": [
+    "#5c6b80",
+    "#a35a4a",
+    "#c9b27a",
+    "#8a9aa8"
+   ]
+  },
+  "text": "They travel much farther than the pressure wave, behaving more like bullets than like wind.",
+  "dur": 6.18,
+  "transition_in": "page",
+  "prev": "Beyond those first few meters, a different danger takes over: the flying metal fragments.",
+  "nxt": "",
+  "frog_hint": false
+ },
+ {
+  "uid": "U020",
+  "scene": 8,
+  "title": "Part 8",
+  "art_theme": "sh4_8a",
+  "bg": "paper",
+  "pal": {
+   "palette": "storm",
+   "paper_base": "#dcdcd8",
+   "paper_ink": "#222428",
+   "night_top": "#0c0e12",
+   "night_bottom": "#1a1e26",
+   "night_line": "#b8c2d0",
+   "night_glow": "#e0c27a",
+   "dusk_stops": [
+    "#d8d4cc",
+    "#8a8f9a",
+    "#454c5c"
+   ],
+   "dusk_ink": "#222428",
+   "accents": [
+    "#5c6b80",
+    "#a35a4a",
+    "#c9b27a",
+    "#8a9aa8"
+   ]
+  },
+  "text": "The same rule applies to much larger explosions, such as industrial accidents.",
+  "dur": 4.9,
+  "transition_in": "zoom",
+  "prev": "",
+  "nxt": "Even a very large blast loses strength quickly with distance,",
+  "frog_hint": true
+ },
+ {
+  "uid": "U021",
+  "scene": 8,
+  "title": "Part 8",
+  "art_theme": "sh4_8a",
+  "bg": "paper",
+  "pal": {
+   "palette": "storm",
+   "paper_base": "#dcdcd8",
+   "paper_ink": "#222428",
+   "night_top": "#0c0e12",
+   "night_bottom": "#1a1e26",
+   "night_line": "#b8c2d0",
+   "night_glow": "#e0c27a",
+   "dusk_stops": [
+    "#d8d4cc",
+    "#8a8f9a",
+    "#454c5c"
+   ],
+   "dusk_ink": "#222428",
+   "accents": [
+    "#5c6b80",
+    "#a35a4a",
+    "#c9b27a",
+    "#8a9aa8"
+   ]
+  },
+  "text": "Even a very large blast loses strength quickly with distance,",
+  "dur": 4.9,
+  "transition_in": "diamond",
+  "prev": "The same rule applies to much larger explosions, such as industrial accidents.",
+  "nxt": "which is why safety zones around explosive work are measured carefully.",
+  "frog_hint": false
+ },
+ {
+  "uid": "U022",
+  "scene": 8,
+  "title": "Part 8",
+  "art_theme": "sh4_8a",
+  "bg": "paper",
+  "pal": {
+   "palette": "storm",
+   "paper_base": "#dcdcd8",
+   "paper_ink": "#222428",
+   "night_top": "#0c0e12",
+   "night_bottom": "#1a1e26",
+   "night_line": "#b8c2d0",
+   "night_glow": "#e0c27a",
+   "dusk_stops": [
+    "#d8d4cc",
+    "#8a8f9a",
+    "#454c5c"
+   ],
+   "dusk_ink": "#222428",
+   "accents": [
+    "#5c6b80",
+    "#a35a4a",
+    "#c9b27a",
+    "#8a9aa8"
+   ]
+  },
+  "text": "which is why safety zones around explosive work are measured carefully.",
+  "dur": 4.9,
+  "transition_in": "seam",
+  "prev": "Even a very large blast loses strength quickly with distance,",
+  "nxt": "A few extra meters often matter far more than people expect.",
+  "frog_hint": true
+ },
+ {
+  "uid": "U023",
+  "scene": 8,
+  "title": "Part 8",
+  "art_theme": "sh4_8a",
+  "bg": "paper",
+  "pal": {
+   "palette": "storm",
+   "paper_base": "#dcdcd8",
+   "paper_ink": "#222428",
+   "night_top": "#0c0e12",
+   "night_bottom": "#1a1e26",
+   "night_line": "#b8c2d0",
+   "night_glow": "#e0c27a",
+   "dusk_stops": [
+    "#d8d4cc",
+    "#8a8f9a",
+    "#454c5c"
+   ],
+   "dusk_ink": "#222428",
+   "accents": [
+    "#5c6b80",
+    "#a35a4a",
+    "#c9b27a",
+    "#8a9aa8"
+   ]
+  },
+  "text": "A few extra meters often matter far more than people expect.",
+  "dur": 4.9,
+  "transition_in": "tilt",
+  "prev": "which is why safety zones around explosive work are measured carefully.",
+  "nxt": "",
+  "frog_hint": false
+ },
+ {
+  "uid": "U024",
+  "scene": 9,
+  "title": "Part 9",
+  "art_theme": "sh4_9a",
+  "bg": "paper",
+  "pal": {
+   "palette": "storm",
+   "paper_base": "#dcdcd8",
+   "paper_ink": "#222428",
+   "night_top": "#0c0e12",
+   "night_bottom": "#1a1e26",
+   "night_line": "#b8c2d0",
+   "night_glow": "#e0c27a",
+   "dusk_stops": [
+    "#d8d4cc",
+    "#8a8f9a",
+    "#454c5c"
+   ],
+   "dusk_ink": "#222428",
+   "accents": [
+    "#5c6b80",
+    "#a35a4a",
+    "#c9b27a",
+    "#8a9aa8"
+   ]
+  },
+  "text": "That is why distance and solid cover are such powerful forms of protection.",
+  "dur": 5.34,
+  "transition_in": "zigzag",
+  "prev": "",
+  "nxt": "",
+  "frog_hint": true
+ },
+ {
+  "uid": "U025",
+  "scene": 10,
+  "title": "Part 10",
+  "art_theme": "sh4_10a",
+  "bg": "paper",
+  "pal": {
+   "palette": "storm",
+   "paper_base": "#dcdcd8",
+   "paper_ink": "#222428",
+   "night_top": "#0c0e12",
+   "night_bottom": "#1a1e26",
+   "night_line": "#b8c2d0",
+   "night_glow": "#e0c27a",
+   "dusk_stops": [
+    "#d8d4cc",
+    "#8a8f9a",
+    "#454c5c"
+   ],
+   "dusk_ink": "#222428",
+   "accents": [
+    "#5c6b80",
+    "#a35a4a",
+    "#c9b27a",
+    "#8a9aa8"
+   ]
+  },
+  "text": "The main video explains how to give yourself the best chance of surviving a blast.",
+  "dur": 6.08,
+  "transition_in": "page",
+  "prev": "",
+  "nxt": "",
+  "frog_hint": false
+ }
+]

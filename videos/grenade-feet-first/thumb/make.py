@@ -311,6 +311,17 @@ def frog_prone(x, y, s, look=(4, 0)):
             f'</g>')
 
 
+def frog_duck(x, y, s):
+    """crouched frog, both hands gripping the helmet, head bowed (leaning toward the grenade at the right)"""
+    hands = ''
+    for (sx, sy, ex, ey) in ((-34, -22, -44, -86), (38, -22, 52, -88)):
+        p = f'M{sx} {sy} q{(ex - sx) * 0.1:.0f} {(ey - sy) * 0.7:.0f} {ex - sx} {ey - sy}'
+        hands += (f'<path d="{p}" fill="none" stroke-width="7.5"/><path d="{p}" fill="none" stroke="{GREEN}" stroke-width="3.4"/>'
+                  f'<circle cx="{ex}" cy="{ey}" r="8" fill="{GREEN}" stroke-width="3.4"/>')
+    f = frog(0, 0, 1, look=(5, 4), mouth='worry', arms='none', head=helmet(cx=4, by=-82, w=44, strap=False), front=hands)
+    return (f'<g transform="translate({x} {y}) rotate(13) scale({s} {s * .9})">{f}</g>')
+
+
 def thumb_c():
     rng = random.Random(21)
     HY = 742; GX, GY = 1330, 905     # grenade base
@@ -358,7 +369,7 @@ def thumb_c():
     b += f'<ellipse cx="{GX - 230}" cy="{GY + 40}" rx="26" ry="10" fill="none" stroke="#d8dcd4" stroke-width="6"/><ellipse cx="{GX - 230}" cy="{GY + 40}" rx="26" ry="10" fill="none" stroke="#14170f" stroke-width="1.8"/>'
     # the frog lying flat: soles toward the grenade, head + helmet farthest away
     b += f'<ellipse cx="760" cy="{GY + 6}" rx="420" ry="26" fill="#000" opacity=".45" filter="url(#b6)"/>'
-    b += frog_prone(700, GY, 3.6, look=(5, -1))
+    b += frog_duck(640, GY, 4.4)
     # dry grass tufts (foreground depth)
     for (x, y, h) in ((90, 1040, 90), (300, 1070, 60), (1180, 1060, 70), (1560, 1000, 50), (1000, 1075, 40)):
         for k in range(9):
