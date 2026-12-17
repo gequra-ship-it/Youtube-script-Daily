@@ -1,0 +1,58 @@
+{
+ "centre": "a clean bandage roll on a tray between a medic and a doctor in a hospital corridor",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "Medics",
+   "x": 230,
+   "y": 940,
+   "to": [
+    230,
+    1030
+   ],
+   "word": "medics"
+  },
+  {
+   "type": "name",
+   "text": "Doctors",
+   "x": 840,
+   "y": 940,
+   "to": [
+    850,
+    1030
+   ],
+   "word": "doctors"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "squint"
+   }
+  ],
+  "act": {
+   "type": "sunshade"
+  },
+  "ride": "mv-core-approach-bandage",
+  "kind": "ride",
+  "x": 751,
+  "y": 978,
+  "s": 1.09,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "umbrella",
+   "scarf"
+  ],
+  "says": [
+   {
+    "text": "Bright!",
+    "shout": true
+   }
+  ]
+ }
+}

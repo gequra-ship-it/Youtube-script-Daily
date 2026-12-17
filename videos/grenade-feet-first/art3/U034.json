@@ -1,0 +1,75 @@
+{
+ "centre": "anatomy chart: faceless figure with ears, lungs and intestines highlighted in air-blue",
+ "focus": [
+  960,
+  330,
+  1.6
+ ],
+ "focus_word": "the lungs",
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "Ears",
+   "x": 1250,
+   "y": 130,
+   "to": [
+    1030,
+    160
+   ],
+   "word": "the ears"
+  },
+  {
+   "type": "name",
+   "text": "Lungs",
+   "x": 680,
+   "y": 300,
+   "to": [
+    890,
+    340
+   ],
+   "word": "the lungs"
+  },
+  {
+   "type": "name",
+   "text": "Intestines",
+   "x": 1240,
+   "y": 520,
+   "to": [
+    1000,
+    440
+   ],
+   "word": "the intestines"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "surprised"
+   }
+  ],
+  "act": {
+   "type": "backstep",
+   "obj": "mv-core-swell-lung"
+  },
+  "kind": "bg",
+  "ride": null,
+  "behind": null,
+  "x": 833,
+  "y": 401,
+  "s": 0.95,
+  "flip": 1,
+  "bside": -1,
+  "gaze": 1,
+  "outfit": [
+   "umbrella",
+   "headlamp"
+  ],
+  "says": [
+   {
+    "text": "Whoa, it grows!",
+    "shout": true
+   }
+  ]
+ }
+}

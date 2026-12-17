@@ -1,0 +1,35 @@
+{
+ "centre": "olive first-aid kit with a pale cross on a medic tent table, a bandage unrolling beside it",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": {
+   "type": "peer"
+  },
+  "ride": "mv-swing-lantern",
+  "kind": "ride",
+  "x": 120,
+  "y": 580,
+  "s": 1.09,
+  "flip": 1,
+  "bside": -1,
+  "gaze": 1,
+  "outfit": [
+   "umbrella",
+   "sunglasses"
+  ],
+  "says": [
+   {
+    "text": "Hmm?",
+    "shout": false
+   }
+  ]
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "centre": "person a step or two from a brick wall",
+ "focus": [
+  1300,
+  620,
+  1.5
+ ],
+ "focus_word": "a step or two",
+ "sfx": [
+  {
+   "name": "step",
+   "word": "step or two",
+   "vol": 0.5
+  }
+ ],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": "wave",
+  "x": 1261,
+  "y": 790,
+  "s": 0.95,
+  "flip": -1,
+  "kind": "bg",
+  "ride": null,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "umbrella",
+   "headlamp"
+  ],
+  "says": [
+   {
+    "text": "Hi there!",
+    "shout": false
+   }
+  ]
+ }
+}

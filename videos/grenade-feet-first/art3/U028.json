@@ -1,0 +1,30 @@
+{
+ "centre": "thin ground ripples of a shock wave spreading from a small flash; pressure gauge",
+ "focus": [
+  900,
+  700,
+  1.5
+ ],
+ "focus_word": "shock wave",
+ "sfx": [
+  {
+   "name": "thud",
+   "word": "shock wave",
+   "vol": 0.6
+  }
+ ],
+ "labels": [
+  {
+   "type": "name",
+   "text": "Shock wave",
+   "x": 900,
+   "y": 720,
+   "to": [
+    900,
+    700
+   ],
+   "word": "shock wave"
+  }
+ ],
+ "wind": "right"
+}

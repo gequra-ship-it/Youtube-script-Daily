@@ -1,0 +1,43 @@
+{
+ "centre": "A rope cordon on posts with warning flags and a measuring wheel rolling at the front",
+ "focus": [
+  540,
+  1480,
+  1.5
+ ],
+ "focus_word": "measured carefully",
+ "sfx": [
+  {
+   "name": "step",
+   "word": "measured",
+   "vol": 0.4
+  }
+ ],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": "tap",
+  "ride": "mv-swing-cordon-rope",
+  "kind": "ride",
+  "x": 964,
+  "y": 1059,
+  "s": 1.09,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "umbrella",
+   "scarf"
+  ],
+  "says": [
+   {
+    "text": "Knock knock!",
+    "shout": false
+   }
+  ]
+ }
+}

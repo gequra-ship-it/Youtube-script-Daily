@@ -1,0 +1,57 @@
+{
+ "centre": "M67 olive steel grenade above a tray of uniform steel chips",
+ "focus": [
+  960,
+  430,
+  1.6
+ ],
+ "focus_word": "M67",
+ "sfx": [
+  {
+   "name": "click",
+   "word": "steel bodies",
+   "vol": 0.5
+  }
+ ],
+ "labels": [
+  {
+   "type": "name",
+   "text": "M67",
+   "x": 1220,
+   "y": 330,
+   "to": [
+    1040,
+    400
+   ],
+   "word": "M67"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "determined"
+   }
+  ],
+  "act": {
+   "type": "stompfoot"
+  },
+  "ride": "mv-core-glide-m67-grenade",
+  "kind": "ride",
+  "x": 1095,
+  "y": 515,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "umbrella",
+   "scarf"
+  ],
+  "says": [
+   {
+    "text": "Hup!",
+    "shout": true
+   }
+  ]
+ }
+}

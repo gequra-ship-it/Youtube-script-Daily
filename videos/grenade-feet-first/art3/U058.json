@@ -1,0 +1,34 @@
+{
+ "centre": "top-down view: a grenade at left, a soldier lying flat with feet toward it and head and chest far to the right",
+ "focus": [
+  1300,
+  540,
+  1.5
+ ],
+ "focus_word": "the head and the chest",
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "Head",
+   "x": 1640,
+   "y": 360,
+   "to": [
+    1600,
+    520
+   ],
+   "word": "the head"
+  },
+  {
+   "type": "name",
+   "text": "Feet",
+   "x": 1000,
+   "y": 400,
+   "to": [
+    1120,
+    520
+   ],
+   "word": "point the feet"
+  }
+ ]
+}

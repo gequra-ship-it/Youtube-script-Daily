@@ -1,0 +1,42 @@
+{
+ "centre": "cinema screen with an exaggerated orange fireball",
+ "focus": [
+  960,
+  430,
+  1.5
+ ],
+ "focus_word": "films suggest",
+ "sfx": [
+  {
+   "name": "hush",
+   "word": "films suggest",
+   "vol": 0.5
+  }
+ ],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "chilly"
+   },
+   {
+    "word": "They are",
+    "mood": "curious"
+   }
+  ],
+  "act": {
+   "type": "hug"
+  },
+  "x": 260,
+  "y": 500,
+  "s": 0.8,
+  "flip": 1,
+  "kind": "bg",
+  "outfit": [
+   "umbrella",
+   "scarf"
+  ],
+  "says": [],
+  "bside": 1
+ }
+}

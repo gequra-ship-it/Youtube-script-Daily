@@ -1,0 +1,26 @@
+{
+ "centre": "ground-level side view: a narrow wedge of sight lines from a grenade reaching only the boot soles of a soldier lying feet-first",
+ "focus": [
+  900,
+  650,
+  1.5
+ ],
+ "focus_word": "the smallest possible view",
+ "iris": [
+  1400,
+  650
+ ],
+ "sfx": [],
+ "labels": [
+  {
+   "type": "say",
+   "text": "Just boots?",
+   "x": 470,
+   "y": 520,
+   "to": [
+    340,
+    640
+   ]
+  }
+ ]
+}

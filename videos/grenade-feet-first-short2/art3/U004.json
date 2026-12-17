@@ -1,0 +1,40 @@
+{
+ "centre": "movie screen with a giant orange special-effect fireball, tiny hero running",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "Special effect",
+   "x": 330,
+   "y": 420,
+   "to": [
+    600,
+    560
+   ],
+   "word": "special effect"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "shock"
+   }
+  ],
+  "act": {
+   "type": "gasp"
+  },
+  "x": 260,
+  "y": 1280,
+  "s": 1.05,
+  "flip": 1,
+  "kind": "bg",
+  "outfit": [
+   "umbrella",
+   "raincoat"
+  ],
+  "says": [],
+  "bside": 1
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "centre": "close-up of a gloveless hand cupping a grooved Mills bomb in a frosty trench",
+ "focus": [
+  540,
+  860,
+  1.5
+ ],
+ "focus_word": "a better grip",
+ "sfx": [],
+ "labels": [],
+ "note": "moving prop: mv-drip-icicle (cold)",
+ "frog": {
+  "moods": [
+   {
+    "mood": "scared"
+   },
+   {
+    "word": "They gave",
+    "mood": "curious"
+   }
+  ],
+  "act": "shiver",
+  "ride": "mv-core-approach-mills-bomb-grip",
+  "kind": "ride",
+  "x": 302,
+  "y": 981,
+  "s": 1.44,
+  "flip": 1,
+  "bside": 1,
+  "outfit": [
+   "scarf",
+   "sunglasses"
+  ],
+  "says": [
+   {
+    "text": "Brrrr...",
+    "shout": false
+   }
+  ]
+ }
+}

@@ -10,3 +10,4 @@ CHAPTERS = []
 PAL_DEFAULT = 'storm'
 PAL = dict()
 HOOK = dict(until=999, maxu=4.8)
+FROG_TONE = 'serious'

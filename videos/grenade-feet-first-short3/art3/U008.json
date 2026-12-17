@@ -1,0 +1,30 @@
+{
+ "centre": "two stacked panels: a standing soldier with a tall exposed area and bar, a lying soldier with a thin strip and a short bar",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "Standing",
+   "x": 260,
+   "y": 400,
+   "to": [
+    440,
+    560
+   ],
+   "word": "standing up"
+  },
+  {
+   "type": "name",
+   "text": "Lying flat",
+   "x": 330,
+   "y": 1010,
+   "to": [
+    420,
+    1300
+   ],
+   "word": "lying flat"
+  }
+ ]
+}

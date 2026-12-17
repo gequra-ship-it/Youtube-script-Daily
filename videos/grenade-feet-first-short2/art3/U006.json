@@ -1,0 +1,47 @@
+{
+ "centre": "magnifier lens over a steel grenade body",
+ "focus": [
+  540,
+  860,
+  1.6
+ ],
+ "focus_word": "It is in the metal",
+ "sfx": [
+  {
+   "name": "hush",
+   "word": "So where is the danger",
+   "vol": 0.5
+  }
+ ],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "worried"
+   },
+   {
+    "word": "It is",
+    "mood": "curious"
+   }
+  ],
+  "act": "nervous",
+  "ride": "mv-core-glide-magnifier-lens",
+  "kind": "ride",
+  "x": 894,
+  "y": 1230,
+  "s": 1.09,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "umbrella",
+   "scarf"
+  ],
+  "says": [
+   {
+    "text": "Uh-oh...",
+    "shout": false
+   }
+  ]
+ }
+}

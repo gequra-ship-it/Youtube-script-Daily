@@ -1,0 +1,39 @@
+{
+ "centre": "steel chip flying between a near board and a far board",
+ "focus": [
+  540,
+  860,
+  1.5
+ ],
+ "focus_word": "only a minor wound",
+ "sfx": [
+  {
+   "name": "thud",
+   "word": "deadly at five meters",
+   "vol": 0.5
+  }
+ ],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "scared"
+   }
+  ],
+  "act": {
+   "type": "duck"
+  },
+  "ride": "mv-core-glide-chip",
+  "kind": "ride",
+  "x": 336,
+  "y": 920,
+  "s": 1.09,
+  "flip": 1,
+  "bside": -1,
+  "gaze": 1,
+  "outfit": [
+   "umbrella"
+  ],
+  "says": []
+ }
+}

@@ -1,0 +1,34 @@
+{
+ "centre": "a training hall: a soldier lying on a mat with legs together, a hand over the ear and the head down, an instructor watching",
+ "focus": [
+  620,
+  1150,
+  1.5
+ ],
+ "focus_word": "cover their ears",
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "Legs together",
+   "x": 380,
+   "y": 1310,
+   "to": [
+    360,
+    1200
+   ],
+   "word": "legs together"
+  },
+  {
+   "type": "name",
+   "text": "Cover their ears",
+   "x": 760,
+   "y": 1010,
+   "to": [
+    820,
+    1100
+   ],
+   "word": "cover their ears"
+  }
+ ]
+}

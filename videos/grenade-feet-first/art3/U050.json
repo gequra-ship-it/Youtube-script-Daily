@@ -1,0 +1,50 @@
+{
+ "centre": "a small sprinter on a track, a fragment streaking far ahead toward sandbag cover",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "track": false,
+ "labels": [
+  {
+   "type": "num",
+   "text": "100X FASTER",
+   "word": "a hundred times faster"
+  },
+  {
+   "type": "name",
+   "text": "Cover",
+   "x": 1600,
+   "y": 500,
+   "to": [
+    1590,
+    640
+   ],
+   "word": "solid cover"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "squint"
+   },
+   {
+    "word": "Running might",
+    "mood": "curious"
+   }
+  ],
+  "act": {
+   "type": "leanback"
+  },
+  "x": 1660,
+  "y": 890,
+  "s": 0.76,
+  "flip": -1,
+  "kind": "bg",
+  "outfit": [
+   "umbrella",
+   "headlamp"
+  ],
+  "says": [],
+  "bside": -1
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "centre": "an upright running soldier inside a dashed body-sized target outline",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "Head",
+   "x": 1300,
+   "y": 260,
+   "to": [
+    985,
+    300
+   ],
+   "word": "head"
+  },
+  {
+   "type": "name",
+   "text": "Chest",
+   "x": 1330,
+   "y": 420,
+   "to": [
+    990,
+    470
+   ],
+   "word": "chest"
+  },
+  {
+   "type": "name",
+   "text": "Abdomen",
+   "x": 1340,
+   "y": 560,
+   "to": [
+    985,
+    565
+   ],
+   "word": "abdomen"
+  }
+ ]
+}

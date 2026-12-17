@@ -1,0 +1,70 @@
+{
+ "centre": "solid brick wall blocking the flying chips",
+ "focus": [
+  960,
+  600,
+  1.6
+ ],
+ "focus_word": "A wall, a ditch",
+ "sfx": [
+  {
+   "name": "thud",
+   "word": "block fragments",
+   "vol": 0.5
+  }
+ ],
+ "labels": [
+  {
+   "type": "name",
+   "text": "Wall",
+   "x": 960,
+   "y": 330,
+   "to": [
+    960,
+    420
+   ],
+   "word": "wall"
+  },
+  {
+   "type": "name",
+   "text": "Ditch",
+   "x": 1360,
+   "y": 700,
+   "to": [
+    1360,
+    820
+   ],
+   "word": "ditch"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "surprised"
+   },
+   {
+    "word": "A wall",
+    "mood": "curious"
+   }
+  ],
+  "act": {
+   "type": "bumped",
+   "obj": "mv-bouncing-pebble",
+   "serious": true
+  },
+  "ride": null,
+  "kind": "bg",
+  "x": 638,
+  "y": 790,
+  "s": 0.95,
+  "flip": 1,
+  "bside": -1,
+  "gaze": 1,
+  "behind": null,
+  "outfit": [
+   "umbrella",
+   "hardhat"
+  ],
+  "says": []
+ }
+}

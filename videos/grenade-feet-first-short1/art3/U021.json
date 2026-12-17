@@ -1,0 +1,41 @@
+{
+ "centre": "diagram: grenade at the top, fragment paths fanning down, sandbags blocking some, helmet safe behind, boots far away",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "Distance",
+   "x": 240,
+   "y": 380,
+   "to": [
+    140,
+    560
+   ],
+   "word": "distance"
+  },
+  {
+   "type": "name",
+   "text": "Angle",
+   "x": 540,
+   "y": 740,
+   "to": [
+    540,
+    672
+   ],
+   "word": "angle"
+  },
+  {
+   "type": "name",
+   "text": "What stands between",
+   "x": 760,
+   "y": 790,
+   "to": [
+    780,
+    900
+   ],
+   "word": "what stands between"
+  }
+ ]
+}

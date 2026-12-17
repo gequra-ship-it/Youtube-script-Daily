@@ -1,0 +1,29 @@
+{
+ "centre": "pressure gauge with a needle",
+ "focus": [
+  960,
+  430,
+  1.6
+ ],
+ "focus_word": "pressure",
+ "sfx": [
+  {
+   "name": "tick",
+   "word": "pressure",
+   "vol": 0.5
+  }
+ ],
+ "labels": [
+  {
+   "type": "name",
+   "text": "Pressure",
+   "x": 1260,
+   "y": 300,
+   "to": [
+    1060,
+    390
+   ],
+   "word": "pressure"
+  }
+ ]
+}

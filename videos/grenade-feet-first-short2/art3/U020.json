@@ -1,0 +1,47 @@
+{
+ "centre": "big ear with an inner ear spiral and a ringing mark",
+ "focus": [
+  540,
+  940,
+  1.6
+ ],
+ "focus_word": "inner ear",
+ "sfx": [
+  {
+   "name": "hush",
+   "word": "loud enough",
+   "vol": 0.5
+  }
+ ],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   },
+   {
+    "word": "A grenade",
+    "mood": "curious"
+   }
+  ],
+  "act": "listen",
+  "ride": "mv-core-glide-ear",
+  "kind": "ride",
+  "x": 861,
+  "y": 1303,
+  "s": 1.09,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "umbrella",
+   "hardhat"
+  ],
+  "says": [
+   {
+    "text": "Shh... listen.",
+    "shout": false
+   }
+  ]
+ }
+}

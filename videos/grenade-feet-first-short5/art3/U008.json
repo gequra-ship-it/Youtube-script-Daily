@@ -1,0 +1,53 @@
+{
+ "centre": "grooved oval Mills bomb grenade with fuse lever and pin ring on an ammunition crate",
+ "focus": [
+  540,
+  860,
+  1.7
+ ],
+ "focus_word": "Mills bomb",
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "Mills bomb",
+   "x": 540,
+   "y": 520,
+   "to": [
+    540,
+    740
+   ],
+   "word": "Mills bomb"
+  },
+  {
+   "type": "num",
+   "text": "1915",
+   "word": "1915"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": {
+   "type": "swingride",
+   "obj": "mv-swing-pin-ring"
+  },
+  "ride": "mv-swing-pin-ring",
+  "kind": "ride",
+  "x": 438,
+  "y": 873,
+  "s": 1.09,
+  "flip": 1,
+  "bside": -1,
+  "gaze": 1,
+  "behind": null,
+  "outfit": [
+   "umbrella",
+   "scarf"
+  ],
+  "says": []
+ }
+}

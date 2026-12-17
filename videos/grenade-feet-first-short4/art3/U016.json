@@ -1,0 +1,41 @@
+{
+ "centre": "A vertical film strip of four frames, a pressure spike rising and dropping within the frames",
+ "focus": [
+  540,
+  800,
+  1.5
+ ],
+ "focus_word": "few thousandths",
+ "sfx": [
+  {
+   "name": "click",
+   "word": "over in",
+   "vol": 0.5
+  }
+ ],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": {
+   "type": "leap",
+   "dist": 367
+  },
+  "x": 260,
+  "y": 1560,
+  "s": 0.95,
+  "flip": 1,
+  "kind": "bg",
+  "ride": null,
+  "behind": null,
+  "outfit": [
+   "umbrella",
+   "hardhat"
+  ],
+  "says": [],
+  "bside": 1
+ }
+}

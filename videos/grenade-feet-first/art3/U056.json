@@ -1,0 +1,39 @@
+{
+ "centre": "olive grenade resting on the ground: downward dashed fragment lines stop at the soil, other lines rise at angles",
+ "focus": [
+  960,
+  640,
+  1.6
+ ],
+ "focus_word": "rising",
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "squint"
+   },
+   {
+    "word": "Many fragments",
+    "mood": "curious"
+   }
+  ],
+  "act": "wind",
+  "ride": "mv-core-glide-grenade",
+  "kind": "ride",
+  "x": 1094,
+  "y": 742,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "umbrella"
+  ],
+  "says": [
+   {
+    "text": "Whooosh!",
+    "shout": true
+   }
+  ]
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "centre": "small grey smoke puff with a white-yellow flash, shock-wave ripples on the ground",
+ "focus": [
+  960,
+  560,
+  1.8
+ ],
+ "focus_word": "gas expands",
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "surprised"
+   }
+  ],
+  "act": {
+   "type": "backstep",
+   "obj": "mv-core-swell-smoke-puff"
+  },
+  "outfit": [
+   "helmet"
+  ],
+  "kind": "bg",
+  "ride": null,
+  "behind": null,
+  "x": 1217,
+  "y": 704,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "says": [
+   {
+    "text": "Whoa, it grows!",
+    "shout": true
+   }
+  ]
+ }
+}

@@ -1,0 +1,36 @@
+{
+ "centre": "close side view of a soldier lying flat: legs pressed together, a hand covering the ear, helmeted head down",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [
+  {
+   "name": "cloth",
+   "word": "keep their legs together",
+   "vol": 0.5
+  }
+ ],
+ "labels": [
+  {
+   "type": "name",
+   "text": "Legs together",
+   "x": 982,
+   "y": 590,
+   "to": [
+    982,
+    735
+   ],
+   "word": "legs together"
+  },
+  {
+   "type": "name",
+   "text": "Ears",
+   "x": 1450,
+   "y": 470,
+   "to": [
+    1440,
+    660
+   ],
+   "word": "cover their ears"
+  }
+ ]
+}

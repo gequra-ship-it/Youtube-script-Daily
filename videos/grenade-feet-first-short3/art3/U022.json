@@ -1,0 +1,38 @@
+{
+ "centre": "a faceless soldier a couple of steps from a sandbag wall with footprints between them",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [
+  {
+   "name": "step",
+   "word": "a step or two",
+   "vol": 0.5
+  }
+ ],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": {
+   "type": "hopalong",
+   "obj": "mv-hop-pebble"
+  },
+  "x": 212,
+  "y": 1208,
+  "s": 1.09,
+  "flip": -1,
+  "kind": "bg",
+  "ride": null,
+  "behind": null,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "umbrella",
+   "scarf"
+  ],
+  "says": []
+ }
+}

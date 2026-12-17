@@ -1,0 +1,32 @@
+{
+ "centre": "pomegranate-like round grenade on a hand-drawn map with routes spreading to other lands",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "determined"
+   }
+  ],
+  "act": "lean",
+  "ride": "mv-path-sail-boat",
+  "kind": "ride",
+  "x": 456,
+  "y": 1336,
+  "s": 1.4,
+  "flip": 1,
+  "bside": 1,
+  "outfit": [
+   "umbrella",
+   "raincoat"
+  ],
+  "says": [
+   {
+    "text": "Steady...",
+    "shout": false
+   }
+  ]
+ }
+}

@@ -1,0 +1,58 @@
+{
+ "centre": "a supply room pegboard: a big olive helmet on a shelf and a body armor vest swinging on a hanger below; a steel chip glances off the helmet",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "Helmet",
+   "x": 820,
+   "y": 440,
+   "to": [
+    640,
+    640
+   ],
+   "word": "Helmets"
+  },
+  {
+   "type": "name",
+   "text": "Body armor",
+   "x": 840,
+   "y": 1380,
+   "to": [
+    660,
+    1200
+   ],
+   "word": "body armor"
+  }
+ ],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": {
+   "type": "rockheels"
+  },
+  "ride": "mv-swing-armor-vest",
+  "kind": "ride",
+  "x": 734,
+  "y": 1320,
+  "s": 1.09,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "umbrella",
+   "explorer"
+  ],
+  "says": [
+   {
+    "text": "Home~",
+    "shout": false
+   }
+  ]
+ }
+}

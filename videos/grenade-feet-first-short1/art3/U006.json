@@ -1,0 +1,30 @@
+{
+ "centre": "hospital X-ray light box with two films: a jaw bone and the bones of an arm",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "Jaw",
+   "x": 362,
+   "y": 1200,
+   "to": [
+    360,
+    860
+   ],
+   "word": "jaw"
+  },
+  {
+   "type": "name",
+   "text": "Right arm",
+   "x": 718,
+   "y": 1200,
+   "to": [
+    722,
+    900
+   ],
+   "word": "right arm"
+  }
+ ]
+}

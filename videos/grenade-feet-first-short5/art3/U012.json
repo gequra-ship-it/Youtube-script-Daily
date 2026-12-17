@@ -1,0 +1,38 @@
+{
+ "centre": "grooved Mills bomb above a thought bubble with a neat grid of equal square pieces",
+ "focus": [
+  560,
+  1050,
+  1.5
+ ],
+ "focus_word": "neat, even pieces",
+ "sfx": [],
+ "labels": [],
+ "note": "motion: scatter = the imagined neat pieces fly apart (the belief breaking)",
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": "lean",
+  "ride": "mv-core-glide-mills-bomb",
+  "kind": "ride",
+  "x": 695,
+  "y": 743,
+  "s": 1.09,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "umbrella",
+   "hardhat"
+  ],
+  "says": [
+   {
+    "text": "Off we go!",
+    "shout": false
+   }
+  ]
+ }
+}

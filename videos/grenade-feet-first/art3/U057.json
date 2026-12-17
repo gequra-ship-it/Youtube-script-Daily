@@ -1,0 +1,34 @@
+{
+ "centre": "split comparison: a standing soldier with a tall exposed area vs a lying soldier with a thin exposed strip",
+ "focus": null,
+ "focus_word": null,
+ "iris": [
+  1400,
+  720
+ ],
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "Standing",
+   "x": 360,
+   "y": 210,
+   "to": [
+    520,
+    330
+   ],
+   "word": "standing up"
+  },
+  {
+   "type": "name",
+   "text": "Lying flat",
+   "x": 1330,
+   "y": 560,
+   "to": [
+    1360,
+    740
+   ],
+   "word": "lying flat"
+  }
+ ]
+}

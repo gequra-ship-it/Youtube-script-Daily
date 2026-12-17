@@ -1,0 +1,41 @@
+{
+ "centre": "a person running from a grenade, covering only a short bracket of ground",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "shock"
+   },
+   {
+    "word": "Often not",
+    "mood": "curious"
+   },
+   {
+    "word": "A person",
+    "mood": "curious"
+   }
+  ],
+  "act": "nervous",
+  "ride": "mv-path-run-runner",
+  "kind": "ride",
+  "x": 966,
+  "y": 770,
+  "s": 0.95,
+  "flip": 1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "umbrella",
+   "sunglasses"
+  ],
+  "says": [
+   {
+    "text": "Tick tock...",
+    "shout": false
+   }
+  ]
+ }
+}

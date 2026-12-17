@@ -1,0 +1,45 @@
+{
+ "centre": "big calm eye with a tiny fast chip crossing below",
+ "focus": [
+  540,
+  860,
+  1.6
+ ],
+ "focus_word": "almost impossible to see",
+ "sfx": [
+  {
+   "name": "hush",
+   "word": "impossible to see",
+   "vol": 0.5
+  }
+ ],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "squint"
+   }
+  ],
+  "act": "wind",
+  "x": 260,
+  "y": 1560,
+  "s": 1.16,
+  "flip": 1,
+  "kind": "bg",
+  "roam": {
+   "kind": "walk",
+   "dist": 540
+  },
+  "outfit": [
+   "umbrella",
+   "explorer"
+  ],
+  "says": [
+   {
+    "text": "Whooosh!",
+    "shout": true
+   }
+  ],
+  "bside": 1
+ }
+}

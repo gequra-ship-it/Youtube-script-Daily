@@ -1,0 +1,36 @@
+{
+ "centre": "two faceless soldiers lying with feet toward a practice grenade in a training yard, an instructor standing by",
+ "focus": [
+  1100,
+  800,
+  1.5
+ ],
+ "focus_word": "military training",
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": "lean",
+  "ride": "mv-core-glide-grenade",
+  "kind": "ride",
+  "x": 536,
+  "y": 781,
+  "s": 0.95,
+  "flip": 1,
+  "bside": -1,
+  "gaze": 1,
+  "outfit": [
+   "umbrella",
+   "explorer"
+  ],
+  "says": [
+   {
+    "text": "Steady...",
+    "shout": false
+   }
+  ]
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "centre": "a calm runner on open ground with a faded dashed ghost of a movie fireball behind",
+ "focus": [
+  540,
+  1100,
+  1.4
+ ],
+ "focus_word": "no towering flames",
+ "sfx": [
+  {
+   "name": "step",
+   "word": "outrun",
+   "vol": 0.4
+  }
+ ],
+ "labels": [],
+ "wind": "right",
+ "frog": {
+  "moods": [
+   {
+    "mood": "dizzy"
+   }
+  ],
+  "act": {
+   "type": "dizzy"
+  },
+  "ride": "mv-path-runner-person",
+  "kind": "ride",
+  "x": 423,
+  "y": 1268,
+  "s": 1.09,
+  "flip": 1,
+  "bside": -1,
+  "gaze": 1,
+  "outfit": [
+   "umbrella",
+   "sunglasses"
+  ],
+  "says": []
+ }
+}

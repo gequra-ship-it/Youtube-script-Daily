@@ -1,0 +1,39 @@
+{
+ "centre": "a helmet on a shelf above a protective vest on a hanger: head and chest guarded; a film clapperboard tips over",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   },
+   {
+    "word": "These are",
+    "mood": "curious"
+   }
+  ],
+  "act": {
+   "type": "rockheels"
+  },
+  "ride": "mv-swing-vest-hanging",
+  "kind": "ride",
+  "x": 1142,
+  "y": 755,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "umbrella",
+   "hardhat"
+  ],
+  "says": [
+   {
+    "text": "Home~",
+    "shout": false
+   }
+  ]
+ }
+}

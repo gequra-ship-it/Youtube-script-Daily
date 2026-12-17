@@ -1,0 +1,61 @@
+{
+ "centre": "calm person bust with glowing ears and see-through lungs",
+ "focus": null,
+ "focus_word": null,
+ "sfx": [],
+ "labels": [
+  {
+   "type": "name",
+   "text": "Ears",
+   "x": 230,
+   "y": 420,
+   "to": [
+    350,
+    700
+   ],
+   "word": "ears"
+  },
+  {
+   "type": "name",
+   "text": "Lungs",
+   "x": 880,
+   "y": 1180,
+   "to": [
+    680,
+    1240
+   ],
+   "word": "lungs"
+  }
+ ],
+ "motion": "lungs swell gently (air inside), ears glow, figure breathes",
+ "frog": {
+  "moods": [
+   {
+    "mood": "surprised"
+   }
+  ],
+  "act": {
+   "type": "backstep",
+   "obj": "mv-core-swell-left-lung"
+  },
+  "kind": "bg",
+  "ride": null,
+  "behind": null,
+  "x": 326,
+  "y": 1408,
+  "s": 1.09,
+  "flip": 1,
+  "bside": -1,
+  "gaze": 1,
+  "outfit": [
+   "umbrella",
+   "raincoat"
+  ],
+  "says": [
+   {
+    "text": "Whoa, it grows!",
+    "shout": true
+   }
+  ]
+ }
+}

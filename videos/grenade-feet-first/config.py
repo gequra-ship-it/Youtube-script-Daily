@@ -36,3 +36,4 @@ SOURCES = ['U.S. Army: M67 fragmentation grenade specifications and effects (FM 
 CHAPTERS = [(1, 'A Surprising Safe Position'), (2, 'Kyle Carpenter'), (4, 'What Hollywood Gets Wrong'), (5, 'The M67 Grenade'), (7, 'Two Ways to Hurt'), (8, 'The Shock Wave'), (10, 'The Cube-Root Rule'), (11, 'The Real Killer'), (14, 'Running Away'), (16, 'Lying Flat'), (17, 'Why Feet First'), (20, 'Cover Changes Everything'), (22, 'After the Blast'), (23, 'A Word From a Fruit'), (26, 'Beating the Instinct')]
 PAL_DEFAULT = 'storm'
 PAL = dict()
+FROG_TONE = 'serious'

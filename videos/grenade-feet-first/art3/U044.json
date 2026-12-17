@@ -1,0 +1,42 @@
+{
+ "centre": "olive grenade on a wooden cradle on a workshop bench with a tray of dark steel chips",
+ "focus": [
+  960,
+  520,
+  1.8
+ ],
+ "focus_word": "the metal",
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "scared"
+   },
+   {
+    "word": "It is",
+    "mood": "curious"
+   }
+  ],
+  "act": {
+   "type": "duck"
+  },
+  "ride": "mv-core-approach-grenade",
+  "kind": "ride",
+  "x": 1108,
+  "y": 641,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "outfit": [
+   "umbrella",
+   "explorer"
+  ],
+  "says": [
+   {
+    "text": "Look out!",
+    "shout": true
+   }
+  ]
+ }
+}

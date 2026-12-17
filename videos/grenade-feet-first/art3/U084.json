@@ -1,0 +1,49 @@
+{
+ "centre": "pomegranate half beside a cut-open iron ball full of grains",
+ "focus": [
+  960,
+  520,
+  1.4
+ ],
+ "focus_word": "full of small grains",
+ "sfx": [
+  {
+   "name": "sand",
+   "word": "powder",
+   "vol": 0.5
+  }
+ ],
+ "labels": [],
+ "frog": {
+  "moods": [
+   {
+    "mood": "curious"
+   }
+  ],
+  "act": {
+   "type": "launched",
+   "obj": "mv-popin-powder-grain",
+   "h": 20
+  },
+  "ride": null,
+  "kind": "bg",
+  "x": 1000,
+  "y": 770,
+  "s": 0.95,
+  "flip": -1,
+  "bside": 1,
+  "gaze": 1,
+  "behind": null,
+  "enter": "cut",
+  "delay": 0.02,
+  "outfit": [
+   "umbrella"
+  ],
+  "says": [
+   {
+    "text": "Whoa!",
+    "shout": true
+   }
+  ]
+ }
+}
