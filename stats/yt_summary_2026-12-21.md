@@ -73,8 +73,8 @@
 | Source | Views | Share | Mins |
 |---|---:|---:|---:|
 | SHORTS | 16223 | 81.5% | 13690 |
-| YT_SEARCH | 1157 | 5.8% | 406 |
-| SUBSCRIBER | 1011 | 5.1% | 463 |
+| YT_SEARCH | 1158 | 5.8% | 406 |
+| SUBSCRIBER | 1012 | 5.1% | 463 |
 | RELATED_VIDEO | 944 | 4.7% | 4929 |
 | YT_OTHER_PAGE | 342 | 1.7% | 315 |
 | YT_CHANNEL | 104 | 0.5% | 118 |
