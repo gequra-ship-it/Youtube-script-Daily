@@ -15,6 +15,7 @@ Write short English notes, not sentences from the source:
 - what makes the first two minutes hold a listener (what is revealed, what is withheld)
 - the order of turns and reveals, 6 to 12 steps
 - the mood and pacing
+- the 1 to 3 most surprising moments, and where they sit (percent of the running time)
 Never quote or translate its sentences. Leave out names of people, characters, the channel, greetings and subscribe requests."""
 
 
@@ -30,6 +31,15 @@ def api(path, **params):
                                  headers={"X-Goog-Api-Key": os.environ["YOUTUBE_API_KEY"]})
     with urllib.request.urlopen(req, timeout=30) as res:
         return json.load(res)
+
+
+def title(vid):
+    """Only for miya's record in the script header; the writer never sees it."""
+    try:
+        return api("videos", part="snippet", id=vid)["items"][0]["snippet"]["title"]
+    except Exception as e:
+        print(f"title unavailable for {vid}: {type(e).__name__}", file=sys.stderr)
+        return "(제목 확인 실패)"
 
 
 def seconds(iso):

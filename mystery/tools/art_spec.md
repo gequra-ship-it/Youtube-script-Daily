@@ -1,4 +1,4 @@
-# Mystery art spec (separate from tools/art_spec.md; that file does not apply here)
+# Art spec (this channel only; Note's `art_spec.md` does not apply here)
 | Topic | Rule |
 |---|---|
 | Canvas | SVG 1920x1080, one file per still, `videos/<slug>/art/NN.svg`, self-contained |

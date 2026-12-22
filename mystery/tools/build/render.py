@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Calm renderer for Miya's Exit Interview. Uses nothing from the Note pipeline.
-usage: render.py <video dir> <script.md> <out.mp4> [--models DIR] [--height 1080]
-<video dir> holds shots.json and art/*.svg. Needs kokoro-onnx, soundfile, numpy, pillow, playwright, ffmpeg.
+usage: render.py <video dir> <out.mp4> [--models DIR] [--height 1080]
+<video dir> holds shots.json and art/*.svg; the narration is part 1 of its script in scripts/daily/used/ (tools/script_txt.py). Needs kokoro-onnx, soundfile, numpy, pillow, playwright, ffmpeg.
 """
 import argparse
 import json
@@ -9,25 +9,22 @@ import multiprocessing as mp
 import os
 import re
 import subprocess
+import sys
 import tempfile
 
 import numpy as np
 import soundfile as sf
 from PIL import Image, ImageDraw, ImageFont
 
-import bgm
-import motion
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import bgm  # noqa: E402
+import motion  # noqa: E402
+import script_txt  # noqa: E402
 
 VOICE, SPEED, PAUSE, SR = "bm_george", 0.85, 0.75, 24000
 FPS, XFADE, ZOOM = 24, 3.0, 0.08
 LEAD, TAIL = 1.5, 4.0
 SENT_PAUSE = 0.3
-
-
-def paragraphs(path):
-    text = re.sub(r"<!--.*?-->", "", open(path, encoding="utf-8").read(), flags=re.S)
-    blocks = [b.strip().replace("\n", " ") for b in re.split(r"\n\s*\n", text)]
-    return [b for b in blocks if b and not b.startswith("#")]
 
 
 def captions(sentence, start, dur):
@@ -147,7 +144,6 @@ def compose(n):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("video")
-    ap.add_argument("script")
     ap.add_argument("out")
     ap.add_argument("--models", default=".")
     ap.add_argument("--bgm", choices=bgm.NAMES, help="default: least used (videos/bgm_log.txt)")
@@ -158,7 +154,7 @@ def main():
     ap.add_argument("--join", nargs="+", metavar="MP4", help="join rendered parts and add the sound")
     a = ap.parse_args()
     w, h = a.height * 16 // 9, a.height
-    paras = paragraphs(a.script)
+    paras = script_txt.paragraphs(script_txt.read(script_txt.for_video(a.video)))
     if a.voice and os.path.exists(a.voice):
         saved = np.load(a.voice, allow_pickle=True)
         voice, spans, cues = saved["voice"], saved["spans"].tolist(), saved["cues"].tolist()

@@ -1,5 +1,4 @@
-# Channel branding proposal (draft 2026-12-22)
-Name availability on YouTube and trademark status are NOT checked. Check the handle in Studio before choosing.
+# Channel branding (name, logo and banner are live since 2026-12-22)
 
 ## Name (miya 2026-12-22)
 **Miya's Exit Interview**. A web search found no channel with this name; YouTube handle and trademark are not checked.
@@ -23,4 +22,4 @@ Note: whether a synthetic narrator needs YouTube's altered-content toggle is not
 4. Retold Files (adaptations, with credits)
 
 ## Video description template
-Line 1: hook sentence. Then the fiction/CC BY-SA block (design.md 5). Then 2-3 sentence summary, timeline (chapters), SOURCES, credits block (SCP block if used), hashtags (max 3), "Narration is synthetic."
+Line 1: hook sentence. Then the fiction/CC BY-SA block (guideline 17-4). Then 2-3 sentence summary, timeline (chapters), SOURCES, credits block (SCP block if used), hashtags (max 3), "Narration is synthetic."
