@@ -1,11 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
 <defs><radialGradient id="g" cx="50%" cy="42%" r="60%"><stop offset="0" stop-color="#2b3040"/><stop offset="1" stop-color="#0a0c11"/></radialGradient><clipPath id="c"><circle cx="400" cy="400" r="376"/></clipPath></defs>
-<circle cx="400" cy="400" r="380" fill="url(#g)"/><g clip-path="url(#c)"><g transform="translate(392 590) scale(4.6)" stroke="#05070a" stroke-linejoin="round" stroke-linecap="round">
-<path d="M-34 0 q-6 -64 34 -70 q40 -2 42 62 q0 10 -6 12 q-36 6 -70 -4z" fill="#6aa55a" stroke-width="4"/>
-<circle cx="-10" cy="-66" r="13" fill="#e3e5d6" stroke-width="3.2"/><circle cx="-5" cy="-64" r="5" fill="#05070a" stroke="none"/>
-<circle cx="22" cy="-66" r="13" fill="#e3e5d6" stroke-width="3.2"/><circle cx="27" cy="-64" r="5" fill="#05070a" stroke="none"/>
-<path d="M-8 -45 q12 3 30 0" fill="none" stroke-width="3.4"/><path d="M-36 -34 q18 4 36 24 q18 -20 40 -24 l10 70 h-96z" fill="#e8e6dc" stroke-width="4"/><path d="M0 -10 v44" stroke-width="3"/>
-<path d="M-30 -30 l30 20 l-18 6z M36 -30 l-36 20 l22 8z" fill="#cfccc0" stroke-width="3"/>
-<rect x="12" y="2" width="22" height="28" rx="3" fill="#f4efe0" stroke-width="2.6"/><rect x="15" y="7" width="16" height="10" fill="#05070a" stroke="none"/><path d="M15 22h16 M15 26h10" stroke-width="2"/>
-<path d="M-34 -8 q10 -20 38 -30" fill="none" stroke-width="10"/><path d="M-34 -8 q10 -20 38 -30" fill="none" stroke="#6aa55a" stroke-width="5"/><path d="M5 -36 v-19" stroke-width="10"/><path d="M5 -36 v-19" stroke="#6aa55a" stroke-width="5"/></g></g>
+<circle cx="400" cy="400" r="380" fill="url(#g)"/><g clip-path="url(#c)"><circle cx="400" cy="330" r="250" fill="#c9a46a" opacity=".92"/>
+<path d="M400 160 c-95 0 -130 75 -122 165 c6 75 40 125 82 145 v45 c-105 25 -185 80 -200 285 h480 c-15 -205 -95 -260 -200 -285 v-45 c42 -20 76 -70 82 -145 c8 -90 -27 -165 -122 -165z" fill="#07090d"/>
+<path d="M340 515 l60 85 l60 -85" fill="none" stroke="#c9a46a" stroke-width="10"/>
+<rect x="225" y="285" width="350" height="66" fill="#a5322a" transform="rotate(-4 400 318)"/>
+<text x="400" y="335" transform="rotate(-4 400 318)" text-anchor="middle" font-family="Courier New,monospace" font-weight="bold" font-size="44" fill="#f0e6cc" letter-spacing="6">REDACTED</text></g>
 <circle cx="400" cy="400" r="345" fill="none" stroke="#8a6a3b" stroke-width="5" stroke-dasharray="2 16" stroke-linecap="round"/></svg>
