@@ -22,6 +22,12 @@ DEFS = """
 <linearGradient id="wax" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d5d6cb"/><stop offset=".5" stop-color="#8f978f"/><stop offset="1" stop-color="#3f4a4c"/></linearGradient>
 <linearGradient id="amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a1e"/><stop offset=".6" stop-color="#d3922f"/><stop offset="1" stop-color="#ffd58a"/></linearGradient>
 <radialGradient id="brine"><stop offset="0" stop-color="#d6ecf5" stop-opacity=".9"/><stop offset=".3" stop-color="#7fb0c8" stop-opacity=".45"/><stop offset="1" stop-color="#3f6d86" stop-opacity="0"/></radialGradient>
+<linearGradient id="ice" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f8fb"/><stop offset=".4" stop-color="#b9cbd8"/><stop offset=".75" stop-color="#6f879a"/><stop offset="1" stop-color="#33475a"/></linearGradient>
+<radialGradient id="white"><stop offset="0" stop-color="#f2f8fc" stop-opacity=".95"/><stop offset=".3" stop-color="#b9d4e4" stop-opacity=".45"/><stop offset="1" stop-color="#6f98b4" stop-opacity="0"/></radialGradient>
+<radialGradient id="violet"><stop offset="0" stop-color="#efe2ff" stop-opacity=".95"/><stop offset=".3" stop-color="#9f7fd0" stop-opacity=".5"/><stop offset="1" stop-color="#4b3478" stop-opacity="0"/></radialGradient>
+<linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#090c13"/><stop offset=".6" stop-color="#1b2534"/><stop offset="1" stop-color="#34445a"/></linearGradient>
+<linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8a9c"/><stop offset=".15" stop-color="#4a5463"/><stop offset=".8" stop-color="#232a36"/><stop offset="1" stop-color="#10141b"/></linearGradient>
+<linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6dcc0"/><stop offset=".6" stop-color="#c4b792"/><stop offset="1" stop-color="#857a5f"/></linearGradient>
 <filter id="stone" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".011 .017" numOctaves="6" seed="4" result="n"/>
 <feDiffuseLighting in="n" surfaceScale="7" diffuseConstant="1.15" lighting-color="#dfe6f2" result="l"><feDistantLight azimuth="235" elevation="52"/></feDiffuseLighting>
 <feBlend in="SourceGraphic" in2="l" mode="multiply" result="m"/><feComposite in="m" in2="SourceGraphic" operator="in"/></filter>
