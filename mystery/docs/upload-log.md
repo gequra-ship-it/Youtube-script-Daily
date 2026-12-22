@@ -5,3 +5,4 @@
 | 2026-12-23 | what-knocked-beneath-seventh-street | [What Knocked Beneath Seventh Street](https://youtu.be/Yvli4icbgnE) | IT KNOCKED 3 TIMES |
 | 2026-12-24 | singing-glass-cure | [The Singing Glass Cure We Built Inside Containment](https://youtu.be/UhOGX6qYb1I) | IT SINGS IN MY RIBS |
 | 2026-12-25 | breathing-ridge | [The Breathing Anomaly We Buried Under Concrete](https://youtu.be/TaJU6kNBZqk) | WE BURIED IT ALIVE |
+| 2026-12-27 | bleeding-eyes-myth | [I Tracked an SCP Myth Only Bleeding Eyes Could See](https://youtu.be/8WQu2jD0vdE) | ONLY I COULD SEE IT |
