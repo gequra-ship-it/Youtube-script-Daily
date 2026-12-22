@@ -2,7 +2,7 @@
 
 > 최종 수정: 2026-11-14 · 본문은 지금 유효한 규칙만 담는다. 바뀐 경위는 맨 아래 개정 이력.
 
-시네마틱 3D 실험에서 얻은 규칙을 SVG 도구(`tools/build/build3.py`, `tools/check/motion_check.py`)에 넣은 것이다. 3D 구현 자체는 `archive/miyas-lab-2026-10-24` 브랜치(2A).
+시네마틱 3D 실험에서 얻은 규칙을 SVG 도구(`tools/build/build3.py`, `tools/check/motion_check.py`)에 넣은 것이다. 3D 구현 자체는 삭제했다(2A).
 
 ### 20-1. 카메라: 모든 그림이 천천히 움직이되, 절대 튀지 않는다
 1. 카메라 위치·확대는 한 그림 안에서 연속이고 시작·끝은 감속(ease)한다.

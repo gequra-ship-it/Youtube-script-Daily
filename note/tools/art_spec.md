@@ -2,7 +2,7 @@
 
 > Last updated: 2026-11-30 · The body holds only the rules in force. When a rule changes, rewrite it in place and add one line to History at the bottom; section numbers never change.
 
-Read with `videos/<slug>/art_brief.md`. Older full text (branch `archive/miyas-lab-2026-10-24` only): `docs/archive/art_spec-full-2026-10-18.md`. 1-9 landscape; 10 Shorts and 11
+Read with `videos/<slug>/art_brief.md`. 1-9 landscape; 10 Shorts and 11
 cosmic override them; Appendix A re-backdrops old pictures.
 
 ## 1. What you draw
