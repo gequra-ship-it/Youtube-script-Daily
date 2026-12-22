@@ -107,6 +107,27 @@ Edit this opening chapter so that rules 1 to 4 hold. Keep the story, the voice a
     return plan, parts
 
 
+def korean_summary(client, md):
+    """For miya to read; the script itself stays English. A failure keeps the script without it."""
+    try:
+        return ask(client, f"""아래 영어 대본을 번역하지 말고 한국어 요약만 써. 대본에 없는 내용은 더하지 마. 인사말 없이 아래 양식만 출력해.
+■ 영상 제목: <영어 제목> (<한국어 번역>)
+■ 한 줄 요약: <한 문장>
+■ 도입 2분: <청자를 붙잡는 내용 2~3줄>
+■ 전체 흐름 (장별 1~2줄):
+■ 반전과 결말:
+
+{md}""")
+    except Exception as e:
+        print(f"::warning::Korean summary failed: {type(e).__name__}")
+        return ""
+
+
+def korean_name(summary):
+    m = re.search(r"영상 제목:.*\((.*[가-힣].*)\)", summary)
+    return re.sub(r'[\\/:*?"<>|]+', " ", m.group(1)).strip()[:60] if m else ""
+
+
 def render_md(plan, parts):
     total = sum(map(words, parts))
     body = "\n\n".join(f"## {c['name']}\n\n{t}" for c, t in zip(plan["chapters"], parts))
@@ -133,7 +154,11 @@ def main():
     md, total = render_md(plan, parts)
     slug = re.sub(r"[^a-z0-9]+", "-", plan["title"].lower()).strip("-")[:60] or "episode"
     date = datetime.now(timezone(timedelta(hours=9))).strftime("%Y-%m-%d")
-    path = os.path.join(OUT, f"{date}_{slug}.md")
+    summary = korean_summary(client, md)
+    if summary:  # inside a comment, so tools/render.py never reads it aloud
+        head, rest = md.split("\n", 1)
+        md = f"{head}\n\n<!-- 한국어 요약 (참고 영상: {' '.join(refs)})\n{summary.replace('-->', '->')}\n-->\n{rest}"
+    path = os.path.join(OUT, f"{date}_{korean_name(summary) or slug}.md")
     with open(path, "w", encoding="utf-8") as f:
         f.write(md)
     with open(hist_path, "a", encoding="utf-8") as f:
