@@ -48,8 +48,8 @@ jobs:
         if: steps.v.outputs.video != ''
         env:
           V: ${{ steps.v.outputs.video }}
-          LAB_YT_CLIENT_ID: ${{ secrets.LAB_YT_CLIENT_ID }}
-          LAB_YT_CLIENT_SECRET: ${{ secrets.LAB_YT_CLIENT_SECRET }}
+          LAB_YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          LAB_YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           LAB_YT_REFRESH_TOKEN: ${{ secrets.LAB_YT_REFRESH_TOKEN }}
         run: |
           pip install --quiet google-api-python-client google-auth

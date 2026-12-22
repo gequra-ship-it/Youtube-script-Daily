@@ -46,7 +46,7 @@ def connect():
     from googleapiclient.discovery import build
     names = ("LAB_YT_CLIENT_ID", "LAB_YT_CLIENT_SECRET", "LAB_YT_REFRESH_TOKEN")
     missing = [n for n in names if not os.environ.get(n, "").strip()]
-    if missing:
+    if missing:  # LAB_YT_CLIENT_* come from the YT_CLIENT_* secrets
         sys.exit(f"missing GitHub secrets: {', '.join(missing)}")
     cid, secret, token = (os.environ[n].strip() for n in names)
     creds = Credentials(None, refresh_token=token, client_id=cid, client_secret=secret, token_uri="https://oauth2.googleapis.com/token")

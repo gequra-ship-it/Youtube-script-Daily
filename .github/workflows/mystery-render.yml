@@ -2,7 +2,7 @@ name: Mystery render (Miya's Exit Interview)
 
 # mystery/render/.chunked holds one line "<slug> <parts>" (folder in mystery/videos/).
 # voice (once) -> picture parts at the same time -> join with voice, bed and SRT -> Drive "Video & Thumbnail/<dest of video.json>/".
-# Right after Drive the video goes to YouTube, private and scheduled for the next free day, 6 PM Eastern (LAB_YT_* secrets).
+# Right after Drive the video goes to YouTube, private and scheduled for the next free day, 6 PM Eastern (LAB_YT_REFRESH_TOKEN; the Google app keys YT_CLIENT_* are shared with Note).
 # "<slug> 0" uploads only deliver/ to Drive (thumbnail, metadata). Separate from the Note pipeline.
 # A changed .chunked on main or a claude/ branch starts it. Manual: Run workflow.
 on:
@@ -58,7 +58,7 @@ jobs:
 
   deliver-only:
     needs: plan
-    if: needs.plan.outputs.n == '0'
+    if: needs.plan.outputs.video != '' && needs.plan.outputs.n == '0'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
@@ -176,8 +176,8 @@ jobs:
       - name: Schedule on YouTube
         env:
           V: ${{ needs.plan.outputs.video }}
-          LAB_YT_CLIENT_ID: ${{ secrets.LAB_YT_CLIENT_ID }}
-          LAB_YT_CLIENT_SECRET: ${{ secrets.LAB_YT_CLIENT_SECRET }}
+          LAB_YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          LAB_YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           LAB_YT_REFRESH_TOKEN: ${{ secrets.LAB_YT_REFRESH_TOKEN }}
         run: |
           pip install --quiet google-api-python-client google-auth

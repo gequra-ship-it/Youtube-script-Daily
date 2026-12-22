@@ -25,7 +25,7 @@
 - 끝난 줄은 지운다.
 
 ### 22-4. 비밀값
-GitHub secrets `LAB_YT_CLIENT_ID`·`LAB_YT_CLIENT_SECRET`·`LAB_YT_REFRESH_TOKEN`. 원본은 Drive `필요한거 모음/키별 보관/miyas lab/`. **읽거나 출력하지 않는다.** 등록은 miya가 한다.
+이 채널 전용은 GitHub secret `LAB_YT_REFRESH_TOKEN` 하나다(채널마다 토큰이 다르다. Note의 `YT_REFRESH_TOKEN`을 쓰면 Note에 올라간다). 앱 키 `YT_CLIENT_ID`·`YT_CLIENT_SECRET`은 Note와 같이 쓴다. 토큰 원본은 Drive `필요한거 모음/키별 보관/miyas lab/refresh_token.txt`. **읽거나 출력하지 않는다.** 등록은 miya가 한다.
 
 - 올린 영상은 `docs/upload-log.md`에 적는다.
 
