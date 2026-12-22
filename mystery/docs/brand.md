@@ -18,20 +18,18 @@ Miya's Lantern (recommended, fits the lantern logo), Miya's Midnight, Miya's Nig
 
 ## Description (channel About, draft)
 ```
-The Hollow Hour: one long, quiet mystery every evening.
-Unexplained disappearances, strange places, old case files and folklore, told slowly in English narration, made for listening in the dark. Roughly 40+ minutes, no jump scares, no loud music.
-Facts are checked and labelled; where a story is fiction or retold from a licensed source, the description says so, with credits.
+I used to do research for the Foundation. I left without permission.
+Every evening I tell one thing that happened inside, slowly, for listening in the dark. About 40 minutes, no jump scares.
+This is fiction set in the SCP Foundation universe (CC BY-SA 3.0, https://scp-wiki.wikidot.com/). Unofficial. Narration is synthetic (AI voice).
 New video every evening, 8 PM Eastern.
-Narration is synthetic (AI voice).
 ```
-Note: YouTube asks creators to disclose realistic altered or synthetic content; whether a synthetic narrator needs the toggle is not verified, check the current policy in Studio.
+Note: whether a synthetic narrator needs YouTube's altered-content toggle is not verified; check in Studio.
 
 ## Playlists
-1. Case Files (documented real events)
-2. Strange Places
-3. Folklore & Legends
-4. Retold from the SCP Foundation (CC BY-SA 3.0)
-5. Sleep-Length Stories (60+ min, if made)
+1. Incident Logs
+2. The Ones That Got Out
+3. Sites and Night Shifts
+4. Retold Files (adaptations, with credits)
 
 ## Video description template
-Line 1: hook sentence. Then 2-3 sentence summary, timeline (chapters), SOURCES, credits block (SCP block if used), hashtags (max 3), "Narration is synthetic."
+Line 1: hook sentence. Then the fiction/CC BY-SA block (design.md 5). Then 2-3 sentence summary, timeline (chapters), SOURCES, credits block (SCP block if used), hashtags (max 3), "Narration is synthetic."
