@@ -14,13 +14,14 @@ import tempfile
 
 import numpy as np
 import soundfile as sf
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 import bgm
 
 VOICE, SPEED, PAUSE, SR = "bm_george", 0.85, 0.75, 24000
 FPS, XFADE, ZOOM = 24, 3.0, 0.08
 LEAD, TAIL = 1.5, 4.0
+SENT_PAUSE = 0.3
 
 
 def paragraphs(path):
@@ -29,19 +30,57 @@ def paragraphs(path):
     return [b for b in blocks if b and not b.startswith("#")]
 
 
+def captions(sentence, start, dur):
+    """Split a spoken sentence into screen-sized lines; time is shared by character count."""
+    parts, line = [], ""
+    for word in sentence.split():
+        if line and len(line) + len(word) >= 70:
+            parts.append(line)
+            line = ""
+        line = f"{line} {word}".strip()
+    parts.append(line)
+    total, out = sum(map(len, parts)), []
+    for part in parts:
+        d = dur * len(part) / total
+        out.append((start, start + d, part))
+        start += d
+    return out
+
+
+def caption_font(h):
+    for f in ("/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf", "DejaVuSerif.ttf"):
+        try:
+            return ImageFont.truetype(f, round(h * 0.034))
+        except OSError:
+            pass
+    return ImageFont.load_default(round(h * 0.034))
+
+
+def write_srt(path, cues):
+    def ts(x):
+        ms = int(round(x * 1000))
+        return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
+    with open(path, "w", encoding="utf-8") as f:
+        for i, (a, b, text) in enumerate(cues, 1):
+            f.write(f"{i}\n{ts(a)} --> {ts(b)}\n{text}\n\n")
+
+
 def narrate(paras, models):
     from kokoro_onnx import Kokoro
     k = Kokoro(os.path.join(models, "kokoro-v1.0.onnx"), os.path.join(models, "voices-v1.0.bin"))
-    chunks, spans, t = [np.zeros(int(LEAD * SR), np.float32)], [], LEAD
+    chunks, spans, cues, t = [np.zeros(int(LEAD * SR), np.float32)], [], [], LEAD
     for p in paras:
-        audio, sr = k.create(p, voice=VOICE, speed=SPEED, lang="en-gb")
-        assert sr == SR
-        gap = np.zeros(int(PAUSE * SR), np.float32)
-        spans.append((t, t + len(audio) / SR + PAUSE))
-        t = spans[-1][1]
-        chunks += [audio.astype(np.float32), gap]
+        start, sentences = t, re.split(r"(?<=[.!?])\s+", p)
+        for n, sentence in enumerate(sentences):
+            audio, sr = k.create(sentence, voice=VOICE, speed=SPEED, lang="en-gb")
+            assert sr == SR
+            gap = np.zeros(int((PAUSE if n == len(sentences) - 1 else SENT_PAUSE) * SR), np.float32)
+            cues += captions(sentence, t, len(audio) / SR)
+            t += (len(audio) + len(gap)) / SR
+            chunks += [audio.astype(np.float32), gap]
+        spans.append((start, t))
     chunks.append(np.zeros(int(TAIL * SR), np.float32))
-    return np.concatenate(chunks), spans
+    return np.concatenate(chunks), spans, cues
 
 
 def rasterize(files, w, h):
@@ -92,6 +131,13 @@ def compose(n):
         im = Image.blend(shot(i - 1), im, (t - starts[i]) / XFADE + 0.5)
     elif i + 1 < len(shots) and t > ends[i] - XFADE / 2:
         im = Image.blend(im, shot(i + 1), (t - ends[i]) / XFADE + 0.5)
+    for start, end, text in SCENE["cues"]:
+        if start <= t < end:
+            im = im.copy()
+            w, h = im.size
+            ImageDraw.Draw(im).text((w / 2, h * 0.92), text, font=SCENE["font"], anchor="mm", fill=(226, 214, 186),
+                                    stroke_width=max(2, h // 360), stroke_fill=(3, 4, 6))
+            break
     edge = min(t / 2, (total - t) / 2)
     if edge < 1:
         im = Image.blend(Image.new("RGB", im.size), im, max(edge, 0))
@@ -113,7 +159,7 @@ def main():
     covered = [i for s in shots for i in range(s["paras"][0], s["paras"][1] + 1)]
     if covered != list(range(1, len(paras) + 1)):
         raise SystemExit(f"shots.json must cover paragraphs 1..{len(paras)} once, in order")
-    voice, spans = narrate(paras, a.models)
+    voice, spans, cues = narrate(paras, a.models)
     total = len(voice) / SR
     video = os.path.abspath(a.video)
     bed = a.bgm or bgm.pick(os.path.basename(video), os.path.join(os.path.dirname(video), "bgm_log.txt"))
@@ -128,7 +174,8 @@ def main():
              "-r", str(FPS), "-i", "-", "-i", wav, "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
              "-pix_fmt", "yuv420p", "-af", "loudnorm=I=-18:TP=-2", "-ar", "48000", "-c:a", "aac", "-b:a", "160k",
              "-shortest", a.out], stdin=subprocess.PIPE)
-        SCENE.update(images=images, shots=shots, starts=starts, ends=ends, total=total)
+        write_srt(os.path.splitext(a.out)[0] + ".srt", cues)
+        SCENE.update(cues=cues, font=caption_font(h), images=images, shots=shots, starts=starts, ends=ends, total=total)
         # frames are computed in parallel and written in order
         with mp.get_context("fork").Pool(os.cpu_count()) as pool:
             for raw in pool.imap(compose, range(int(total * FPS)), chunksize=8):

@@ -28,7 +28,7 @@ Branch: `main` is the default and the only branch where scheduled workflows run,
 - Narration: Kokoro `bm_george` (alt `bm_lewis`) speed 0.85, Apache-2.0 (miya chose 2026-12-22). Per-paragraph wav, 0.6-0.9 s pauses between paragraphs; no reverb on speech.
 - Picture: one dark still per 25-45 s (about 55-90 per video), slow pan/zoom only (ffmpeg zoompan), 3-4 s cross-fade, no motion graphics, no SFX bursts. Pictures made by art agents as dark SVG/PNG in one fixed palette; count is the cost driver, (miya 2026-12-22: keep one still per 25-45 s).
 - Audio bed: one of 10 synthesized horror beds (tools/bgm.py), rotated per video, well under the voice; no jump scares.
-- Subtitles: none burned in (YouTube captions from the script text instead).
+- Subtitles: small burned-in English lines (per sentence), plus an .srt next to the video.
 - Render with mystery/tools/render.py (Python frames + ffmpeg); 148 s sample took 3.3 min on 4 cores, so 40 min is an estimated 55 min. Actions render workflow not built yet.
 - Deliver to Drive; miya checks; then upload (same OK gate as Note).
 

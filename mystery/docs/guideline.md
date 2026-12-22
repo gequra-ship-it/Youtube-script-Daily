@@ -15,6 +15,7 @@ Separate from `docs/miyas-note-guideline.md`; Note rules do not apply unless sta
 | Voice | Kokoro `bm_george` (alt `bm_lewis`), speed 0.85, paragraph pauses 0.6-0.9 s |
 | Visuals | `docs/art_spec.md`: dark stills incl. creature and incident scenes; slow pan/zoom, 3 s cross-fade; no effects, no flashes, no jump scares |
 | Sound | One of 10 horror beds (`tools/bgm.py`) per video, never the same as the previous one, far below the voice; no SFX bursts |
+| Subtitles | Burned in, English, small, bottom centre; .srt kept for YouTube |
 | Deliverables | MP4 + thumbnail + metadata txt (title, description, chapters, sources, credits, hashtags) |
 | Gate | Render to Drive → miya OK → upload (private + schedule) |
 | Secrets | `LAB_YT_*` names only; never read or print values |
