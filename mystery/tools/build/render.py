@@ -25,7 +25,8 @@ VOICE, SPEED, PAUSE, SR = "bm_george", 0.85, 0.75, 24000
 FPS, XFADE, ZOOM = 24, 3.0, 0.08
 LEAD, TAIL = 1.5, 4.0
 SENT_PAUSE = 0.3
-OUTRO, OUTRO_SECONDS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "brand", "outro", "outro.mp4"), 20  # tools/build/outro.py
+MARK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "brand", "watermark.png")  # top right, whole video
+MARK_SIZE, MARK_GAP, MARK_ALPHA = 0.085, 0.04, 0.6  # of the height; opacity
 
 
 def captions(sentence, start, dur):
@@ -52,6 +53,12 @@ def caption_font(h):
         except OSError:
             pass
     return ImageFont.load_default(round(h * 0.034))
+
+
+def watermark(h):
+    mark = Image.open(MARK).convert("RGBA").resize((round(h * MARK_SIZE),) * 2, Image.LANCZOS)
+    mark.putalpha(mark.getchannel("A").point(lambda v: round(v * MARK_ALPHA)))
+    return mark
 
 
 def write_srt(path, cues):
@@ -129,9 +136,12 @@ def compose(n):
         im = Image.blend(shot(i - 1), im, (t - starts[i]) / XFADE + 0.5)
     elif i + 1 < len(shots) and t > ends[i] - XFADE / 2:
         im = Image.blend(im, shot(i + 1), (t - ends[i]) / XFADE + 0.5)
+    im = im.copy()
+    mark = SCENE["mark"]
+    gap = round(im.height * MARK_GAP)
+    im.paste(mark, (im.width - mark.width - gap, gap), mark)
     for start, end, text in SCENE["cues"]:
         if start <= t < end:
-            im = im.copy()
             w, h = im.size
             ImageDraw.Draw(im).text((w / 2, h * 0.92), text, font=SCENE["font"], anchor="mm", fill=(226, 214, 186),
                                     stroke_width=max(2, h // 360), stroke_fill=(3, 4, 6))
@@ -152,7 +162,7 @@ def main():
     ap.add_argument("--voice", help="narration cache (.npz); made when missing")
     ap.add_argument("--voice-only", action="store_true", help="make the narration cache and stop")
     ap.add_argument("--part", type=float, nargs=2, metavar=("FROM", "TO"), help="render only these seconds, picture only")
-    ap.add_argument("--join", nargs="+", metavar="MP4", help="join rendered parts and the end card, add the sound")
+    ap.add_argument("--join", nargs="+", metavar="MP4", help="join rendered parts and add the sound")
     a = ap.parse_args()
     w, h = a.height * 16 // 9, a.height
     paras = script_txt.paragraphs(script_txt.read(script_txt.for_video(a.video)))
@@ -183,14 +193,13 @@ def main():
     if a.join:
         with tempfile.TemporaryDirectory() as tmp:
             wav, lst = os.path.join(tmp, "mix.wav"), os.path.join(tmp, "list.txt")
-            voice = np.concatenate([voice, np.zeros(OUTRO_SECONDS * SR, np.float32)])  # the bed runs on under the end card
             sf.write(wav, np.clip(voice + bgm.make(bed, len(voice)), -1, 1), SR)
             with open(lst, "w") as f:
-                f.writelines(f"file '{os.path.abspath(p)}'\n" for p in [*a.join, OUTRO])
+                f.writelines(f"file '{os.path.abspath(p)}'\n" for p in a.join)
             subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-i", wav, "-c:v", "copy",
                             "-af", "loudnorm=I=-18:TP=-2", "-ar", "48000", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", a.out], check=True)
         write_srt(os.path.splitext(a.out)[0] + ".srt", cues)
-        return print(f"{a.out}: {total:.1f}s + {OUTRO_SECONDS}s end card, {len(shots)} stills, bgm {bed}")
+        return print(f"{a.out}: {total:.1f}s, {len(shots)} stills, bgm {bed}")
     lo, hi = a.part or (0.0, total)
     need = [i for i in range(len(shots)) if starts[i] - XFADE < hi and ends[i] + XFADE > lo]
     images = dict(zip(need, rasterize([os.path.join(a.video, "art", shots[i]["art"]) for i in need], w, h)))
@@ -207,7 +216,7 @@ def main():
              "-crf", "25", "-maxrate", "4000k", "-bufsize", "8000k", "-pix_fmt", "yuv420p",
              *sound[2 if sound[0] == "-i" else 0:], a.out], stdin=subprocess.PIPE)
         write_srt(os.path.splitext(a.out)[0] + ".srt", cues)
-        SCENE.update(cues=cues, font=caption_font(h), images=images, shots=shots, starts=starts, ends=ends, total=total)
+        SCENE.update(cues=cues, font=caption_font(h), mark=watermark(h), images=images, shots=shots, starts=starts, ends=ends, total=total)
         # frames are computed in parallel and written in order
         with mp.get_context("fork").Pool(os.cpu_count()) as pool:
             for raw in pool.imap(compose, range(round(lo * FPS), min(round(hi * FPS), int(total * FPS))), chunksize=8):
