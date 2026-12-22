@@ -4,7 +4,6 @@ usage: render.py <video dir> <script.md> <out.mp4> [--models DIR] [--height 1080
 <video dir> holds shots.json and art/*.svg. Needs kokoro-onnx, soundfile, numpy, pillow, playwright, ffmpeg.
 """
 import argparse
-import io
 import json
 import multiprocessing as mp
 import os
@@ -17,6 +16,7 @@ import soundfile as sf
 from PIL import Image, ImageDraw, ImageFont
 
 import bgm
+import motion
 
 VOICE, SPEED, PAUSE, SR = "bm_george", 0.85, 0.75, 24000
 FPS, XFADE, ZOOM = 24, 3.0, 0.08
@@ -92,8 +92,7 @@ def rasterize(files, w, h):
         page = browser.new_page(viewport={"width": w, "height": h})
         for f in files:
             src = open(f, encoding="utf-8").read().replace('width="1920" height="1080"', f'width="{w}" height="{h}"')
-            page.set_content(f'<body style="margin:0">{src}</body>')
-            out.append(Image.open(io.BytesIO(page.screenshot())).convert("RGB"))
+            out.append(motion.rasterize(page, src, w, h))
         browser.close()
     return out
 
@@ -125,7 +124,8 @@ def compose(n):
 
     def shot(j):
         u = (t - starts[j] + XFADE / 2) / (ends[j] - starts[j] + XFADE)
-        return frame(images[j], shots[j]["move"], min(max(u, 0), 1))
+        u = min(max(u, 0), 1)
+        return frame(motion.scene(images[j], t - starts[j] + XFADE / 2, u), shots[j]["move"], u)
     im = shot(i)
     if i and t < starts[i] + XFADE / 2:
         im = Image.blend(shot(i - 1), im, (t - starts[i]) / XFADE + 0.5)
