@@ -17,6 +17,10 @@ on:
         description: 'how many scripts, one after another'
         required: false
         default: '1'
+      revise:
+        description: 'optional script file to repair to the hook rules instead of writing a new one (path under mystery/)'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -41,6 +45,7 @@ jobs:
           SEED: ${{ inputs.seed }}
           REFS: ${{ inputs.refs }}
           COUNT: ${{ inputs.count || '1' }}
+          REVISE: ${{ inputs.revise }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: |
           git config user.email "bot@github.com"
@@ -51,6 +56,6 @@ jobs:
             python mystery/generators/daily.py
             git add mystery/scripts/
             git diff --cached --quiet && continue
-            git commit -m "mystery: new exit interview script"
+            git commit -m "mystery: ${REVISE:+revised }exit interview script"
             git pull --rebase origin main && git push
           done
