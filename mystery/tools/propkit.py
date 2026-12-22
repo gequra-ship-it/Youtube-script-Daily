@@ -645,3 +645,8 @@ def speaker(x, y, s=1, vol=2, waves=0):
     b = rect(-230, -330, 460, 560, "#6b4a30", 'rx="24" stroke="#14161a" stroke-width="11"') + circ(0, -90, 190, "#23282f", K) + "".join(circ(0, -90, 165 - i * 36, "none", 'stroke="#59626b" stroke-width="7"') for i in range(4)) + circ(0, -90, 40, "#8b979d", K)
     b += circ(-90, 170, 42, "#f4ead0", K) + g(line("M-90 170 V136", "#14161a", 11), f'transform="rotate({-130 + vol * 28} -90 170)"') + text(0, 190, f"VOL {vol}", 52, "#ffe0a0", BD)
     return at(x, y, s, b)
+
+
+def handset(x, y, s=1, rot=0, c="#2f6b5a"):
+    """The desk telephone."""
+    return at(x, y, s, path("M-150 0 L-110 -120 H110 L150 0z", c, K) + circ(0, -50, 46, "#f4efdc", K) + circ(0, -50, 14, c, K) + path("M-170 -130 Q-170 -190 -110 -186 L-90 -160 H90 L110 -186 Q170 -190 170 -130 L110 -122 Q100 -140 0 -140 Q-100 -140 -110 -122z", c, K), rot)
