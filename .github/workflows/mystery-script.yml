@@ -8,7 +8,7 @@ on:
         required: false
         default: ''
       refs:
-        description: 'optional YouTube links to take topic and structure from (space separated)'
+        description: 'optional YouTube links to take topic and structure from (space separated; empty = pick from @monsterlab_k)'
         required: false
         default: ''
 
@@ -34,6 +34,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SEED: ${{ inputs.seed }}
           REFS: ${{ inputs.refs }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: python mystery/generators/interview.py
       - name: Commit
         run: |

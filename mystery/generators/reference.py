@@ -1,7 +1,13 @@
 """Turns miya's reference videos into story notes (topic and shape only, never sentences).
 The script writer sees only these notes, not the reference's own wording."""
+import json
+import os
 import re
 import sys
+import urllib.parse
+import urllib.request
+
+CHANNEL = "@monsterlab_k"  # miya's reference channel
 
 RULES = """Make story notes from a reference video so that another writer, who never sees it, can write a completely new story.
 Write short English notes, not sentences from the source:
@@ -17,6 +23,39 @@ def video_id(url):
     if not m:
         sys.exit(f"not a YouTube video link: {url}")
     return m.group(1)
+
+
+def api(path, **params):
+    req = urllib.request.Request(f"https://www.googleapis.com/youtube/v3/{path}?{urllib.parse.urlencode(params)}",
+                                 headers={"X-Goog-Api-Key": os.environ["YOUTUBE_API_KEY"]})
+    with urllib.request.urlopen(req, timeout=30) as res:
+        return json.load(res)
+
+
+def seconds(iso):
+    m = re.fullmatch(r"P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?", iso)
+    d, h, mi, s = (int(x or 0) for x in m.groups()) if m else (0, 0, 0, 0)
+    return d * 86400 + h * 3600 + mi * 60 + s
+
+
+def pick(used):
+    """Most viewed not-yet-used single story (14-60 min: no shorts, no compilations) from the reference channel."""
+    uploads = api("channels", part="contentDetails", forHandle=CHANNEL)["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
+    ids, token = [], ""
+    while True:
+        page = api("playlistItems", part="contentDetails", playlistId=uploads, maxResults=50, pageToken=token)
+        ids += [i["contentDetails"]["videoId"] for i in page["items"]]
+        token = page.get("nextPageToken")
+        if not token:
+            break
+    ids, found = [i for i in ids if i not in used], []
+    for n in range(0, len(ids), 50):
+        for v in api("videos", part="contentDetails,statistics", id=",".join(ids[n:n + 50]))["items"]:
+            if 14 * 60 <= seconds(v["contentDetails"].get("duration", "")) <= 60 * 60:
+                found.append((int(v["statistics"].get("viewCount", 0)), v["id"]))
+    if not found:
+        sys.exit("no unused reference video left")
+    return max(found)[1]
 
 
 def transcript(vid):

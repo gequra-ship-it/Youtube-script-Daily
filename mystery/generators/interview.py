@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Script generator for Miya's Exit Interview (separate from Miya's Note; imports nothing from it).
 env: GEMINI_API_KEY (required), GEMINI_MODEL, SEED (optional topic memo from miya),
-REFS (optional YouTube links from miya, separated by spaces)
+REFS (optional YouTube links, separated by spaces; empty = pick one from the reference channel,
+needs YOUTUBE_API_KEY). Used videos are listed in scripts/used_refs.txt.
 """
 import json
 import os
@@ -124,7 +125,10 @@ def main():
     hist_path = os.path.join(OUT, "history.txt")
     history = open(hist_path, encoding="utf-8").read().splitlines() if os.path.exists(hist_path) else []
     client = genai.Client(api_key=key)
-    notes = reference.notes(client, ask, os.environ.get("REFS", "").split())
+    used_path = os.path.join(OUT, "used_refs.txt")
+    used = open(used_path, encoding="utf-8").read().split() if os.path.exists(used_path) else []
+    refs = os.environ.get("REFS", "").split() or [reference.pick(set(used))]
+    notes = reference.notes(client, ask, refs)
     plan, parts = build(client, os.environ.get("SEED", "").strip(), history, notes)
     md, total = render_md(plan, parts)
     slug = re.sub(r"[^a-z0-9]+", "-", plan["title"].lower()).strip("-")[:60] or "episode"
@@ -134,6 +138,8 @@ def main():
         f.write(md)
     with open(hist_path, "a", encoding="utf-8") as f:
         f.write(f"{plan['title']} :: {plan['anomaly'][:160]}".replace("\n", " ") + "\n")
+    with open(used_path, "a", encoding="utf-8") as f:
+        f.writelines(reference.video_id(u) + "\n" for u in refs)
     print(path)
     if not MIN_WORDS <= total <= MAX_WORDS:
         print(f"::warning::script is {total} words, expected {MIN_WORDS}-{MAX_WORDS}")
