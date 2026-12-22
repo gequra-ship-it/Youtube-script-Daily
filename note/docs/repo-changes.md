@@ -1,17 +1,17 @@
 # 레포 구조 변경 기록 (요약)
 
-브랜치 병합, 파일 합치기·이동·삭제처럼 레포 구조가 바뀐 일만 한 줄씩 적는다. 자세한 옛 기록(명령, 충돌 목록, 대응표)은 브랜치 `archive/miyas-lab-2026-10-24`의 `docs/archive/repo-changes-full-2026-10-18.md`. 영상 제작 규칙의 변경은 지침서 맨 위 결정 날짜 요약과 `docs/archive/guideline-full-2026-10-18.md`.
+브랜치 병합, 파일 합치기·이동·삭제처럼 레포 구조가 바뀐 일만 한 줄씩 적는다. 영상 제작 규칙의 변경은 지침서 맨 위 결정 날짜 요약. 아래 타임라인의 `archive/*` 브랜치는 모두 삭제되어 더 꺼낼 수 없다.
 
 ## 현재 구조
 | 브랜치 | 내용 |
 |---|---|
 | `main` (기본) | 대본 생성(주 3회, KST): `generators/daily.py`(화 6시), `igwahyung.py`(수 9시), `owl.py`(토 7시), 공용 `source_notes.py`(원본 → 소재 노트·사실 확인), 다시 쓰기 `rework.py` + 워크플로 `schedule.yml`·`schedule_owl.yml`·`schedule_igwahyung.yml`, 봇이 커밋하는 `scripts/daily/`·`scripts/owl/`·`scripts/igwahyung/`. `docs/`·`tools/`는 `render-pipeline`의 사본. `render/`·`videos/`는 넣지 않는다 |
 | `render-pipeline` | 영상 제작 원본: `tools/`, `docs/`, `videos/<슬러그>/`, `render/<슬러그>/`, 워크플로 `render-chunked.yml`(`render/.chunked`의 `<슬러그> <구간 수>`, `0`이면 `deliver/`만 업로드) |
-| `archive/miyas-lab-2026-10-24` | 옛 영상·3D·옛 문서 보관 |
-- `cine-test/`(3D 보관)와 `docs/archive/`는 2026-10-24에 지웠다. 필요하면 브랜치 `archive/miyas-lab-2026-10-24`에서 꺼낸다.
+- `cine-test/`(3D 보관)와 `docs/archive/`는 2026-10-24에 지웠다. 보관 브랜치도 2026-12-22에 지웠다.
 - 일부러 합치지 않은 것: `videos/*/art_brief.md`(영상별 등장인물·장소 시트), `videos/*/STATUS.md`·`NEXT.md`(영상별 작업 메모), `tools/README.md`(사용법).
 
 ## 타임라인
+- 2026-12-22 (miya, 카드로 확인): 브랜치 정리. `archive/miyas-lab-2026-10-24`(f2a8ac4) 영구 삭제, 합쳐진 `claude/project-thread-uqoo0e`(2e9273e)·`claude/project-thread-zxbzur` 삭제. 남은 브랜치는 `main`·`render-pipeline`.
 - 2026-12-22 (miya): Miya's Note 파일을 `note/` 아래로 이동(`note/{docs,tools,generators,scripts,stats}`), 미스터리 채널은 `mystery/`. 워크플로는 `working-directory: note`로 실행. 다른 문서의 경로는 `note/` 기준.
 - 2026-10-13: 브랜치 정리(작업 브랜치를 `render-pipeline`·`main`에 병합), 그림 명세 6개를 `tools/art_spec.md` 하나로 합침, 이 기록 파일 신설.
 - 2026-10-14: `CLAUDE.md`·`docs/project-instructions.md` 신설. 시네마틱 3D(cine) 도구 추가 후 같은 날 SVG 도구를 모두 지우고 3D만 남기는 정리를 했다(옛 렌더 원본·옛 판 영상 폴더 삭제).
