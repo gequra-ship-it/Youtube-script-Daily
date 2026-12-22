@@ -90,7 +90,7 @@ def two_sandwiches():
 def they_kept_on_standing_up():
     b = canal(.1, 700, False) + path("M700 740 V560 Q820 480 940 560 V740z", "#0a0f18", 'stroke="#1b2334" stroke-width="14"') + "".join(line(f"M{740 + i * 40} 540 V740", "#4a566a", 9) for i in range(5))
     for i, (x, s) in enumerate(((560, 1.02), (850, 1.12), (1130, 1.1), (1420, 1.18))):
-        b += mv(f"slide:0,-{240 + i * 20},{i * .16:.2f},{.42 + i * .16:.2f}; bob:4,2.4,{i}", noble(x, 1180 + i * 8, s, i, 1 if i % 2 else -1, ICE))
+        b += mv(f"slide:0,-{130 + i * 10},{i * .16:.2f},{.42 + i * .16:.2f}; bob:4,2.4,{i}", noble(x, 1066, s, i, 1 if i % 2 else -1, ICE))
     return b + mv("still", path("M0 930 Q960 890 1920 930 V1080 H0z", "#55607a", 'filter="url(#rough)"')) + snow(14, 9)
 
 
