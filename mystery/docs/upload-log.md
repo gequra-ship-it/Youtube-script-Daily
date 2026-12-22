@@ -10,3 +10,9 @@
 | 2026-12-28 | latch-in-the-ash | [The SCP Door the Foundation Was Built to Hold Shut](https://youtu.be/3FmcTRkpkjU) | IT HOLDS THE DOOR |
 | 2026-12-29 | noon-attendance | [The SCP Ritual I Performed Every Noon Did Nothing](https://youtu.be/Xgroc2sQ-8E) | IT LEARNED THE LINES |
 | 2026-12-30 | keep-me-cold | [We Kept an SCP Serpent Frozen for the Wrong Reason](https://youtu.be/82meoZmztok) | IT WAS JUST SKIN |
+| 2026-12-31 | seventy-one-days-dark | [The SCP Sunrise That Only Ended Our World](https://youtu.be/Vtf0K6k9ZfY) | THEY ONLY KNOCKED |
+| 2027-01-01 | why-pluto-was-demoted | [The Real SCP Reason Pluto Stopped Being a Planet](https://youtu.be/Cr9gfu15HAY) | PLUTO HATCHED |
+| 2027-01-02 | house-under-the-opera | [I Made the Teeth for an SCP House Under the City](https://youtu.be/Hdt0KmMIL98) | I MADE THE TEETH |
+| 2027-01-03 | five-saw-the-photograph | [Five of Us Saw the SCP Photo and Four Never Turned](https://youtu.be/vd-9gOQYIKE) | DO I KNOW YOU? |
+| 2027-01-04 | cure-for-pain | [The SCP That Cured Pain Decided You Had to Go](https://youtu.be/Xk9gWKS4odc) | HOW DO YOU FEEL? |
+| 2027-01-05 | site-never-built | [I Inspected an SCP Site That Was Never Built](https://youtu.be/YVzrNypLPnQ) | KEEP IT QUIET |
