@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Script generator for Miya's Exit Interview (separate from Miya's Note; imports nothing from it).
-env: GEMINI_API_KEY (required), GEMINI_MODEL, SEED (optional topic memo from miya)
+env: GEMINI_API_KEY (required), GEMINI_MODEL, SEED (optional topic memo from miya),
+REFS (optional YouTube links, separated by spaces; empty = pick one from the reference channel,
+needs YOUTUBE_API_KEY). Used videos are listed in scripts/used_refs.txt.
 """
 import json
 import os
@@ -8,6 +10,8 @@ import re
 import sys
 import time
 from datetime import datetime, timedelta, timezone
+
+import reference
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "scripts")
@@ -23,6 +27,16 @@ Rules:
 - Never name or imitate another channel.
 - Any real-world fact mentioned must be true and common knowledge; otherwise leave it out.
 - Narration text only: no headings, stage directions, sound cues, markdown or bracketed notes. Separate paragraphs with a blank line."""
+
+
+HOOK = """Retention rules (the episode runs over 40 minutes, so these outrank the reference's own order):
+1. The first two sentences state something that overturns what the listener would assume and what it cost the narrator. No scenery, weather or job history first.
+2. Within the first 300 words a concrete event happens, with a visible consequence, and the listener gets one real answer.
+3. By then one central question is open. It is answered only in the last chapter.
+4. Background about the narrator or the site comes in pieces of at most 3 sentences, inside scenes.
+5. Every chapter adds a new fact or event that changes what the listener believed, and ends quietly on something still unexplained.
+6. A major reversal lands in the middle chapter.
+7. No more than 4 sentences of pure description in a row."""
 
 
 def ask(client, prompt, as_json=False):
@@ -49,8 +63,12 @@ def clean(t):
     return re.sub(r"\n{3,}", "\n\n", t.replace("*", "")).strip()
 
 
-def build(client, seed, history):
+def build(client, seed, history, notes=""):
     plan = ask(client, f"""{VOICE}
+
+{HOOK}
+
+Reference notes (borrow the theme and the shape of the reveals only; invent new setting, characters, events and wording): {notes or '(none)'}
 
 Plan one new {TARGET}-word episode. Already used (do not repeat premise or anomaly): {history[-60:]}
 Topic memo from the producer (inspiration only, may be empty): {seed or '(none)'}
@@ -62,6 +80,8 @@ Exactly {CHAPTERS} chapters: chapter 1 opens cold on a concrete incident, the la
         tail = "\n\n".join(parts[-1].split("\n\n")[-3:]) if parts else "(start of episode)"
         prompt = f"""{VOICE}
 
+{HOOK}
+
 Story bible (keep every rule consistent): {json.dumps(plan, ensure_ascii=False)}
 Previous narration ends with:
 {tail}
@@ -72,6 +92,16 @@ Length: about {per} words. Continue directly, do not recap."""
         if words(text) < per * 0.8:
             longer = clean(ask(client, prompt + f"\nThe last draft was only {words(text)} words. Write at least {per} words with more concrete scene detail.\nDraft:\n{text}"))
             text = max(text, longer, key=words)
+        if i == 1:  # second look at the part that decides whether anyone stays
+            edited = clean(ask(client, f"""{VOICE}
+
+{HOOK}
+
+Edit this opening chapter so that rules 1 to 4 hold. Keep the story, the voice and about {words(text)} words. Return the whole chapter.
+
+{text}"""))
+            if words(edited) >= words(text) * 0.9:
+                text = edited
         parts.append(text)
         print(f"chapter {i}: {words(text)} words", file=sys.stderr)
     return plan, parts
@@ -94,7 +124,12 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     hist_path = os.path.join(OUT, "history.txt")
     history = open(hist_path, encoding="utf-8").read().splitlines() if os.path.exists(hist_path) else []
-    plan, parts = build(genai.Client(api_key=key), os.environ.get("SEED", "").strip(), history)
+    client = genai.Client(api_key=key)
+    used_path = os.path.join(OUT, "used_refs.txt")
+    used = open(used_path, encoding="utf-8").read().split() if os.path.exists(used_path) else []
+    refs = os.environ.get("REFS", "").split() or [reference.pick(set(used))]
+    notes = reference.notes(client, ask, refs)
+    plan, parts = build(client, os.environ.get("SEED", "").strip(), history, notes)
     md, total = render_md(plan, parts)
     slug = re.sub(r"[^a-z0-9]+", "-", plan["title"].lower()).strip("-")[:60] or "episode"
     date = datetime.now(timezone(timedelta(hours=9))).strftime("%Y-%m-%d")
@@ -103,6 +138,8 @@ def main():
         f.write(md)
     with open(hist_path, "a", encoding="utf-8") as f:
         f.write(f"{plan['title']} :: {plan['anomaly'][:160]}".replace("\n", " ") + "\n")
+    with open(used_path, "a", encoding="utf-8") as f:
+        f.writelines(reference.video_id(u) + "\n" for u in refs)
     print(path)
     if not MIN_WORDS <= total <= MAX_WORDS:
         print(f"::warning::script is {total} words, expected {MIN_WORDS}-{MAX_WORDS}")
