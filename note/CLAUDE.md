@@ -23,12 +23,11 @@
 |---|---|
 | `render-pipeline` | 영상 제작의 원본. `tools/`, `docs/`, `videos/`(영상별 원본), `render/`(렌더 원본), 렌더 워크플로 |
 | `main` | 대본 생성(주 3회: 화 daily, 수 igwahyung, 토 owl). `generators/daily.py`·`owl.py`·`igwahyung.py`, 공용 `source_notes.py`, 다시 쓰기 `rework.py`, 워크플로 `schedule*.yml`, 대본 `scripts/<daily|owl|igwahyung>/`(각 폴더에 `history.txt`, `used/`). `docs/`·`tools/`·이 파일은 사본 |
-| `archive/miyas-lab-2026-10-24` | 옛 Miya's Lab 영상·3D 실험·옛 문서 보관. 고치지 않는다 |
 
 - 두 브랜치는 합치지 않는다. `docs/`·`tools/`·`CLAUDE.md`를 고치면 `render-pipeline`에 먼저 넣고 `main`에 같은 내용을 넣는다.
 - `main`에 `render/`·`videos/`를 넣지 않는다(매일 대본 작업이 실행마다 그만큼 받게 된다).
 - 예약 워크플로는 기본 브랜치인 `main`에서만 돈다.
-- 보관 브랜치에서 꺼낼 때: `git checkout archive/miyas-lab-2026-10-24 -- <경로>`.
+- 장기 브랜치는 `main`·`render-pipeline` 둘뿐이다. 작업 브랜치는 합친 뒤 지운다. 옛 Miya's Lab 보관 브랜치는 2026-12-22에 삭제했다.
 
 ## 폴더 (`render-pipeline`)
 
@@ -97,7 +96,7 @@
 
 ### 개정 이력
 - 2026-10-16: SVG 방식 복귀. 2026-10-17 (사용자): 그림 에이전트 모델 나누기, 보고 절약.
-- 2026-10-24: 새 채널 Miya's Note, 옛 영상·3D는 보관 브랜치로.
+- 2026-10-24: 새 채널 Miya's Note, 옛 영상·3D는 보관 브랜치로(2026-12-22 삭제).
 - 2026-10-26~11-11: 개구리·축·방향·소리·다양성·렌더 멈춤·`used/` 규칙 요약 추가(자세한 경위는 각 장 개정 이력).
 - 2026-11-14 (miya): 레포 구조 개편 반영. 렌더 워크플로를 `render-chunked.yml` 하나로. 문서 유지 규칙 형식으로 줄임(20KB → 요약 표 + 장 번호).
 - 2026-11-15 (miya): 지침서 핵심 파일 이름 `docs/miyas-note-guideline.md`.
