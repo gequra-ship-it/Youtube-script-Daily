@@ -16,3 +16,10 @@
 | 2027-01-03 | five-saw-the-photograph | [Five of Us Saw the SCP Photo and Four Never Turned](https://youtu.be/vd-9gOQYIKE) | DO I KNOW YOU? |
 | 2027-01-04 | cure-for-pain | [The SCP That Cured Pain Decided You Had to Go](https://youtu.be/Xk9gWKS4odc) | HOW DO YOU FEEL? |
 | 2027-01-05 | site-never-built | [I Inspected an SCP Site That Was Never Built](https://youtu.be/YVzrNypLPnQ) | KEEP IT QUIET |
+| 2027-01-06 | headache-tablet-giant | [I Helped Put an SCP in Your Headache Tablets](https://youtu.be/HpL_JYF2jac) | ONE, AND IT'S GONE |
+| 2027-01-07 | store-one-floor-over | [An SCP Store Sent Me Home to the Wrong Wife](https://youtu.be/ePJKlIqz-As) | WE'RE CLOSING |
+| 2027-01-08 | four-woke-three-went-in | [Three SCP Dreamers Went Under. Four Woke Up](https://youtu.be/vXMrj4WVSnk) | THREE IN FOUR OUT |
+| 2027-01-09 | hospital-that-was-never-built | [The SCP Hospital That Was Never Built Is Full](https://youtu.be/UGQoYtP6feI) | 640 BEDS NO BUILDING |
+| 2027-01-10 | sign-that-killed-people | [The SCP Warning Sign That Was Killing People](https://youtu.be/Lx3VNnjr3ko) | THIS SIGN KILLS |
+| 2027-01-11 | hold-at-siding-jupiter | [I Sent Fake Orders to an SCP Warship on Jupiter](https://youtu.be/ZjbWmMQPzL0) | I LIED TO A WARSHIP |
+| 2027-01-12 | fourteen-past-nine | [This SCP Killed Everyone at 9:14. I Washed the Drone.](https://youtu.be/AnkjgvZBRPk) | EVERYONE DIED 9:14 |
