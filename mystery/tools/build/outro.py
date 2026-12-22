@@ -19,10 +19,10 @@ import render
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 W, H, FPS, SECONDS = 1920, 1080, 24, 10
 TEXT, VOICE_AT = "That's it for tonight. Subscribe if you want the next one. I'll be here tomorrow.", 1.0
-SLOTS = ((150, 270, "NEXT INTERVIEW"), (1090, 270, "ALSO ON FILE"))  # 680x382, 16:9
-SW, SH = 680, 382
-CIRCLE = (960, 846, 120)
-REELS = ((560, 846, 1), (1360, 846, 1))
+SLOTS = ((147, 266, "NEXT INTERVIEW"), (1144, 266, "ALSO ON FILE"))  # 618x348: where Studio puts the end screen elements
+SW, SH = 618, 348
+CIRCLE = (960, 766, 148)  # YouTube allows no element below 85 % of the height
+REELS = ((560, 766, 1), (1360, 766, 1))
 MONO = "font-family=\"'Courier New','Liberation Mono',monospace\""
 
 
