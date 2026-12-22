@@ -13,4 +13,4 @@ The two share only this repository and `.github/workflows/`. Neither imports cod
 | `yt-stats.yml`, `yt-reschedule.yml`, `yt-replace-long.yml`, `yt-update-desc.yml` | Note: YouTube |
 | `mystery-script.yml` | Exit Interview: script generation |
 
-Branches: `main` (scripts, scheduled workflows), `render-pipeline` (Note video production), `archive/miyas-lab-2026-10-24` (read-only).
+Branches: `main` (scripts, scheduled workflows), `render-pipeline` (Note video production). No other long-lived branches.

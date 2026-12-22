@@ -9,7 +9,7 @@
 - 레포: `gequra-ship-it/Youtube-script-Daily`, 브랜치 `render-pipeline`
 - Miya's Note 파일은 모두 `note/` 아래에 있고, 문서 속 경로는 `note/` 기준이다(`mystery/`는 별도 채널).
 - 지침서 원본: `note/docs/miyas-note-guideline.md`(핵심 약 14KB, 끝까지 읽는다) — 대본을 받거나 영상 작업을 시작하기 전에 읽고 따른다. 장별 규칙은 `note/docs/guideline/`에서 지금 단계에 해당하는 파일만 읽는다(핵심 파일 끝의 표). 이 프로젝트 지침과 다르면 지침서가 우선이다.
-- 그림 명세(SVG, 기본): `note/tools/art_spec.md` / 썸네일 에이전트 지시문: `note/tools/briefs/thumb_art.md` / 3D 보관: 브랜치 `archive/miyas-lab-2026-10-24` / 도구 사용법: `note/tools/README.md` / 레포 안내: `CLAUDE.md`, `note/CLAUDE.md` / 구조 변경 요약: `note/docs/repo-changes.md`. 옛 전체 사본 `docs/archive/`는 브랜치 `archive/miyas-lab-2026-10-24`에만 있다(평소 읽지 않는다).
+- 그림 명세(SVG, 기본): `note/tools/art_spec.md` / 썸네일 에이전트 지시문: `note/tools/briefs/thumb_art.md` / 도구 사용법: `note/tools/README.md` / 레포 안내: `CLAUDE.md`, `note/CLAUDE.md` / 구조 변경 요약: `note/docs/repo-changes.md`.
 - 지침서를 다 읽지 못했으면(파일이 잘리거나 커넥터 오류) 그 사실을 먼저 알리고 추측으로 진행하지 않는다.
 
 **항상 지킬 것**

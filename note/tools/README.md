@@ -202,7 +202,7 @@ Both adapted from Jakeschincariol/youtube-agent-skill (MIT).
 - 2026-10-12: cosmic mode. 2026-10-13: centre-object motions, count-up badges, focus spotlight, subtitle highlight, six picture specs merged into `art_spec.md`.
 - 2026-10-14~19: transitions, parallel render (`chunk_plan`, `chunk_prep`), `HOOK`/`DRIFT`, joints, `mv-rotor`, `remake.py`.
 - 2026-10-22: `PACE`, 5 transitions, object motions, camera tracking, `title_lint`, `hookscore`.
-- 2026-10-24: `slide/fade/ticks/rack`, world camera, `rhythm.py`, `paths.chrome()`. 3D tools moved to branch `archive/miyas-lab-2026-10-24`.
+- 2026-10-24: `slide/fade/ticks/rack`, world camera, `rhythm.py`, `paths.chrome()`. 3D tools moved to branch `archive/miyas-lab-2026-10-24` (branch deleted 2026-12-22).
 - 2026-10-25~27: `tts_text`, preview tools, `frog_place`, `fallwrap`, `pivots`, axis sanity, background/text effects, `picev`, `facing`, sfx 92 kinds, music styles.
 - 2026-10-29~30: `fxlib` (GSAP 3.15 plugins, anime.js, lucide, svgo), `frog_rig`, attachment checks, axis catalogue, `final_check`, `freezecheck`, `galaxyfix`; CustomWiggle eases replaced by `miyaW`/`miyaJit`.
 - 2026-10-31~11-05: `concepts`, `variety_check`, `armfix`, `scalefix`, `splitlimbs`, `partaxis`, `corefix`, `figlib`, `entrycheck`. 2026-11-11: `used_check`.
