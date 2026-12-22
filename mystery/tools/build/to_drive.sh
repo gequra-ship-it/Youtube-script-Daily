@@ -15,5 +15,6 @@ if [ "${3:-}" = "--from-drive" ]; then
   ls -la "$2"
   exit 0
 fi
-rclone copy "$2" "gdrive:$DEST/" --drive-root-folder-id "$ROOT_ID" --drive-chunk-size 64M
+rclone copy "$2" "gdrive:$DEST/" --drive-root-folder-id "$ROOT_ID" --drive-chunk-size 64M \
+  --retries 12 --retries-sleep 2m --low-level-retries 3 --timeout 3m  # the shared rclone app key runs into "requests per minute" at busy hours
 rclone lsl "gdrive:$DEST/" --drive-root-folder-id "$ROOT_ID"
