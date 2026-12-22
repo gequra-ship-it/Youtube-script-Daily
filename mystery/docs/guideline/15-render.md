@@ -25,11 +25,11 @@ python3 tools/build/render.py videos/<slug> full.mp4 --voice v.npz --bgm <이름
 ---
 
 ### 15-4. 워터마크와 종료 화면
-- 워터마크(`brand/watermark.png`)는 렌더할 때 오른쪽 위에 새긴다(YouTube의 워터마크 기능은 오른쪽 아래 고정이라 쓰지 않는다).
+- 워터마크(`brand/watermark.png`)는 YouTube Studio 채널 설정에 저장되어 모든 영상에 자동으로 나온다(오른쪽 아래, 전체 구간). 영상에는 새기지 않는다.
 - 아웃트로 영상은 붙이지 않는다. 종료 화면은 Studio에서 넣는다(22장).
 
 ---
 
 ### 개정 이력
-- 2026-12-22 (miya): 오른쪽 위 워터마크. 아웃트로는 영상에 붙이지 않고 Studio 종료 화면으로.
+- 2026-12-22 (miya): 워터마크는 Studio 기능으로. 아웃트로는 영상에 붙이지 않고 Studio 종료 화면으로.
 - 2026-12-22: 신설.

@@ -25,8 +25,6 @@ VOICE, SPEED, PAUSE, SR = "bm_george", 0.85, 0.75, 24000
 FPS, XFADE, ZOOM = 24, 3.0, 0.08
 LEAD, TAIL = 1.5, 4.0
 SENT_PAUSE = 0.3
-MARK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "brand", "watermark.png")  # top right, whole video
-MARK_SIZE, MARK_GAP, MARK_ALPHA = 0.085, 0.04, 0.6  # of the height; opacity
 
 
 def captions(sentence, start, dur):
@@ -53,12 +51,6 @@ def caption_font(h):
         except OSError:
             pass
     return ImageFont.load_default(round(h * 0.034))
-
-
-def watermark(h):
-    mark = Image.open(MARK).convert("RGBA").resize((round(h * MARK_SIZE),) * 2, Image.LANCZOS)
-    mark.putalpha(mark.getchannel("A").point(lambda v: round(v * MARK_ALPHA)))
-    return mark
 
 
 def write_srt(path, cues):
@@ -136,12 +128,9 @@ def compose(n):
         im = Image.blend(shot(i - 1), im, (t - starts[i]) / XFADE + 0.5)
     elif i + 1 < len(shots) and t > ends[i] - XFADE / 2:
         im = Image.blend(im, shot(i + 1), (t - ends[i]) / XFADE + 0.5)
-    im = im.copy()
-    mark = SCENE["mark"]
-    gap = round(im.height * MARK_GAP)
-    im.paste(mark, (im.width - mark.width - gap, gap), mark)
     for start, end, text in SCENE["cues"]:
         if start <= t < end:
+            im = im.copy()
             w, h = im.size
             ImageDraw.Draw(im).text((w / 2, h * 0.92), text, font=SCENE["font"], anchor="mm", fill=(226, 214, 186),
                                     stroke_width=max(2, h // 360), stroke_fill=(3, 4, 6))
@@ -216,7 +205,7 @@ def main():
              "-crf", "25", "-maxrate", "4000k", "-bufsize", "8000k", "-pix_fmt", "yuv420p",
              *sound[2 if sound[0] == "-i" else 0:], a.out], stdin=subprocess.PIPE)
         write_srt(os.path.splitext(a.out)[0] + ".srt", cues)
-        SCENE.update(cues=cues, font=caption_font(h), mark=watermark(h), images=images, shots=shots, starts=starts, ends=ends, total=total)
+        SCENE.update(cues=cues, font=caption_font(h), images=images, shots=shots, starts=starts, ends=ends, total=total)
         # frames are computed in parallel and written in order
         with mp.get_context("fork").Pool(os.cpu_count()) as pool:
             for raw in pool.imap(compose, range(round(lo * FPS), min(round(hi * FPS), int(total * FPS))), chunksize=8):
