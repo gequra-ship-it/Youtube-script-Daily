@@ -13,6 +13,10 @@ on:
         description: 'optional YouTube links to take topic and structure from (space separated; empty = pick from @monsterlab_k)'
         required: false
         default: ''
+      count:
+        description: 'how many scripts, one after another'
+        required: false
+        default: '1'
 
 permissions:
   contents: write
@@ -24,24 +28,29 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - run: pip install google-genai youtube-transcript-api
-      - name: Generate
+      - name: Generate and commit
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SEED: ${{ inputs.seed }}
           REFS: ${{ inputs.refs }}
+          COUNT: ${{ inputs.count || '1' }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-        run: python mystery/generators/daily.py
-      - name: Commit
         run: |
           git config user.email "bot@github.com"
           git config user.name "Auto Bot"
-          git add mystery/scripts/
-          git commit -m "mystery: new exit interview script" || exit 0
-          git pull --rebase origin main && git push
+          [[ "$COUNT" =~ ^[0-9]+$ ]]
+          for ((i = 1; i <= COUNT; i++)); do  # pushed one by one, so a failure keeps the earlier scripts
+            echo "== script $i of $COUNT"
+            python mystery/generators/daily.py
+            git add mystery/scripts/
+            git diff --cached --quiet && continue
+            git commit -m "mystery: new exit interview script"
+            git pull --rebase origin main && git push
+          done
