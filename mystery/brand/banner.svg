@@ -2,9 +2,11 @@
 <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14171e"/><stop offset="1" stop-color="#05060a"/></linearGradient></defs>
 <rect width="2560" height="1440" fill="url(#bg)"/>
 <g fill="#1d212a"><rect x="180" y="300" width="560" height="34"/><rect x="180" y="380" width="430" height="34"/><rect x="180" y="460" width="520" height="34"/><rect x="1820" y="940" width="560" height="34"/><rect x="1950" y="1020" width="430" height="34"/><rect x="1860" y="1100" width="520" height="34"/></g>
-<circle cx="640" cy="640" r="16" fill="#d9443a"/>
+<g transform="translate(0 -66)"><circle cx="640" cy="640" r="16" fill="#d9443a"/>
 <text x="680" y="655" font-family="'Courier New', monospace" font-size="42" fill="#a58a5c" letter-spacing="8">REC</text>
 <text x="1280" y="755" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="112" fill="#e8d9b8" letter-spacing="6">MIYA'S EXIT INTERVIEW</text>
 <rect x="640" y="800" width="1280" height="4" fill="#8a6a3b"/>
 <text x="1280" y="872" text-anchor="middle" font-family="'Courier New', monospace" font-size="46" fill="#a58a5c" letter-spacing="3">What I saw inside the Foundation</text>
+</g>
+<rect x="790" y="838" width="980" height="86" rx="10" fill="#c9a46a"/><text x="1280" y="896" text-anchor="middle" font-family="'Courier New', monospace" font-weight="bold" font-size="46" fill="#0b0d12" letter-spacing="2">NEW INTERVIEW · DAILY · 8 PM ET</text>
 </svg>
