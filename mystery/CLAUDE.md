@@ -1,0 +1,1 @@
+Work under `mystery/` follows `README.md`, `docs/guideline.md` and `docs/art_spec.md` in this folder only. The repository root CLAUDE.md and `docs/miyas-note-guideline.md` describe Miya's Note and do not apply here.

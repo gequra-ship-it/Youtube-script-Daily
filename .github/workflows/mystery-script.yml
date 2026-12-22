@@ -1,0 +1,39 @@
+name: Mystery script (Miya's Exit Interview)
+
+on:
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: 'optional topic memo (empty = free)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: main-bot-push
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install google-genai
+      - name: Generate
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SEED: ${{ inputs.seed }}
+        run: python mystery/generators/interview.py
+      - name: Commit
+        run: |
+          git config user.email "bot@github.com"
+          git config user.name "Auto Bot"
+          git add mystery/scripts/
+          git commit -m "mystery: new exit interview script" || exit 0
+          git pull --rebase origin main && git push
