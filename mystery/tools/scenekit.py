@@ -25,8 +25,9 @@ def stage(file, only=()):
     _ART = os.path.join(os.path.dirname(os.path.abspath(file)), "art")
 
     def still(paras, move="in", fx="dust", v=1.0):
+        """paras None = a second still for the paragraphs of the next one (they share the time)."""
         def deco(f):
-            _SHOTS.append({"art": f.__name__ + ".svg", "paras": list(paras), "move": move})
+            _SHOTS.append({"art": f.__name__ + ".svg", "paras": list(paras or ()), "move": move})
             if not only or f.__name__ in only:
                 save(_ART, f.__name__, f(), fx, v)
             return f
@@ -35,6 +36,13 @@ def stage(file, only=()):
 
 
 def finish():
+    shots, before = [], []
+    for s in _SHOTS:
+        before.append(s["art"])
+        if s["paras"]:
+            shots.append({**s, "art": before[::-1] if len(before) > 1 else before[0]})
+            before = []
+    _SHOTS[:] = shots
     for a, b in zip([{"paras": [0, 0]}] + _SHOTS, _SHOTS):
         assert b["paras"][0] == a["paras"][1] + 1, (a, b)
     with open(os.path.join(_ART, "..", "shots.json"), "w", encoding="utf-8") as f:
@@ -146,7 +154,9 @@ def rings(*pts, c="#c9d3e2", flat=.17):
 
 
 def steam(x, y, w=60, h=260, p=5.0, o=.28):
-    return mv(f"bob:16,{p}; pulse:.6,{p * .8:.1f}", path(f"M{x} {y} q{-w} {-h * .3} 0 {-h * .55} q{w} {-h * .25} {w * .1} {-h * .5} M{x + w * .5} {y} q{w} {-h * .3} {w * .2} {-h * .5}", "none", f'stroke="#c5ced9" stroke-width="{w * .5}" stroke-linecap="round" opacity="{o}" filter="url(#b16)"'))
+    """A soft plume that widens as it rises."""
+    puff = lambda k: ell(x + w * .5 * math.sin(k * 2.6 + w), y - h * k, w * (.28 + .75 * k), h * .17, "#c5ced9", f'opacity="{o * (1 - .72 * k):.2f}"')
+    return mv(f"bob:{max(6, w // 6)},{p}; pulse:.35,{p * .8:.1f}", blur("".join(puff(i / 7) for i in range(8)), 16))
 
 
 def pipe(x0, y0, x1, y1, w, c=("#0a0805", "#6b5230", "#c9a46a", "#241b0f")):
