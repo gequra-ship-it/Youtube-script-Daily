@@ -2,7 +2,7 @@ name: Mystery render (Miya's Exit Interview)
 
 # mystery/render/.chunked holds one line "<slug> <parts>" (folder in mystery/videos/).
 # voice (once) -> picture parts at the same time -> join with voice, bed and SRT -> Drive "Video & Thumbnail/<dest of video.json>/".
-# Right after Drive the video goes to YouTube, private and scheduled for the next free day, 6 PM Eastern (LAB_YT_REFRESH_TOKEN; the Google app keys YT_CLIENT_* are shared with Note).
+# Drive and YouTube start side by side, so a Drive limit does not hold up the schedule. YouTube: private and set for the next free day, 6 PM Eastern (LAB_YT_REFRESH_TOKEN; the Google app keys YT_CLIENT_* are shared with Note).
 # "<slug> 0" uploads only deliver/ to Drive (thumbnail, metadata). Separate from the Note pipeline.
 # A changed .chunked on main or a claude/ branch starts it. Manual: Run workflow.
 on:
@@ -23,7 +23,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: mystery-render
+  group: mystery-render-${{ inputs.video || github.sha }}
   cancel-in-progress: false
 
 defaults:
@@ -137,7 +137,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with: { python-version: '3.13' }
-      - run: pip install $PIP && sudo apt-get update -y && sudo apt-get install -y ffmpeg rclone
+      - run: pip install $PIP && sudo apt-get update -y && sudo apt-get install -y ffmpeg
       - uses: actions/download-artifact@v7
         with: { path: mystery/in, merge-multiple: true }
       - name: Join and check
@@ -157,16 +157,27 @@ jobs:
           assert abs(d[0] - d[1]) < 0.5, d
           EOF
           cat out/*_metadata.txt; ls -la out
+      - uses: actions/upload-artifact@v6
+        with: { name: final, path: mystery/out, retention-days: 3 }
+
+  drive:
+    needs: [plan, join]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v7
+        with: { name: final, path: mystery/out }
+      - run: sudo apt-get update -y && sudo apt-get install -y rclone
       - name: Upload to Drive
         env:
           V: ${{ needs.plan.outputs.video }}
           RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
         run: bash tools/build/to_drive.sh "videos/$V" out
-      - uses: actions/upload-artifact@v6
-        with: { name: final, path: mystery/out, retention-days: 1 }
 
   youtube:
     needs: [plan, join]
+    concurrency: { group: mystery-youtube, cancel-in-progress: false }
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:

@@ -1,9 +1,9 @@
-## 22. YouTube 업로드 (Drive 다음에 자동 예약)
+## 22. YouTube 업로드 (렌더 다음에 자동 예약)
 
 > 최종 수정: 2026-12-22
 
 ### 22-1. 흐름
-렌더가 끝나 Drive에 올라가면 `mystery-render.yml`이 이어서 `tools/publish/yt_upload.py`로 올린다. miya 확인을 기다리지 않는다. 비공개 예약이므로 공개 시각 전에 Studio에서 보고 고치거나 지울 수 있다.
+렌더가 끝나면 `mystery-render.yml`이 Drive 업로드와 동시에 `tools/publish/yt_upload.py`로 올린다. miya 확인을 기다리지 않는다. 비공개 예약이므로 공개 시각 전에 Studio에서 보고 고치거나 지울 수 있다.
 
 ### 22-2. 정해지는 값
 
@@ -34,3 +34,4 @@
 
 ### 개정 이력
 - 2026-12-22 (miya): 신설. Drive 업로드 뒤 바로 예약, 12/23부터 매일 한국 08:00.
+- 2026-12-22: Drive 요청 한도로 업로드가 멈춰 예약까지 막혀서, Drive와 YouTube를 나란히 실행하게 바꿈.
