@@ -143,6 +143,8 @@ def main():
 def add_to_playlist(yt, vid, name="Incident Logs"):
     lists = {p["snippet"]["title"]: p["id"] for p in yt.playlists().list(part="snippet", mine=True, maxResults=50).execute()["items"]}
     pid = lists.get(name) or yt.playlists().insert(part="snippet,status", body={"snippet": {"title": name, "defaultLanguage": "en"}, "status": {"privacyStatus": "public"}}).execute()["id"]
+    if not lists.get(name):
+        time.sleep(20)  # a new playlist answers 409 for a moment
     yt.playlistItems().insert(part="snippet", body={"snippet": {"playlistId": pid, "resourceId": {"kind": "youtube#video", "videoId": vid}}}).execute()
 
 
