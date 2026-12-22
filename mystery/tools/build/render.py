@@ -25,7 +25,6 @@ VOICE, SPEED, PAUSE, SR = "bm_george", 0.85, 0.75, 24000
 FPS, XFADE, ZOOM = 24, 3.0, 0.08
 LEAD, TAIL = 1.5, 4.0
 SENT_PAUSE = 0.3
-OUTRO, OUTRO_SECONDS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "brand", "outro", "outro.mp4"), 20  # tools/build/outro.py
 
 
 def captions(sentence, start, dur):
@@ -152,7 +151,7 @@ def main():
     ap.add_argument("--voice", help="narration cache (.npz); made when missing")
     ap.add_argument("--voice-only", action="store_true", help="make the narration cache and stop")
     ap.add_argument("--part", type=float, nargs=2, metavar=("FROM", "TO"), help="render only these seconds, picture only")
-    ap.add_argument("--join", nargs="+", metavar="MP4", help="join rendered parts and the end card, add the sound")
+    ap.add_argument("--join", nargs="+", metavar="MP4", help="join rendered parts and add the sound")
     a = ap.parse_args()
     w, h = a.height * 16 // 9, a.height
     paras = script_txt.paragraphs(script_txt.read(script_txt.for_video(a.video)))
@@ -183,14 +182,13 @@ def main():
     if a.join:
         with tempfile.TemporaryDirectory() as tmp:
             wav, lst = os.path.join(tmp, "mix.wav"), os.path.join(tmp, "list.txt")
-            voice = np.concatenate([voice, np.zeros(OUTRO_SECONDS * SR, np.float32)])  # the bed runs on under the end card
             sf.write(wav, np.clip(voice + bgm.make(bed, len(voice)), -1, 1), SR)
             with open(lst, "w") as f:
-                f.writelines(f"file '{os.path.abspath(p)}'\n" for p in [*a.join, OUTRO])
+                f.writelines(f"file '{os.path.abspath(p)}'\n" for p in a.join)
             subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-i", wav, "-c:v", "copy",
                             "-af", "loudnorm=I=-18:TP=-2", "-ar", "48000", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", a.out], check=True)
         write_srt(os.path.splitext(a.out)[0] + ".srt", cues)
-        return print(f"{a.out}: {total:.1f}s + {OUTRO_SECONDS}s end card, {len(shots)} stills, bgm {bed}")
+        return print(f"{a.out}: {total:.1f}s, {len(shots)} stills, bgm {bed}")
     lo, hi = a.part or (0.0, total)
     need = [i for i in range(len(shots)) if starts[i] - XFADE < hi and ends[i] + XFADE > lo]
     images = dict(zip(need, rasterize([os.path.join(a.video, "art", shots[i]["art"]) for i in need], w, h)))
