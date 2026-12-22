@@ -27,6 +27,7 @@ python3 tools/build/render.py videos/<slug> full.mp4 --voice v.npz --bgm <이름
 ### 15-4. 고정 아웃트로(10초)와 워터마크
 - 합칠 때 `brand/outro/outro.{mp4,wav}`가 모든 영상 끝에 자동으로 붙는다. 다시 렌더하지 않고 이어 붙인다. 문구: "That is all for tonight. Subscribe, and I will tell you the next one tomorrow evening." 다시 만들 때는 `tools/build/outro.py`.
 - 화면의 빈 칸은 YouTube 최종 화면 자리다: 왼쪽 틀 = 동영상, 오른쪽 틀 = 재생목록이나 동영상, 가운데 원 = 구독(22장).
+- 최종 화면 요소는 Studio에서 넣는다: 새 영상의 최종 화면 > 동영상에서 가져오기 > 앞 영상 선택 > 저장. 시간은 끝에서부터 맞춰져 아웃트로 10초에 그대로 들어간다(2026-12-22 1~3편에서 확인).
 - 본문 대본에는 구독 요청을 쓰지 않는다.
 - 워터마크(`brand/watermark.png`)는 YouTube Studio 채널 설정에 저장되어 모든 영상에 자동으로 나온다. 영상에는 새기지 않는다.
 
