@@ -19,7 +19,7 @@ on:
         default: false
   push:
     branches: [render-pipeline]
-    paths: ["render/.upload", ".github/workflows/youtube-upload.yml"]
+    paths: ["note/render/.upload", ".github/workflows/youtube-upload.yml"]
 
 permissions:
   contents: read
@@ -27,6 +27,10 @@ permissions:
 concurrency:
   group: youtube-upload
   cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: note
 
 jobs:
   upload:
