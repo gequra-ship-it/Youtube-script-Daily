@@ -1,11 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2560 1440" width="2560" height="1440">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10131a"/><stop offset="1" stop-color="#05060a"/></linearGradient>
-<radialGradient id="gl" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffb347" stop-opacity=".35"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient></defs>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14171e"/><stop offset="1" stop-color="#05060a"/></linearGradient></defs>
 <rect width="2560" height="1440" fill="url(#bg)"/>
-<ellipse cx="1280" cy="720" rx="900" ry="420" fill="url(#gl)"/>
-<path d="M0 1180 q320 -120 640 -40 t640 -20 t640 -50 t640 40 v330 h-2560z" fill="#0a0c11"/>
-<path d="M0 1260 q400 -90 800 -20 t800 -10 t960 -30 v240 h-2560z" fill="#06070b"/>
-<g transform="translate(1930 560)"><path d="M70 0 h60 l24 520 h-108z" fill="#12151c"/><rect x="48" y="-70" width="104" height="70" fill="#1b1f29"/><circle cx="100" cy="-35" r="22" fill="#ffcf7a"/></g>
-<text x="1280" y="700" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="150" fill="#e8d9b8" letter-spacing="14">THE HOLLOW HOUR</text>
-<text x="1280" y="790" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="52" fill="#a58a5c" letter-spacing="10" font-style="italic">Quiet mysteries for the long dark</text>
+<g fill="#1d212a"><rect x="180" y="300" width="560" height="34"/><rect x="180" y="380" width="430" height="34"/><rect x="180" y="460" width="520" height="34"/><rect x="1820" y="940" width="560" height="34"/><rect x="1950" y="1020" width="430" height="34"/><rect x="1860" y="1100" width="520" height="34"/></g>
+<circle cx="640" cy="640" r="16" fill="#d9443a"/>
+<text x="680" y="655" font-family="'Courier New', monospace" font-size="42" fill="#a58a5c" letter-spacing="8">REC</text>
+<text x="1280" y="755" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="112" fill="#e8d9b8" letter-spacing="6">MIYA'S EXIT INTERVIEW</text>
+<rect x="640" y="800" width="1280" height="4" fill="#8a6a3b"/>
+<text x="1280" y="872" text-anchor="middle" font-family="'Courier New', monospace" font-size="46" fill="#a58a5c" letter-spacing="3">What I saw inside the Foundation</text>
 </svg>
