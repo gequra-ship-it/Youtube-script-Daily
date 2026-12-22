@@ -18,7 +18,7 @@ Separate from `docs/miyas-note-guideline.md`; Note rules do not apply unless sta
 | Sound | One of 10 horror beds (`tools/bgm.py`) per video, never the same as the previous one, far below the voice; no SFX bursts |
 | Korean summary | Every script file starts with a Korean summary for miya (comment block, not narrated); file name uses the Korean title, as in Note |
 | Subtitles | Burned in, English, small, bottom centre; .srt kept for YouTube |
-| Deliverables | MP4 + thumbnail + metadata txt (title, description, chapters, sources, credits, hashtags) |
+| Deliverables | MP4 + SRT + one thumbnail (no A/B/C, no check first; miya 2026-12-22) + metadata txt (title, description, chapters, sources, credits, hashtags) |
 | Gate | Render to Drive → miya OK → upload (private + schedule) |
 | Secrets | `LAB_YT_*` names only; never read or print values |
 | Separation | Only `mystery/**` and `mystery-*.yml`; never edit Note workflows, `render/.chunked`, `render/.upload` |

@@ -1,0 +1,140 @@
+name: Mystery render (Miya's Exit Interview)
+
+# Each line of mystery/render.txt is a folder in mystery/videos/ (with video.json, shots.json, art/, deliver/).
+# voice (once) -> 14 picture parts at the same time -> join with voice, bed and SRT -> Drive "Video & Thumbnail/Miya's Exit Interview/<folder>/".
+# Separate from the Note pipeline. A changed render.txt on main or a claude/ branch starts it. Manual: Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      video:
+        description: 'folder name in mystery/videos/'
+        required: true
+  push:
+    branches: [main, 'claude/**']
+    paths: ['mystery/render.txt']
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: mystery-render
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: mystery
+
+env:
+  PARTS: 14
+  PIP: numpy pillow soundfile kokoro-onnx==0.6.1 playwright==1.56.0
+
+jobs:
+  voice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    outputs:
+      video: ${{ steps.v.outputs.video }}
+      parts: ${{ steps.v.outputs.parts }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.13' }
+      - id: v
+        env:
+          INPUT: ${{ inputs.video }}
+        run: |
+          V=${INPUT:-$(grep -v '^#' render.txt | grep . | tail -1)}
+          test -f "videos/$V/video.json"
+          echo "video=$V" >> "$GITHUB_OUTPUT"
+          echo "parts=$(python3 -c "import json;print(json.dumps(list(range($PARTS))))")" >> "$GITHUB_OUTPUT"
+      - run: pip install $PIP
+      - uses: actions/cache@v4
+        with:
+          path: ~/tts
+          key: kokoro-v1.0
+      - name: Voice models
+        run: |
+          mkdir -p ~/tts && cd ~/tts
+          for f in kokoro-v1.0.onnx voices-v1.0.bin; do [ -s $f ] || curl -fL --retry 3 -o $f https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f; done
+      - name: Narration
+        env:
+          V: ${{ steps.v.outputs.video }}
+        run: |
+          SCRIPT=$(python3 -c "import json,sys;print(json.load(open(f'videos/{sys.argv[1]}/video.json'))['script'])" "$V")
+          python3 tools/render.py "videos/$V" "$SCRIPT" x.mp4 --models ~/tts --voice voice.npz --voice-only
+      - uses: actions/upload-artifact@v6
+        with: { name: voice, path: mystery/voice.npz, retention-days: 2 }
+
+  part:
+    needs: voice
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        i: ${{ fromJSON(needs.voice.outputs.parts) }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.13' }
+      - run: pip install $PIP && playwright install --with-deps chromium && sudo apt-get install -y ffmpeg fonts-dejavu
+      - uses: actions/download-artifact@v7
+        with: { name: voice, path: mystery }
+      - name: Pictures
+        env:
+          V: ${{ needs.voice.outputs.video }}
+          I: ${{ matrix.i }}
+        run: |
+          python3 - > args.txt <<'EOF'
+          import json, math, os
+          import numpy as np
+          v, i, n = os.environ["V"], int(os.environ["I"]), int(os.environ["PARTS"])
+          step = math.ceil(len(np.load("voice.npz", allow_pickle=True)["voice"]) / 24000 / n)
+          print(json.load(open(f"videos/{v}/video.json"))["script"]); print(i * step); print((i + 1) * step)
+          EOF
+          mapfile -t A < args.txt
+          python3 tools/render.py "videos/$V" "${A[0]}" "$(printf 'p%02d.mp4' "$I")" --voice voice.npz --part "${A[1]}" "${A[2]}"
+      - uses: actions/upload-artifact@v6
+        with: { name: 'part-${{ matrix.i }}', path: 'mystery/p*.mp4', retention-days: 2 }
+
+  join:
+    needs: [voice, part]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.13' }
+      - run: pip install $PIP && sudo apt-get update -y && sudo apt-get install -y ffmpeg rclone
+      - uses: actions/download-artifact@v7
+        with: { path: mystery/in, merge-multiple: true }
+      - name: Join and check
+        env:
+          V: ${{ needs.voice.outputs.video }}
+        run: |
+          test "$(ls in/p*.mp4 | wc -l)" = "$PARTS"
+          mapfile -t A < <(python3 -c "import json,sys;c=json.load(open(f'videos/{sys.argv[1]}/video.json'));print(c['script']);print(c['bgm']);print(c['folder'])" "$V")
+          python3 tools/render.py "videos/$V" "${A[0]}" full.mp4 --voice in/voice.npz --bgm "${A[1]}" --join in/p*.mp4
+          python3 tools/deliver.py "videos/$V" in/voice.npz full.mp4 out
+          echo "FOLDER=${A[2]}" >> "$GITHUB_ENV"
+          ffprobe -v error -show_entries stream=codec_name,width,height,nb_frames,duration -of compact full.mp4
+          # picture and sound must end together
+          python3 - <<'EOF'
+          import subprocess
+          d = [float(x) for x in subprocess.check_output("ffprobe -v error -show_entries stream=duration -of csv=p=0 full.mp4", shell=True, text=True).split()]
+          assert abs(d[0] - d[1]) < 0.5, d
+          EOF
+          cat out/*_metadata.txt; ls -la out
+      - name: Upload to Drive
+        env:
+          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+          ROOT_ID: 1lBexNbmVvKNahw56d-s2rUVR5Qp76V3i
+        run: |
+          test -n "$RCLONE_CONF"
+          mkdir -p ~/.config/rclone
+          install -m 600 /dev/null ~/.config/rclone/rclone.conf
+          trap 'rm -f ~/.config/rclone/rclone.conf' EXIT
+          printf '%s' "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
+          rclone copy out "gdrive:Miya's Exit Interview/$FOLDER/" --drive-root-folder-id "$ROOT_ID" --drive-chunk-size 64M
+          rclone lsl "gdrive:Miya's Exit Interview/$FOLDER/" --drive-root-folder-id "$ROOT_ID"
