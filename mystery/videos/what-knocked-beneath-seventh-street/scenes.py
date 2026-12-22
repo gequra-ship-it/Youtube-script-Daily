@@ -1143,3 +1143,108 @@ def dead_beacon():
     b += mv("bob:4,2.4,0", ellis(620, 1330, 2.5, "#ffb45a")) + mv("bob:4,3.4,0", reyes(1420, 1350, 2.6, "#ffb45a", -1))
     b += mv("bob:9,.9,1", path("M770 860 C900 880 960 920 1000 960 L1010 1030 C930 1040 820 1050 760 1030z", "#05070a", 'stroke="#ffb45a" stroke-width="4"'))
     return b + mv("bob:9,.9,1", rect(930, 800, 130, 190, "#14181f", 'rx="16" stroke="#8b93a3" stroke-width="7"') + rect(950, 826, 90, 80, "#07100c", 'rx="6"') + line("M1040 800 V690", "#8b93a3", 9)) + mv("blink:4.3", circ(995, 950, 9, "#d2483a") + glow(995, 950, 60, 60, .6, "red"))
+
+
+# The one with the long hands (10-2C hook thread) --------------------------------
+def pale_fingers(x, y, s, rot=0, n=5, flip=False, c="url(#wax)"):
+    """Overlong fingers coming over an edge; knuckles at (x, y)."""
+    b = ""
+    for i in range(n):
+        fx, ln = (i - (n - 1) / 2) * 34, (150, 205, 220, 196, 150)[i % 5]
+        d = f"M{fx * .8:.0f} -30 L{fx:.0f} {ln * .34:.0f} L{fx * 1.12:.0f} {ln * .68:.0f} L{fx * 1.05:.0f} {ln}"
+        b += line(d, "#1a2024", 31) + line(d, "#a9b0a6", 23) + line(d, "#d5d6cb", 7, 'transform="translate(-5 0)" opacity=".7"') + "".join(line(f"M{fx - 8:.0f} {ln * k:.0f} h16", "#5f6a68", 4) for k in (.34, .68))
+    return at(x, y, s, b, rot, flip)
+
+
+@still("static:0,0,1920,1080")
+def shoulder_hand():
+    b = rect(0, 0, 1920, 1080, "#1c222b", 'filter="url(#stone)"') + glow(960, 480, 760, 560, .7) + path("M470 1080 V260 Q960 40 1450 260 V1080", "none", 'stroke="#59627a" stroke-width="24" filter="url(#torn)"') + rect(1240, 230, 180, 850, "url(#bronzev)") + rect(500, 230, 180, 850, "url(#bronzev)") + path("M680 230 H1240 V1080 H680z", "#090c10", 'opacity=".72"')
+    b += mv("bob:3,4", ell(960, 330, 150, 170, "#8f9a94", 'opacity=".10"') + path("M620 1080 C640 820 700 720 800 690 L1050 690 C1120 760 1130 900 1130 1080z", "#05070a", 'opacity=".9"'))
+    b += mv("bob:4,3.4", at(960, 1130, 2.35, person(0, 0, 1, "#ffdc9a", 1, hat=False) + path("M-34 -290 Q-36 -340 0 -342 Q36 -340 34 -290z", "#c9a13a", 'stroke="#2a2013" stroke-width="3"') + path("M-52 -226 L-20 -262 L-14 -90 H-54z M52 -226 L20 -262 L14 -90 H54z", "#b5642a", 'opacity=".8"')))
+    b += mv("appear:.12,.2; bob:4,3.4", pale_fingers(1064, 560, 1.05, 8))
+    return b + mv("still", text(90, 110, "HELMET CAM 04   REPLAY", 32) + text(1560, 110, "02:57:39", 32) + "".join(line(d, "#e8d9b8", 5) for d in ("M900 500 h-50 v50", "M1230 500 h50 v50", "M900 830 h-50 v-50", "M1230 830 h50 v-50"))) + mv("blink:1.4", rect(1500, 84, 9, 28, "#e8d9b8") + rect(1516, 84, 9, 28, "#e8d9b8"))
+
+
+def bare_foot(x, y, s, rot=0, flip=False, o=.95):
+    b = path("M-24 90 C-40 40 -34 0 -38 -50 C-40 -96 40 -100 38 -48 C38 0 22 40 26 88 C24 124 -20 126 -24 90z", "#06080b") + "".join(ell(-32 + i * 17, -112 - (2 - abs(i - 1.6)) * 9, 8.5 - i * .6, 17, "#06080b") for i in range(5)) + line("M-32 60 C-44 20 -38 0 -44 -50", "#8fa3b8", 4, 'opacity=".5"')
+    return g(at(x, y, s, b, rot, flip), f'opacity="{o}"')
+
+
+@still("rain")
+def bare_prints():
+    b = rect(0, 0, 1920, 1080, "#3a3029", 'filter="url(#rough)"') + glow(980, 560, 900, 560, .6) + g(rect(0, 0, 1920, 250, "#2a313e"), 'filter="url(#stone)"') + line("M0 252 H1920", "#07090d", 12) + path("M930 0 V250", "none", 'stroke="#8fb4c6" stroke-width="7" filter="url(#torn)"') + rect(0, 0, 1920, 1080, "#07090d", 'opacity=".28"')
+    boot = lambda x, y, f: at(x, y, .95, path("M-40 -110 Q0 -150 40 -110 L34 10 H-34z M-30 34 H30 L32 96 Q0 122 -32 96z", "#0b0907") + "".join(rect(-28, -96 + k * 26, 56, 9, "#3a3029") for k in range(4)), 0, f)
+    b += "".join(boot(480 + (i % 2) * 120, 980 - i * 170, i % 2) for i in range(4))
+    steps = [(980, 340, 4), (1080, 460, 0), (990, 600, -6), (1100, 730, -14), (980, 880, -30)]
+    b += "".join(mv(f"appear:{.1 + i * .13:.2f},.06", bare_foot(x, y, .8, 180 + r, i % 2)) for i, (x, y, r) in enumerate(steps))
+    b += mv("sway:7,7,960,1400", ell(960, 620, 620, 420, "url(#warm)", 'opacity=".4"'))
+    return b + rings((1400, 860, 150, 3, 0), (620, 330, 110, 3.6, 1.4))
+
+
+@still("dust")
+def scratched():
+    b = rect(0, 0, 1920, 1080, "url(#bronze)", 'filter="url(#rough)"') + rect(0, 0, 1920, 1080, "#07090d", 'opacity=".45"') + gauge(560, 500, 380, 20, "sway:14,2.6,{x},{y}")
+    b += rect(1060, 330, 700, 330, "#6b5230", 'rx="14" stroke="#1d170e" stroke-width="9" filter="url(#rough)"') + "".join(circ(x, y, 13, "#e8d9b8", 'stroke="#1d170e" stroke-width="4"') for x in (1094, 1726) for y in (364, 626))
+    words = "".join(g(text(x + dx, y + dx, s, 92, c, 'letter-spacing="9" font-style="italic"'), 'filter="url(#torn)"') for dx, c in ((4, "#1d170e"), (0, "#f0e2c2")) for x, y, s in ((1130, 466, "DO NOT"), (1130, 580, "COUNT ALOUD")) for s in (s,))
+    b += g(words, 'transform="translate(1060 0) scale(.82 1) translate(-1060 0)"')
+    return b + mv("jitter:5; flicker:.2", glow(1400, 470, 560, 340, .5)) + mv("sway:9,3,1400,-200", ell(1380, 500, 300, 420, "#000", 'opacity=".25" filter="url(#b30)"')) + drips((1760, 660, 380, 5, 1))
+
+
+@still("dust")
+def empty_alcove():
+    b = alcove_row() + mv("bob:2.5,5", citizen(200, 690, .98, .9)) + mv("bob:2.5,5.6", citizen(580, 690, .98, .9)) + mv("bob:2.5,6.1", citizen(1340, 690, .98, .9)) + mv("bob:2.5,5.3", citizen(1720, 690, .98, .9))
+    b += rect(832, 690, 256, 40, "#2a3742") + ell(960, 700, 96, 14, "#9fd0e4", 'opacity=".55"') + "".join(line(f"M{x} 712 v{h}", "#9fd0e4", 6, 'opacity=".6"') for x, h in ((900, 60), (950, 96), (1010, 74))) + mv("sway:6,7,960,1200", glow(960, 640, 330, 380, .6))
+    b += "".join(mv(f"appear:{.2 + i * .1:.2f},.05", at(x, y, 1, ell(0, 0, 26, 11, "#9fd0e4", 'opacity=".55"') + "".join(circ(20 + (k % 2) * 6, -9 + k * 5, 3.6, "#9fd0e4", 'opacity=".55"') for k in range(5)))) for i, (x, y) in enumerate(((960, 940), (1040, 960), (1110, 990), (1200, 1012), (1290, 1046))))
+    return b + drips((900, 780, 120, 2.2, 0), (1010, 790, 110, 3, 1)) + mv("bob:4,3.4", me(420, 1330, 2.0, "#cfe6ee"))
+
+
+@still("dust")
+def counter():
+    b = stone("#33291c", .3) + glow(960, 900, 900, 420, .7) + rect(520, 700, 880, 500, "url(#amber)", 'rx="60" opacity=".7"') + mv("bob:9,5", ell(960, 1000, 130, 150, "#d5d6cb", 'opacity=".5" filter="url(#b8)"')) + rect(470, 610, 980, 120, "url(#bronzev)", 'rx="14" stroke="#1d170e" stroke-width="7"')
+    b += rect(400, 200, 1120, 330, "url(#bronze)", 'rx="26" stroke="#1d170e" stroke-width="12"') + rect(446, 246, 1028, 238, "#0b0906", 'rx="12"') + line("M960 530 V610", "#8a6a3b", 34)
+    digit = lambda i, d, extra="": rect(470 + i * 200, 262, 180, 206, "#e0d6bb", 'rx="10"') + text(502 + i * 200, 428, d, 190, "#1d170e", 'font-weight="700"') + rect(470 + i * 200, 360, 180, 5, "#1d170e", 'opacity=".5"')
+    b += "".join(digit(i, d) for i, d in enumerate("142")) + mv("vanish:.5,.01", digit(3, "0") + digit(4, "9")) + mv("appear:.5,.01", digit(3, "1") + digit(4, "0"))
+    b += mv("still", rect(446, 246, 1028, 60, "#000", 'opacity=".45" filter="url(#b8)"') + rect(400, 200, 1120, 26, "#f0e2c2", 'rx="13" opacity=".25"'))
+    return b + mv("appear:.5,.01; vanish:.56,.1", glow(1360, 360, 330, 220, .8)) + steam(330, 760, 100, 420, 6) + steam(1600, 760, 100, 420, 7)
+
+
+@still("mist")
+def watcher():
+    b = rect(0, 0, 1920, 1080, "#0a0f15") + "".join(path(f"M-20 {300 + i * 170} Q960 {420 + i * 190} 1940 {300 + i * 170} V{400 + i * 170} Q960 {520 + i * 190} -20 {400 + i * 170}z", ["#26313d", "#2c3846", "#334151", "#3a495a"][i], 'filter="url(#stone)"') + path(f"M-20 {300 + i * 170} Q960 {420 + i * 190} 1940 {300 + i * 170}", "none", 'stroke="#7f93a6" stroke-width="5" opacity=".6"') for i in range(4)) + glow(960, 1060, 1100, 420, .5, "brine")
+    fig = citizen(0, 0, 1.0, 1) + pale_fingers(-30, 20, .5, 20) + pale_fingers(30, 20, .5, -20)
+    b += mv("pulse:.35,5", glow(1240, 330, 200, 240, .55, "brine")) + mv("bob:1.5,6", g(fig, 'transform="translate(1240 398) scale(.62)"')) + mv("still", path("M1100 412 Q1240 404 1400 388 V470 Q1240 490 1100 494z", "#26313d", 'filter="url(#stone)"'))
+    return b + mv("bob:3,3.4", me(620, 1330, 2.5, "#cfe6ee", 1))
+
+
+@still("mist")
+def grate_fingers():
+    b = rect(0, 0, 1920, 1080, "#323f4d", 'filter="url(#stone)"') + rect(0, 0, 1920, 1080, "#07090d", 'opacity=".35"') + path("M560 420 H1360 L1500 860 H420z", "#020304", 'stroke="#8a6a3b" stroke-width="14"') + glow(960, 700, 420, 220, .35, "brine")
+    b += mv("slide:0,-90,.1,.5; jitter:2", path("M540 330 H1380 L1440 470 H480z", "url(#bronzev)", 'stroke="#1d170e" stroke-width="9"') + "".join(path(f"M{590 + i * 130} 352 h70 l8 90 h-86z", "#05070a") for i in range(6)) + pale_fingers(700, 440, .95, 0) + pale_fingers(1220, 440, .95, 0, flip=True))
+    b += mv("jitter:7", path("M-40 1080 L60 640 Q200 560 330 640 L420 1080z", "url(#ceram)", 'stroke="#0a0b0d" stroke-width="9"') + path("M1960 1080 L1860 640 Q1720 560 1590 640 L1500 1080z", "url(#ceram)", 'stroke="#0a0b0d" stroke-width="9"'))
+    return b + rings((960, 960, 260, 3, 0)) + steam(480, 900, 90, 320, 4) + steam(1460, 900, 90, 320, 5)
+
+
+@still("dust")
+def the_guide():
+    b = rect(0, 0, 1920, 1080, "#080c11") + rect(0, 150, 1920, 930, "#1c262f", 'filter="url(#stone)"') + rect(0, 0, 1920, 170, "#2a3742") + "".join(path(f"M{200 + i * 260} 170 l60 0 l-30 900 l-160 0z", "url(#cold)", 'opacity=".12"') for i in range(6)) + "".join(rect(180 + i * 250, 60, 150, 60, "#0a0d12") for i in range(7)) + glow(960, 460, 700, 600, .5, "brine")
+    b += mv("bob:3,5", citizen(960, 1000, 2.7))
+    f = line("M1240 1080 L1130 880 L1010 760 L972 640 L962 500", "#1a2024", 46) + line("M1240 1080 L1130 880 L1010 760 L972 640 L962 500", "#a9b0a6", 36) + line("M990 700 h24 M960 600 h22", "#5f6a68", 5) + path("M1180 1330 L1090 860 L1190 800 L1330 1330z", "#8f978f", 'stroke="#1a2024" stroke-width="6"') + line("M1120 850 L1100 760 L1130 700 M1160 830 L1160 740 L1190 690", "#a9b0a6", 34)
+    b += mv("slide:0,-120,.15,.45; bob:2,5", g(f, 'transform="translate(0 -10)"'))
+    return b + drips((420, 170, 860, 3.4, 0), (1500, 170, 860, 4.3, 2)) + mv("flicker:.3", glow(960, 60, 900, 200, .3))
+
+
+@still("rain")
+def needle_rungs():
+    b = rect(0, 0, 1920, 1080, "#23282f", 'filter="url(#stone)"') + rect(0, 0, 1920, 1080, "#07090d", 'opacity=".4"') + glow(960, 40, 800, 420, .8) + rect(560, -20, 50, 1120, "url(#bronzev)") + rect(1310, -20, 50, 1120, "url(#bronzev)")
+    for i, y in enumerate((130, 370, 610, 850)):
+        b += rect(590, y, 740, 46, "url(#steel)" if False else "#59627a", 'rx="20" stroke="#0a0d12" stroke-width="6"') + line(f"M610 {y + 10} H1310", "#a9bcd6", 5, 'opacity=".6"') + "".join(at(690 + (k * 173 + i * 90) % 560, y + 8 + (k * 7) % 16, 1.3, line("M-44 0 Q0 -9 44 3", "#0d1f12", 11) + line("M-44 0 Q0 -9 44 3", "#5fa05a", 6) + line("M-20 -4 Q10 -9 36 0", "#a7d68f", 2), (k * 47 + i * 30) % 60 - 30) for k in range(4))
+    b += mv("bob:7,1.2", line("M700 1100 L770 940 L800 860", "#151b25", 90) + "".join(line(f"M{770 + k * 34} {884 - k * 3} q6 -46 4 -52", "#a88a72", 28) for k in range(4)))
+    return b + drips((760, 180, 820, 1.8, 0), (1180, 420, 640, 2.3, .8), (1000, 660, 400, 1.6, .4))
+
+
+@still("dust")
+def needle_sill():
+    b = rect(0, 0, 1920, 1080, "#1d1a1c") + rect(360, 60, 1200, 700, "#0b1220", 'stroke="#3a332b" stroke-width="34"') + mv("flicker:.5", glow(1280, 320, 330, 240, .5, "red")) + rect(944, 60, 32, 700, "#3a332b") + mv("pass:1500,0,7,1", glow(300, 640, 130, 60, .8))
+    b += "".join(line(f"M{430 + (i * 97) % 1080} {110 + (i * 53) % 420} v{24 + (i * 11) % 50}", "#cfe0ec", 5, 'opacity=".45"') for i in range(22)) + mv("still", rect(280, 760, 1360, 90, "#6b5f50", 'filter="url(#wood)" stroke="#14100a" stroke-width="6"') + rect(280, 850, 1360, 40, "#2a241f") + rect(0, 890, 1920, 190, "#2a2622"))
+    b += mv("flicker:.12", glow(960, 800, 420, 130, .7)) + mv("still", at(980, 800, 2.6, line("M-62 2 Q0 -9 62 3", "#0d1f12", 5) + line("M-62 0 Q0 -11 62 1", "#5fa05a", 2.6) + line("M-62 0 Q0 -3 58 12", "#4a8a4a", 2.4) + rect(-68, -3, 10, 7, "#6b4a2a", 'rx="2"'), -8))
+    return b + mv("appear:.6,.25", g(at(560, 420, 1.5, "".join(ell(-60 + i * 30, -90 - (2 - abs(i - 2)) * 22, 9, 46, "#cfe0ec") for i in range(5)) + ell(0, 0, 50, 58, "#cfe0ec")), 'opacity=".22" filter="url(#b4)"')) + mv("bob:4,4", me(1500, 1330, 2.4, "#ff9a7a", -1))

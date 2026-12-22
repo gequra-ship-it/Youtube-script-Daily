@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Script against guideline chapters 10, 14 and 17. usage: script_check.py <script.txt> ...   exit 1 when something is wrong."""
+"""Script against guideline chapters 10 (with the hook map of 10-2C), 14 and 17. usage: script_check.py <script.txt> ...   exit 1 when something is wrong."""
 import os
 import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import hook_map  # noqa: E402
 import script_txt as st  # noqa: E402
 
 WPM = 129  # Kokoro bm_george 0.85 with pauses, measured on a full 55:52 video
@@ -36,7 +37,7 @@ def narration_problems(paras):
 
 def check(path):
     text = st.read(path)
-    out = [f"missing: {h}" for h in (st.SUMMARY, st.P1, st.P2, st.P3, st.P4) if not st.section(text, h)]
+    out = [f"missing: {h}" for h in (st.SUMMARY, st.P1, st.P2, st.P3, st.P4, st.P5) if not st.section(text, h)]
     out += [f"missing header: {h}" for h in ("날짜:", "제목:", "레퍼런스 영상:", "원본 활용:", "[영상 제목]:") if not re.search("^" + re.escape(h), text, re.M)]
     if st.section(text, st.P1):
         paras, ch = st.paragraphs(text), st.chapters(text)
@@ -46,6 +47,8 @@ def check(path):
             out.append("part 3: chapter paragraph numbers must start at 1 and rise")
         if not 5 <= len(ch) <= 10:
             out.append(f"{len(ch)} chapters, expected 5-10")
+        if st.section(text, st.P5):
+            out += [f"hook map: {m} [paragraphs {a}-{b}]" for m, a, b in hook_map.problems(*hook_map.parse(st.section(text, st.P5)), paras, starts)]
         print(f"{os.path.basename(path)}: {sum(len(p.split()) for p in paras)} words, about {sum(len(p.split()) for p in paras) / WPM:.0f} min, {len(paras)} paragraphs")
     title = re.search(r"^\[영상 제목\]:\s*(.+)$", text, re.M)
     if title and len(title[1]) > 60:

@@ -7,6 +7,7 @@ import re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(ROOT, "scripts", "daily")
 P1, P2, P3, P4 = "=== 1부: TTS 입력용 전문 ===", "=== 2부: 사실 확인 표 (한국어) ===", "=== 3부: 장 제목 (영어) ===", "=== 4부: 영상 설명 (영어) ==="
+P5 = "=== 5부: 훅 지도 (한국어) ==="
 SUMMARY = "=== 한국어 요약 (전체 번역이 아닌 요약본) ==="
 
 
