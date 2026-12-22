@@ -20,6 +20,10 @@ concurrency:
   group: youtube-upload
   cancel-in-progress: false
 
+defaults:
+  run:
+    working-directory: note
+
 jobs:
   update:
     runs-on: ubuntu-24.04

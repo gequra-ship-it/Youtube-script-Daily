@@ -1,11 +1,16 @@
-# Miya's Note — script generation and video pipeline
+# YouTube channels
 
-English knowledge YouTube channel **Miya's Note**. Start with `CLAUDE.md` (repo map, branches, render cautions), then:
+| Folder | Channel | Read first |
+|---|---|---|
+| `note/` | **Miya's Note** (English knowledge videos) | `note/README.md`, `note/CLAUDE.md` |
+| `mystery/` | **Miya's Exit Interview** (SCP-setting fiction, long listen) | `mystery/README.md` |
 
-- Guideline: `docs/miyas-note-guideline.md` (core) + `docs/guideline/` (chapters; `04-motion.md` object motion rules, `07-chalkboard.md` 7-2 note-frog rules)
-- Tools and their order: `tools/README.md`; picture spec `tools/art_spec.md`
-- Per video: `videos/<slug>/` (script, config, pictures `art3/`), render sources `render/<slug>/`
-- Repo change log: `docs/repo-changes.md`
+The two share only this repository and `.github/workflows/`. Neither imports code, rules, art or sounds from the other.
 
-Branches: `render-pipeline` = video production (`videos/`, `render/` and the render workflows exist only there), `main` = daily script generation (`generators/`, `scripts/<daily|owl|igwahyung>/`, plus copies of `docs/`, `tools/`), `archive/miyas-lab-2026-10-24` = old channel, read-only. `main` and `render-pipeline` are never merged.
-Pushing `render/.chunked` or the render workflow `render-chunked.yml` starts a GitHub Actions render that overwrites the Drive MP4.
+| Workflow | Channel |
+|---|---|
+| `schedule.yml`, `schedule_owl.yml`, `schedule_igwahyung.yml`, `rework.yml` | Note: script generation |
+| `yt-stats.yml`, `yt-reschedule.yml`, `yt-replace-long.yml`, `yt-update-desc.yml` | Note: YouTube |
+| `mystery-script.yml` | Exit Interview: script generation |
+
+Branches: `main` (scripts, scheduled workflows), `render-pipeline` (Note video production), `archive/miyas-lab-2026-10-24` (read-only).
