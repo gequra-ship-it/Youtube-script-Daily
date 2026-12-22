@@ -152,33 +152,67 @@ def main():
     ap.add_argument("--models", default=".")
     ap.add_argument("--bgm", choices=bgm.NAMES, help="default: least used (videos/bgm_log.txt)")
     ap.add_argument("--height", type=int, default=1080)
+    ap.add_argument("--voice", help="narration cache (.npz); made when missing")
+    ap.add_argument("--voice-only", action="store_true", help="make the narration cache and stop")
+    ap.add_argument("--part", type=float, nargs=2, metavar=("FROM", "TO"), help="render only these seconds, picture only")
+    ap.add_argument("--join", nargs="+", metavar="MP4", help="join rendered parts and add the sound")
     a = ap.parse_args()
     w, h = a.height * 16 // 9, a.height
-    shots = json.load(open(os.path.join(a.video, "shots.json")))
     paras = paragraphs(a.script)
+    if a.voice and os.path.exists(a.voice):
+        saved = np.load(a.voice, allow_pickle=True)
+        voice, spans, cues = saved["voice"], saved["spans"].tolist(), saved["cues"].tolist()
+    else:
+        voice, spans, cues = narrate(paras, a.models)
+        if a.voice:
+            np.savez(a.voice, voice=voice, spans=np.array(spans), cues=np.array(cues, dtype=object))
+    total = len(voice) / SR
+    if a.voice_only:
+        return print(f"{a.voice}: {total:.1f}s, {len(paras)} paragraphs")
+    shots = json.load(open(os.path.join(a.video, "shots.json")))
     covered = [i for s in shots for i in range(s["paras"][0], s["paras"][1] + 1)]
     if covered != list(range(1, len(paras) + 1)):
         raise SystemExit(f"shots.json must cover paragraphs 1..{len(paras)} once, in order")
-    voice, spans, cues = narrate(paras, a.models)
-    total = len(voice) / SR
     video = os.path.abspath(a.video)
-    bed = a.bgm or bgm.pick(os.path.basename(video), os.path.join(os.path.dirname(video), "bgm_log.txt"))
+    bed = a.bgm or "drone" if a.part else a.bgm or bgm.pick(os.path.basename(video), os.path.join(os.path.dirname(video), "bgm_log.txt"))
     starts = [0.0] + [spans[s["paras"][0] - 1][0] for s in shots[1:]]
+    # a list of pictures shares its paragraphs' time equally
+    cuts = []
+    for s, lo, hi in zip(shots, starts, starts[1:] + [total]):
+        arts = s["art"] if isinstance(s["art"], list) else [s["art"]]
+        cuts += [(dict(s, art=art), lo + (hi - lo) * i / len(arts)) for i, art in enumerate(arts)]
+    shots, starts = [s for s, _ in cuts], [t for _, t in cuts]
     ends = starts[1:] + [total]
-    images = rasterize([os.path.join(a.video, "art", s["art"]) for s in shots], w, h)
+    if a.join:
+        with tempfile.TemporaryDirectory() as tmp:
+            wav, lst = os.path.join(tmp, "mix.wav"), os.path.join(tmp, "list.txt")
+            sf.write(wav, np.clip(voice + bgm.make(bed, len(voice)), -1, 1), SR)
+            with open(lst, "w") as f:
+                f.writelines(f"file '{os.path.abspath(p)}'\n" for p in a.join)
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-i", wav, "-c:v", "copy",
+                            "-af", "loudnorm=I=-18:TP=-2", "-ar", "48000", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", a.out], check=True)
+        write_srt(os.path.splitext(a.out)[0] + ".srt", cues)
+        return print(f"{a.out}: {total:.1f}s, {len(shots)} stills, bgm {bed}")
+    lo, hi = a.part or (0.0, total)
+    need = [i for i in range(len(shots)) if starts[i] - XFADE < hi and ends[i] + XFADE > lo]
+    images = dict(zip(need, rasterize([os.path.join(a.video, "art", shots[i]["art"]) for i in need], w, h)))
     with tempfile.TemporaryDirectory() as tmp:
         wav = os.path.join(tmp, "mix.wav")
-        sf.write(wav, np.clip(voice + bgm.make(bed, len(voice)), -1, 1), SR)
+        sound = ["-i", wav, "-af", "loudnorm=I=-18:TP=-2", "-ar", "48000", "-c:a", "aac", "-b:a", "160k", "-shortest"]
+        if a.part:
+            sound = ["-an"]  # parts are joined later, see --join
+        else:
+            sf.write(wav, np.clip(voice + bgm.make(bed, len(voice)), -1, 1), SR)
         ff = subprocess.Popen(
             ["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}",
-             "-r", str(FPS), "-i", "-", "-i", wav, "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
-             "-pix_fmt", "yuv420p", "-af", "loudnorm=I=-18:TP=-2", "-ar", "48000", "-c:a", "aac", "-b:a", "160k",
-             "-shortest", a.out], stdin=subprocess.PIPE)
+             "-r", str(FPS), "-i", "-", *sound[:2 if sound[0] == "-i" else 0], "-c:v", "libx264", "-preset", "veryfast",
+             "-crf", "25", "-maxrate", "4000k", "-bufsize", "8000k", "-pix_fmt", "yuv420p",
+             *sound[2 if sound[0] == "-i" else 0:], a.out], stdin=subprocess.PIPE)
         write_srt(os.path.splitext(a.out)[0] + ".srt", cues)
         SCENE.update(cues=cues, font=caption_font(h), images=images, shots=shots, starts=starts, ends=ends, total=total)
         # frames are computed in parallel and written in order
         with mp.get_context("fork").Pool(os.cpu_count()) as pool:
-            for raw in pool.imap(compose, range(int(total * FPS)), chunksize=8):
+            for raw in pool.imap(compose, range(round(lo * FPS), min(round(hi * FPS), int(total * FPS))), chunksize=8):
                 ff.stdin.write(raw)
         ff.stdin.close()
         if ff.wait():

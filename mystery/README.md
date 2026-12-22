@@ -8,7 +8,9 @@ Fully separate from Miya's Note: its own generator, renderer, art spec, sounds a
 | 3 Render | `python3 tools/render.py videos/<slug> scripts/<file>.md out.mp4 --models <kokoro dir>` | tested locally (203 s sample with motion in about 6 min on 4 cores) |
 | 4 Upload | not built yet (needs `LAB_YT_*` secrets and an upload script) | to do |
 
-`shots.json`: `[{"art":"01.svg","paras":[1,2],"move":"in|out|left|right|down"}]`, covering every narration paragraph once, in order.
+`shots.json`: `[{"art":"01.svg","paras":[1,2],"move":"in|out|left|right|down"}]`, covering every narration paragraph once, in order. `art` may be a list; its pictures share those paragraphs' time equally.
+Long videos: make the voice once (`--voice voice.npz --voice-only`), render in pieces (`--voice voice.npz --part 0 240`, `--part 240 480`, ...), then `--voice voice.npz --join p00.mp4 p01.mp4 ...` adds voice, bed and SRT.
+Full-length example (112 pictures, helpers for figures, wardens, gauges, tubes): `videos/2026-12-22_seventh-street/` (`art.py`, `scenes.py`, `shots.json`).
 Pictures: `tools/artkit.py` (textures, light, figures), motion inside the stills: `tools/motion.py`.
 Sound: `tools/bgm.py` (10 beds, synthesized here); render picks the least used and records it in `videos/bgm_log.txt`.
 Sample: `videos/sample/`.
