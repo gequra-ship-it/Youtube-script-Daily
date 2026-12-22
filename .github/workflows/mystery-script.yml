@@ -7,6 +7,10 @@ on:
         description: 'optional topic memo (empty = free)'
         required: false
         default: ''
+      refs:
+        description: 'optional YouTube links to take topic and structure from (space separated)'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -24,11 +28,12 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - run: pip install google-genai
+      - run: pip install google-genai youtube-transcript-api
       - name: Generate
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SEED: ${{ inputs.seed }}
+          REFS: ${{ inputs.refs }}
         run: python mystery/generators/interview.py
       - name: Commit
         run: |

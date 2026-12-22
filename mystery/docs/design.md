@@ -18,7 +18,7 @@ Rules: push triggers of existing workflows must not fire on `mystery/**` (check 
 Branch: `main` is the default and the only branch where scheduled workflows run, so the daily generator lives on `main`. `render-pipeline` is not touched; the mystery render needs no hyperframes (see 3).
 
 ## 2. Script generation (daily, from miya's reference videos)
-1. Source notes: miya gives reference video links (the monsterlab_k style). The generator reads title/description/transcript only as a topic and structure source, never copies sentences, never names the source channel (same rule as Note 10-2B).
+1. Source notes: miya gives reference video links (workflow input `refs`, optional). `generators/reference.py` reads the captions, or the video itself when there are none, as a topic and structure source, never copies sentences, never names the source channel (same rule as Note 10-2B).
 2. Gemini writes about 7,200 English words (about 41 min at Kokoro 0.85, measured 172-180 words/min on a 87-word sample; a real script must be re-measured).
 3. Sections: cold open (an incident, ≤ 1 min) → 5-8 chapters as the researcher remembers them → slow closing. First-person fictional narrator, labelled as fiction.
 4. Stories: original stories in the SCP setting by default; adaptations of existing articles only with title, author and URL.

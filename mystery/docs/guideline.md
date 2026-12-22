@@ -6,7 +6,8 @@ Separate from `docs/miyas-note-guideline.md`; Note rules do not apply unless sta
 | Language | Narration, titles, descriptions: English only |
 | Format | 1 long video/day, 40-45 min, no shorts, no subscribe ask in body |
 | Script | 7,000-7,600 words (about 172-180 words/min at Kokoro 0.85; re-measure on the first real script) |
-| Structure | cold open ≤ 1 min with a concrete incident → 5-8 chapters → slow closing; each chapter ends on a quiet beat, not a cliffhanger every 2 min |
+| Structure | cold open with a concrete incident → 7 chapters → slow closing; each chapter ends quietly on something still unexplained |
+| Hook / retention | First 2 sentences overturn an assumption and name the cost; within 300 words an event with a consequence and one real answer; one central question stays open to the last chapter; a reversal mid-episode; background in pieces of 3 sentences or less (`HOOK` in `generators/interview.py`) |
 | Narrator | One fictional former researcher, first person, calm, confessional. No real name, no claim of real experience outside the fiction; the description and first screen say it is fiction |
 | Stories | Original stories in the SCP setting, or adaptations of specific wiki articles with per-article credit. Real-world facts mentioned inside must be true |
 | Real people | No living private persons; no victim-blaming; no graphic detail of real deaths beyond news-level wording |
