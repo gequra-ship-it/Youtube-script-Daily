@@ -31,7 +31,7 @@ def used_files():
     return out
 def read(src):
     k, p = src
-    return open(p, encoding='utf-8').read() if k == 'fs' else git('show', f'origin/main:{p}').stdout
+    return open(p, encoding='utf-8').read() if k == 'fs' else git('show', f'origin/main:./{p}').stdout
 def check(slug, used, paste=None):
     fl = used.get(slug, [])
     if not fl: print(f'WARN used_check {slug}: MISSING scripts/<daily|owl|igwahyung>/used/{slug}__*.txt (move the original pasted script, unchanged)'); return 1
