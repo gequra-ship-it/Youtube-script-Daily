@@ -23,6 +23,7 @@ VOICE = """You write for the YouTube channel "Miya's Exit Interview": a fictiona
 Rules:
 - English only. First person, calm, confessional, spoken aloud for late-night listening. Short and medium sentences.
 - An ORIGINAL story set in the SCP universe. Do not retell or quote any existing wiki article, and do not use an existing SCP number for your anomaly.
+- The narrator is a man (the video is read by a male voice).
 - No real private persons, no claim that this is true, no graphic gore, no jump-scare writing, no subscribe or like requests, no greetings like "welcome back".
 - Never name or imitate another channel.
 - Any real-world fact mentioned must be true and common knowledge; otherwise leave it out.
