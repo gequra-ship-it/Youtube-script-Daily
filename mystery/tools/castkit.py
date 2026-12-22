@@ -39,6 +39,8 @@ def who(x, y, s=1, face="#c79a80", hair="#4a3322", style="short", coat="#4a5564"
     """A person facing us. style: a key of HAIR, 'bun' or 'bald'; beard: 'full', 'moustache', 'stubble'; hat: 'cap', 'beanie', 'cook', 'helmet', 'scarf' or (kind, colour); over = extra drawing in the bust's own units."""
     b = bust(x, y, s, rim, side, coat=coat, face=face, glasses=glasses, hair=None if style == "bald" else hair)
     d = ""
+    if style == "bald":
+        d += path("M-78 -338 Q-88 -462 0 -466 Q88 -462 78 -338 L62 -376 Q0 -384 -62 -376z", face) + path("M{0} -338 Q{1} -462 0 -466 V-380 L{2} -376z".format(*((78, 88, 62) if side < 0 else (-78, -88, -62))), "#000", 'opacity=".42"') + path("M-79 -330 q-9 -44 3 -72 l10 30 v44z M79 -330 q9 -44 -3 -72 l-10 30 v44z", hair) + line("M20 -440 q24 6 34 24", "#fff", 7, 'opacity=".28"')
     if style in HAIR or style == "bun":
         d += (circ(0, -494, 40, hair) if style == "bun" else "") + path(HAIR.get(style, HAIR["short"]), hair)
     if old:
