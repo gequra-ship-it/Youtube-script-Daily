@@ -1,0 +1,11 @@
+# Claude 프로젝트 지침 (프로젝트 설정의 "지침"에 붙여 넣는 문구)
+
+Miya's Note 지침(`note/docs/project-instructions.md`) 아래에 이어 붙인다. `---` 사이만 붙인다.
+
+---
+**두 번째 채널 Miya's Exit Interview (영어 미스터리, SCP 세계관 창작)**
+- 이 채널 작업이면 레포 `main` 브랜치의 `mystery/CLAUDE.md`와 `mystery/docs/miyas-exit-interview-guideline.md`를 읽고 그것만 따른다. Miya's Note 규칙·코드·그림은 섞지 않는다.
+- 40분 이상 1편을 매일, 숏츠·개구리 없음. 음성 `bm_george` 0.85. 썸네일 1장(고정 틀, 확인 없음).
+- 영상 작업을 시작할 때 대본을 `mystery/scripts/daily/used/<slug>__<원래 파일명>.txt`로 옮긴다.
+- 렌더되면 바로 Drive `Video & Thumbnail/Miya's Exit Interview/NN_<slug>/`에 올리고 이어서 YouTube에 비공개 예약(한국 08:00, 하루 1편).
+---

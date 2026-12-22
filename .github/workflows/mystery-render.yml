@@ -1,0 +1,184 @@
+name: Mystery render (Miya's Exit Interview)
+
+# mystery/render/.chunked holds one line "<slug> <parts>" (folder in mystery/videos/).
+# voice (once) -> picture parts at the same time -> join with voice, bed and SRT -> Drive "Video & Thumbnail/<dest of video.json>/".
+# Right after Drive the video goes to YouTube, private and scheduled for the next free day, 6 PM Eastern (LAB_YT_REFRESH_TOKEN; the Google app keys YT_CLIENT_* are shared with Note).
+# "<slug> 0" uploads only deliver/ to Drive (thumbnail, metadata). Separate from the Note pipeline.
+# A changed .chunked on main or a claude/ branch starts it. Manual: Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      video:
+        description: 'slug (folder in mystery/videos/)'
+        required: true
+      parts:
+        description: 'parts (0 = thumbnail and metadata only)'
+        default: '14'
+  push:
+    branches: [main, 'claude/**']
+    paths: ['mystery/render/.chunked']
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: mystery-render
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: mystery
+
+env:
+  PIP: numpy pillow soundfile kokoro-onnx==0.6.1 playwright==1.56.0
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      video: ${{ steps.v.outputs.video }}
+      n: ${{ steps.v.outputs.n }}
+      parts: ${{ steps.v.outputs.parts }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: v
+        env:
+          INPUT: ${{ inputs.video }}
+          INPUT_N: ${{ inputs.parts }}
+        run: |
+          if [ -n "$INPUT" ]; then V=$INPUT N=$INPUT_N; else read -r V N < <(grep -v '^#' render/.chunked | grep . | tail -1) || true; fi
+          if [ -z "$V" ]; then echo "nothing to render"; exit 0; fi
+          [[ "$V" =~ ^[a-z0-9-]+$ && "$N" =~ ^[0-9]+$ ]]
+          test -f "videos/$V/video.json"
+          python3 tools/check/used_check.py "$V"
+          echo "video=$V" >> "$GITHUB_OUTPUT"
+          echo "n=$N" >> "$GITHUB_OUTPUT"
+          echo "parts=$(python3 -c "import json;print(json.dumps(list(range($N))))")" >> "$GITHUB_OUTPUT"
+
+  deliver-only:
+    needs: plan
+    if: needs.plan.outputs.video != '' && needs.plan.outputs.n == '0'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update -y && sudo apt-get install -y rclone
+      - env:
+          V: ${{ needs.plan.outputs.video }}
+          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+        run: |
+          if grep -l '\[\[CHAPTERS\]\]' "videos/$V/deliver/"*_metadata.txt; then echo "fill in the chapter times first"; exit 1; fi
+          bash tools/build/to_drive.sh "videos/$V" "videos/$V/deliver"
+
+  voice:
+    needs: plan
+    if: needs.plan.outputs.video != '' && needs.plan.outputs.n != '0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.13' }
+      - run: pip install $PIP
+      - uses: actions/cache@v4
+        with:
+          path: ~/tts
+          key: kokoro-v1.0
+      - name: Voice models
+        run: |
+          mkdir -p ~/tts && cd ~/tts
+          for f in kokoro-v1.0.onnx voices-v1.0.bin; do [ -s $f ] || curl -fL --retry 3 -o $f https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f; done
+      - name: Narration
+        env:
+          V: ${{ needs.plan.outputs.video }}
+        run: |
+          python3 tools/build/render.py "videos/$V" x.mp4 --models ~/tts --voice voice.npz --voice-only
+      - uses: actions/upload-artifact@v6
+        with: { name: voice, path: mystery/voice.npz, retention-days: 2 }
+
+  part:
+    needs: [plan, voice]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        i: ${{ fromJSON(needs.plan.outputs.parts) }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.13' }
+      - run: pip install $PIP && playwright install --with-deps chromium && sudo apt-get install -y ffmpeg fonts-dejavu
+      - uses: actions/download-artifact@v7
+        with: { name: voice, path: mystery }
+      - name: Pictures
+        env:
+          V: ${{ needs.plan.outputs.video }}
+          I: ${{ matrix.i }}
+          PARTS: ${{ needs.plan.outputs.n }}
+        run: |
+          python3 - > args.txt <<'EOF'
+          import math, os
+          import numpy as np
+          i, n = int(os.environ["I"]), int(os.environ["PARTS"])
+          step = math.ceil(len(np.load("voice.npz", allow_pickle=True)["voice"]) / 24000 / n)
+          print(i * step, (i + 1) * step)
+          EOF
+          read -r FROM TO < args.txt
+          python3 tools/build/render.py "videos/$V" "$(printf 'p%02d.mp4' "$I")" --voice voice.npz --part "$FROM" "$TO"
+      - uses: actions/upload-artifact@v6
+        with: { name: 'part-${{ matrix.i }}', path: 'mystery/p*.mp4', retention-days: 2 }
+
+  join:
+    needs: [plan, voice, part]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.13' }
+      - run: pip install $PIP && sudo apt-get update -y && sudo apt-get install -y ffmpeg rclone
+      - uses: actions/download-artifact@v7
+        with: { path: mystery/in, merge-multiple: true }
+      - name: Join and check
+        env:
+          V: ${{ needs.plan.outputs.video }}
+          PARTS: ${{ needs.plan.outputs.n }}
+        run: |
+          test "$(ls in/p*.mp4 | wc -l)" = "$PARTS"
+          BGM=$(python3 -c "import json,sys;print(json.load(open(f'videos/{sys.argv[1]}/video.json'))['bgm'])" "$V")
+          python3 tools/build/render.py "videos/$V" full.mp4 --voice in/voice.npz --bgm "$BGM" --join in/p*.mp4
+          python3 tools/build/deliver.py "videos/$V" in/voice.npz full.mp4 out
+          ffprobe -v error -show_entries stream=codec_name,width,height,nb_frames,duration -of compact full.mp4
+          # picture and sound must end together
+          python3 - <<'EOF'
+          import subprocess
+          d = [float(x) for x in subprocess.check_output("ffprobe -v error -show_entries stream=duration -of csv=p=0 full.mp4", shell=True, text=True).split()]
+          assert abs(d[0] - d[1]) < 0.5, d
+          EOF
+          cat out/*_metadata.txt; ls -la out
+      - name: Upload to Drive
+        env:
+          V: ${{ needs.plan.outputs.video }}
+          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+        run: bash tools/build/to_drive.sh "videos/$V" out
+      - uses: actions/upload-artifact@v6
+        with: { name: final, path: mystery/out, retention-days: 1 }
+
+  youtube:
+    needs: [plan, join]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v7
+        with: { name: final, path: mystery/out }
+      - name: Schedule on YouTube
+        env:
+          V: ${{ needs.plan.outputs.video }}
+          LAB_YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          LAB_YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          LAB_YT_REFRESH_TOKEN: ${{ secrets.LAB_YT_REFRESH_TOKEN }}
+        run: |
+          pip install --quiet google-api-python-client google-auth
+          python3 tools/publish/yt_upload.py "$V" out

@@ -3,7 +3,7 @@
 In the SVG:  <g data-anim="name:a,b,...; name2:..."> becomes a moving layer (drawn above the still parts),
              <svg data-fx="rain mist dust static:x,y,w,h"> adds atmosphere (coordinates on the 1920x1080 canvas).
 Layer motions (u = 0..1 through the shot, t = seconds):
-  sway:deg,period[,px,py]  swing around (px,py), default top centre   bob:px,period
+  sway:deg,period[,px,py]  swing around (px,py), default top centre   bob:px,period[,phase]  (same phase = parts move together)
   drift:dx,dy              slide over the whole shot                  grow:from      scale from..1 over the shot
   flicker:depth            uneven lamp light                          pulse:depth,period
   blink:period             on/off                                     appear:at[,len]   fade in from u=at
@@ -11,6 +11,7 @@ Layer motions (u = 0..1 through the shot, t = seconds):
   jitter:px                a short twitch every few seconds
   slide:dx,dy,from,to      eased move between two u values            vanish:at[,len]  fade out from u=at
   ripple:period[,off]      grows from its centre and fades, again and again
+  pass:dx,dy,period[,off]  goes by at a steady speed, again and again
   still                    does not move; use it for things that stand in front of a moving layer
 """
 import math
@@ -70,6 +71,10 @@ def tiles(w, h):
         fade.paste(ramp, (0, 0))
         fade.paste(ramp.transpose(Image.FLIP_TOP_BOTTOM), (0, h // 3 - h // 6))
         fog = ImageChops.multiply(fog, fade).point(lambda v: v * 0.45)
+        wide = Image.new("L", (2 * w, h // 3))  # mirrored, so the scroll has no seam
+        wide.paste(fog, (0, 0))
+        wide.paste(fog.transpose(Image.FLIP_LEFT_RIGHT), (w, 0))
+        fog = wide
         mist = Image.new("RGBA", fog.size, (120, 132, 155, 0))
         mist.putalpha(fog)
         snow = []
@@ -94,7 +99,7 @@ def layer(canvas, img, pos, anims, t, u, k, seed):
             img = big.rotate(a[0] * math.sin(t * math.tau / a[1] + seed), Image.BILINEAR, center=(px + pad, py + pad))
             x, y = x - pad, y - pad
         elif name == "bob":
-            y += a[0] * k * math.sin(t * math.tau / a[1] + seed)
+            y += a[0] * k * math.sin(t * math.tau / a[1] + (a[2] if len(a) > 2 else seed))
         elif name == "drift":
             x += a[0] * k * u
             y += a[1] * k * u
@@ -115,6 +120,9 @@ def layer(canvas, img, pos, anims, t, u, k, seed):
             f = ((t + (a[2] if len(a) > 2 else 0)) % a[1]) / a[1]
             y += a[0] * k * f * f
             alpha *= 1 if f < 0.92 else 0
+        elif name == "pass":
+            f = ((t + (a[3] if len(a) > 3 else 0)) % a[2]) / a[2]
+            x, y = x + a[0] * k * f, y + a[1] * k * f
         elif name == "wipe":
             f = min(1, max(0, (u - a[0]) / (a[1] - a[0])))
             if f <= 0:
@@ -162,8 +170,8 @@ def scene(still, t, u):
                 for oy in (dy - h, dy):
                     im.paste(rain, (ox, oy), rain)
         elif name == "mist":
-            dx = int(t * 28 * k) % w
-            for ox in (dx - w, dx):
+            dx = int(t * 28 * k) % (2 * w)
+            for ox in (dx - 2 * w, dx):
                 im.paste(mist, (ox, int(h * 0.64)), mist)
         elif name == "dust":
             d = ImageDraw.Draw(im)

@@ -18,6 +18,10 @@ DEFS = """
 <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffdc9a" stop-opacity=".42"/><stop offset="1" stop-color="#e3b566" stop-opacity="0"/></linearGradient>
 <linearGradient id="bronze" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9a46a"/><stop offset=".35" stop-color="#8a6a3b"/><stop offset=".7" stop-color="#4a3a22"/><stop offset="1" stop-color="#8a6a3b"/></linearGradient>
 <linearGradient id="bronzev" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9b77a"/><stop offset=".12" stop-color="#8a6a3b"/><stop offset=".8" stop-color="#3a2d1a"/><stop offset="1" stop-color="#1d170e"/></linearGradient>
+<linearGradient id="ceram" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4c4a44"/><stop offset=".3" stop-color="#d9d3c0"/><stop offset=".5" stop-color="#a49f90"/><stop offset="1" stop-color="#26262a"/></linearGradient>
+<linearGradient id="wax" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d5d6cb"/><stop offset=".5" stop-color="#8f978f"/><stop offset="1" stop-color="#3f4a4c"/></linearGradient>
+<linearGradient id="amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a1e"/><stop offset=".6" stop-color="#d3922f"/><stop offset="1" stop-color="#ffd58a"/></linearGradient>
+<radialGradient id="brine"><stop offset="0" stop-color="#d6ecf5" stop-opacity=".9"/><stop offset=".3" stop-color="#7fb0c8" stop-opacity=".45"/><stop offset="1" stop-color="#3f6d86" stop-opacity="0"/></radialGradient>
 <filter id="stone" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".011 .017" numOctaves="6" seed="4" result="n"/>
 <feDiffuseLighting in="n" surfaceScale="7" diffuseConstant="1.15" lighting-color="#dfe6f2" result="l"><feDistantLight azimuth="235" elevation="52"/></feDiffuseLighting>
 <feBlend in="SourceGraphic" in2="l" mode="multiply" result="m"/><feComposite in="m" in2="SourceGraphic" operator="in"/></filter>
@@ -108,6 +112,6 @@ def arc(cx, cy, r, a0, a1, ry=None):
 def save(folder, n, body, fx="", vignette=1.0):
     os.makedirs(folder, exist_ok=True)
     end = mv("still", rect(0, 0, 1920, 1080, "url(#vig)", f'opacity="{vignette}"'))
-    with open(os.path.join(folder, f"{n:02d}.svg"), "w", encoding="utf-8") as f:
+    with open(os.path.join(folder, f"{n:02d}.svg" if isinstance(n, int) else f"{n}.svg"), "w", encoding="utf-8") as f:
         f.write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" data-fx="{fx}"><defs>{DEFS}</defs>'
                 f'{rect(0, 0, 1920, 1080, "#07090d")}{body}{end}</svg>')

@@ -1,14 +1,19 @@
-# Miya's Exit Interview (mystery channel)
-Fully separate from Miya's Note: its own generator, renderer, art spec, sounds and guideline. Do not import or apply anything from `tools/`, `docs/`, `videos/` or `render/` of the Note pipeline.
+# Miya's Exit Interview — script generation and video pipeline
 
-| Step | How | State |
-|---|---|---|
-| 1 Script | Actions "Mystery script" (`.github/workflows/mystery-script.yml`, optional topic memo) → `scripts/<date>_<title>.md` | tested with a mock only; first real run needs the workflow on `main` |
-| 2 Art | draw stills by `docs/art_spec.md` into `videos/<slug>/art/`, list them in `shots.json` | by Claude agents |
-| 3 Render | `python3 tools/render.py videos/<slug> scripts/<file>.md out.mp4 --models <kokoro dir>` | tested locally (203 s sample with motion in about 6 min on 4 cores) |
-| 4 Upload | not built yet (needs `LAB_YT_*` secrets and an upload script) | to do |
+All paths below are relative to this folder (`mystery/`); run commands after `cd mystery`. Workflows stay in `../.github/workflows/mystery-*.yml`.
 
-`shots.json`: `[{"art":"01.svg","paras":[1,2],"move":"in|out|left|right|down"}]`, covering every narration paragraph once, in order.
-Pictures: `tools/artkit.py` (textures, light, figures), motion inside the stills: `tools/motion.py`.
-Sound: `tools/bgm.py` (10 beds, synthesized here); render picks the least used and records it in `videos/bgm_log.txt`.
-Sample: `videos/sample/`.
+English mystery channel **Miya's Exit Interview** (fiction in the SCP setting, one long video a day). Same folder structure and working order as Miya's Note, but no shared code, rules, art or sounds. Start with `CLAUDE.md`, then:
+
+- Guideline: `docs/miyas-exit-interview-guideline.md` (core) + `docs/guideline/` (chapters)
+- Tools and their order: `tools/README.md`; picture spec `tools/art_spec.md`
+- Scripts: `scripts/daily/` (waiting), `scripts/daily/used/<slug>__<original name>.txt` (made into a video)
+- Per video: `videos/<slug>/`; render trigger `render/.chunked`
+- Repo change log: `docs/repo-changes.md`
+
+| Step | Workflow |
+|---|---|
+| Script, every day 05:00 KST | `mystery-script.yml` → `generators/daily.py` |
+| Render, Drive, YouTube schedule | `mystery-render.yml`, started by `render/.chunked` |
+| YouTube by hand | `mystery-youtube.yml`, started by `render/.upload` |
+
+Pushing a changed `render/.chunked` starts a render that overwrites the Drive files of that video and schedules it on YouTube.
