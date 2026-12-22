@@ -23,7 +23,7 @@ SCP 재단에서 몰래 나온 연구자가 안에서 겪은 일을 들려주는
 |---|---|
 | `generators/` | 매일 대본 생성(`daily.py`), 참고 영상 소재 노트(`source_notes.py`) |
 | `scripts/daily/` | 아직 안 쓴 대본. `history.txt`(쓴 참고 영상), `premises.txt`(쓴 소재), `used/`(영상에 쓴 대본), `used/already-made/` |
-| `tools/build/` `check/` `writing/` | 실행 도구(용도별). `tools/*.py`는 공용 라이브러리 |
+| `tools/build/` `check/` `writing/` `publish/` | 실행 도구(용도별). `tools/*.py`는 공용 라이브러리 |
 | `videos/<slug>/` | 영상별 원본(`video.json`, `shots.json`, `art.py`, `art/`, `thumb.py`, `deliver/`) |
 | `render/.chunked` | 렌더 시작 파일 |
 
@@ -33,8 +33,9 @@ SCP 재단에서 몰래 나온 연구자가 안에서 겪은 일을 들려주는
 
 | 파일 | 뜻 |
 |---|---|
-| `render/.chunked`의 `<slug> <구간 수>` | 렌더한 뒤 바로 Drive에 올리고 같은 이름 파일을 덮어쓴다(15장) |
+| `render/.chunked`의 `<slug> <구간 수>` | 렌더한 뒤 바로 Drive에 올리고(같은 이름 덮어쓰기) **YouTube에 비공개 예약**한다(15장, 22장) |
 | `render/.chunked`의 `<slug> 0` | 렌더 없이 `deliver/`(썸네일·메타데이터)만 Drive에 올린다 |
+| `render/.upload`의 `<slug>` | Drive에 있는 영상을 YouTube에 비공개 예약(다시 올리거나 실패했을 때). `--check`는 키 확인만 |
 
 - `main`이나 `claude/` 브랜치에 이 파일이 바뀌는 푸시를 하면 바로 시작한다. 한 번에 한 줄만 두고, 끝난 줄은 지운다.
 - 비밀값(`RCLONE_CONF`, API 키, `LAB_YT_*`)은 읽거나 출력하지 않는다.
@@ -44,7 +45,7 @@ SCP 재단에서 몰래 나온 연구자가 안에서 겪은 일을 들려주는
 | 주제 | 규칙 | 지침서 |
 |---|---|---|
 | 언어 | 영상에 들리고 보이는 것은 영어만. 대본 파일 맨 앞에 miya가 읽을 한국어 요약 | 0장, 14장 |
-| 작업 순서 | 대본 `used/`로 이동 → 대본 점검 → 음성 → 썸네일 1장 → 그림 → 렌더·Drive → miya OK → YouTube | 12-1 |
+| 작업 순서 | 대본 `used/`로 이동 → 대본 점검 → 음성 → 썸네일 1장 → 그림 → 렌더·Drive → YouTube 자동 예약 | 12-1 |
 | 대본 | 훅 규칙(첫 두 문장, 2분 안 결과 장면, 5분 안 질문 3개 이하·숫자 4개 이상). `tools/check/script_check.py`가 OK | 10장 |
 | 참고 영상 | `@monsterlab_k`. 주제와 반전 순서만 쓰고 문장·설정·인물은 새로 쓴다. 채널 이름 금지 | 10-2B |
 | 사용한 대본 | 영상 작업을 **시작할 때** `git mv`로 `scripts/daily/used/<slug>__<원래 파일명>.txt`. 슬러그당 하나. `used_check.py`가 OK가 아니면 렌더가 멈춘다 | 12-1 |

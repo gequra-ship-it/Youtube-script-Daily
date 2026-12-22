@@ -5,7 +5,7 @@
 ### 15-1. 서버 렌더 (기본)
 1. `videos/<slug>/`에 `video.json`(`dest`, `bgm`), `shots.json`, `art/`, `deliver/`를 갖춘다.
 2. `render/.chunked`에 `<slug> 14` 한 줄을 넣고 푸시한다.
-3. `mystery-render.yml`: `used_check` → 음성 → 14구간 병렬 → 합치기·길이 확인 → Drive.
+3. `mystery-render.yml`: `used_check` → 음성 → 14구간 병렬 → 합치기·길이 확인 → Drive → YouTube 비공개 예약(22장).
 4. 끝나면 그 줄을 지운다. 로그에 나온 장 시각을 `deliver/`의 메타데이터에 적어 둔다.
 
 - `<slug> 0`은 렌더 없이 `deliver/`만 올린다(썸네일·메타데이터 교체).

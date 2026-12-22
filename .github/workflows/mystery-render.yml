@@ -2,7 +2,8 @@ name: Mystery render (Miya's Exit Interview)
 
 # mystery/render/.chunked holds one line "<slug> <parts>" (folder in mystery/videos/).
 # voice (once) -> picture parts at the same time -> join with voice, bed and SRT -> Drive "Video & Thumbnail/<dest of video.json>/".
-# "<slug> 0" uploads only deliver/ (thumbnail, metadata). Separate from the Note pipeline.
+# Right after Drive the video goes to YouTube, private and scheduled for the next free day, 6 PM Eastern (LAB_YT_* secrets).
+# "<slug> 0" uploads only deliver/ to Drive (thumbnail, metadata). Separate from the Note pipeline.
 # A changed .chunked on main or a claude/ branch starts it. Manual: Run workflow.
 on:
   workflow_dispatch:
@@ -161,3 +162,23 @@ jobs:
           V: ${{ needs.plan.outputs.video }}
           RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
         run: bash tools/build/to_drive.sh "videos/$V" out
+      - uses: actions/upload-artifact@v6
+        with: { name: final, path: mystery/out, retention-days: 1 }
+
+  youtube:
+    needs: [plan, join]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v7
+        with: { name: final, path: mystery/out }
+      - name: Schedule on YouTube
+        env:
+          V: ${{ needs.plan.outputs.video }}
+          LAB_YT_CLIENT_ID: ${{ secrets.LAB_YT_CLIENT_ID }}
+          LAB_YT_CLIENT_SECRET: ${{ secrets.LAB_YT_CLIENT_SECRET }}
+          LAB_YT_REFRESH_TOKEN: ${{ secrets.LAB_YT_REFRESH_TOKEN }}
+        run: |
+          pip install --quiet google-api-python-client google-auth
+          python3 tools/publish/yt_upload.py "$V" out

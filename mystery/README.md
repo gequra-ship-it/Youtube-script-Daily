@@ -13,7 +13,7 @@ English mystery channel **Miya's Exit Interview** (fiction in the SCP setting, o
 | Step | Workflow |
 |---|---|
 | Script, every day 05:00 KST | `mystery-script.yml` → `generators/daily.py` |
-| Render and Drive | `mystery-render.yml`, started by `render/.chunked` |
-| YouTube | not built yet (guideline 22) |
+| Render, Drive, YouTube schedule | `mystery-render.yml`, started by `render/.chunked` |
+| YouTube by hand | `mystery-youtube.yml`, started by `render/.upload` |
 
-Pushing a changed `render/.chunked` starts a render that overwrites the Drive files of that video.
+Pushing a changed `render/.chunked` starts a render that overwrites the Drive files of that video and schedules it on YouTube.

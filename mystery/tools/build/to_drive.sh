@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# usage: RCLONE_CONF=... to_drive.sh <video dir> <folder to upload>   (Actions only)
+# usage: RCLONE_CONF=... to_drive.sh <video dir> <folder> [--from-drive]   (Actions only)
 # Puts the files into Drive "Video & Thumbnail/<dest of video.json>/", replacing files of the same name.
 set -euo pipefail
 ROOT_ID=1lBexNbmVvKNahw56d-s2rUVR5Qp76V3i
@@ -10,5 +10,10 @@ mkdir -p ~/.config/rclone
 install -m 600 /dev/null ~/.config/rclone/rclone.conf
 trap 'rm -f ~/.config/rclone/rclone.conf' EXIT
 printf '%s' "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
+if [ "${3:-}" = "--from-drive" ]; then
+  rclone copy "gdrive:$DEST/" "$2" --drive-root-folder-id "$ROOT_ID"
+  ls -la "$2"
+  exit 0
+fi
 rclone copy "$2" "gdrive:$DEST/" --drive-root-folder-id "$ROOT_ID" --drive-chunk-size 64M
 rclone lsl "gdrive:$DEST/" --drive-root-folder-id "$ROOT_ID"

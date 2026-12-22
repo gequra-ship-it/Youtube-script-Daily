@@ -1,0 +1,56 @@
+name: Mystery YouTube (Miya's Exit Interview)
+
+# Upload by hand a video that is already on Drive (mystery-render.yml does it by itself after a render), or only test the key.
+# mystery/render/.upload with one line "<slug>" (or "--check") does the same on a push to main or a claude/ branch.
+on:
+  workflow_dispatch:
+    inputs:
+      video:
+        description: 'slug, or --check to only test the key'
+        default: '--check'
+  push:
+    branches: [main, 'claude/**']
+    paths: ['mystery/render/.upload']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mystery-youtube
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: mystery
+
+jobs:
+  upload:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+      - id: v
+        env:
+          INPUT: ${{ inputs.video }}
+        run: |
+          V=${INPUT:-$(grep -v '^#' render/.upload | grep . | tail -1 || true)}
+          [[ -z "$V" || "$V" == "--check" || "$V" =~ ^[a-z0-9-]+$ ]]
+          echo "video=$V" >> "$GITHUB_OUTPUT"
+      - name: Get the video from Drive
+        if: steps.v.outputs.video != '' && steps.v.outputs.video != '--check'
+        env:
+          V: ${{ steps.v.outputs.video }}
+          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+        run: |
+          sudo apt-get update -y && sudo apt-get install -y rclone
+          bash tools/build/to_drive.sh "videos/$V" out --from-drive
+      - name: YouTube
+        if: steps.v.outputs.video != ''
+        env:
+          V: ${{ steps.v.outputs.video }}
+          LAB_YT_CLIENT_ID: ${{ secrets.LAB_YT_CLIENT_ID }}
+          LAB_YT_CLIENT_SECRET: ${{ secrets.LAB_YT_CLIENT_SECRET }}
+          LAB_YT_REFRESH_TOKEN: ${{ secrets.LAB_YT_REFRESH_TOKEN }}
+        run: |
+          pip install --quiet google-api-python-client google-auth
+          if [ "$V" = "--check" ]; then python3 tools/publish/yt_upload.py --check; else python3 tools/publish/yt_upload.py "$V" out; fi
