@@ -13,8 +13,8 @@ Separate from `docs/miyas-note-guideline.md`; Note rules do not apply unless sta
 | Source use | Reference videos give topic and structure only; sentences are written fresh; never name the reference channel |
 | SCP license | Every video is SCP-derived: CC BY-SA 3.0 credit block in every description, script shared under the same license. Adapted article: title, author, URL required. No SCP-173 photo/likeness, no wiki images (each has its own license); draw our own. State it is unofficial |
 | Voice | Kokoro `bm_george` (alt `bm_lewis`), speed 0.85, paragraph pauses 0.6-0.9 s |
-| Visuals | Dark stills, slow pan/zoom, 3-4 s cross-fades, one palette; no effects, no flashes, no jump scares |
-| Sound | Single ambient bed at about -28 LUFS under the voice, ducked; no SFX bursts |
+| Visuals | `docs/art_spec.md`: dark stills incl. creature and incident scenes; slow pan/zoom, 3 s cross-fade; no effects, no flashes, no jump scares |
+| Sound | One of 10 horror beds (`tools/bgm.py`) per video, never the same as the previous one, far below the voice; no SFX bursts |
 | Deliverables | MP4 + thumbnail + metadata txt (title, description, chapters, sources, credits, hashtags) |
 | Gate | Render to Drive → miya OK → upload (private + schedule) |
 | Secrets | `LAB_YT_*` names only; never read or print values |
