@@ -28,9 +28,10 @@ USAGE = {"calls": 0, "in": 0, "out": 0}
 
 VOICE = """You write for the YouTube channel "Miya's Exit Interview": a fictional former researcher who slipped out of the SCP Foundation tells what happened inside.
 Rules:
-- English only. First person, calm, confessional, spoken aloud for late-night listening. Short sentences, about 15 words on average. Contractions are fine.
+- English only. Flat, everyday spoken English: someone who quit the Foundation, late at night, telling one other person at a kitchen table. Deadpan and tired, no performance. Sentences of 9 to 13 words on average, contractions, now and then a fragment. No stacked adjectives, no poetic description, at most one plain comparison per paragraph.
+- The host heard this account from the person it happened to, or read it in a report, or heard it on a tape at the Foundation. Paragraph 2 says how in 2 to 4 sentences; the body keeps that feeling (what they told me and how they said it / what I remember of reading it), at least every 450 words, and passes parts on as reported speech. One voice reads everything: a host line names the person or the page first.
 - An ORIGINAL story set in the SCP universe. Do not retell or quote any existing wiki article, and do not use an existing SCP number for your anomaly.
-- The narrator is a man (the video is read by a male voice).
+- Never say whether the host is a man or a woman, and give the host no name.
 - No real private persons, no claim that this is true, no graphic gore, no jump-scare writing, no subscribe or like requests, no greetings like "welcome back". Never call the channel a library.
 - Never name or imitate another channel.
 - Any real-world fact mentioned must be true and common knowledge; otherwise leave it out.
