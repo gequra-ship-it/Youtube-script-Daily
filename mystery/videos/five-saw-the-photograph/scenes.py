@@ -67,7 +67,7 @@ def pressed_into_the_angle_of_the_wall():
 def he_brought_me_the_second_one_still_wet():
     b = bench(True) + mv("still", photo(480, 80, 900, 700, rect(0, 0, 900, 700, "#a9988f") + path("M0 60 L330 200 V520 L0 700z", "#7a6a64") + path("M620 200 L900 60 V700 L620 520z", "#5e4f4a") + path("M0 700 L330 520 H620 L900 700z", "#4a3c38") + at(560, 640, 1.05, lad(0, 0, 1, "down", False)), 2))
     b += mv("still", rect(890, 210, 220, 130, "#a5322a", 'opacity="0"')) + mv("flicker:.12", glow(960, 100, 1100, 600, .6, "red"))
-    return b + mv("still", blur(circ(1086, 330, 70, "#c9a08f"), 16)) + "".join(mv(f"drip:{120 + i * 20},{3 + i}", ell(620 + i * 320, 850, 9, 14, "#ffc9b0")) for i in range(3)) + mv("bob:4,3,0", hand(1500, 720, 1.2, -30, "#dcae90", "#4f6b4a", True))
+    return b + mv("still", blur(ell(1061, 314, 58, 66, "#c9a08f"), 16)) + "".join(mv(f"drip:{120 + i * 20},{3 + i}", ell(620 + i * 320, 850, 9, 14, "#ffc9b0")) for i in range(3)) + mv("bob:4,3,0", hand(1500, 720, 1.2, -30, "#dcae90", "#4f6b4a", True))
 
 
 @still((11, 11), "in", "dust")
@@ -178,7 +178,7 @@ def seven_folders_in_seven_buildings():
 def one_too_many_at_the_edge():
     b = bench() + mv("still", photo(180, 170, 740, 520, rect(0, 0, 740, 520, "#b9b9b4") + path("M250 30 L400 -40 L560 30 V260 H250z", "#8f8f8a") + rect(0, 300, 740, 220, "#9a9a95") + "".join(grayfolk(90 + i * 94, 300, .95, ("#2f2f30", "#e9e9e5", "#59595a")[i % 3]) for i in range(7)), -3) + text(230, 800, "1911", 60, "#e9e2cf"))
     b += mv("still", photo(1010, 190, 740, 520, rect(0, 0, 740, 520, "#77777a") + "".join(at(80 + i * 98, 290, .95, path("M-50 210 L-44 20 H44 L50 210z", "#efefeb", 'stroke="#1c1c1c" stroke-width="4"') + circ(0, -24, 38, "#c9c9c6") + path("M-40 -24 Q-42 -70 0 -70 Q42 -70 40 -24 Q0 -48 -40 -24z", "#2f2f30") + ell(0, -4, 9, 11, "#2f2f30")) for i in range(6)) + at(690, 510, .62, lad(0, 0, 1, "back", False)), 3))
-    return b + mv("appear:.5,.2", at(1722, 700, 1, rect(-70, -330, 130, 350, "#7f7f80", 'filter="url(#b8)"') + line("M0 0 V-300 M-40 6 H40 M0 -280 q-46 -10 -50 -50 M0 -280 q46 -10 50 -50 M0 -220 q-36 0 -44 -34 M0 -220 q36 0 44 -34", "#2f2f30", 11))) + mv("bob:6,2.4,0", hand(1500, 900, 1.1, 10, "#d9b39a", "#7a7f86", True) + brush(1560, 800, .8, 30))
+    return b + mv("appear:.5,.2", at(1722, 700, 1, rect(-76, -330, 140, 402, "#7a7a7d", 'filter="url(#b2)"') + line("M0 0 V-300 M-40 6 H40 M0 -280 q-46 -10 -50 -50 M0 -280 q46 -10 50 -50 M0 -220 q-36 0 -44 -34 M0 -220 q36 0 44 -34", "#2f2f30", 11))) + mv("bob:6,2.4,0", hand(1500, 900, 1.1, 10, "#d9b39a", "#7a7f86", True) + brush(1560, 800, .8, 30))
 
 
 @still((27, 27), "left", "dust")
@@ -200,9 +200,9 @@ def she_met_him_in_a_green_coat():
 @still((29, 29), "in", "rain")
 def it_put_out_its_hands_to_save_itself():
     b = rect(0, 0, 1920, 1080, "#7f8f9a") + path("M900 700 V360 Q1300 80 1720 360 V700z", "#59686f", 'stroke="#23292e" stroke-width="12"') + rect(1060, 420, 500, 280, "#23292e") + rect(0, 700, 1920, 380, "#77807a", 'filter="url(#stone)"') + path("M1060 700 L560 960 H1000 L1560 700z", "#8a8478", 'stroke="#3a3a34" stroke-width="9" filter="url(#rough)"')
-    b += "".join(mv(f"bob:3,{2.4 + i * .2:.1f},{i}", at(x, y, .8, tunni(0, 0, 1, "", ICE, 1, over=goggles()) if False else one(0, 0, 1, "#d3a284", "#3a2a1c", "short", "#59603f", "", ICE, 1, hat=("cap", "#4a5232"), over=goggles()))) for i, (x, y) in enumerate(((220, 1010), (480, 830), (1600, 1000), (1810, 820))))
+    b += "".join(mv(f"bob:3,{2.4 + i * .2:.1f},{i}", at(x, y, .8, tunni(0, 0, 1, "", ICE, 1, over=goggles()) if False else one(0, 0, 1, "#d3a284", "#3a2a1c", "short", "#59603f", "", ICE, 1, hat=("cap", "#4a5232"), over=goggles()))) for i, (x, y) in enumerate(((220, 1010), (480, 890), (1600, 1000), (1810, 890))))
     b += mv("still", at(900, 940, 1.1, path("M-190 20 Q-120 -110 40 -90 Q190 -60 200 30z", "#7a6a5a", 'stroke="#2b241c" stroke-width="8"')) + ell(930, 970, 330, 50, WATER, 'opacity=".5"'))
-    return b + mv("slide:60,30,0,.25", at(1130, 940, .8, "".join(path(f"M0 {q * 40} Q70 {q * 46} 130 {q * 30 + 20}", "none", f'stroke="{PEAT}" stroke-width="30" stroke-linecap="round"') + "".join(line(f"M130 {q * 30 + 20} l{44 - abs(j) * 6} {j * 16}", PEAT, 11) for j in (-1, 0, 1, 2)) for q in (-1, 1)))) + mv("slide:-40,30,.45,.7", at(1330, 560, 1.4, goggles_loose()))
+    return b + mv("slide:60,30,0,.25", at(1130, 940, .8, "".join(path(f"M0 {q * 40} Q70 {q * 46} 130 {q * 30 + 20}", "none", f'stroke="{PEAT}" stroke-width="30" stroke-linecap="round"') + "".join(line(f"M130 {q * 30 + 20} l{44 - abs(j) * 6} {j * 16}", PEAT, 11) for j in (-1, 0, 1, 2)) for q in (-1, 1)))) + mv("slide:-30,60,.45,.7", at(760, 640, 1.1, goggles_loose()))
 
 
 @still((30, 30), "in", "rain")
@@ -319,7 +319,7 @@ def alan_carried_me_home_on_his_back():
 @still((45, 45), "in", "dust")
 def a_man_with_something_missing():
     b = wall("#7a8a6a", .06) + mv("bob:10,.9,0", straker(1240, 1050, 1.7, "", GOLD, -1)) + mv("bob:3,3.2,1", gordon(560, 1080, 1.65, GOLD, 1)) + mv("still", table(920, "#8a6236") + page(780, 940, 330, 220, text(30, 80, "WAGES", 52, "#2a2620", 'font-weight="700"'), -3))
-    return b + mv("wipe:.4,.7", line("M840 1070 L1000 1064 M970 1040 L1002 1064 L974 1088", "#3a7a4a", 11)) + mv("still", "".join(at(200 + i * 330, 200, .5, line("M0 160 V-160 M-50 166 H50 M0 -140 q-56 -10 -60 -60 M0 -140 q56 -10 60 -60", "#4a3a20", 18)) for i in range(5)))
+    return b + mv("wipe:.4,.7", line("M840 1070 L1000 1064 M970 1040 L1002 1064 L974 1088", "#3a7a4a", 11)) + mv("still", "".join(at((110, 270, 900, 1560, 1760)[i], 200, .5, line("M0 160 V-160 M-50 166 H50 M0 -140 q-56 -10 -60 -60 M0 -140 q56 -10 60 -60", "#4a3a20", 18)) for i in range(5)))
 
 
 # Chapter 6: The Promenade ----------------------------------------------------------
@@ -370,7 +370,7 @@ def a_dent_in_the_middle_of_her_chin():
 
 @still((52, 52), "in", "dust")
 def a_jam_jar_full_of_brushes():
-    b = tabletop("#8a6a4a", 900, 280) + mv("still", at(540, 860, 1.6, "".join(at(-60 + i * 30, -250, .8, brush(0, 0, 1, 180 - 14 + i * 7)) for i in range(5)) + path("M-100 0 V-250 Q-100 -280 -76 -290 H76 Q100 -280 100 -250 V0z", "#dff1f4", 'fill-opacity=".4" stroke="#8fb0b8" stroke-width="8"') + rect(-84, -190, 168, 100, "#c9604a", 'stroke="#59281c" stroke-width="5"') + text(-58, -126, "JAM", 62, "#fff3c8", 'font-weight="700"')))
+    b = tabletop("#8a6a4a", 900, 280) + mv("still", at(540, 860, 1.6, "".join(at(-60 + i * 30, -250, .8, brush(0, -110, 1, 180 - 14 + i * 7)) for i in range(5)) + path("M-100 0 V-250 Q-100 -280 -76 -290 H76 Q100 -280 100 -250 V0z", "#dff1f4", 'fill-opacity=".4" stroke="#8fb0b8" stroke-width="8"') + rect(-84, -190, 168, 100, "#c9604a", 'stroke="#59281c" stroke-width="5"') + text(-58, -126, "JAM", 62, "#fff3c8", 'font-weight="700"')))
     b += mv("still", rect(980, 130, 660, 780, "#f1ede2", 'stroke="#8f866c" stroke-width="7"') + path("M1310 270 A220 270 0 1 1 1190 330", "none", 'stroke="#59595a" stroke-width="15" stroke-linecap="round"'))
     return b + mv("wipe:.55,.95", path("M1180 336 A220 270 0 0 1 1320 270", "none", 'stroke="#a5322a" stroke-width="15" stroke-linecap="round" stroke-dasharray="4 26"')) + mv("flicker:.08", glow(1310, 520, 420, 420, .5))
 
@@ -413,7 +413,7 @@ def he_had_been_blind_for_forty_years():
 @still((58, 58), "in", "dust")
 def shut_the_door_after_it_comes_in():
     b = corner(1500, "#5a4a5e", "#6e5c72", 720, "#4a3c34", .12) + "".join(circ(x, y, 8, "#3a2f3e") for x in range(80, 1920, 150) for y in range(80, 640, 130))
-    b += mv("still", at(700, 1000, 1.6, path("M-100 0 Q-110 -190 -20 -226 H40 Q124 -190 110 0z", "#7a5a34", 'stroke="#2b1c10" stroke-width="6"') + rect(-30, -262, 60, 44, "#dcb49c") + circ(6, -306, 58, "#9a948a", 'stroke="#2b2620" stroke-width="6"') + circ(6, -384, 28, "#9a948a", 'stroke="#2b2620" stroke-width="6"') + rect(-80, -170, 180, 96, "#f4efdd", 'stroke="#59503f" stroke-width="4"') + text(-66, -130, "SHUT THE DOOR", 20, "#2a2620", 'font-weight="700"') + text(-66, -98, "AFTER IT COMES IN", 17, "#2a2620", 'font-weight="700"') + rect(-120, -10, 240, 20, "#59626b") + line("M-90 6 L90 60 M90 6 L-90 60", "#59626b", 10)))
+    b += mv("still", at(700, 1000, 1.6, path("M-100 0 Q-110 -190 -20 -226 H40 Q124 -190 110 0z", "#7a5a34", 'stroke="#2b1c10" stroke-width="6"') + rect(-30, -262, 60, 44, "#dcb49c") + circ(6, -306, 58, "#9a948a", 'stroke="#2b2620" stroke-width="6"') + circ(6, -384, 28, "#9a948a", 'stroke="#2b2620" stroke-width="6"') + rect(-80, -170, 180, 96, "#f4efdd", 'stroke="#59503f" stroke-width="4"') + text(-66, -130, "SHUT THE DOOR", 20, "#2a2620", 'font-weight="700"') + text(-66, -98, "AFTER IT COMES IN", 15, "#2a2620", 'font-weight="700"') + rect(-120, -10, 240, 20, "#59626b") + line("M-90 6 L90 60 M90 6 L-90 60", "#59626b", 10)))
     return b + "".join(mv(f"appear:{.05 + i * .09:.2f},.04", at(1060 + (i % 4) * 190, 850 + (i // 4) * 130, .85, path("M-80 -40 H-20 L-8 -56 H80 V46 H-80z", ("#c9604a", "#e9b84a", "#6b8f5a", "#5a7fa9", "#9a6aa9", "#d9a08a", "#d9d4c4")[i], 'stroke="#23232a" stroke-width="6"') + text(-14, 28, str(i + 1), 54, "#23232a", 'font-weight="700"'))) for i in range(7))
 
 
@@ -445,7 +445,7 @@ def it_was_a_nick_where_no_hair_grew():
 def he_would_have_gone_in_through_the_roof():
     b = rect(0, 0, 1920, 1080, "#2f6a62") + glow(960, 0, 1100, 460, 1, "white") + "".join(path(f"M{820 + i * 80} -20 L{560 + i * 190} 1080 h110z", "#d9f4e6", 'opacity=".12"') for i in range(5)) + path("M0 200 L520 380 V780 L0 1000z", "#3f6a5c", 'filter="url(#stone)"') + rect(520, 380, 860, 400, "#4f7f6e", 'filter="url(#stone)"') + path("M1380 380 L1920 200 V1000 L1380 780z", "#355c50", 'filter="url(#stone)"') + path("M0 1000 L520 780 H1380 L1920 1000 V1080 H0z", "#5a6a4a", 'filter="url(#rough)"')
     b += mv("vanish:.7,.12", lad(1330, 850, .72, "back", False)) + mv("appear:.7,.12", lad(1330, 850, .72, "hands", False))
-    d = path("M-30 -30 Q40 -40 130 -20 Q190 0 260 10 L330 -24 L300 20 L330 60 L250 40 Q180 40 120 34 Q40 40 -30 20z", "#e6bfa6", 'stroke="#2b1a14" stroke-width="6"') + circ(-62, -6, 40, "#5a4a3a", 'stroke="#2b1a14" stroke-width="6"') + path("M-20 -20 L-150 -60 M-20 14 L-160 10", "none", 'stroke="#e6bfa6" stroke-width="22" stroke-linecap="round"') + path("M110 -26 Q160 -20 190 0 L180 40 Q140 40 110 34z", "#c9604a", 'stroke="#2b1a14" stroke-width="6"')
+    d = path("M170 4 L300 -16 L372 -40 M170 24 L290 36 L380 50", "none", 'stroke="#2b1a14" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"') + path("M170 4 L300 -16 L372 -40 M170 24 L290 36 L380 50", "none", 'stroke="#e6bfa6" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"') + path("M-30 -30 Q40 -40 130 -26 L190 -10 V38 L120 40 Q40 40 -30 20z", "#e6bfa6", 'stroke="#2b1a14" stroke-width="6"') + circ(-66, -46, 40, "#5a4a3a", 'stroke="#2b1a14" stroke-width="6"') + path("M-20 -20 L-150 -60 M-20 14 L-160 10", "none", 'stroke="#e6bfa6" stroke-width="22" stroke-linecap="round"') + path("M110 -26 Q160 -20 190 0 L180 40 Q140 40 110 34z", "#c9604a", 'stroke="#2b1a14" stroke-width="6"')
     return b + mv("slide:160,230,0,.7; bob:8,3,0", at(760, 300, 1.0, d, 215, False)) + "".join(mv(f"pass:20,-560,{5 + i},{i * 1.2:.1f}", circ(700 + i * 60, 640, 8 + i % 3 * 5, "none", 'stroke="#eafaf4" stroke-width="4"')) for i in range(5))
 
 
@@ -470,16 +470,16 @@ def i_said_it_to_my_brother():
 
 @still((65, 65), "left", "dust")
 def thirty_nine_times():
-    b = cook(.26) + mv("bob:2,8,0", lad(1680, 900, 1.05, "back")) + mv("bob:3,3.6,0", gordon(700, 1090, 1.7, GOLD, 1, old=True))
+    b = cook(.26) + mv("wipe:0,.4", path("M440 806 Q700 850 1000 830 Q1300 800 1640 880 L1640 910 Q1300 840 1000 862 Q700 880 430 830z", WATER, 'opacity=".8"')) + mv("bob:2,8,0", lad(1680, 900, 1.05, "back")) + mv("bob:3,3.6,0", gordon(700, 1090, 1.7, GOLD, 1, old=True))
     t = "".join(line(f"M{0 + (i // 5) * 100 + (i % 5) * 16} 0 v70" if i % 5 < 4 else f"M{(i // 5) * 100 - 8} 60 l68 -50", "#4a3a20", 8) for i in range(39))
-    return b + mv("wipe:0,.8", at(110, 40, 1, rect(-30, -20, 860, 116, PAPER, 'stroke="#8f866c" stroke-width="5"') + t)) + mv("wipe:0,.4", path("M440 806 Q700 850 1000 830 Q1300 800 1640 880 L1640 910 Q1300 840 1000 862 Q700 880 430 830z", WATER, 'opacity=".8"'))
+    return b + mv("wipe:0,.8", at(110, 40, 1, rect(-30, -20, 860, 116, PAPER, 'stroke="#8f866c" stroke-width="5"') + t))
 
 
 # Chapter 9: Six Parts --------------------------------------------------------------
 @still((66, 66), "in", "dust")
 def passed_round_three_million_times():
     b = tabletop("#5a6a7a", 960, 300) + mv("still", at(960, 560, 1, rect(-620, -400, 1240, 760, "#23282f", 'rx="34" stroke="#8b979d" stroke-width="12"') + rect(-580, -360, 1160, 680, "#f4f6f6") + promenade(-540, -320, 1080, 500) + text(-530, 270, "Whitsea, 1986. How charming!", 48, "#23282f")))
-    return b + "".join(mv(f"pass:0,-560,{5 + i % 3},{i * .8:.1f}", at(1330 + (i % 3) * 60, 860, .8, path("M0 34 Q-60 -10 -34 -40 Q-10 -56 0 -26 Q10 -56 34 -40 Q60 -10 0 34z", "#d9576a"))) for i in range(6)) + mv("still", text(1180, 850, "3,000,000", 62, "#a5322a", 'font-weight="700"'))
+    return b + "".join(mv(f"pass:0,-560,{5 + i % 3},{i * .8:.1f}", at(1330 + (i % 3) * 60, 860, .8, path("M0 34 Q-60 -10 -34 -40 Q-10 -56 0 -26 Q10 -56 34 -40 Q60 -10 0 34z", "#d9576a"))) for i in range(6)) + mv("still", text(1230, 1020, "3,000,000", 70, "#ffd9a0", 'font-weight="700"'))
 
 
 @still((67, 67), "in", "dust")
