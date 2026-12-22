@@ -34,7 +34,7 @@
 전환 | <문단> | <사건·발견·위험·선택·상실·반전> | <무엇이 바뀌나>
 ```
 - 읽어 주는 것은 1부뿐이다(`tools/script_txt.py`). `shots.json`의 `paras`는 1부의 문단 번호다.
-- 5,500~7,600단어. 점검: `python3 tools/check/script_check.py <파일>`.
+- 5,500~8,200단어. 점검: `python3 tools/check/script_check.py <파일>`.
 
 ---
 

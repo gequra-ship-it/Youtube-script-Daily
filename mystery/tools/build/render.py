@@ -26,6 +26,7 @@ FPS, XFADE, ZOOM = 24, 3.0, 0.08
 LEAD, TAIL = 1.5, 4.0
 SENT_PAUSE = 0.3
 OUTRO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "brand", "outro", "outro")  # .mp4 and .wav, tools/build/outro.py
+INTRO = os.path.join(os.path.dirname(OUTRO), "..", "intro", "intro")  # .mp4, .wav and .json (captions), tools/build/intro.py
 
 
 def captions(sentence, start, dur):
@@ -52,6 +53,11 @@ def caption_font(h):
         except OSError:
             pass
     return ImageFont.load_default(round(h * 0.034))
+
+
+def intro_cut(spans):
+    """(second where the fixed intro goes in: the pause after the first paragraph, its length)"""
+    return round((spans[0][1] - PAUSE / 2) * FPS) / FPS, json.load(open(INTRO + ".json"))["seconds"]
 
 
 def write_srt(path, cues):
@@ -125,9 +131,10 @@ def compose(n):
         u = min(max(u, 0), 1)
         return frame(motion.scene(images[j], t - starts[j] + XFADE / 2, u), shots[j]["move"], u)
     im = shot(i)
-    if i and t < starts[i] + XFADE / 2:
+    cut = SCENE["cut"]
+    if i and t < starts[i] + XFADE / 2 and starts[i] != cut:
         im = Image.blend(shot(i - 1), im, (t - starts[i]) / XFADE + 0.5)
-    elif i + 1 < len(shots) and t > ends[i] - XFADE / 2:
+    elif i + 1 < len(shots) and t > ends[i] - XFADE / 2 and ends[i] != cut:
         im = Image.blend(im, shot(i + 1), (t - ends[i]) / XFADE + 0.5)
     for start, end, text in SCENE["cues"]:
         if start <= t < end:
@@ -136,7 +143,7 @@ def compose(n):
             ImageDraw.Draw(im).text((w / 2, h * 0.92), text, font=SCENE["font"], anchor="mm", fill=(226, 214, 186),
                                     stroke_width=max(2, h // 360), stroke_fill=(3, 4, 6))
             break
-    edge = min(t / 2, (total - t) / 2)
+    edge = min(t / 2, (total - t) / 2, abs(t - cut))  # dark on both sides of the intro
     if edge < 1:
         im = Image.blend(Image.new("RGB", im.size), im, max(edge, 0))
     return im.tobytes()
@@ -152,7 +159,7 @@ def main():
     ap.add_argument("--voice", help="narration cache (.npz); made when missing")
     ap.add_argument("--voice-only", action="store_true", help="make the narration cache and stop")
     ap.add_argument("--part", type=float, nargs=2, metavar=("FROM", "TO"), help="render only these seconds, picture only")
-    ap.add_argument("--join", nargs="+", metavar="MP4", help="join rendered parts and the outro, add the sound")
+    ap.add_argument("--join", nargs="+", metavar="MP4", help="join rendered parts with the intro and the outro, add the sound")
     a = ap.parse_args()
     w, h = a.height * 16 // 9, a.height
     paras = script_txt.paragraphs(script_txt.read(script_txt.for_video(a.video)))
@@ -173,6 +180,8 @@ def main():
     video = os.path.abspath(a.video)
     bed = a.bgm or "drone" if a.part else a.bgm or bgm.pick(os.path.basename(video), os.path.join(os.path.dirname(video), "bgm_log.txt"))
     starts = [0.0] + [spans[s["paras"][0] - 1][0] for s in shots[1:]]
+    cut, intro_len = intro_cut(spans)
+    starts = [cut if s["paras"][0] == 2 else t for s, t in zip(shots, starts)]
     # a list of pictures shares its paragraphs' time equally
     cuts = []
     for s, lo, hi in zip(shots, starts, starts[1:] + [total]):
@@ -183,14 +192,25 @@ def main():
     if a.join:
         with tempfile.TemporaryDirectory() as tmp:
             wav, lst = os.path.join(tmp, "mix.wav"), os.path.join(tmp, "list.txt")
-            voice = np.concatenate([voice[:round(int(total * FPS) / FPS * SR)], sf.read(OUTRO + ".wav", dtype="float32")[0]])
+            at = round(cut * SR)
+            voice = np.concatenate([voice[:at], sf.read(INTRO + ".wav", dtype="float32")[0], voice[at:round(int(total * FPS) / FPS * SR)],
+                                    sf.read(OUTRO + ".wav", dtype="float32")[0]])
             sf.write(wav, np.clip(voice + bgm.make(bed, len(voice)), -1, 1), SR)
+            # the first part is cut in two (encoded again), the intro goes between
+            n, halves = round(cut * FPS), [os.path.join(tmp, f"{x}.mp4") for x in "ab"]
+            for trim, half in zip((f"end_frame={n}", f"start_frame={n}"), halves):
+                subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", a.join[0], "-vf", f"trim={trim},setpts=PTS-STARTPTS", "-c:v", "libx264", "-preset", "veryfast",
+                                "-crf", "21", "-maxrate", "6000k", "-bufsize", "12000k", "-pix_fmt", "yuv420p", "-an", half], check=True)
+                if not float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", half]) or 0):
+                    raise SystemExit("the intro does not fall inside the first part")
             with open(lst, "w") as f:
-                f.writelines(f"file '{os.path.abspath(p)}'\n" for p in [*a.join, OUTRO + ".mp4"])
+                f.writelines(f"file '{os.path.abspath(p)}'\n" for p in [halves[0], INTRO + ".mp4", halves[1], *a.join[1:], OUTRO + ".mp4"])
             subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-i", wav, "-c:v", "copy",
                             "-af", "loudnorm=I=-18:TP=-2", "-ar", "48000", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", a.out], check=True)
+        said = [(x + cut, y + cut, line) for x, y, line in json.load(open(INTRO + ".json"))["cues"]]
+        cues = [c for c in cues if c[0] < cut] + said + [(x + intro_len, y + intro_len, line) for x, y, line in cues if x >= cut]
         write_srt(os.path.splitext(a.out)[0] + ".srt", cues)
-        return print(f"{a.out}: {total:.1f}s + outro, {len(shots)} stills, bgm {bed}")
+        return print(f"{a.out}: {total:.1f}s + intro + outro, {len(shots)} stills, bgm {bed}")
     lo, hi = a.part or (0.0, total)
     need = [i for i in range(len(shots)) if starts[i] - XFADE < hi and ends[i] + XFADE > lo]
     images = dict(zip(need, rasterize([os.path.join(a.video, "art", shots[i]["art"]) for i in need], w, h)))
@@ -207,7 +227,7 @@ def main():
              "-crf", "25", "-maxrate", "4000k", "-bufsize", "8000k", "-pix_fmt", "yuv420p",
              *sound[2 if sound[0] == "-i" else 0:], a.out], stdin=subprocess.PIPE)
         write_srt(os.path.splitext(a.out)[0] + ".srt", cues)
-        SCENE.update(cues=cues, font=caption_font(h), images=images, shots=shots, starts=starts, ends=ends, total=total)
+        SCENE.update(cues=cues, font=caption_font(h), images=images, shots=shots, starts=starts, ends=ends, total=total, cut=cut)
         # frames are computed in parallel and written in order
         with mp.get_context("fork").Pool(os.cpu_count()) as pool:
             for raw in pool.imap(compose, range(round(lo * FPS), min(round(hi * FPS), int(total * FPS))), chunksize=8):

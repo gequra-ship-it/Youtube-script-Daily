@@ -11,6 +11,7 @@ Script → voice → thumbnail → pictures → GitHub Actions render → Google
 | `tools/` | importable libraries | `script_txt` (script file parts), `artkit` (textures, light, figures), `motion` (movement inside a still), `bgm` (10 synthesized beds), `thumb_lib` (the thumbnail layout) |
 | `tools/build/` | pipeline steps | `render.py` (voice, parts, join), `deliver.py` (what goes to Drive), `to_drive.sh` (Actions only) |
 | `tools/check/` | gates | `used_check.py`, `script_check.py` |
+| `tools/build/intro.py` | intro | makes `brand/intro/intro.{mp4,wav,json}` (added after paragraph 1 by `render.py --join`) |
 | `tools/build/outro.py` | outro, watermark | makes `brand/outro/outro.{mp4,wav}` (10 s, added by `render.py --join`) and `brand/watermark.png` |
 | `tools/publish/` | YouTube | `yt_upload.py` (private, scheduled; refuses any other channel) |
 | `tools/writing/` | reference-only helpers | `hookscore.py` + `hooks.json`, `title_lint.py` |

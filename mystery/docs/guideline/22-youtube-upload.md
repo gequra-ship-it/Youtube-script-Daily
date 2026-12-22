@@ -24,6 +24,7 @@
 - `render/.upload`에 `<slug>` 한 줄: Drive의 파일로 올린다(렌더는 됐는데 예약만 실패했을 때).
 - `--check` 한 줄: 키와 다음 예약 자리만 확인한다.
 - 끝난 줄은 지운다.
+- **예약된 영상 바꾸기**: `video.json`에 `"replaces": "<옛 영상 ID>"`를 넣고 렌더한다. 새 영상이 같은 시각에 예약되고 처리가 끝나면 옛 영상을 영구 삭제한다. miya의 삭제 허락이 있을 때만 쓰고, 끝나면 그 줄을 지운다. 이미 공개됐거나 30분도 안 남았으면 멈춘다.
 
 ### 22-4. 비밀값
 이 채널 전용은 GitHub secret `LAB_YT_REFRESH_TOKEN` 하나다(채널마다 토큰이 다르다. Note의 `YT_REFRESH_TOKEN`을 쓰면 Note에 올라간다). 앱 키 `YT_CLIENT_ID`·`YT_CLIENT_SECRET`은 Note와 같이 쓴다. 토큰 원본은 Drive `필요한거 모음/키별 보관/miyas lab/refresh_token.txt`. **읽거나 출력하지 않는다.** 등록은 miya가 한다.

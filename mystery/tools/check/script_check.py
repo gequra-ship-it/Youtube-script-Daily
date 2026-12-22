@@ -9,7 +9,7 @@ import hook_map  # noqa: E402
 import script_txt as st  # noqa: E402
 
 WPM = 129  # Kokoro bm_george 0.85 with pauses, measured on a full 55:52 video
-MIN_WORDS, MAX_WORDS = 5500, 7600  # 40 minutes is 5,160 words
+MIN_WORDS, MAX_WORDS = 5500, 8200  # 40 minutes is 5,160 words
 FIRST5 = WPM * 5
 BANNED = ("welcome back", "subscribe", "like button", "have you ever wondered", "did you know", "here is a puzzle", "what if i told you", "smash that")
 NUMBER = re.compile(r"\b(\d[\d,.]*|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\w+teen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion)\b", re.I)
