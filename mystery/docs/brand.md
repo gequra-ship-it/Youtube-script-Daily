@@ -10,6 +10,9 @@ Name availability on YouTube and trademark status are NOT checked. Check the han
 | 4 | The Unlit Room | dark, minimal |
 | 5 | Lantern After Dark | gentle storytelling |
 
+## "Miya's ..." candidates (miya 2026-12-22 wants the same pattern as Miya's Note)
+Miya's Lantern (recommended, fits the lantern logo), Miya's Midnight, Miya's Night Files, Miya's Dark Room. A web search found no channel under the first three; YouTube handles and trademarks are not checked. The name is not chosen yet; banner text changes after the pick.
+
 ## Files for #1
 `brand/logo.svg|png` (800x800 round badge, centre lantern; YouTube crops to a circle), `brand/banner.svg|png` (2560x1440; text sits inside the 1546x423 safe area; PNG < 6 MB). Own artwork, no element taken from the reference channel.
 
@@ -18,7 +21,7 @@ Name availability on YouTube and trademark status are NOT checked. Check the han
 The Hollow Hour: one long, quiet mystery every evening.
 Unexplained disappearances, strange places, old case files and folklore, told slowly in English narration, made for listening in the dark. Roughly 40+ minutes, no jump scares, no loud music.
 Facts are checked and labelled; where a story is fiction or retold from a licensed source, the description says so, with credits.
-New video daily at 20:00 KST.
+New video every evening, 8 PM Eastern.
 Narration is synthetic (AI voice).
 ```
 Note: YouTube asks creators to disclose realistic altered or synthetic content; whether a synthetic narrator needs the toggle is not verified, check the current policy in Studio.

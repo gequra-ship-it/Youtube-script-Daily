@@ -24,14 +24,14 @@ Branch: `main` is the default and the only branch where scheduled workflows run,
 
 ## 3. Video (calm format, cheap render)
 - Narration: Kokoro `bm_george` (alt `bm_lewis`) speed 0.85, Apache-2.0 (miya chose 2026-12-22). Per-paragraph wav, 0.6-0.9 s pauses between paragraphs, very light low-pass; no reverb on speech.
-- Picture: one dark still per 25-45 s (about 55-90 per video), slow pan/zoom only (ffmpeg zoompan), 3-4 s cross-fade, no motion graphics, no SFX bursts. Pictures made by art agents as dark SVG/PNG in one fixed palette; count is the cost driver, so confirm with miya how many (see Open questions).
+- Picture: one dark still per 25-45 s (about 55-90 per video), slow pan/zoom only (ffmpeg zoompan), 3-4 s cross-fade, no motion graphics, no SFX bursts. Pictures made by art agents as dark SVG/PNG in one fixed palette; count is the cost driver, (miya 2026-12-22: keep one still per 25-45 s).
 - Audio bed: one looped ambient drone at −28 LUFS under the voice, ducked; no jump scares.
 - Subtitles: none burned in (YouTube captions from the script text instead).
 - Render on Actions with ffmpeg only; chunk into 4-6 parts, concat. Estimated well below the 6 h job limit (to be measured on a first test; not measured yet).
 - Deliver to Drive; miya checks; then upload (same OK gate as Note).
 
 ## 4. Upload
-Reuse the logic of `tools/publish/yt_upload.py` copied into `mystery/publish/` with the LAB secret names. One video per day, scheduled private + publishAt at a fixed hour (proposal: 20:00 KST, evening listening), category 24 or 27 to be chosen, language en. Thumbnail: 1 per video, set after processing.
+Reuse the logic of `tools/publish/yt_upload.py` copied into `mystery/publish/` with the LAB secret names. One video per day, scheduled private + publishAt at a fixed hour (North American audience: 10:00 KST = 20:00 US Eastern / 17:00 Pacific the previous day in winter; 09:00 KST while US daylight time is on), category 24 or 27 to be chosen, language en. Thumbnail: 1 per video, set after processing.
 
 ## 5. SCP / CC BY-SA 3.0 block (auto-appended to the description when a video uses SCP material)
 ```
@@ -41,6 +41,6 @@ Changes: retold and abridged as narration, text rewritten. This adaptation is sh
 Generator input per SCP source: title, author, URL (required; generation stops if one is missing). CC BY-SA applies to the adapted text, so this requirement is passed on to the video description; whether it extends to the whole video is not settled, so the block is added every time. Not legal advice. Check the page's own licensing box and any "credits" notes first.
 
 ## 6. Open questions for miya
-1. Pictures per video (about 55-90 stills a day is a lot of art-agent work; alternative: 20-30 stills with slower, longer pans).
-2. Upload hour, and whether horror topics will trip YouTube's age or monetisation limits (not verified).
+1. Pictures: decided 2026-12-22, one still per 25-45 s (about 55-90 per video).
+2. Whether horror topics will trip YouTube's age or monetisation limits (not verified).
 3. Channel name pick (brand.md).
