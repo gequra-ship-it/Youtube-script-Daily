@@ -5,7 +5,7 @@ Name availability on YouTube and trademark status are NOT checked. Check the han
 **Miya's Exit Interview**. A web search found no channel with this name; YouTube handle and trademark are not checked.
 
 ## Files
-`brand/logo_A~D.svg|png` (logo options, not chosen yet; no frog on this channel), `brand/banner.svg|png` (2560x1440, text inside the 1546x423 safe area). Own artwork; no SCP logo or wiki image.
+`brand/logo.svg|png` (800x800, redacted researcher silhouette, chosen by miya 2026-12-22; no frog on this channel), `brand/banner.svg|png` (2560x1440, text inside the 1546x423 safe area). Own artwork; no SCP logo or wiki image.
 
 ## Description (channel About, draft)
 ```
