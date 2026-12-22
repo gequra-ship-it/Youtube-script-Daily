@@ -5,6 +5,7 @@ usage: yt_upload.py <slug> <folder with <slug>.mp4, .srt, _thumbnail.png, _metad
 env: LAB_YT_CLIENT_ID, LAB_YT_CLIENT_SECRET, LAB_YT_REFRESH_TOKEN (never printed). A title already on the channel is not uploaded again.
 """
 import datetime as dt
+import json
 import os
 import re
 import sys
@@ -115,7 +116,11 @@ def main():
     for end in (".mp4", ".srt", "_thumbnail.png"):
         if not os.path.getsize(f(end)):
             sys.exit(f"empty file: {slug}{end}")
-    same = [v for v, t, _ in videos if t.strip().lower() == title.lower()]
+    old = replaced(yt, slug, title)
+    if old:
+        slot = old["slot"]
+        print(f"replaces https://youtu.be/{old['id']}, same time {slot.astimezone(KST):%Y-%m-%d %H:%M} KST")
+    same = [v for v, t, _ in videos if t.strip().lower() == title.lower() and not (old and v == old["id"])]
     if same:
         return print(f"already on the channel, nothing uploaded: {title} https://youtu.be/{same[0]}")
     if "--dry-run" in sys.argv:
@@ -137,7 +142,34 @@ def main():
         except Exception as e:
             bad += name != "captions"  # subtitles are burned in anyway; the key may lack the caption permission
             print(f"::warning::{name} failed: {type(e).__name__} {str(e)[:200]}")
+    if old:
+        remove_old(yt, old["id"], vid)
     sys.exit(bool(bad))
+
+
+def replaced(yt, slug, title):
+    """video.json "replaces": an earlier upload of this video that is still private and waiting. The new one takes its time, then the old one is deleted (only with miya's OK, guideline 22-3)."""
+    cfg = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "videos", slug, "video.json")
+    vid = json.load(open(cfg, encoding="utf-8")).get("replaces") if os.path.exists(cfg) else None
+    found = yt.videos().list(part="snippet,status", id=vid).execute()["items"] if vid else []
+    if not found:
+        return None
+    v = found[0]
+    when = v["status"].get("publishAt")
+    slot = dt.datetime.fromisoformat(when.replace("Z", "+00:00")) if when else None
+    if v["snippet"]["title"].strip().lower() != title.lower() or v["status"]["privacyStatus"] != "private" or not slot or slot - dt.datetime.now(dt.timezone.utc) < dt.timedelta(minutes=30):
+        sys.exit(f"{vid} cannot be replaced: other title, already public, or less than 30 minutes left")
+    return {"id": vid, "slot": slot}
+
+
+def remove_old(yt, old, new):
+    """Deletes the old one only when the new one is processed and scheduled."""
+    v = yt.videos().list(part="status,processingDetails", id=new).execute()["items"]
+    done = v and v[0]["status"].get("publishAt") and v[0].get("processingDetails", {}).get("processingStatus") == "succeeded"
+    if not done:
+        return print(f"::warning::{old} kept: the new video is not ready, delete the old one by hand")
+    yt.videos().delete(id=old).execute()
+    print(f"deleted the old video {old}")
 
 
 def add_to_playlist(yt, vid, name="Incident Logs"):

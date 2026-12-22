@@ -9,13 +9,14 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import render  # noqa: E402
 import script_txt  # noqa: E402
 
 
 def chapters(video, spans):
-    out = []
+    out, (_, intro) = [], render.intro_cut(spans)
     for first, title in script_txt.chapters(script_txt.read(script_txt.for_video(video))):
-        t = int(spans[first - 1][0]) if out else 0  # YouTube wants the first chapter at 0:00
+        t = int(spans[first - 1][0] + (intro if first > 1 else 0)) if out else 0  # YouTube wants the first chapter at 0:00
         out.append(f"{t // 60:02d}:{t % 60:02d} {title}")
     return "\n".join(out)
 

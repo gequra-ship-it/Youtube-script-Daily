@@ -18,7 +18,7 @@ import render
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 W, H, FPS, SECONDS = 1920, 1080, 24, 10
-TEXT, VOICE_AT = "That is all for tonight. Subscribe, and I will tell you the next one tomorrow evening.", 1.0
+TEXT, VOICE_AT = "That's it for tonight. Subscribe if you want the next one. I'll be here tomorrow.", 1.0
 SLOTS = ((150, 270, "NEXT INTERVIEW"), (1090, 270, "ALSO ON FILE"))  # 680x382, 16:9
 SW, SH = 680, 382
 CIRCLE = (960, 846, 120)

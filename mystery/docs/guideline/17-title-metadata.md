@@ -35,11 +35,12 @@ SOURCES
 - This is a work of fiction based on the SCP Foundation (https://scp-wiki.wikidot.com/), licensed CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/). Unofficial; not affiliated with the SCP wiki.
 - This video's script is released under CC BY-SA 3.0. Narration is synthetic (AI voice).
 ```
-- 특정 문서를 각색하면 `Adapted from "<title>" by <author>: <URL>. Changes: retold as first-person narration.`을 더한다.
+- 소재가 된 SCP 문서가 있으면 첫 줄 다음에 넣는다: `Inspired by "<문서: 제목>" by <작가> (<URL>), CC BY-SA 3.0. Changes: new characters, setting and wording.` 작가는 문서의 라이선스 칸이나 위키의 Attribution Metadata에서 확인한다. 대본 4부에도 같은 줄을 둔다.
 - 위키 그림, SCP 로고, SCP-173의 옛 사진·모습은 쓰지 않는다. 그림은 모두 직접 그린다.
 - 근거: https://scp-wiki.wikidot.com/licensing-guide (법률 자문 아님).
 
 ---
 
 ### 개정 이력
+- 2026-12-22 (miya): 소재 문서와 작가 표기를 모든 해당 영상에 넣는다.
 - 2026-12-22: 신설. 파일 형식을 Miya's Note와 같게.
