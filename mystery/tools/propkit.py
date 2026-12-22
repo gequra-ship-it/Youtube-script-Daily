@@ -650,3 +650,41 @@ def speaker(x, y, s=1, vol=2, waves=0):
 def handset(x, y, s=1, rot=0, c="#2f6b5a"):
     """The desk telephone."""
     return at(x, y, s, path("M-150 0 L-110 -120 H110 L150 0z", c, K) + circ(0, -50, 46, "#f4efdc", K) + circ(0, -50, 14, c, K) + path("M-170 -130 Q-170 -190 -110 -186 L-90 -160 H90 L110 -186 Q170 -190 170 -130 L110 -122 Q100 -140 0 -140 Q-100 -140 -110 -122z", c, K), rot)
+
+
+def bk(x, y, s=1, c="#4a6b94", h="#3a2a20", helm=False):
+    """Someone from behind."""
+    return at(x, y, s, path("M-190 0 Q-196 -170 -70 -206 L0 -220 L70 -206 Q196 -170 190 0z", c, K) + rect(-36, -270, 72, 74, "#c99872") + path("M-76 -300 Q-86 -440 0 -444 Q86 -440 76 -300 Q56 -232 0 -230 Q-56 -232 -76 -300z", h, K) + (path("M-100 -330 Q-100 -470 0 -474 Q100 -470 100 -330z", "#d9b03a", K) if helm else ""))
+
+
+def birch(x, y, h=560, s=1, leaf="#a9b84a"):
+    b = path(f"M-20 0 L-12 {-h} H12 L20 0z", "#efeade", K) + "".join(line(f"M{-14 + (i % 2) * 14} {-60 - i * 70} h16", "#3a3a3a", 8) for i in range(int(h // 75)))
+    return at(x, y, s, b + ell(-60, -h, 130, 110, leaf, K) + ell(70, -h - 50, 130, 120, leaf, K) + ell(0, -h - 130, 110, 90, leaf, K))
+
+
+def rope(d, w=22, c="#d9b87a"):
+    return line(d, "#14181c", w + 12) + line(d, c, w) + line(d, "#a5834a", max(3, w // 5), 'stroke-dasharray="12 16"')
+
+
+def tag(x, y, t, size=72, c=INK):
+    return rect(x, y - size * 1.05, len(t) * size * .605 + 60, size * 1.5, CREAM, K) + text(x + 30, y, t, size, c, BD)
+
+
+def radiator(x, y, s=1):
+    return at(x, y, s, "".join(rect(-200 + i * 58, -300, 50, 300, "#b9bdb8", 'rx="22" stroke="#14181c" stroke-width="8"') for i in range(7)) + line("M-220 -40 H220", "#8b9199", 14))
+
+
+def gbook(x, y, L, R, s=1, rot=0, hot=(), cover=False):
+    """Edith's green notebook: what went in, what came out."""
+    b = rect(-590, -350, 1180, 700, "#3f7a52", K)
+    if cover:
+        return at(x, y, s, rect(-250, -330, 500, 660, "#3f7a52", K) + rect(-250, -330, 70, 660, "#2f5a3d", K) + rect(-120, -200, 300, 130, "#f4edda", K) + line("M-90 -150 h240 M-90 -110 h180", INK, 6), rot)
+    b += rect(-565, -330, 565, 660, "#fbf6e4", K) + rect(0, -330, 565, 660, "#fbf6e4", K) + text(-520, -262, "IN", 60, INK, BD) + text(50, -262, "OUT", 60, INK, BD)
+    b += "".join(line(f"M-545 {-212 + i * 92} H545", "#b9cfdc", 4) for i in range(6))
+    for q, rr in ((-530, L), (36, R)):
+        b += "".join(text(q, -226 + 92 * (i + 1), t, 46, RED if (q > 0, i) in hot else "#2f3f63", IT) for i, t in enumerate(rr))
+    return at(x, y, s, b, rot)
+
+
+def helmet(x, y, s=1, rot=0, bead=False, c="#d9b03a"):
+    return at(x, y, s, path("M-170 20 Q-180 -150 0 -160 Q180 -150 170 20z", c, K) + rect(-200, 10, 400, 34, c, 'rx="16" stroke="#14181c" stroke-width="8"') + path("M-60 -150 Q-90 -60 -84 14 M60 -150 Q90 -60 84 14", "none", 'stroke="#a5822a" stroke-width="9"') + (circ(40, -90, 20, "#4a4640", K) if bead else ""), rot)
