@@ -154,13 +154,19 @@ def phone(x, y, s=1, rot=0, c="#1c1f24"):
 
 
 def kid(x, y, s=1, pose="stand", shut=False, smile=False, hair="#7a4c28", top="#4f7fae", legs="#9a7240", skin="#e9c4aa", girl=False):
-    """A child of about ten, feet at (x, y), 430 tall; pose 'stand' or 'sit'."""
+    """A child of about ten, feet at (x, y), 430 tall; pose 'stand', 'sit', 'up' (both arms) or 'reach' (right arm up)."""
+    def lift(q):
+        return pose == "up" or pose == "reach" and q > 0
+
+    def arm(q):
+        return f"M{q * 66} -306 Q{q * 124} -340 {q * 120} -426" if lift(q) else f"M{q * 70} -310 Q{q * 100} -240 {q * 84} -180"
+
     e = 'stroke="#1c1512" stroke-width="7" stroke-linejoin="round"'
     if pose == "sit":
         b = path("M-90 0 Q-100 -150 -10 -160 Q90 -150 100 0z", legs, e) + path("M-80 -100 Q-90 -230 0 -240 Q90 -230 80 -100 Q0 -150 -80 -100z", top, e) + "".join(ell(q * 48, -6, 40, 17, "#5a3a22", e) + ell(q * 66, -128, 18, 15, skin, e) for q in (-1, 1))
         hy = -300
     else:
-        b = "".join(path(f"M{q * 6} -190 L{q * 14} -16 H{q * 62} L{q * 66} -190z", legs, e) + ell(q * 42, -10, 38, 16, "#5a3a22", e) for q in (-1, 1)) + path("M-74 -180 Q-84 -330 -30 -338 H30 Q84 -330 74 -180z", top, e) + "".join(line(f"M{q * 70} -310 Q{q * 100} -240 {q * 84} -180", "#1c1512", 40) + line(f"M{q * 70} -310 Q{q * 100} -240 {q * 84} -180", top, 28) + circ(q * 84, -168, 16, skin, e) for q in (-1, 1))
+        b = "".join(path(f"M{q * 6} -190 L{q * 14} -16 H{q * 62} L{q * 66} -190z", legs, e) + ell(q * 42, -10, 38, 16, "#5a3a22", e) for q in (-1, 1)) + path("M-74 -180 Q-84 -330 -30 -338 H30 Q84 -330 74 -180z", top, e) + "".join(line(arm(q), "#1c1512", 40) + line(arm(q), top, 28) + circ(q * (120 if lift(q) else 84), -442 if lift(q) else -168, 16, skin, e) for q in (-1, 1))
         hy = -400
     h = ("".join(path(f"M{q * 60} -10 Q{q * 118} 30 {q * 92} 84 Q{q * 64} 60 {q * 58} 20z", hair, e) for q in (-1, 1)) if girl else "") + circ(0, 0, 70, skin, e) + path("M-74 6 Q-96 -90 0 -92 Q98 -90 74 6 Q62 -34 24 -36 L10 -20 L-6 -38 Q-60 -36 -74 6z", hair, e)
     h += (line("M-38 10 q12 9 24 0 M14 10 q12 9 24 0", "#23150e", 6) if shut else circ(-26, 10, 8, "#23150e") + circ(26, 10, 8, "#23150e")) + (path("M-20 36 Q0 56 20 36", "none", 'stroke="#7a3a2a" stroke-width="6"') if smile else line("M-12 42 h24", "#7a3a2a", 6))
