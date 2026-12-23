@@ -81,7 +81,8 @@ def narrate(paras, models, holds=()):
         if before:  # the silence belongs to the picture of the paragraph before
             chunks.append(np.zeros(int(before * SR), np.float32))
             t += int(before * SR) / SR
-            spans[-1] = (spans[-1][0], t)
+            if spans:  # before the very first sentence there is only the lead-in
+                spans[-1] = (spans[-1][0], t)
         start, sentences = t, say.sentences(p)
         for n, sentence in enumerate(sentences):
             before, after = holds.get((i, n), (0, 0))
