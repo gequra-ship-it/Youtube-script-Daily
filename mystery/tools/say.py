@@ -12,6 +12,7 @@ SAYS = {
     "Ruelas": "Roo-ay-lass", "Teague": "Teeg", "Paiute": "Pie-oot", "Senora": "Senyora",
     "Licata": "Lee-kah-ta", "Rosaria Mule": "Rosaria Moo-lay", "Vincenzo": "Vin-chen-zo", "Abate": "Ah-bah-tay", "Carmela": "Car-mell-a", "Nino": "Nee-no", "Scalia": "Skah-lee-ah",
     "Okafor": "Oh-kah-for", "Onitsha": "Oh-nitch-ah",
+    "Gennady": "Gen-nah-dee", "Gena": "Gay-na", "Lapshin": "Lahp-sheen", "Malinina": "Mah-lee-nee-na", "Reznik": "Rez-nick", "Zoya": "Zoy-a", "Musya": "Moos-ya", "Lyudmila": "Lyood-mee-la", "Petrovna": "Peh-trohv-na", "Lyudochka": "Lyoo-doch-ka", "Khrushchev": "Kroosh-choff",
     "Hjalti": "Hyalti", "Kjaer": "Kee-air", "Mrak": "Mirrack", "Mbumbi": "Umboombee", "Ndaya": "Undaya", "Lwanyi": "Loo-ahn-yee", "Strnad": "Stirnad",
     "Sgarr": "Skarr", "Sverre": "Svairy", "Ettore": "Ettoray", "Arne": "Arna", "Dorje": "Dorjay", "Dulce": "Dool-say", "Okemba": "Oh-kemba", "Itoua": "Ee-twah",
     "Paredes": "Pah-ray-dess", "Josefa": "Ho-seffa", "Pugh": "Pew", "Joao": "Zhoo-ow", "Rourke": "Roark", "Haugen": "How-ghen", "Bergen": "Bear-gun",
