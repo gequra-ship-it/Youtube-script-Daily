@@ -10,6 +10,7 @@ SAYS = {
     "Kallis": "Kah-liss", "Kalymnos": "Kah-lim-noss", "Dubbo": "Dub-bo",
     "Nodd": "Nod", "Mabry": "May-bree", "Ferrante": "Fer-rahn-tay",
     "Ruelas": "Roo-ay-lass", "Teague": "Teeg", "Paiute": "Pie-oot", "Senora": "Senyora",
+    "Licata": "Lee-kah-ta", "Rosaria Mule": "Rosaria Moo-lay", "Vincenzo": "Vin-chen-zo", "Abate": "Ah-bah-tay", "Carmela": "Car-mell-a", "Nino": "Nee-no", "Scalia": "Skah-lee-ah",
     "Hjalti": "Hyalti", "Kjaer": "Kee-air", "Mrak": "Mirrack", "Mbumbi": "Umboombee", "Ndaya": "Undaya", "Lwanyi": "Loo-ahn-yee", "Strnad": "Stirnad",
     "Sgarr": "Skarr", "Sverre": "Svairy", "Ettore": "Ettoray", "Arne": "Arna", "Dorje": "Dorjay", "Dulce": "Dool-say", "Okemba": "Oh-kemba", "Itoua": "Ee-twah",
     "Paredes": "Pah-ray-dess", "Josefa": "Ho-seffa", "Pugh": "Pew", "Joao": "Zhoo-ow", "Rourke": "Roark", "Haugen": "How-ghen", "Bergen": "Bear-gun",
