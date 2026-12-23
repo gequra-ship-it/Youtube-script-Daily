@@ -1,0 +1,31 @@
+# paragraph | words | action   (tools/soundscape.py)
+7 | It had been raining since breakfast | thunder
+7 | | room rain
+8 | Then the rain quit | pause 1.0
+9 | | room none
+11 | he got on the radio to Blue Mare | static
+12 | There was some static | static !
+13 | singing | hum_voice
+17 | | room wind
+20 | how's my wind? I said | static
+21 | my radio came on | static !
+21 | There was a lot of engine noise | engine
+21 | | room night
+25 | | room none
+29 | fired on it | shot x2 !
+30 | Captain Strand on the radio | static
+35 | on the telephone to Eddie Marsh | phone
+43 | with the engine running | engine
+44 | He'd been playing the radio tape | click
+46 | | room wind
+49 | he didn't come on the radio anymore | pause 1.5
+52 | | room none
+60 | the radio came on, Cal sa | static !
+60 | there was the engine, and the wind g | engine
+60 | How's my wind, he said | tape
+62 | | room night
+69 | I knocked on her door | knock x3 !
+70 | | room none
+74 | I can hear an engine | engine !
+74 | | room wind
+74 | how's my wind, Carl | tape
