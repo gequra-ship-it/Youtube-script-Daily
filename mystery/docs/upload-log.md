@@ -23,3 +23,12 @@
 | 2027-01-10 | sign-that-killed-people | [The SCP Warning Sign That Was Killing People](https://youtu.be/Lx3VNnjr3ko) | THIS SIGN KILLS |
 | 2027-01-11 | hold-at-siding-jupiter | [I Sent Fake Orders to an SCP Warship on Jupiter](https://youtu.be/ZjbWmMQPzL0) | I LIED TO A WARSHIP |
 | 2027-01-12 | fourteen-past-nine | [This SCP Killed Everyone at 9:14. I Washed the Drone.](https://youtu.be/AnkjgvZBRPk) | EVERYONE DIED 9:14 |
+| 2027-01-13 | before-the-frost | [Every 378 Days I Made an SCP God Forget Why It Came](https://youtu.be/3hYr5Zs8_pw) | KEEP IT FORGETTING |
+| 2027-01-14 | two-hearts-under-krasna | [We Found an SCP's Heartbeat Under Us, Then a Second](https://youtu.be/2UtaXWgSoDE) | TWO HEARTBEATS |
+| 2027-01-15 | word-on-the-breakfast-show | [This SCP Is a Word You Already Said Today](https://youtu.be/wkubkGl9Bus) | ONE WORD THREE GONE |
+| 2027-01-16 | pearls-under-the-station | [This SCP Turns Men Into Pearls. I Was the Cook.](https://youtu.be/Tld6VXWuduI) | MEN BECOME PEARLS |
+| 2027-01-17 | a-place-at-table | [312 People Vanished Listening to an SCP Radio Play](https://youtu.be/ShFIB9rP6OM) | 312 HEARD THE END |
+| 2027-01-18 | four-posts-in-the-lake | [Those Mooring Posts Were an SCP Giant's Fingers](https://youtu.be/L45HXe8o8yE) | FOUR POSTS ONE HAND |
+| 2027-01-19 | what-the-red-pool-sent-back | [Forty-Eight Went Into the SCP Pool. One Came Back](https://youtu.be/xULvme_lmwo) | 48 WENT IN ONE BACK |
+| 2027-01-20 | forest-that-keeps-sound | [This SCP Forest Keeps Every Sound You Make in It](https://youtu.be/M2ceyoL2jjs) | IT KEEPS YOUR VOICE |
+| 2027-01-21 | town-236-people-dreamed | [236 SCP Patients Dreamed One Town. I Drew It.](https://youtu.be/sWGkjMUVTe0) | 236 DREAMED THIS TOWN |
