@@ -16,4 +16,4 @@ exec(re.search(r"^def face\(.*?(?=^(?:def |# ---))", src, re.S | re.M).group(0))
 b = f'<g transform="translate({CX} 540)"><clipPath id="c"><circle r="410"/></clipPath><circle r="410" fill="#1b2542"/><g clip-path="url(#c)">'
 b += face(0, -50, 1.75, "teeth")
 b += "".join(f'<path d="M{x} -420 V420" stroke="#14181c" stroke-width="40"/><path d="M{x} -420 V420" stroke="#8b98a0" stroke-width="24"/>' for x in (-300, -150, 150, 300)) + "</g></g>"
-save(sys.argv[1], b, ["THE LOCK IS", "ON THE INSIDE"], "WHO'S CAGED?")
+save(sys.argv[1], b, ["LOCKED FROM", "THE INSIDE"], "WHO'S CAGED?")
