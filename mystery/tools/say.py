@@ -16,6 +16,7 @@ SAYS = {
     "Eliseo": "Eh-lee-say-oh", "Tamani": "Tah-mah-nee", "Krag": "Krahg", "Annelise": "Ah-neh-lee-za", "Manuela": "Mahn-way-la", "Nelida": "Neh-lee-da", "Keene": "Keen", "Alegre": "Ah-leh-gray",
     "Sulay": "Soo-lay", "Ewan": "You-an", "MacPhee": "Mac-fee", "Morag": "Moh-rag", "Oban": "Oh-ban", "Pryce": "Price", "Calum": "Cal-um", "Iain": "Ee-an",
     "Nagoya": "Nah-goy-ah", "Weir": "Weer", "Kearney": "Kar-nee", "Platte": "Plat", "Brandt": "Brant",
+    "Lhamo": "Lah-moh", "Dawa": "Dah-wah", "Serku": "Sair-koo", "Norbu": "Nor-boo", "Pasang": "Pah-sahng", "Tashi": "Tah-shee", "Lhakpa": "Lahk-pah", "Colborne": "Coal-born",
     "Hjalti": "Hyalti", "Kjaer": "Kee-air", "Mrak": "Mirrack", "Mbumbi": "Umboombee", "Ndaya": "Undaya", "Lwanyi": "Loo-ahn-yee", "Strnad": "Stirnad",
     "Sgarr": "Skarr", "Sverre": "Svairy", "Ettore": "Ettoray", "Arne": "Arna", "Dorje": "Dorjay", "Dulce": "Dool-say", "Okemba": "Oh-kemba", "Itoua": "Ee-twah",
     "Paredes": "Pah-ray-dess", "Josefa": "Ho-seffa", "Pugh": "Pew", "Joao": "Zhoo-ow", "Rourke": "Roark", "Haugen": "How-ghen", "Bergen": "Bear-gun",
