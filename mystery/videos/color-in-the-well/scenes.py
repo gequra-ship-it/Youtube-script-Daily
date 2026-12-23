@@ -228,7 +228,7 @@ def three_hundred_and_ninety_gallons():
 @still((34, 34), "in", "")
 def half_a_drop_of_black():
     b = shop(.12) + mv("still", krall(380, 1000, 1.2, young=True)) + mv("still", rect(0, 880, 1920, 210, "#a57a4a", K) + can(980, 990, 1.9, CRM, True)) + mv("fall:330,2.6", path("M980 300 q-26 40 0 52 q26 -12 0 -52z", "#14181c"))
-    return b + mv("still", pcard(1420, 700, 1.1, "40", "#f4e0c0", -6, drops="a hair warm")) + mv("appear:.55,.08", pcard(1700, 700, 1.1, "41", CRM, 5))
+    return b + mv("still", pcard(1370, 660, 1.1, "40", "#f4e0c0", -6, drops="a hair warm")) + mv("appear:.55,.08", pcard(1690, 700, 1.1, "41", CRM, 5))
 
 
 @still((35, 35), "in", "")
