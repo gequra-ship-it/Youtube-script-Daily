@@ -17,6 +17,15 @@ SAYS = {
     "Yusuf": "Yoosoof", "Yeosu": "Yuh-soo", "Terje": "Tair-yeh", "Zwolle": "Zwolla", "Teofilo": "Tay-oh-fee-lo", "Varesco": "Va-resko", "Isa": "Eesa", "Mubarak": "Moo-barrack",
     "Guinea": "Ghinny", "Reg": "Redge", "Knut": "Kah-noot", "Kinu": "Keenoo", "Reina": "Rayna", "Pere": "Pair", "Peniche": "Pen-eesh", "Aubert": "Oh-bear", "Joos": "Yohs",
     "Sulabha": "Soo-labba", "Tikhaya": "Tee-high-ah", "Dougie": "Doogie", "Hugh": "Hue", "Nives": "Nee-vess", "Lunghi": "Loong-ghee", "Jecheon": "Jeh-chun", "Hosea": "Ho-zay-ah",
+    "Aaltonen": "Ahl-toh-nen", "Abilio": "Ah-bee-lee-oh", "Abt": "Ahpt", "Achterberg": "Ahkter-berg", "Agata": "Ah-gah-ta", "Aslak": "Ahss-lahk", "Aurelio": "Ow-ray-lee-oh",
+    "Bai": "Bye", "Baburao": "Bah-boo-rao", "Berit": "Beh-rit", "Bodil": "Boh-dill", "Brede": "Breh-deh", "Celestin": "Seh-less-tan", "Chepa": "Cheh-pa", "Chucho": "Choo-cho", "Chun-sam": "Choon-sahm",
+    "Como": "Coh-mo", "Constancia": "Con-stahn-see-ah", "Cwm": "Koom", "Darsa": "Dar-sah", "Dolch": "Dolsh", "Domna": "Dohm-na", "Dusek": "Doo-shek", "Ebanza": "Eh-bahn-za", "Edvin": "Ed-veen",
+    "Einar": "Eye-nar", "Elenga": "Eh-leng-ga", "Emlyn": "Em-lin", "Ercilia": "Air-see-lee-ah", "Evaristo": "Eva-reesto", "Fatou": "Fah-too", "Friis": "Freess", "Gareth": "Garreth", "Gethin": "Geth-in", "Ghent": "Gent",
+    "Halvard": "Hahl-vard", "Halvorsen": "Hahl-vor-sen", "Hollesund": "Holla-soond", "Isatou": "Ee-sah-too", "Iquitos": "Ee-kee-tohs", "Iyengar": "Eye-en-gar", "Jefa": "Heh-fa", "Jens": "Yens", "Jordi": "Zhor-dee",
+    "Judit": "Yoo-dit", "Karamo": "Kah-rah-mo", "Kask": "Kahsk", "Ketil": "Kettle", "Kitahama": "Kee-tah-hah-ma", "Kolya": "Kohl-ya", "Kranz": "Krahnts", "Lucho": "Loo-cho", "Lyuda": "Lyoo-da", "Mads": "Mahss", "Maes": "Mahss",
+    "Mair": "Mire", "Man-sik": "Mahn-shick", "Marit": "Mah-rit", "Modou": "Moh-doo", "Moen": "Moh-en", "Mukjin": "Mook-jin", "Nerys": "Nerris", "Nyima": "Nyee-ma", "Olwen": "Ol-wen", "Peigi": "Peggy", "Pinuccia": "Pee-noo-cha",
+    "Placide": "Plah-seed", "Rees": "Reece", "Renzo": "Rent-zo", "Ruza": "Roo-zha", "Skarvoy": "Skar-voy", "Shinji": "Shin-jee", "Sidonie": "Sid-oh-nee", "Steinar": "Stay-nar", "Talang": "Tah-lahng", "Teles": "Tellish",
+    "Thea": "Tay-ah", "Tolley": "Tolly", "Valls": "Vahls", "Velin": "Vel-in", "Voight": "Voyt", "Wassef": "Wah-sef", "Zayd": "Zade", "Sayle": "Sale", "Gillies": "Gillis", "Hestray": "Hess-tray", "Aune": "Ow-neh", "Snaith": "Snayth",
 }
 _SPLIT = re.compile(r"(?<=[.!?])\s+")
 _WORD = re.compile(r"(?<![\w-])(" + "|".join(sorted(map(re.escape, SAYS), key=len, reverse=True)) + r")(?![\w-])")
