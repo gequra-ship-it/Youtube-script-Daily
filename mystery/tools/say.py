@@ -18,6 +18,7 @@ SAYS = {
     "Nagoya": "Nah-goy-ah", "Weir": "Weer", "Kearney": "Kar-nee", "Platte": "Plat", "Brandt": "Brant",
     "Lhamo": "Lah-moh", "Dawa": "Dah-wah", "Serku": "Sair-koo", "Norbu": "Nor-boo", "Pasang": "Pah-sahng", "Tashi": "Tah-shee", "Lhakpa": "Lahk-pah", "Colborne": "Coal-born",
     "Faial": "Fie-ahl", "Azores": "Ay-zores", "Manuel": "Man-well", "Rosa": "Roh-zah", "Thorne": "Thorn", "Fenn": "Fen", "Isaiah": "Eye-zay-ah", "Gideon": "Gid-ee-un", "Tobias": "Toh-bye-us",
+    "Pascoe": "Pasko", "Trevannick": "Treh-vannick", "Senhor": "Senyor", "Sligo": "Slygo", "Truro": "Trooro", "Osmund": "Ozmund",
     "Hjalti": "Hyalti", "Kjaer": "Kee-air", "Mrak": "Mirrack", "Mbumbi": "Umboombee", "Ndaya": "Undaya", "Lwanyi": "Loo-ahn-yee", "Strnad": "Stirnad",
     "Sgarr": "Skarr", "Sverre": "Svairy", "Ettore": "Ettoray", "Arne": "Arna", "Dorje": "Dorjay", "Dulce": "Dool-say", "Okemba": "Oh-kemba", "Itoua": "Ee-twah",
     "Paredes": "Pah-ray-dess", "Josefa": "Ho-seffa", "Pugh": "Pew", "Joao": "Zhoo-ow", "Rourke": "Roark", "Haugen": "How-ghen", "Bergen": "Bear-gun",
