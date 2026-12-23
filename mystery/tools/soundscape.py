@@ -1,7 +1,7 @@
-"""Sound of one video: narration + beds that change with the chapters + rooms + effects + tape voices + silences (guideline 15-6).
+"""Sound of one video: narration + beds that change with the chapters + rooms + effects + tape voices + silences (guideline 9-1).
 videos/<slug>/sound.txt, one cue a line, '#' = comment:
   12 | knocked on the wall | knock_stone x3        effect right after these words (several: 'door, lock')
-  12 | knocked on the wall | knock_stone x3 !      the narration stops and the effect is heard alone (5 to 9 a video)
+  12 | knocked on the wall | knock_stone x3 !      the narration stops and the effect is heard alone (4 to 11 a video)
   12 | he said, stay in your rooms | tape          the sentence holding these words sounds like a loudspeaker or an old tape
   12 | ears went | ears L                          ringing, and the left side goes dull for some seconds (L or R)
   40 | They were all looking at me | pause 1.5     silence before that sentence
