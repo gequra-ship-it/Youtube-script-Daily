@@ -1,11 +1,11 @@
 ## 15. 렌더
 
-> 최종 수정: 2026-12-22
+> 최종 수정: 2026-12-23
 
 ### 15-1. 서버 렌더 (기본)
 1. `videos/<slug>/`에 `video.json`(`dest`, `bgm`), `shots.json`, `art/`, `deliver/`를 갖춘다.
 2. `render/.chunked`에 `<slug> 14` 한 줄을 넣고 푸시한다.
-3. `mystery-render.yml`: `used_check` → 음성 → 14구간 병렬 → 합치기·길이 확인 → Drive 업로드와 YouTube 비공개 예약을 동시에(22장). 영상마다 따로 돌아 서로 기다리지 않는다.
+3. `mystery-render.yml`: `used_check` → 음성 → 14구간 병렬 → 합치기·길이 확인 → Drive 업로드. YouTube 예약은 miya가 말할 때만 따로 한다(22장). 영상마다 따로 돌아 서로 기다리지 않는다.
 4. 끝나면 그 줄을 지운다. 로그에 나온 장 시각을 `deliver/`의 메타데이터에 적어 둔다.
 
 - `<slug> 0`은 렌더 없이 `deliver/`만 올린다(썸네일·메타데이터 교체).
@@ -40,6 +40,7 @@ python3 tools/build/render.py videos/<slug> full.mp4 --voice v.npz --bgm <이름
 ---
 
 ### 개정 이력
+- 2026-12-23 (miya): 렌더 뒤 Drive에만 저장한다.
 - 2026-12-22 (miya): 모든 영상에 같은 인트로를 넣는다.
 - 2026-12-22 (miya): 10초 고정 아웃트로를 영상 끝에 붙인다. 워터마크는 Studio 기능으로.
 - 2026-12-22: 신설.

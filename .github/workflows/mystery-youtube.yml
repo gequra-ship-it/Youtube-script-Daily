@@ -1,7 +1,8 @@
 name: Mystery YouTube (Miya's Exit Interview)
 
-# Upload by hand a video that is already on Drive (mystery-render.yml does it by itself after a render), or only test the key.
-# mystery/render/.upload with one line "<slug>" (or "--check") does the same on a push to main or a claude/ branch.
+# Schedule on YouTube a video that is already on Drive, or only test the key ("--check").
+# "--delete-old <slug> ..." permanently deletes the waiting earlier uploads named in "replaces" of those video.json files (miya's OK needed, guideline 22-3).
+# One such line in mystery/render/.upload does the same on a push to main or a claude/ branch.
 on:
   workflow_dispatch:
     inputs:
@@ -35,10 +36,10 @@ jobs:
           INPUT: ${{ inputs.video }}
         run: |
           V=${INPUT:-$(grep -v '^#' render/.upload | grep . | tail -1 || true)}
-          [[ -z "$V" || "$V" == "--check" || "$V" =~ ^[a-z0-9-]+$ ]]
+          [[ -z "$V" || "$V" == "--check" || "$V" =~ ^(--delete-old\ )?[a-z0-9][a-z0-9\ -]*$ ]]
           echo "video=$V" >> "$GITHUB_OUTPUT"
       - name: Get the video from Drive
-        if: steps.v.outputs.video != '' && steps.v.outputs.video != '--check'
+        if: steps.v.outputs.video != '' && !startsWith(steps.v.outputs.video, '--')
         env:
           V: ${{ steps.v.outputs.video }}
           RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
@@ -54,4 +55,4 @@ jobs:
           LAB_YT_REFRESH_TOKEN: ${{ secrets.LAB_YT_REFRESH_TOKEN }}
         run: |
           pip install --quiet google-api-python-client google-auth
-          if [ "$V" = "--check" ]; then python3 tools/publish/yt_upload.py --check; else python3 tools/publish/yt_upload.py "$V" out; fi
+          if [[ "$V" == --* ]]; then python3 tools/publish/yt_upload.py $V; else python3 tools/publish/yt_upload.py "$V" out; fi

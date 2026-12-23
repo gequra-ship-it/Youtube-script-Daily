@@ -2,6 +2,7 @@
 """Put one finished video on the Miya's Exit Interview channel: private + scheduled, one a day (guideline 22).
 usage: yt_upload.py <slug> <folder with <slug>.mp4, .srt, _thumbnail.png, _metadata.txt> [--dry-run]
        yt_upload.py --check          only sign in and show the channel and the next free slot
+       yt_upload.py --delete-old <slug> ...   delete the waiting uploads named in "replaces" of video.json, without a new one
 env: LAB_YT_CLIENT_ID, LAB_YT_CLIENT_SECRET, LAB_YT_REFRESH_TOKEN (never printed). A title already on the channel is not uploaded again.
 """
 import datetime as dt
@@ -110,6 +111,8 @@ def main():
     print(f"channel OK, {len(videos)} videos, next free slot {slot:%Y-%m-%d %H:%M} ET = {slot.astimezone(KST):%Y-%m-%d %H:%M} KST")
     if "--check" in sys.argv:
         return
+    if "--delete-old" in sys.argv:
+        return delete_old(yt, args)
     slug, folder = args
     f = lambda end: os.path.join(folder, slug + end)  # noqa: E731
     title, desc, tags = metadata(f("_metadata.txt"))
@@ -160,6 +163,22 @@ def replaced(yt, slug, title):
     if v["snippet"]["title"].strip().lower() != title.lower() or v["status"]["privacyStatus"] != "private" or not slot or slot - dt.datetime.now(dt.timezone.utc) < dt.timedelta(minutes=30):
         sys.exit(f"{vid} cannot be replaced: other title, already public, or less than 30 minutes left")
     return {"id": vid, "slot": slot}
+
+
+def delete_old(yt, slugs):
+    """Every id is checked first (private, still scheduled); one that does not fit stops the whole run before anything is deleted."""
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "videos")
+    ids = {json.load(open(os.path.join(here, s, "video.json"), encoding="utf-8"))["replaces"]: s for s in slugs}
+    found = {v["id"]: v for v in yt.videos().list(part="snippet,status", id=",".join(ids)).execute()["items"]}
+    for vid, slug in ids.items():
+        v = found.get(vid)
+        if not v:
+            print(f"{slug}: {vid} is already gone")
+        elif v["status"]["privacyStatus"] != "private" or not v["status"].get("publishAt"):
+            sys.exit(f"{slug}: {vid} is not a private scheduled video, nothing deleted")
+    for vid, v in found.items():
+        yt.videos().delete(id=vid).execute()
+        print(f"deleted {vid} {v['status']['publishAt']} {v['snippet']['title']}")
 
 
 def remove_old(yt, old, new):

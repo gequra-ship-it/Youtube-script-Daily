@@ -59,7 +59,7 @@
 | ③ 음성·소리 | 9장. 이름 발음은 `tools/say.py`, 효과음은 `sound.txt` | 40분 이상, `python3 tools/soundscape.py videos/<slug>` OK |
 | ④ 썸네일 1장 | 16장 | 직접 눈으로 확인. miya 확인은 받지 않는다 |
 | ⑤ 그림 | `tools/art_spec.md` | 모든 그림을 움직임 시작·끝에서 눈으로 확인 |
-| ⑥ 렌더·Drive·YouTube 예약 | `render/.chunked`에 `<slug> 14`(15장). Drive에 올라가면 이어서 YouTube에 비공개 예약된다(22장) | 공개 전에 길이·소리·그림 확인 |
+| ⑥ 렌더·Drive | `render/.chunked`에 `<slug> 14`(15장). Drive에 저장된다. YouTube 예약은 miya가 말할 때만(22장) | 공개 전에 길이·소리·그림 확인 |
 
 **사실 확인 (등급제)**: 이야기는 창작이고, 현실 세계에 대한 주장만 확인해 대본 2부 표에 적는다.
 

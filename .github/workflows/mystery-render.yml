@@ -2,7 +2,7 @@ name: Mystery render (Miya's Exit Interview)
 
 # mystery/render/.chunked holds one line "<slug> <parts>" (folder in mystery/videos/).
 # voice (once) -> picture parts at the same time -> join with voice, bed and SRT -> Drive "Video & Thumbnail/<dest of video.json>/".
-# Drive and YouTube start side by side, so a Drive limit does not hold up the schedule. YouTube: private and set for the next free day, 6 PM Eastern (LAB_YT_REFRESH_TOKEN; the Google app keys YT_CLIENT_* are shared with Note).
+# It stops at Drive. "<slug> <parts> youtube" also puts the video on YouTube: private and set for the next free day, 6 PM Eastern (LAB_YT_REFRESH_TOKEN; the Google app keys YT_CLIENT_* are shared with Note). Later uploads: mystery-youtube.yml.
 # "<slug> 0" uploads only deliver/ to Drive (thumbnail, metadata). Separate from the Note pipeline.
 # A changed .chunked on main or a claude/ branch starts it. Manual: Run workflow.
 on:
@@ -14,6 +14,9 @@ on:
       parts:
         description: 'parts (0 = thumbnail and metadata only)'
         default: '14'
+      youtube:
+        description: 'youtube = also schedule on YouTube; empty = Drive only'
+        default: ''
   push:
     branches: [main, 'claude/**']
     paths: ['mystery/render/.chunked']
@@ -40,20 +43,23 @@ jobs:
       video: ${{ steps.v.outputs.video }}
       n: ${{ steps.v.outputs.n }}
       parts: ${{ steps.v.outputs.parts }}
+      yt: ${{ steps.v.outputs.yt }}
     steps:
       - uses: actions/checkout@v5
       - id: v
         env:
           INPUT: ${{ inputs.video }}
           INPUT_N: ${{ inputs.parts }}
+          INPUT_YT: ${{ inputs.youtube }}
         run: |
-          if [ -n "$INPUT" ]; then V=$INPUT N=$INPUT_N; else read -r V N < <(grep -v '^#' render/.chunked | grep . | tail -1) || true; fi
+          if [ -n "$INPUT" ]; then V=$INPUT N=$INPUT_N YT=$INPUT_YT; else read -r V N YT < <(grep -v '^#' render/.chunked | grep . | tail -1) || true; fi
           if [ -z "$V" ]; then echo "nothing to render"; exit 0; fi
-          [[ "$V" =~ ^[a-z0-9-]+$ && "$N" =~ ^[0-9]+$ ]]
+          [[ "$V" =~ ^[a-z0-9-]+$ && "$N" =~ ^[0-9]+$ && "$YT" =~ ^(youtube)?$ ]]
           test -f "videos/$V/video.json"
           python3 tools/check/used_check.py "$V"
           echo "video=$V" >> "$GITHUB_OUTPUT"
           echo "n=$N" >> "$GITHUB_OUTPUT"
+          echo "yt=$YT" >> "$GITHUB_OUTPUT"
           echo "parts=$(python3 -c "import json;print(json.dumps(list(range($N))))")" >> "$GITHUB_OUTPUT"
 
   deliver-only:
@@ -177,6 +183,7 @@ jobs:
 
   youtube:
     needs: [plan, join]
+    if: needs.plan.outputs.yt == 'youtube'
     concurrency: { group: mystery-youtube, cancel-in-progress: false, queue: max }
     runs-on: ubuntu-24.04
     timeout-minutes: 120

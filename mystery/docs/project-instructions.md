@@ -11,5 +11,5 @@ Miya's Note 지침(`note/docs/project-instructions.md`) 아래에 이어 붙인�
 - 소리: 영상마다 `sound.txt`에 효과음·공간음·정적을 배치하고, 낯선 이름은 `tools/say.py`에 발음을 적는다(9장).
 - 설명란에 창작·CC BY-SA 3.0·합성 음성, 소재 SCP 문서의 제목·작가·주소를 적는다.
 - 영상 작업을 시작할 때 대본을 `mystery/scripts/daily/used/<slug>__<원래 파일명>.txt`로 옮긴다.
-- 렌더되면 바로 Drive `Video & Thumbnail/Miya's Exit Interview/NN_<slug>/`에 올리고 이어서 YouTube에 비공개 예약(한국 08:00, 하루 1편).
+- 렌더되면 바로 Drive `Video & Thumbnail/Miya's Exit Interview/NN_<slug>/`에 저장한다. YouTube 예약(한국 08:00, 하루 1편)은 miya가 올리라고 할 때만.
 ---

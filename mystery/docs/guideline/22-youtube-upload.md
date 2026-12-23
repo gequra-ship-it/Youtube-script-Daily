@@ -1,9 +1,9 @@
-## 22. YouTube 업로드 (렌더 다음에 자동 예약)
+## 22. YouTube 업로드 (miya가 말할 때만)
 
-> 최종 수정: 2026-12-22
+> 최종 수정: 2026-12-23
 
 ### 22-1. 흐름
-렌더가 끝나면 `mystery-render.yml`이 Drive 업로드와 동시에 `tools/publish/yt_upload.py`로 올린다. miya 확인을 기다리지 않는다. 비공개 예약이므로 공개 시각 전에 Studio에서 보고 고치거나 지울 수 있다.
+렌더는 Drive 저장까지만 한다. miya가 올리라고 한 영상만 `render/.upload`에 `<slug>`를 넣어 `tools/publish/yt_upload.py`로 예약한다. 렌더와 한 번에 하려면 `render/.chunked`에 `<slug> 14 youtube`. 비공개 예약이므로 공개 시각 전에 Studio에서 보고 고치거나 지울 수 있다.
 
 ### 22-2. 정해지는 값
 
@@ -21,10 +21,11 @@
 | miya가 Studio에서 | 합성 콘텐츠 표시 여부 확인 |
 
 ### 22-3. 손으로 올리기·키 확인
-- `render/.upload`에 `<slug>` 한 줄: Drive의 파일로 올린다(렌더는 됐는데 예약만 실패했을 때).
+- `render/.upload`에 `<slug>` 한 줄: Drive의 파일로 올린다.
 - `--check` 한 줄: 키와 다음 예약 자리만 확인한다.
+- `--delete-old <slug> <slug> …` 한 줄: 새 영상 없이, 그 영상들의 `video.json` `replaces`에 적힌 예약 영상을 영구 삭제한다. miya의 허락이 있을 때만. 하나라도 비공개 예약이 아니면 아무것도 지우지 않는다.
 - 끝난 줄은 지운다.
-- **예약된 영상 바꾸기**: `video.json`에 `"replaces": "<옛 영상 ID>"`를 넣고 렌더한다. 새 영상이 같은 시각에 예약되고 처리가 끝나면 옛 영상을 영구 삭제한다. miya의 삭제 허락이 있을 때만 쓰고, 끝나면 그 줄을 지운다. 이미 공개됐거나 30분도 안 남았으면 멈춘다.
+- **예약된 영상 바꾸기**: `video.json`에 `"replaces": "<옛 영상 ID>"`를 넣고 올린다. 새 영상이 같은 시각에 예약되고 처리가 끝나면 옛 영상을 영구 삭제한다. miya의 삭제 허락이 있을 때만 쓰고, 끝나면 그 줄을 지운다. 이미 공개됐거나 30분도 안 남았으면 멈춘다.
 
 ### 22-4. 비밀값
 이 채널 전용은 GitHub secret `LAB_YT_REFRESH_TOKEN` 하나다(채널마다 토큰이 다르다. Note의 `YT_REFRESH_TOKEN`을 쓰면 Note에 올라간다). 앱 키 `YT_CLIENT_ID`·`YT_CLIENT_SECRET`은 Note와 같이 쓴다. 토큰 원본은 Drive `필요한거 모음/키별 보관/miyas lab/refresh_token.txt`. **읽거나 출력하지 않는다.** 등록은 miya가 한다.
@@ -34,5 +35,6 @@
 ---
 
 ### 개정 이력
+- 2026-12-23 (miya): 자동 예약을 멈추고 Drive에만 저장한다.
 - 2026-12-22 (miya): 신설. Drive 업로드 뒤 바로 예약, 12/23부터 매일 한국 08:00.
 - 2026-12-22: Drive 요청 한도로 업로드가 멈춰 예약까지 막혀서, Drive와 YouTube를 나란히 실행하게 바꿈.
