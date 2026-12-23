@@ -17,6 +17,7 @@ from PIL import Image, ImageDraw, ImageEnhance
 
 import outro
 import render
+import say
 
 W, H, FPS = outro.W, outro.H, outro.FPS
 LEAD, TAIL, GAP = 1.0, 1.2, 0.35
@@ -67,7 +68,7 @@ def speak(models):
     k = Kokoro(os.path.join(models, "kokoro-v1.0.onnx"), os.path.join(models, "voices-v1.0.bin"))
     sr, out, t, cues, marks = render.SR, [np.zeros(int(LEAD * render.SR), np.float32)], LEAD, [], []
     for n, s in TEXT:
-        audio, _ = k.create(s, voice=render.VOICE, speed=render.SPEED, lang="en-gb")
+        audio, _ = k.create(say.spoken(s), voice=render.VOICE, speed=render.SPEED, lang="en-gb")
         marks.append((t, n))
         cues += render.captions(s, t, len(audio) / sr)
         out += [audio.astype(np.float32), np.zeros(int(GAP * sr), np.float32)]

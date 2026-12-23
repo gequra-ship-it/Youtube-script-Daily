@@ -19,7 +19,9 @@ from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import bgm  # noqa: E402
 import motion  # noqa: E402
+import say  # noqa: E402
 import script_txt  # noqa: E402
+import soundscape  # noqa: E402
 
 VOICE, SPEED, PAUSE, SR = "bm_george", 0.85, 0.75, 24000
 FPS, XFADE, ZOOM = 24, 3.0, 0.08
@@ -69,22 +71,46 @@ def write_srt(path, cues):
             f.write(f"{i}\n{ts(a)} --> {ts(b)}\n{text}\n\n")
 
 
-def narrate(paras, models):
+def narrate(paras, models, holds=()):
     from kokoro_onnx import Kokoro
     k = Kokoro(os.path.join(models, "kokoro-v1.0.onnx"), os.path.join(models, "voices-v1.0.bin"))
     chunks, spans, cues, t = [np.zeros(int(LEAD * SR), np.float32)], [], [], LEAD
-    for p in paras:
-        start, sentences = t, re.split(r"(?<=[.!?])\s+", p)
+    holds = dict(holds)
+    for i, p in enumerate(paras, 1):
+        before = holds.get((i, 0), (0, 0))[0]
+        if before:  # the silence belongs to the picture of the paragraph before
+            chunks.append(np.zeros(int(before * SR), np.float32))
+            t += int(before * SR) / SR
+            spans[-1] = (spans[-1][0], t)
+        start, sentences = t, say.sentences(p)
         for n, sentence in enumerate(sentences):
-            audio, sr = k.create(sentence, voice=VOICE, speed=SPEED, lang="en-gb")
+            before, after = holds.get((i, n), (0, 0))
+            if n and before:
+                chunks.append(np.zeros(int(before * SR), np.float32))
+                t += int(before * SR) / SR
+            audio, sr = k.create(say.spoken(sentence), voice=VOICE, speed=SPEED, lang="en-gb")
             assert sr == SR
-            gap = np.zeros(int((PAUSE if n == len(sentences) - 1 else SENT_PAUSE) * SR), np.float32)
+            short = min(len(sentence.split()), 14) / 14  # short sentences follow each other faster
+            gap = np.zeros(int(((PAUSE if n == len(sentences) - 1 else SENT_PAUSE - .06 + .14 * short) + after) * SR), np.float32)
             cues += captions(sentence, t, len(audio) / SR)
             t += (len(audio) + len(gap)) / SR
             chunks += [audio.astype(np.float32), gap]
         spans.append((start, t))
     chunks.append(np.zeros(int(TAIL * SR), np.float32))
     return np.concatenate(chunks), spans, cues
+
+
+def fixed(clip, bed):
+    """intro or outro voice over the video's own bed, stereo"""
+    x = sf.read(clip + ".wav", dtype="float32")[0]
+    return np.repeat((x + bgm.make(bed, len(x)))[:, None], 2, 1)
+
+
+def level(wav):
+    """One gain for the whole video, so that silences stay silent (loudnorm alone would lift them)."""
+    log = subprocess.run(["ffmpeg", "-hide_banner", "-i", wav, "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
+    now = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", log)[-1])
+    return f"volume={-18 - now:.2f}dB,alimiter=limit=0.79:level=disabled"
 
 
 def rasterize(files, w, h):
@@ -162,12 +188,14 @@ def main():
     ap.add_argument("--join", nargs="+", metavar="MP4", help="join rendered parts with the intro and the outro, add the sound")
     a = ap.parse_args()
     w, h = a.height * 16 // 9, a.height
-    paras = script_txt.paragraphs(script_txt.read(script_txt.for_video(a.video)))
+    script = script_txt.read(script_txt.for_video(a.video))
+    paras = script_txt.paragraphs(script)
+    soundscape.check(a.video, paras)
     if a.voice and os.path.exists(a.voice):
         saved = np.load(a.voice, allow_pickle=True)
         voice, spans, cues = saved["voice"], saved["spans"].tolist(), saved["cues"].tolist()
     else:
-        voice, spans, cues = narrate(paras, a.models)
+        voice, spans, cues = narrate(paras, a.models, soundscape.pauses(a.video, script, paras, say.sentences))
         if a.voice:
             np.savez(a.voice, voice=voice, spans=np.array(spans), cues=np.array(cues, dtype=object))
     total = len(voice) / SR
@@ -193,9 +221,12 @@ def main():
         with tempfile.TemporaryDirectory() as tmp:
             wav, lst = os.path.join(tmp, "mix.wav"), os.path.join(tmp, "list.txt")
             at = round(cut * SR)
-            voice = np.concatenate([voice[:at], sf.read(INTRO + ".wav", dtype="float32")[0], voice[at:round(int(total * FPS) / FPS * SR)],
-                                    sf.read(OUTRO + ".wav", dtype="float32")[0]])
-            sf.write(wav, np.clip(voice + bgm.make(bed, len(voice)), -1, 1), SR)
+            both = soundscape.mix(a.video, script, paras, voice, spans, cues, bed)
+            sound = np.concatenate([both[:at], fixed(INTRO, bed), both[at:round(int(total * FPS) / FPS * SR)], fixed(OUTRO, bed)])
+            for edge in (at, at + round(intro_len * SR)):  # no click at the two cuts
+                k = np.abs(np.arange(-1200, 1200)) / 1200
+                sound[edge - 1200:edge + 1200] *= k[:, None].astype(np.float32)
+            sf.write(wav, np.clip(sound, -1, 1), SR)
             # the first part is cut in two (encoded again), the intro goes between
             n, halves = round(cut * FPS), [os.path.join(tmp, f"{x}.mp4") for x in "ab"]
             for trim, half in zip((f"end_frame={n}", f"start_frame={n}"), halves):
@@ -206,7 +237,7 @@ def main():
             with open(lst, "w") as f:
                 f.writelines(f"file '{os.path.abspath(p)}'\n" for p in [halves[0], INTRO + ".mp4", halves[1], *a.join[1:], OUTRO + ".mp4"])
             subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-i", wav, "-c:v", "copy",
-                            "-af", "loudnorm=I=-18:TP=-2", "-ar", "48000", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", a.out], check=True)
+                            "-af", level(wav), "-ar", "48000", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", a.out], check=True)
         said = [(x + cut, y + cut, line) for x, y, line in json.load(open(INTRO + ".json"))["cues"]]
         cues = [c for c in cues if c[0] < cut] + said + [(x + intro_len, y + intro_len, line) for x, y, line in cues if x >= cut]
         write_srt(os.path.splitext(a.out)[0] + ".srt", cues)
@@ -220,7 +251,7 @@ def main():
         if a.part:
             sound = ["-an"]  # parts are joined later, see --join
         else:
-            sf.write(wav, np.clip(voice + bgm.make(bed, len(voice)), -1, 1), SR)
+            sf.write(wav, np.clip(soundscape.mix(a.video, script, paras, voice, spans, cues, bed), -1, 1), SR)
         ff = subprocess.Popen(
             ["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}",
              "-r", str(FPS), "-i", "-", *sound[:2 if sound[0] == "-i" else 0], "-c:v", "libx264", "-preset", "veryfast",

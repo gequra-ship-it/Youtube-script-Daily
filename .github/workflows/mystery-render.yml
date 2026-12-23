@@ -31,7 +31,7 @@ defaults:
     working-directory: mystery
 
 env:
-  PIP: numpy pillow soundfile kokoro-onnx==0.6.1 playwright==1.56.0
+  PIP: numpy scipy pillow soundfile kokoro-onnx==0.6.1 playwright==1.56.0
 
 jobs:
   plan:

@@ -1,0 +1,43 @@
+"""How the synthetic voice should say things (guideline 10-1): sentence splitting that survives Mr./Dr., and respellings.
+Only the sound changes; captions and scripts keep the real spelling. Add a name here when espeak reads it wrong."""
+import re
+
+ABBR = {"Mr.": "Mister", "Mrs.": "Missis", "Dr.": "Doctor", "Ms.": "Miz", "St.": "Saint", "Sgt.": "Sergeant", "Lt.": "Lieutenant", "No.": "Number"}
+SAYS = {
+    "Miya": "Meeya", "Reyes": "Ray-ess", "Bae": "Beh", "Baek": "Beck", "Chae": "Cheh", "Gi-tae": "Ghee-teh", "Deok-su": "Duck-soo", "Ok-hee": "Ock-hee",
+    "Sun-ok": "Soon-ock", "Sun-i": "Soon-ee", "Mi-ja": "Mee-jah", "Soemun": "So-moon", "Neul": "Nool", "Pyo": "Pyoh", "Busan": "Boo-sahn", "Wonju": "Wonjoo",
+    "Hjalti": "Hyalti", "Kjaer": "Kee-air", "Mrak": "Mirrack", "Mbumbi": "Umboombee", "Ndaya": "Undaya", "Lwanyi": "Loo-ahn-yee", "Strnad": "Stirnad",
+    "Sgarr": "Skarr", "Sverre": "Svairy", "Ettore": "Ettoray", "Arne": "Arna", "Dorje": "Dorjay", "Dulce": "Dool-say", "Okemba": "Oh-kemba", "Itoua": "Ee-twah",
+    "Paredes": "Pah-ray-dess", "Josefa": "Ho-seffa", "Pugh": "Pew", "Joao": "Zhoo-ow", "Rourke": "Roark", "Haugen": "How-ghen", "Bergen": "Bear-gun",
+    "Berger": "Burgher", "Gernot": "Gair-note", "Pieter": "Peeter", "Beti": "Betty", "Beto": "Bettoe", "Resi": "Rayzee", "Bajo": "Bah-ho", "Hendre": "Hendry",
+    "Cale": "Kale", "Milena": "Mill-ayna", "Perchta": "Perkta", "Agnese": "Anyay-zeh", "Anneke": "Annika", "Imrie": "Immry", "Nour": "Noor", "Lorene": "Lor-een",
+    "Sethi": "Settee", "Bluey": "Bloo-ee", "Dousso": "Doo-so", "Cales": "Kales", "Minase": "Mee-nah-seh", "Fumi": "Foomee", "Ishii": "Ishee", "Haruo": "Ha-roo-oh",
+    "Kuroda": "Koo-roda", "Mudo": "Moo-doe", "Quade": "Kwayd", "Rocha": "Rosha", "Phebe": "Feeby", "Ines": "Ee-ness", "Tighe": "Tie", "Tiit": "Teet", "Turi": "Too-ree",
+    "Turid": "Too-rid", "Trieste": "Tree-est", "Tomasz": "Tomash", "Halasz": "Hallas", "Vasic": "Vah-sitch", "Tomic": "Tom-itch", "Una": "Oona", "Yun": "Yoon",
+    "Yusuf": "Yoosoof", "Yeosu": "Yuh-soo", "Terje": "Tair-yeh", "Zwolle": "Zwolla", "Teofilo": "Tay-oh-fee-lo", "Varesco": "Va-resko", "Isa": "Eesa", "Mubarak": "Moo-barrack",
+    "Guinea": "Ghinny", "Reg": "Redge", "Knut": "Kah-noot", "Kinu": "Keenoo", "Reina": "Rayna", "Pere": "Pair", "Peniche": "Pen-eesh", "Aubert": "Oh-bear", "Joos": "Yohs",
+    "Sulabha": "Soo-labba", "Tikhaya": "Tee-high-ah", "Dougie": "Doogie", "Hugh": "Hue", "Nives": "Nee-vess", "Lunghi": "Loong-ghee", "Jecheon": "Jeh-chun", "Hosea": "Ho-zay-ah",
+}
+_SPLIT = re.compile(r"(?<=[.!?])\s+")
+_WORD = re.compile(r"(?<![\w-])(" + "|".join(sorted(map(re.escape, SAYS), key=len, reverse=True)) + r")(?![\w-])")
+
+
+_START = set("He She It I That They And But In At The There So Her His You We All Around Yes No Is Was If When What Then Nearly Their My Our This These Not".split())
+
+
+def sentences(par):
+    """Split a paragraph into sentences; 'Mr. Hale' and 'J. Hale' stay whole."""
+    out = []
+    for piece in _SPLIT.split(par.strip()):
+        last, first = (out[-1].split()[-1] if out else ""), re.split(r"[\s,'.]", piece)[0]
+        if last in ABBR or re.fullmatch(r"[A-Z]\.", last) and first[:1].isupper() and len(first) > 1 and first not in _START:
+            out[-1] += " " + piece
+        else:
+            out.append(piece)
+    return out
+
+
+def spoken(text):
+    for a, b in ABBR.items():
+        text = re.sub(r"(?<!\w)" + re.escape(a) + r"(?=\s+\w)", b, text)
+    return _WORD.sub(lambda m: SAYS[m[1]], text)
