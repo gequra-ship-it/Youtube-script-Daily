@@ -24,6 +24,7 @@ SAYS = {
     "Hatano": "Hah-tah-no", "Seiji": "Say-jee", "Keiko": "Kay-ko", "Michio": "Mee-chee-oh", "Orihata": "Oh-ree-hah-tah",
     "Rosalba": "Rose-al-bah", "Strahm": "Strahm", "Saligia": "Sah-lee-jah",
     "Haddow": "Haddoe", "Pruett": "Prooit", "Kerrigan": "Kerrigun", "Burrunjor": "Burrunjore", "Halloran": "Halloran", "Dacey": "Daycy", "Mt": "Mount",
+    "Lamar": "Lamarr", "Pettis": "Pettiss", "Tamsey": "Tamzee", "Weil": "Wile", "Odessa": "Odessa",
     "Hjalti": "Hyalti", "Kjaer": "Kee-air", "Mrak": "Mirrack", "Mbumbi": "Umboombee", "Ndaya": "Undaya", "Lwanyi": "Loo-ahn-yee", "Strnad": "Stirnad",
     "Sgarr": "Skarr", "Sverre": "Svairy", "Ettore": "Ettoray", "Arne": "Arna", "Dorje": "Dorjay", "Dulce": "Dool-say", "Okemba": "Oh-kemba", "Itoua": "Ee-twah",
     "Paredes": "Pah-ray-dess", "Josefa": "Ho-seffa", "Pugh": "Pew", "Joao": "Zhoo-ow", "Rourke": "Roark", "Haugen": "How-ghen", "Bergen": "Bear-gun",

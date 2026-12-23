@@ -137,7 +137,10 @@ def lorett(x, y, s=1, run=0, arm=False, flip=False, up=False, look=False, stripe
     """Loretta: feathers like a coat, two legs, a yellow eye, her head dead still and her tail straight out."""
     c, c2 = PLUME, PLUME2
     if down:
-        b = path("M-300 -40 Q-160 -90 -20 -84 Q80 -80 180 -50 L330 -54 Q380 -40 330 -18 L170 -10 Q0 0 -160 -6z", c, E9) + "".join(path(f"M{-140 + i * 50} -66 q26 26 6 46", "none", f'stroke="{c2}" stroke-width="9" stroke-linecap="round"') for i in range(6)) + circ(296, -42, 10, "#ffd23a", K) + "".join(line(f"M190 {-44 + i * 14} H270", CREAM, 7) for i in range(min(stripes, 2)))
+        b = path("M-130 -70 Q-300 -60 -460 -40 L-486 -14 L-440 -4 Q-280 -4 -120 -20z", c, E9) + "".join(path(f"M{-440 + i * 60} -40 l-26 -26 46 20", "none", f'stroke="{c2}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"') for i in range(5))
+        b += path("M-150 -40 Q-130 -160 20 -150 Q110 -140 170 -80 L280 -66 Q300 -92 340 -90 Q400 -84 450 -40 Q456 -20 430 -16 L300 -14 Q200 -20 110 -6 Q-60 10 -150 -40z", c, E9)
+        b += "".join(path(f"M{q} {r_} q24 26 4 46 q-10 -22 -30 -26", c2, "") for q, r_ in ((-90, -100), (20, -134), (70, -124), (110, -90), (40, -80), (150, -70), (90, -56)))
+        b += path("M-110 -30 Q-110 -130 -30 -126 Q40 -110 20 -40 L60 -10 H-60z", "#7a4c2a", E9) + path("M20 -30 L120 -8 L20 4z", "#b58a4a", E9) + (path("M180 -60 Q240 -44 300 -44", "none", f'stroke="{CREAM}" stroke-width="14" stroke-linecap="round"') if stripes else "") + circ(344, -60, 17, "#ffd23a", E9) + circ(350, -60, 7, "#14181c") + line("M376 -28 L446 -28", "#14181c", 6)
         return f'<g transform="translate({x} {y}) scale({-s if flip else s} {s})">{b}</g>'
     legs = {0: ("M-10 -230 L50 -160 L0 -80 L16 -10", "M40 -230 L104 -160 L60 -80 L78 -10"), 1: ("M-10 -230 L-70 -170 L-160 -140 L-190 -90", "M40 -230 L130 -190 L120 -100 L170 -40"), 2: ("M-10 -230 L60 -190 L20 -110 L90 -60", "M40 -230 L-20 -160 L-100 -120 L-150 -40")}[run]
     b = ""
@@ -297,7 +300,7 @@ def green(d=.0, y=640, clock="02:30"):
 
 def gcol(b):
     """Recolor a drawing for the night lens."""
-    for a, c in ((PLUME, "#8fd08f"), (PLUME2, "#4a8f5a"), (CREAM, "#eaffea"), ("#b58a4a", "#7abf7a"), ("#94703a", "#5f9f5f"), ("#ffd23a", "#f4fff4"), ("#8f9aa0", "#9fdf9f"), ("#cfe0e6", "#d9ffd9"), ("#23282c", "#143a22"), ("#a5b0b5", "#8fd08f"), (AMO, "#7abf7a"), ("#d9a02f", "#bfeabf"), ("#e6b02f", "#a9e6a0"), ("#8a959a", "#7abf7a"), ("#c9574a", "#8fd08f"), (LAM, "#7abf7a"), ("#8a2424", "#0f3a24"), ("#33506b", "#4a8f5a"), ("#b5a582", "#8fd08f")):
+    for a, c in ((PLUME, "#8fd08f"), ("#7a4c2a", "#7abf7a"), (PLUME2, "#4a8f5a"), (CREAM, "#eaffea"), ("#b58a4a", "#7abf7a"), ("#94703a", "#5f9f5f"), ("#ffd23a", "#f4fff4"), ("#8f9aa0", "#9fdf9f"), ("#cfe0e6", "#d9ffd9"), ("#23282c", "#143a22"), ("#a5b0b5", "#8fd08f"), (AMO, "#7abf7a"), ("#d9a02f", "#bfeabf"), ("#e6b02f", "#a9e6a0"), ("#8a959a", "#7abf7a"), ("#c9574a", "#8fd08f"), (LAM, "#7abf7a"), ("#8a2424", "#0f3a24"), ("#33506b", "#4a8f5a"), ("#b5a582", "#8fd08f")):
         b = b.replace(a, c)
     return b
 
@@ -305,6 +308,11 @@ def gcol(b):
 def filmf(clock="JUN 20  02:30"):
     """The frame of the reel, with a clock in the corner."""
     return ST("".join(line(f"M0 {q} H1920", "#0f3a24", 2) for q in range(0, 1080, 12)).replace("/>", ' opacity=".35"/>') + rect(0, 0, 1920, 1080, "none", 'stroke="#0a1f14" stroke-width="60"') + circ(100, 1000, 15, "#c93a2f") + text(1330, 1012, clock, 50, "#eaffea", BD))
+
+
+def wirelessd(x, y, s=1):
+    """The dispatcher's microphone."""
+    return at(x, y, s, rect(-90, -30, 180, 40, "#33383d", E9) + rect(-12, -190, 24, 170, "#8a959a", E9) + rect(-46, -290, 92, 120, "#59636b", 'rx="40" stroke="#14181c" stroke-width="9"') + "".join(line(f"M-34 {-270 + i * 24} H34", "#23282c", 7) for i in range(4)))
 
 
 exec(open(os.path.join(HERE, "scenes.py"), encoding="utf-8").read())
