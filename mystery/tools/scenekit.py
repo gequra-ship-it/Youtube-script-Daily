@@ -217,16 +217,18 @@ def binder(x, y, s=1, c="#4a525e", rot=0):
     return at(x, y, s, rect(8, 12, 300, 390, "#000", 'opacity=".5" filter="url(#b8)"') + rect(0, 0, 300, 390, c, 'rx="8" stroke="#10141b" stroke-width="5"') + rect(0, 0, 44, 390, "#000", 'opacity=".28"') + rect(90, 60, 160, 90, "url(#paper)") + rect(104, 82, 110, 8, "#4b4232") + rect(104, 104, 80, 8, "#4b4232") + rect(0, 0, 300, 8, "#fff", 'opacity=".12"'), rot)
 
 
-def hand(x, y, s=1, rot=0, c="#a88a72", sleeve="#1b222d", flip=False):
-    """Relaxed hand seen from above, fingertips up at (x, y), sleeve below; about 420 units long."""
+def hand(x, y, s=1, rot=0, c="#a88a72", sleeve="#1b222d", flip=False, short=None):
+    """Relaxed hand seen from above, fingertips up at (x, y), sleeve below; about 420 units long. short = a finger missing its end (0 = pointer)."""
     f = lambda px, py, dx, dy, w: line(f"M{px} {py} q{dx * .4:.0f} {dy * .6:.0f} {dx} {dy}", c, w)
     sh = lambda px, py, dx, dy, w: line(f"M{px} {py} q{dx * .4:.0f} {dy * .6:.0f} {dx} {dy}", "#2a1f18", w + 7)
     parts = ((-50, 150, -20, -110, 30), (-16, 140, -6, -138, 32), (20, 142, 8, -134, 31), (54, 158, 22, -100, 26), (-66, 236, -66, -76, 34))
+    if short is not None:
+        parts = tuple((px, py, dx * .5, dy * .5, w) if i == short else (px, py, dx, dy, w) for i, (px, py, dx, dy, w) in enumerate(parts))
     b = path("M-92 300 L-104 460 H112 L98 300z", sleeve, 'stroke="#05070a" stroke-width="5"')
     palm = "M-72 160 Q-10 118 72 158 Q92 230 74 318 H-68 Q-90 240 -72 160z"
     b += "".join(sh(*p) for p in parts) + path(palm, "#2a1f18", 'stroke="#2a1f18" stroke-width="7"') + "".join(f(*p) for p in parts) + path(palm, c)
     b += path("M20 142 Q92 170 74 318 H20 Q50 230 20 142z", "#000", 'opacity=".2"') + line("M-48 176 q6 10 16 6 M-14 164 q8 8 16 4 M20 166 q8 8 14 6", "#5b4536", 4, 'opacity=".6"')
-    b += "".join(ell(px + dx, py + dy + 2, w * .28, w * .36, "#d6bda5", 'opacity=".55"') for px, py, dx, dy, w in parts[:4])
+    b += "".join(ell(px + dx, py + dy + 2, w * .28, w * .36, "#d6bda5", 'opacity=".55"') for i, (px, py, dx, dy, w) in enumerate(parts[:4]) if i != short)
     b += path("M-96 300 H102 L106 336 H-100z", sleeve, 'stroke="#59627a" stroke-width="3"')
     return at(x, y, s, b, rot, flip)
 
