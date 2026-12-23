@@ -1,0 +1,37 @@
+# paragraph | words | action   (tools/soundscape.py)
+1 | with a horn | horn !
+2 | | room train
+4 | | room none
+6 | it didn't make a splash | pause 1.0
+8 | | room wind
+9 | They were whispering | whisper !
+11 | | room none
+15 | waited for the door to slide shut | door !
+15 | | room train
+16 | | room none
+21 | Then the ground shook | rumble !
+21 | | room wind
+22 | whistling, until it got t | hum_voice
+23 | | room train
+23 | The whistling stopped | pause 1.5
+24 | | room none
+25 | | room night
+25 | The tune goes up to that | horn
+26 | took his hand out of the bell | pause 1.0
+30 | | room none
+34 | She started up the engine | engine
+39 | | room rain
+40 | | room none
+44 | I put my lips to the horn | horn !
+44 | | room wind
+53 | lifted up the horn | horn !
+54 | all twelve of them went quiet | pause 1.8
+56 | She scratched at one corner o | pencil
+58 | | room none
+61 | one of them was humming | hum_voice !
+63 | easiest note on the horn | horn
+65 | | room night
+68 | | room none
+69 | hear them all whispering in there | whisper !
+70 | | room train
+71 | the next part in a whisper | whisper
