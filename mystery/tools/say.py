@@ -21,6 +21,7 @@ SAYS = {
     "Pascoe": "Pasko", "Trevannick": "Treh-vannick", "Senhor": "Senyor", "Sligo": "Slygo", "Truro": "Trooro", "Osmund": "Ozmund",
     "Dunmore": "Dunmore", "Anders": "Anders",
     "Mavrolithi": "Mavro-leethee", "Karra": "Kah-ra", "Karras": "Kah-ras", "Litsa": "Leetsa", "Stavros": "Stahv-ros", "Anthi": "An-thee", "Papou": "Pah-poo", "Florina": "Flo-ree-na", "Pavlis": "Pahv-lis", "Patras": "Pah-tras", "Zisis": "Zee-sis", "Mallas": "Mah-las", "Baba": "Bah-bah",
+    "Hatano": "Hah-tah-no", "Seiji": "Say-jee", "Keiko": "Kay-ko", "Michio": "Mee-chee-oh", "Orihata": "Oh-ree-hah-tah",
     "Hjalti": "Hyalti", "Kjaer": "Kee-air", "Mrak": "Mirrack", "Mbumbi": "Umboombee", "Ndaya": "Undaya", "Lwanyi": "Loo-ahn-yee", "Strnad": "Stirnad",
     "Sgarr": "Skarr", "Sverre": "Svairy", "Ettore": "Ettoray", "Arne": "Arna", "Dorje": "Dorjay", "Dulce": "Dool-say", "Okemba": "Oh-kemba", "Itoua": "Ee-twah",
     "Paredes": "Pah-ray-dess", "Josefa": "Ho-seffa", "Pugh": "Pew", "Joao": "Zhoo-ow", "Rourke": "Roark", "Haugen": "How-ghen", "Bergen": "Bear-gun",
