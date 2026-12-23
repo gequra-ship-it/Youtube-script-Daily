@@ -107,7 +107,7 @@ def player(x, y, s=1, run=True):
 
 def card(x, y, s=1, back=False, rot=0):
     rows = ("by now you should be", "less sure of something.") if back else ("Once each evening,", "for seven evenings.")
-    return at(x, y, s, rect(-330, -170, 660, 340, "#fdfbf3", E9) + "".join(text(-290, -30 + i * 80, t, 50, "#2f4a8a", IT) for i, t in enumerate(rows)) + ("" if back else text(120, 140, "E. Marsh", 34, "#59636b", IT)), rot)
+    return at(x, y, s, rect(-330, -170, 660, 340, "#fdfbf3", E9) + "".join(text(-290, -30 + i * 80, t, 40 if back else 50, "#2f4a8a", IT) for i, t in enumerate(rows)) + ("" if back else text(120, 140, "E. Marsh", 34, "#59636b", IT)), rot)
 
 
 def glassw(x, y, s=1, fill=.7):
@@ -156,6 +156,14 @@ def pool(d=.05, t="180", drop=0, night=True, lit=True):
 
 def psteam(n=6):
     return "".join(mv(f"rise:120,{4 + i % 3},{i * .5:.1f}", ell(160 + i * 320, 760, 190, 50, "#fff", 'opacity=".2" filter="url(#b16)"')) for i in range(n))
+
+
+def stander(f, x, floor, s, skin, trousers="#23282f", **kw):
+    """Somebody seen whole: bust cut at the hips, legs down to the floor."""
+    legs = f"M{x - 34} {floor - 190} V{floor - 14} H{x - 62} M{x + 34} {floor - 190} V{floor - 14} H{x + 62}"
+    b = path(legs, "none", 'stroke="#14181c" stroke-width="58" stroke-linejoin="round"') + path(legs, "none", f'stroke="{trousers}" stroke-width="42" stroke-linejoin="round"')
+    b += line(f"M{x - 34} {floor - 60} V{floor - 14} H{x - 62} M{x + 34} {floor - 60} V{floor - 14} H{x + 62}", skin, 42)
+    return b + clip(path(f"M0 0 H1920 V{floor - 170} Q{x} {floor - 140} 0 {floor - 170}z", "#000"), f(x, floor - 170 - 230 * s, s, GOLD, 1, **kw))
 
 
 def cut(d=.0, deep=False, t="180"):

@@ -6,6 +6,7 @@ ABBR = {"Mr.": "Mister", "Mrs.": "Missis", "Dr.": "Doctor", "Ms.": "Miz", "St.":
 SAYS = {
     "Miya": "Meeya", "Reyes": "Ray-ess", "Bae": "Beh", "Baek": "Beck", "Chae": "Cheh", "Gi-tae": "Ghee-teh", "Deok-su": "Duck-soo", "Ok-hee": "Ock-hee",
     "Sun-ok": "Soon-ock", "Sun-i": "Soon-ee", "Mi-ja": "Mee-jah", "Soemun": "So-moon", "Neul": "Nool", "Pyo": "Pyoh", "Busan": "Boo-sahn", "Wonju": "Wonjoo",
+    "Kaldeyri": "Kal-day-ree", "Runa": "Roo-nah", "Kari": "Kah-ree", "Halldor": "Hal-dor", "Jonsdottir": "Yohns-dot-teer", "Sigga": "Sig-gah",
     "Hjalti": "Hyalti", "Kjaer": "Kee-air", "Mrak": "Mirrack", "Mbumbi": "Umboombee", "Ndaya": "Undaya", "Lwanyi": "Loo-ahn-yee", "Strnad": "Stirnad",
     "Sgarr": "Skarr", "Sverre": "Svairy", "Ettore": "Ettoray", "Arne": "Arna", "Dorje": "Dorjay", "Dulce": "Dool-say", "Okemba": "Oh-kemba", "Itoua": "Ee-twah",
     "Paredes": "Pah-ray-dess", "Josefa": "Ho-seffa", "Pugh": "Pew", "Joao": "Zhoo-ow", "Rourke": "Roark", "Haugen": "How-ghen", "Bergen": "Bear-gun",
