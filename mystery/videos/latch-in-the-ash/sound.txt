@@ -1,0 +1,52 @@
+# paragraph | words | action   (tools/soundscape.py)
+2 | Every 43 seconds the dead speaker clicks once | click !
+4 | with no wind | metal
+7 | | room wind
+7 | Inside the basin the wind just quit | pause 1.0
+8 | | room none
+9 | The engineer knocked once on the tab | knock !
+11 | | room night
+12 | | room none
+13 | knocking through solid s | knock_stone
+16 | sharp, dry knock | knock_stone !
+19 | tapped his cup twice | small_bell x2
+21 | they forced the brass latch | lock
+22 | | room wind
+25 | the filter wheel one click at a time | click x3
+26 | Just before noon the wind shifted | pause 0.8
+29 | | room none
+32 | The steel door banged open | slam
+33 | | room machine
+33 | bay doors opened | door
+35 | | room wind
+35 | Faint and dry | knock_stone
+38 | | room machine
+40 | then the pulse hit | boom
+43 | | room none
+47 | inner hatch shut behind us | slam, lock
+47 | | room machine
+48 | pulled the door shut on himself | slam !
+49 | chimed with a red faul | beeps
+49 | cell door clicked shut | lock
+50 | He just tapped | knock
+52 | | room wind
+54 | seismic needle slammed over | crack
+55 | The figure was a latch | pause 1.2
+56 | Cracks ran across the | crack x2
+56 | the world went flat | ears L !
+57 | still clicking | click x3
+58 | | room none
+60 | | room rain
+60 | It was silent, like always | pause 1.0
+63 | Then the alarms went off all ov | siren !
+63 | | room machine
+64 | Then footsteps | steps
+64 | went to white static | static !
+65 | bolted the vault doors | lock
+68 | | room none
+69 | | room rain
+71 | | room none
+72 | | room rain
+72 | Tonight the click came early | click !
+75 | | room none
+76 | the box clicks again | click !

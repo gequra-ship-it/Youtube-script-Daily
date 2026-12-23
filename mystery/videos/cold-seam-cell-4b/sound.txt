@@ -1,0 +1,62 @@
+# paragraph | words | action   (tools/soundscape.py)
+1 | and the glass cracked | glass
+2 | lamp that buzzed | static
+4 | | room wind
+7 | | room none
+7 | an oak bar across the outside of the door | knock
+8 | when I was scared | heart
+9 | | room wind
+9 | heavy boots, all in step | heavy_steps !
+9 | it stopped on the latch | lock
+11 | kicked the door in | slam !
+12 | his knees were knocking | pause 0.8
+13 | I heard cracking from inside them | crack x3
+13 | right into the gunfire | shot x3
+15 | | room none
+18 | | room machine
+19 | the big hatch at Wing C | metal
+21 | hum was coming up the drain | rumble
+24 | drawer clicked open | click
+24 | | room none
+28 | | room night
+31 | The stealth breach siren went of | siren !
+31 | | room machine
+32 | Somebody stopped outside my door | heavy_steps
+32 | Then a boot kicked | slam
+34 | There were boots on the stairs behind me | steps
+34 | the flashbangs came up | shot, boom
+35 | | room river
+36 | | room cave
+38 | poured cold water into clay cups | splash
+41 | radio went off | static
+43 | | room sea
+44 | A rung broke under my boot | metal
+44 | bolted the sea-door | lock
+45 | | room wind
+47 | | room none
+49 | I was going to smash it flat | pause 1.0
+50 | whistled three notes | hum_voice
+50 | | room sea
+52 | still screaming in my hand | scream
+53 | kicked the sea-door open | slam
+54 | | room rain
+54 | Bullets were sparking off | shot x3 !
+56 | I smashed the breakers | glass
+56 | The alarms went off | siren
+57 | walked out into the work lights | heavy_steps
+58 | cracked his helmet open | crack
+60 | locked together | crack x2
+61 | Brandt shot me twice, up close | shot x2 !
+61 | screamed out of his pistons | scream
+62 | Then he whispered | whisper
+63 | The sea was slamming into the hull | boom
+65 | My boots hit wet asphalt | steps
+65 | | room night
+67 | | room rain
+68 | | room none
+71 | | room cave
+71 | water dripping off the pipes | drip !
+72 | | room night
+73 | I knocked twice | knock x2 !
+74 | | room rain
+74 | gave one small click against the wood | click !

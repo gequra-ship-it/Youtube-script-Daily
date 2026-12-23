@@ -1,0 +1,42 @@
+# paragraph | words | action   (tools/soundscape.py)
+2 | Then I rang a bell | small_bell !
+4 | | room wind
+4 | We went down in a cage lift | metal
+4 | | room machine
+5 | lifted the latch | lock
+5 | | room hall
+6 | There was no wind | pause 1.0
+9 | | room none
+11 | Then the latch went up | lock
+11 | | room hall
+13 | the bird stopped singing | pause 1.2
+13 | th of air came out of the cracks | breath
+18 | I rang the bell | small_bell !
+20 | | room none
+24 | the bell brings down the | small_bell
+26 | | room wind
+26 | The lift stopped | metal
+27 | They got the door open | door !
+28 | screaming that we'd misse | steps
+29 | | room wind
+31 | one more click toward closed | click !
+33 | | room none
+41 | and then a silence | pause 1.0
+42 | locked the office door | lock
+43 | | room hall
+47 | | room none
+48 | as long as a train | whisper
+49 | on the church door was tapping | knock x3 !
+51 | she had never rung the bell | pause 1.0
+51 | A door closed | door
+54 | | room hall
+57 | pulled the latch down properly | lock
+58 | | room hall
+60 | but it knew the tune | hum_voice !
+61 | comes through the door | breath
+61 | I rang the bell | small_bell !
+62 | | room none
+63 | rings the bell | small_bell
+69 | | room hall
+70 | It has gone quiet | pause 1.2
+70 | It's listening | breath !
