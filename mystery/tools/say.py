@@ -47,6 +47,7 @@ SAYS = {
     "Asahino": "Ah-sa-hee-no", "Higuchi": "Hee-goo-chee", "Goro": "Go-roh", "Mizuno": "Mee-zoo-no",
     "Roose": "Rohse", "Pauwels": "Pow-ulls", "Lambert": "Lam-bert", "Wilk": "Vilk", "Krakow": "Krah-koff", "Flor": "Flore",
     "Stroud": "Strowd", "Quaife": "Kwayf", "Marlsea": "Marl-see", "Kasai": "Kah-sigh", "Kalala": "Kah-lah-lah", "Ilunga": "Ee-loong-gah", "Courant": "Koo-rahnt",
+    "Nurhayati": "Noor-high-ahtee", "Yati": "Yahtee", "Loomis": "Loomiss", "Lebar": "Lebbar", "Embun": "Emboon", "Sahar": "Sahhar", "Murni": "Moornee", "Eman": "Ehmahn", "Rask": "Rahsk", "Bapak": "Bahpahk",
     "Hjalti": "Hyalti", "Kjaer": "Kee-air", "Mrak": "Mirrack", "Mbumbi": "Umboombee", "Ndaya": "Undaya", "Lwanyi": "Loo-ahn-yee", "Strnad": "Stirnad",
     "Sgarr": "Skarr", "Sverre": "Svairy", "Ettore": "Ettoray", "Arne": "Arna", "Dorje": "Dorjay", "Dulce": "Dool-say", "Okemba": "Oh-kemba", "Itoua": "Ee-twah",
     "Paredes": "Pah-ray-dess", "Josefa": "Ho-seffa", "Pugh": "Pew", "Joao": "Zhoo-ow", "Rourke": "Roark", "Haugen": "How-ghen", "Bergen": "Bear-gun",
