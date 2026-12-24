@@ -43,6 +43,7 @@ SAYS = {
     "Lille": "Lilla", "Mose": "Mohsa", "Bro": "Broh", "Krogh": "Krohg", "Hald": "Hahl", "Nordmose": "Nordmohsa", "Bertel": "Bairtel",
     "Samira": "Sah-meera", "Halim": "Hah-leem", "Boutros": "Boo-tross", "Rifaat": "Rif-aht", "Bey": "Bay", "Sheikh": "Shake", "Hadi": "Hah-dee", "Idris": "Ee-drees", "Nasser": "Nah-ser", "Shafik": "Shah-feek", "Amna": "Ahm-na", "Merrow": "Merroh", "piastres": "pee-asters",
     "Gyeongdeok": "Gyong-duck", "Silla": "Shilla", "Jang": "Jahng", "Toller": "Tol-ler",
+    "Lusamba": "Loo-sahm-ba", "Odile": "Oh-deel", "Deprez": "Duh-pray", "Celestine": "Sell-es-teen", "Brazzaville": "Brazz-a-vill",
     "Hjalti": "Hyalti", "Kjaer": "Kee-air", "Mrak": "Mirrack", "Mbumbi": "Umboombee", "Ndaya": "Undaya", "Lwanyi": "Loo-ahn-yee", "Strnad": "Stirnad",
     "Sgarr": "Skarr", "Sverre": "Svairy", "Ettore": "Ettoray", "Arne": "Arna", "Dorje": "Dorjay", "Dulce": "Dool-say", "Okemba": "Oh-kemba", "Itoua": "Ee-twah",
     "Paredes": "Pah-ray-dess", "Josefa": "Ho-seffa", "Pugh": "Pew", "Joao": "Zhoo-ow", "Rourke": "Roark", "Haugen": "How-ghen", "Bergen": "Bear-gun",
