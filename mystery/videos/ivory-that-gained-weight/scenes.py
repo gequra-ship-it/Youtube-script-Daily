@@ -215,7 +215,7 @@ def i_got_the_figures_right():
 
 @still((35, 35), "in", "")
 def we_sell_by_the_kilo():
-    b = rect(0, 0, 1920, 1080, "#d9b98a") + rect(0, 780, 1920, 300, "#8a6a45", E9) + ST(vau(1240, 1010, 1.35)) + ST(at(1240, 1010, 1, path("M-240 -60 H240 Q220 90 150 100 H-150 Q-220 90 -240 -60z", "#e9e4d4", E9) + ell(0, -60, 240, 34, "#a9d0dc", E9))) + ST(amb(460, 1110, 1.2)) + ST(hand(930, 730, .75, 250, "#ecc0a4", "#f4efe2") + line("M690 770 L820 740", INK, 34) + line("M690 770 L820 740", "#7a4a2f", 22) + circ(690, 770, 14, "#ff9a3a", K))
+    b = rect(0, 0, 1920, 1080, "#d9b98a") + rect(0, 780, 1920, 300, "#8a6a45", E9) + ST(vau(1240, 1010, 1.35)) + ST(at(1240, 1010, 1, path("M-240 -60 H240 Q220 90 150 100 H-150 Q-220 90 -240 -60z", "#e9e4d4", E9) + ell(0, -60, 240, 34, "#a9d0dc", E9))) + ST(amb(460, 1110, 1.2)) + ST(hand(900, 880, .75, 262, "#ecc0a4", "#f4efe2") + line("M690 850 L820 860", INK, 34) + line("M690 850 L820 860", "#7a4a2f", 22) + circ(690, 850, 14, "#ff9a3a", K))
     return b + ST(T(110, 90, "He gave Ambroise a cigar.", 56)) + AP(.6, B(860, 170, "And we sell by the kilo, don't we?", 50))
 
 
