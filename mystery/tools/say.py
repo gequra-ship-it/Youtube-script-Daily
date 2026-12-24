@@ -32,6 +32,7 @@ SAYS = {
     "Martí": "Martee", "Soler": "Sohlair", "Assumpta": "Assoompta", "Riba": "Reeba", "Quim": "Keem", "Llorna": "Yorna", "Sarrat": "Sahraht", "Iturbe": "Eetoorbay", "Josep": "Zhoosep",
     "Lamin": "Lahmeen", "Sarjo": "Sahrjo", "Ebrima": "Ebreemah", "Sanku": "Sahnkoo", "Jatta": "Jahta", "Mariama": "Mahreeahma", "Binta": "Beenta", "Awa": "Ahwah", "Bah": "Bah",
     "Bevan": "Bevvan", "Arian": "Arry-an", "Pentre": "Pen-tray", "Sewell": "Sue-ell",
+    "Vlasta": "Vlah-sta", "Hornik": "Hor-nick", "Benda": "Benda", "Lesko": "Lesko", "Tomas": "Tomahsh", "Pavol": "Pah-vol", "Anka": "Ahn-ka", "Karel": "Kah-rel", "Linz": "Lints", "Kral": "Krahl",
     "Hjalti": "Hyalti", "Kjaer": "Kee-air", "Mrak": "Mirrack", "Mbumbi": "Umboombee", "Ndaya": "Undaya", "Lwanyi": "Loo-ahn-yee", "Strnad": "Stirnad",
     "Sgarr": "Skarr", "Sverre": "Svairy", "Ettore": "Ettoray", "Arne": "Arna", "Dorje": "Dorjay", "Dulce": "Dool-say", "Okemba": "Oh-kemba", "Itoua": "Ee-twah",
     "Paredes": "Pah-ray-dess", "Josefa": "Ho-seffa", "Pugh": "Pew", "Joao": "Zhoo-ow", "Rourke": "Roark", "Haugen": "How-ghen", "Bergen": "Bear-gun",
