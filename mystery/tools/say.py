@@ -39,6 +39,7 @@ SAYS = {
     "Ambroise": "Ahmbrwahz", "Lesombo": "Lehsohmboh", "Bakala": "Bahkahlah", "Vautrin": "Vohtran", "Mokoko": "Mohkohkoh", "emela-ntouka": "emmella-entooka", "Lyon": "Leeohn",
     "Arismendi": "Ahreesmendee", "Saldias": "Sahldeeahs", "Quintana": "Keentahna", "Bermudez": "Behrmoodehs", "Oceanario": "Ohsehahnahreeoh",
     "Maret": "Mahret", "Skarv": "Skahrv", "Aurelia": "Orreelia", "Sigrid": "Sigrid", "Parnu": "Pairnoo", "Ronn": "Run", "Tromso": "Troomsuh", "Hammerfest": "Hahmerfest", "Havna": "Hahvnah", "Lien": "Leen",
+    "Beech": "Beech", "Hensley": "Henzlee", "Pruitt": "Prewitt", "Sipple": "Sipple", "Tull": "Tull", "Halcyon": "Halseeon",
     "Hjalti": "Hyalti", "Kjaer": "Kee-air", "Mrak": "Mirrack", "Mbumbi": "Umboombee", "Ndaya": "Undaya", "Lwanyi": "Loo-ahn-yee", "Strnad": "Stirnad",
     "Sgarr": "Skarr", "Sverre": "Svairy", "Ettore": "Ettoray", "Arne": "Arna", "Dorje": "Dorjay", "Dulce": "Dool-say", "Okemba": "Oh-kemba", "Itoua": "Ee-twah",
     "Paredes": "Pah-ray-dess", "Josefa": "Ho-seffa", "Pugh": "Pew", "Joao": "Zhoo-ow", "Rourke": "Roark", "Haugen": "How-ghen", "Bergen": "Bear-gun",
