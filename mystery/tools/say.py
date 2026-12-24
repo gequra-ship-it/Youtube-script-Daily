@@ -36,6 +36,7 @@ SAYS = {
     "Ratna": "Raht-na", "Suhendra": "Soo-hen-dra", "Euis": "Ay-wis", "Adi": "Ah-dee", "Surabaya": "Soora-bye-a", "Ibu": "Ee-boo", "ahool": "ah-hool", "parang": "pah-rahng", "Java": "Jahva",
     "Jiwol": "Jee-wuhl",
     "Aldous": "Awl-dus", "Carys": "Kah-riss",
+    "Ambroise": "Ahmbrwahz", "Lesombo": "Lehsohmboh", "Bakala": "Bahkahlah", "Vautrin": "Vohtran", "Mokoko": "Mohkohkoh", "emela-ntouka": "emmella-entooka", "Lyon": "Leeohn",
     "Hjalti": "Hyalti", "Kjaer": "Kee-air", "Mrak": "Mirrack", "Mbumbi": "Umboombee", "Ndaya": "Undaya", "Lwanyi": "Loo-ahn-yee", "Strnad": "Stirnad",
     "Sgarr": "Skarr", "Sverre": "Svairy", "Ettore": "Ettoray", "Arne": "Arna", "Dorje": "Dorjay", "Dulce": "Dool-say", "Okemba": "Oh-kemba", "Itoua": "Ee-twah",
     "Paredes": "Pah-ray-dess", "Josefa": "Ho-seffa", "Pugh": "Pew", "Joao": "Zhoo-ow", "Rourke": "Roark", "Haugen": "How-ghen", "Bergen": "Bear-gun",
