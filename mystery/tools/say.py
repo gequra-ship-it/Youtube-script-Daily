@@ -28,6 +28,8 @@ SAYS = {
     "Isbel": "Izbel", "Rendall": "Rendle", "Harcus": "Harkus", "Moncrieff": "Moncreef", "Groat": "Grote", "Scollay": "Scolly", "Mowat": "Mowit", "Geo": "Gyo",
     "Kapanda": "Kahpanda", "Kapopo": "Kahpopo", "Chola": "Chohla", "Serah": "Sarah",
     "Heo": "Huh", "Mansu": "Mahnsoo", "Dol": "Dole", "Shim": "Shim", "Gu-wol": "Goowol", "Beopun": "Bupoon",
+    "Ilaria": "Eelahria", "Bonfanti": "Bonfahnti", "Dervana": "Dairvahna", "Tommaso": "Tomahzo", "Pezzi": "Petsy", "Galli": "Gahlee", "Attilio": "Ateelyo", "Ravasi": "Rahvahzee", "Remo": "Raymo",
+    "Martí": "Martee", "Soler": "Sohlair", "Assumpta": "Assoompta", "Riba": "Reeba", "Quim": "Keem", "Llorna": "Yorna", "Sarrat": "Sahraht", "Iturbe": "Eetoorbay", "Josep": "Zhoosep",
     "Hjalti": "Hyalti", "Kjaer": "Kee-air", "Mrak": "Mirrack", "Mbumbi": "Umboombee", "Ndaya": "Undaya", "Lwanyi": "Loo-ahn-yee", "Strnad": "Stirnad",
     "Sgarr": "Skarr", "Sverre": "Svairy", "Ettore": "Ettoray", "Arne": "Arna", "Dorje": "Dorjay", "Dulce": "Dool-say", "Okemba": "Oh-kemba", "Itoua": "Ee-twah",
     "Paredes": "Pah-ray-dess", "Josefa": "Ho-seffa", "Pugh": "Pew", "Joao": "Zhoo-ow", "Rourke": "Roark", "Haugen": "How-ghen", "Bergen": "Bear-gun",
