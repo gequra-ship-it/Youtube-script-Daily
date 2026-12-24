@@ -45,6 +45,7 @@ SAYS = {
     "Gyeongdeok": "Gyong-duck", "Silla": "Shilla", "Jang": "Jahng", "Toller": "Tol-ler",
     "Lusamba": "Loo-sahm-ba", "Odile": "Oh-deel", "Deprez": "Duh-pray", "Celestine": "Sell-es-teen", "Brazzaville": "Brazz-a-vill",
     "Asahino": "Ah-sa-hee-no", "Higuchi": "Hee-goo-chee", "Goro": "Go-roh", "Mizuno": "Mee-zoo-no",
+    "Roose": "Rohse", "Pauwels": "Pow-ulls", "Lambert": "Lam-bert", "Wilk": "Vilk", "Krakow": "Krah-koff", "Flor": "Flore",
     "Hjalti": "Hyalti", "Kjaer": "Kee-air", "Mrak": "Mirrack", "Mbumbi": "Umboombee", "Ndaya": "Undaya", "Lwanyi": "Loo-ahn-yee", "Strnad": "Stirnad",
     "Sgarr": "Skarr", "Sverre": "Svairy", "Ettore": "Ettoray", "Arne": "Arna", "Dorje": "Dorjay", "Dulce": "Dool-say", "Okemba": "Oh-kemba", "Itoua": "Ee-twah",
     "Paredes": "Pah-ray-dess", "Josefa": "Ho-seffa", "Pugh": "Pew", "Joao": "Zhoo-ow", "Rourke": "Roark", "Haugen": "How-ghen", "Bergen": "Bear-gun",
