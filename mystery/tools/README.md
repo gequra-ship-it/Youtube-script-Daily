@@ -1,44 +1,43 @@
-# Miya's Exit Interview pipeline tools
+# Miya's Exit Interview pipeline tools (Pixelcore Plan B — Windows Local GPU)
 
-> Last updated: 2026-12-23 · Rules live in the guideline (`docs/miyas-exit-interview-guideline.md`); this file says which tool does what.
+> Last updated: 2026-12-27 · Rules live in the guideline (`docs/miyas-exit-interview-guideline.md`); this file says which tool does what.
 
-Script → voice → thumbnail → pictures → GitHub Actions render → Google Drive.
+Script → voice (`Kokoro`) → thumbnail → Pixelcore continuous chapters (`480x270` -> `1080p` local GPU) → join + captions + soundscape → Drive / YouTube.
 
 ## 1. Layout
 
-| Folder | What | Files |
+| Folder / File | What | Files |
 |---|---|---|
-| `tools/` | importable libraries | `script_txt` (script file parts), `artkit` (textures, light, figures), `motion` (movement inside a still), `bgm` (10 synthesized beds), `sfx` (synthesized effects and rooms), `soundscape` (mix of one video from `sound.txt`), `say` (sentence split, pronunciation), `thumb_lib` (the thumbnail layout) |
-| `tools/build/` | pipeline steps | `render.py` (voice, parts, join), `deliver.py` (what goes to Drive), `to_drive.sh` (Actions only) |
+| `pixelcore/` | WebGL2 pixel-art engine & shared mystery sets | `engine/`, `rows/`, `scripts/`, `sets/{palette,backdrops,props,film}.js`, `LICENSE` (MIT, `xikhar/pixelcore`) |
+| `tools/` | importable audio & script libraries | `script_txt` (script parts), `bgm` (10 synthesized beds), `sfx` (effects/rooms), `soundscape` (audio mix from `sound.txt`), `say` (pronunciation), `thumb_lib` (thumbnail layout), `hook_map` |
+| `tools/build/` | pipeline steps | `capture_pixelcore.mjs` (Windows D3D11/hardware GPU 24fps WebGL2 -> ffmpeg streamer), `render.py` (voice, chapter orchestration, ASS captions, intro/outro splice, soundscape mix), `deliver.py`, `intro.py`, `outro.py`, `to_drive.sh` |
 | `tools/check/` | gates | `used_check.py`, `script_check.py` |
-| `tools/build/intro.py` | intro | makes `brand/intro/intro.{mp4,wav,json}` (added after paragraph 1 by `render.py --join`) |
-| `tools/build/outro.py` | outro, watermark | makes `brand/outro/outro.{mp4,wav}` (10 s, added by `render.py --join`) and `brand/watermark.png` |
 | `tools/publish/` | YouTube | `yt_upload.py` (private, scheduled; refuses any other channel) |
 | `tools/writing/` | reference-only helpers | `hookscore.py` + `hooks.json`, `title_lint.py` |
-
-A new tool goes into the folder that matches what it does; add it here.
+| `check_gpu.ps1`, `render_win.ps1` | Windows local GPU helpers | Hardware WebGL2 check & one-click local render / browser preview |
 
 ## 2. Per-video folder `videos/<slug>/`
 
 | File | What |
 |---|---|
 | `video.json` | `dest` (Drive folder), `bgm`. Samples only: `script` (own script file) |
-| `shots.json` | `[{"art":"01.svg","paras":[1,2],"move":"in|out|left|right|down"}]`, every narration paragraph once, in order. `art` may be a list that shares the time |
+| `film.json` | `{"engine":"pixelcore","resolution":[480,270],"chapters":[{"id":"ch01","page":"index.html","paras":[1,9]}]}` covering every narration paragraph once, in order |
+| `index.html`, `scene.js` (or `ch01.html`...) | continuous multi-screen `pixelcore` chapters built on `pixelcore/sets/` (`tools/art_spec.md`) |
 | `sound.txt` | effects, rooms, tape voices, silences (guideline 9-1) |
-| `art.py`, `art/*.svg` | pictures (`tools/art_spec.md`) |
 | `thumb.py` | silhouette and words for `thumb_lib` |
 | `deliver/` | `<slug>_thumbnail.png`, `<slug>_metadata.txt` |
+| `.cache/` (gitignored) | cached `voice.npz` and per-chapter `1080p` MP4s for instant resume |
 
-The script stays in `scripts/daily/used/<slug>__<original name>.txt`; `render.py` finds it by the folder name.
-Full-length example: `videos/what-knocked-beneath-seventh-street/` (112 pictures). `videos/sample`, `videos/knock-sample` are short tests.
+Reference template: `videos/knock-sample/`.
 
-## 3. Steps
+## 3. Windows Local GPU Workflow
 
-| # | Command | Result |
+| # | Command (from `mystery/`) | Result |
 |---|---|---|
-| 1 | `git mv scripts/daily/<file>.txt "scripts/daily/used/<slug>__<file>.txt"`, `python3 tools/check/used_check.py <slug>` | script reserved |
-| 2 | `python3 tools/check/script_check.py <file>` | rule check, length |
-| 3 | `python3 -B videos/<slug>/thumb.py videos/<slug>/deliver/<slug>_thumbnail.png` | thumbnail |
-| 4 | `python3 videos/<slug>/art.py`, write `shots.json` | pictures |
-| 5 | write `sound.txt`, `python3 tools/soundscape.py videos/<slug>` | sound cues |
-| 6 | `<slug> 14` in `render/.chunked`, push | render, Drive, YouTube schedule (guidelines 15, 22) |
+| 0 | `.\check_gpu.ps1` | verify Node 22+, Chrome hardware WebGL2 (D3D11), ffmpeg, Python/Kokoro |
+| 1 | `git mv scripts/daily/<file>.txt "scripts/daily/used/<slug>__<file>.txt"` & `python tools/check/used_check.py <slug>` | script reserved |
+| 2 | `python tools/check/script_check.py <file>` | rule check, length |
+| 3 | `python -B videos/<slug>/thumb.py videos/<slug>/deliver/<slug>_thumbnail.png` | thumbnail |
+| 4 | Write `film.json` + chapter `scene.js` (reusing `pixelcore/sets/`), preview live: `.\render_win.ps1 <slug> -Preview` | live 60fps Chrome preview |
+| 5 | Write `sound.txt`, `python tools/soundscape.py videos/<slug>` | sound cue check |
+| 6 | `.\render_win.ps1 <slug> -Models <kokoro-dir> -Deliver out\<slug>` | local GPU 1080p MP4 + SRT + deliverables |
