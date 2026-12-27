@@ -14,3 +14,4 @@
 | `render.txt` | `render/.chunked` |
 | `videos/<날짜>_<이름>/` | `videos/<slug>/` |
 - 2026-12-22 (miya): `brand/intro/`, `tools/build/intro.py` 신설. `render.py --join`이 첫 문단 뒤에 인트로를 넣고, `deliver.py`가 챕터 시각을 민다. `video.json`의 `replaces`로 예약된 영상을 바꾼다(22-3).
+- 2026-12-27 (miya): 기존 SVG 스틸 파이프라인(`artkit/castkit/propkit/scenekit/motion`, `videos/*/art*`, `shots.json`, `mystery-render.yml`, `render/.chunked`) 제거. `pixelcore/`(엔진 + 공용 미스터리 세트 `sets/`) 및 Windows 로컬 GPU 스트리밍 렌더러(`capture_pixelcore.mjs`, `render.py`, `check_gpu.ps1`, `render_win.ps1`) 도입. `videos/knock-sample/`을 첫 Pixelcore 연속 챕터 템플릿으로 전환.

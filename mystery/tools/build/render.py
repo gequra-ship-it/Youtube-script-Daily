@@ -1,34 +1,47 @@
 #!/usr/bin/env python3
-"""Calm renderer for Miya's Exit Interview. Uses nothing from the Note pipeline.
-usage: render.py <video dir> <out.mp4> [--models DIR] [--height 1080]
-<video dir> holds shots.json and art/*.svg; the narration is part 1 of its script in scripts/daily/used/ (tools/script_txt.py). Needs kokoro-onnx, soundfile, numpy, pillow, playwright, ffmpeg.
+"""Pixelcore Local GPU Continuous-Film Renderer for Miya's Exit Interview (Plan B).
+
+Usage:
+  render.py <video dir> <out.mp4> [--models DIR] [--voice voice.npz] [--voice-only]
+            [--height 1080] [--fps 24] [--bgm NAME] [--quality high|med|low]
+            [--gpu d3d11|hardware|vulkan|gl|metal|swiftshader] [--allow-software]
+            [--chapters 0 1 ...] [--force] [--no-intro-outro] [--no-captions]
+            [--deliver OUT_DIR] [--preview]
+
+<video dir> holds film.json (chapter list covering paragraphs 1..N once, in order)
+and one or more pixelcore chapter pages (e.g. index.html + scene.js).
+Narration is part 1 of the script in scripts/daily/used/ (or video.json["script"] for samples).
+Needs: Node.js 22+, Chrome/Edge (hardware WebGL2), ffmpeg, Python 3 + kokoro-onnx, soundfile, numpy.
 """
 import argparse
 import json
-import multiprocessing as mp
 import os
 import re
 import subprocess
 import sys
 import tempfile
+import webbrowser
 
 import numpy as np
 import soundfile as sf
-from PIL import Image, ImageDraw, ImageFont
+from PIL import ImageFont
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import bgm  # noqa: E402
-import motion  # noqa: E402
 import say  # noqa: E402
 import script_txt  # noqa: E402
 import soundscape  # noqa: E402
 
 VOICE, SPEED, PAUSE, SR = "bm_george", 0.85, 0.75, 24000
-FPS, XFADE, ZOOM = 24, 3.0, 0.08
+FPS, XFADE = 24, 1.5
 LEAD, TAIL = 1.5, 4.0
 SENT_PAUSE = 0.3
-OUTRO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "brand", "outro", "outro")  # .mp4 and .wav, tools/build/outro.py
-INTRO = os.path.join(os.path.dirname(OUTRO), "..", "intro", "intro")  # .mp4, .wav and .json (captions), tools/build/intro.py
+
+BUILD_DIR = os.path.dirname(os.path.abspath(__file__))
+MYSTERY_ROOT = os.path.dirname(os.path.dirname(BUILD_DIR))
+CAPTURE_JS = os.path.join(BUILD_DIR, "capture_pixelcore.mjs")
+OUTRO = os.path.join(MYSTERY_ROOT, "brand", "outro", "outro")
+INTRO = os.path.join(MYSTERY_ROOT, "brand", "intro", "intro")
 
 
 def captions(sentence, start, dur):
@@ -49,7 +62,13 @@ def captions(sentence, start, dur):
 
 
 def caption_font(h):
-    for f in ("/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf", "DejaVuSerif.ttf"):
+    """Preserved for intro.py / outro.py compatibility."""
+    for f in (
+        "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf",
+        "C:/Windows/Fonts/georgia.ttf",
+        "DejaVuSerif.ttf",
+        "Georgia",
+    ):
         try:
             return ImageFont.truetype(f, round(h * 0.034))
         except OSError:
@@ -58,7 +77,7 @@ def caption_font(h):
 
 
 def intro_cut(spans):
-    """(second where the fixed intro goes in: the pause after the first paragraph, its length)"""
+    """(second where the fixed intro goes in: the pause after paragraph 1, its length)"""
     return round((spans[0][1] - PAUSE / 2) * FPS) / FPS, json.load(open(INTRO + ".json"))["seconds"]
 
 
@@ -71,6 +90,42 @@ def write_srt(path, cues):
             f.write(f"{i}\n{ts(a)} --> {ts(b)}\n{text}\n\n")
 
 
+def write_ass(path, cues, w, h):
+    """Write styled ASS subtitles matching Miya's Exit Interview warm parchment serif look."""
+    font_name = "Georgia" if os.name == "nt" else "DejaVu Serif"
+    font_size = round(h * 0.037)
+    margin_v = round(h * 0.065)
+    outline = max(2, h // 360)
+
+    def ts(x):
+        cs = int(round(max(0.0, x) * 100))
+        return f"{cs // 360000}:{cs // 6000 % 60:02d}:{cs // 100 % 60:02d}.{cs % 100:02d}"
+
+    def esc(s):
+        return s.replace("\\", "\\\\").replace("{", "\\{").replace("}", "\\}")
+
+    # ASS colour format is &HAABBGGRR — warm parchment RGB(226, 214, 186) -> &H00BAD6E2
+    header = (
+        "[Script Info]\n"
+        "ScriptType: v4.00+\n"
+        f"PlayResX: {w}\n"
+        f"PlayResY: {h}\n"
+        "ScaledBorderAndShadow: yes\n\n"
+        "[V4+ Styles]\n"
+        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, "
+        "Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
+        "Alignment, MarginL, MarginR, MarginV, Encoding\n"
+        f"Style: Default,{font_name},{font_size},&H00BAD6E2,&H00BAD6E2,&H00060403,&H90030406,"
+        f"0,0,0,0,100,100,0,0,1,{outline},1,2,80,80,{margin_v},1\n\n"
+        "[Events]\n"
+        "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
+    )
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(header)
+        for a, b, text in cues:
+            f.write(f"Dialogue: 0,{ts(a)},{ts(b)},Default,,0,0,0,,{esc(text)}\n")
+
+
 def narrate(paras, models, holds=()):
     from kokoro_onnx import Kokoro
     k = Kokoro(os.path.join(models, "kokoro-v1.0.onnx"), os.path.join(models, "voices-v1.0.bin"))
@@ -78,7 +133,7 @@ def narrate(paras, models, holds=()):
     holds = dict(holds)
     for i, p in enumerate(paras, 1):
         before = holds.get((i, 0), (0, 0))[0]
-        if before:  # the silence belongs to the picture of the paragraph before
+        if before:
             chunks.append(np.zeros(int(before * SR), np.float32))
             t += int(before * SR) / SR
             spans[-1] = (spans[-1][0], t)
@@ -90,7 +145,7 @@ def narrate(paras, models, holds=()):
                 t += int(before * SR) / SR
             audio, sr = k.create(say.spoken(sentence), voice=VOICE, speed=SPEED, lang="en-gb")
             assert sr == SR
-            short = min(len(sentence.split()), 14) / 14  # short sentences follow each other faster
+            short = min(len(sentence.split()), 14) / 14
             gap = np.zeros(int(((PAUSE if n == len(sentences) - 1 else SENT_PAUSE - .06 + .14 * short) + after) * SR), np.float32)
             cues += captions(sentence, t, len(audio) / SR)
             t += (len(audio) + len(gap)) / SR
@@ -113,160 +168,228 @@ def level(wav):
     return f"volume={-18 - now:.2f}dB,alimiter=limit=0.79:level=disabled"
 
 
-def rasterize(files, w, h):
-    from playwright.sync_api import sync_playwright
-    exe = "/opt/pw-browsers/chromium"
-    out = []
-    with sync_playwright() as p:
-        browser = p.chromium.launch(**({"executable_path": exe} if os.path.exists(exe) else {}))
-        page = browser.new_page(viewport={"width": w, "height": h})
-        for f in files:
-            src = open(f, encoding="utf-8").read().replace('width="1920" height="1080"', f'width="{w}" height="{h}"')
-            out.append(motion.rasterize(page, src, w, h))
-        browser.close()
-    return out
+def ffmpeg_escape_path(p):
+    """Escape file path for ffmpeg filtergraph (handles Windows drive colons and backslashes)."""
+    return os.path.abspath(p).replace("\\", "/").replace(":", "\\:")
 
 
-def frame(img, move, u):
-    """Sub-pixel slow camera move; u runs 0..1 over the shot."""
-    w, h = img.size
-    z = 1 + ZOOM * {"in": u, "out": 1 - u}.get(move, 0.75)
-    cw, ch = w / z, h / z
-    x, y = (w - cw) / 2, (h - ch) / 2
-    if move == "right":
-        x = (w - cw) * u
-    elif move == "left":
-        x = (w - cw) * (1 - u)
-    elif move == "down":
-        y = (h - ch) * u
-    return img.transform((w, h), Image.AFFINE, (cw / w, 0, x, 0, ch / h, y), Image.BILINEAR)
+def load_chapters(video_dir, paras, spans, total, use_intro):
+    film_path = os.path.join(video_dir, "film.json")
+    if not os.path.exists(film_path):
+        raise SystemExit(f"Missing {film_path}: every pixelcore video folder needs film.json")
+    cfg = json.load(open(film_path, encoding="utf-8"))
+    chapters = cfg.get("chapters") or []
+    covered = [i for c in chapters for i in range(c["paras"][0], c["paras"][1] + 1)]
+    if covered != list(range(1, len(paras) + 1)):
+        raise SystemExit(f"film.json chapters must cover paragraphs 1..{len(paras)} once, in order (got {covered})")
+
+    cut, intro_len = intro_cut(spans) if use_intro and os.path.exists(INTRO + ".json") else (0.0, 0.0)
+    starts = [0.0] + [spans[c["paras"][0] - 1][0] for c in chapters[1:]]
+    if use_intro:
+        starts = [cut if c["paras"][0] == 2 else t for c, t in zip(chapters, starts)]
+    ends = starts[1:] + [total]
+
+    resolved = []
+    for idx, (ch, lo, hi) in enumerate(zip(chapters, starts, ends)):
+        resolved.append({
+            "index": idx,
+            "id": ch.get("id") or f"ch{idx + 1:02d}",
+            "page": os.path.join(video_dir, ch.get("page", "index.html")),
+            "paras": ch["paras"],
+            "start": lo,
+            "end": hi,
+            "seconds": max(0.5, hi - lo),
+            "extra": ch.get("extra", ""),
+        })
+    return resolved, cut, intro_len
 
 
-SCENE = {}
+def render_chapter(ch, out_mp4, w, h, fps, args):
+    rel_page = os.path.relpath(ch["page"], MYSTERY_ROOT)
+    cmd = [
+        "node", CAPTURE_JS, rel_page,
+        "--out", out_mp4,
+        "--seconds", f"{ch['seconds']:.3f}",
+        "--fps", str(fps),
+        "--width", str(w),
+        "--height", str(h),
+    ]
+    if args.quality:
+        cmd += ["--quality", args.quality]
+    if args.gpu:
+        cmd += ["--gpu", args.gpu]
+    if args.allow_software:
+        cmd += ["--allow-software"]
+    if ch["extra"]:
+        cmd += ["--extra", ch["extra"]]
+    print(f"[chapter {ch['index'] + 1}] {ch['id']} (paras {ch['paras'][0]}..{ch['paras'][1]}, {ch['seconds']:.1f}s)")
+    subprocess.run(cmd, check=True)
 
 
-def compose(n):
-    images, shots, starts, ends, total = (SCENE[k] for k in ("images", "shots", "starts", "ends", "total"))
-    t = n / FPS
-    i = 0
-    while i + 1 < len(shots) and t >= ends[i]:
-        i += 1
+def preview_video(video_dir):
+    import http.server
+    import socketserver
 
-    def shot(j):
-        u = (t - starts[j] + XFADE / 2) / (ends[j] - starts[j] + XFADE)
-        u = min(max(u, 0), 1)
-        return frame(motion.scene(images[j], t - starts[j] + XFADE / 2, u), shots[j]["move"], u)
-    im = shot(i)
-    cut = SCENE["cut"]
-    if i and t < starts[i] + XFADE / 2 and starts[i] != cut:
-        im = Image.blend(shot(i - 1), im, (t - starts[i]) / XFADE + 0.5)
-    elif i + 1 < len(shots) and t > ends[i] - XFADE / 2 and ends[i] != cut:
-        im = Image.blend(im, shot(i + 1), (t - ends[i]) / XFADE + 0.5)
-    for start, end, text in SCENE["cues"]:
-        if start <= t < end:
-            im = im.copy()
-            w, h = im.size
-            ImageDraw.Draw(im).text((w / 2, h * 0.92), text, font=SCENE["font"], anchor="mm", fill=(226, 214, 186),
-                                    stroke_width=max(2, h // 360), stroke_fill=(3, 4, 6))
-            break
-    edge = min(t / 2, (total - t) / 2, abs(t - cut))  # dark on both sides of the intro
-    if edge < 1:
-        im = Image.blend(Image.new("RGB", im.size), im, max(edge, 0))
-    return im.tobytes()
+    os.chdir(MYSTERY_ROOT)
+    handler = http.server.SimpleHTTPRequestHandler
+    with socketserver.TCPServer(("127.0.0.1", 0), handler) as httpd:
+        port = httpd.server_address[1]
+        rel = os.path.relpath(os.path.join(video_dir, "index.html"), MYSTERY_ROOT).replace("\\", "/")
+        url = f"http://127.0.0.1:{port}/{rel}"
+        print(f"Previewing {url} (Ctrl+C to stop)")
+        webbrowser.open(url)
+        try:
+            httpd.serve_forever()
+        except KeyboardInterrupt:
+            pass
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("video")
-    ap.add_argument("out")
-    ap.add_argument("--models", default=".")
-    ap.add_argument("--bgm", choices=bgm.NAMES, help="default: least used (videos/bgm_log.txt)")
+    ap = argparse.ArgumentParser(description="Miya's Exit Interview — Pixelcore Local GPU Renderer")
+    ap.add_argument("video", help="video directory (e.g. videos/knock-sample)")
+    ap.add_argument("out", nargs="?", default="", help="output MP4 path (omit with --preview)")
+    ap.add_argument("--models", default=".", help="folder holding kokoro-v1.0.onnx and voices-v1.0.bin")
+    ap.add_argument("--bgm", choices=bgm.NAMES, help="default: video.json bgm or least used")
     ap.add_argument("--height", type=int, default=1080)
+    ap.add_argument("--fps", type=int, default=FPS)
     ap.add_argument("--voice", help="narration cache (.npz); made when missing")
     ap.add_argument("--voice-only", action="store_true", help="make the narration cache and stop")
-    ap.add_argument("--part", type=float, nargs=2, metavar=("FROM", "TO"), help="render only these seconds, picture only")
-    ap.add_argument("--join", nargs="+", metavar="MP4", help="join rendered parts with the intro and the outro, add the sound")
+    ap.add_argument("--quality", choices=("high", "med", "low"), default="", help="pixelcore GI quality override")
+    ap.add_argument("--gpu", default="", help="Chrome GPU backend (d3d11, hardware, vulkan, gl, metal, swiftshader)")
+    ap.add_argument("--allow-software", action="store_true", help="allow slow software WebGL2 fallback")
+    ap.add_argument("--chapters", type=int, nargs="+", help="render only these 0-based chapter indices into .cache/")
+    ap.add_argument("--force", action="store_true", help="re-render cached chapter MP4s")
+    ap.add_argument("--no-intro-outro", action="store_true", help="skip splicing brand/intro and brand/outro")
+    ap.add_argument("--no-captions", action="store_true", help="do not burn subtitles into video")
+    ap.add_argument("--deliver", help="also copy MP4, SRT, thumbnail, metadata into this folder (deliver.py)")
+    ap.add_argument("--preview", action="store_true", help="serve and open live interactive preview in browser")
     a = ap.parse_args()
+
+    video = os.path.abspath(a.video)
+    if a.preview:
+        return preview_video(video)
+    if not a.out and not a.voice_only:
+        raise SystemExit("Specify <out.mp4> (or --voice-only / --preview)")
+
     w, h = a.height * 16 // 9, a.height
-    script = script_txt.read(script_txt.for_video(a.video))
+    script = script_txt.read(script_txt.for_video(video))
     paras = script_txt.paragraphs(script)
-    soundscape.check(a.video, paras)
-    if a.voice and os.path.exists(a.voice):
-        saved = np.load(a.voice, allow_pickle=True)
+    soundscape.check(video, paras)
+
+    voice_path = a.voice or os.path.join(video, ".cache", "voice.npz")
+    if os.path.exists(voice_path):
+        saved = np.load(voice_path, allow_pickle=True)
         voice, spans, cues = saved["voice"], saved["spans"].tolist(), saved["cues"].tolist()
     else:
-        voice, spans, cues = narrate(paras, a.models, soundscape.pauses(a.video, script, paras, say.sentences))
-        if a.voice:
-            np.savez(a.voice, voice=voice, spans=np.array(spans), cues=np.array(cues, dtype=object))
+        os.makedirs(os.path.dirname(os.path.abspath(voice_path)), exist_ok=True)
+        voice, spans, cues = narrate(paras, a.models, soundscape.pauses(video, script, paras, say.sentences))
+        np.savez(voice_path, voice=voice, spans=np.array(spans), cues=np.array(cues, dtype=object))
+
     total = len(voice) / SR
     if a.voice_only:
-        return print(f"{a.voice}: {total:.1f}s, {len(paras)} paragraphs")
-    shots = json.load(open(os.path.join(a.video, "shots.json")))
-    covered = [i for s in shots for i in range(s["paras"][0], s["paras"][1] + 1)]
-    if covered != list(range(1, len(paras) + 1)):
-        raise SystemExit(f"shots.json must cover paragraphs 1..{len(paras)} once, in order")
-    video = os.path.abspath(a.video)
-    bed = a.bgm or "drone" if a.part else a.bgm or bgm.pick(os.path.basename(video), os.path.join(os.path.dirname(video), "bgm_log.txt"))
-    starts = [0.0] + [spans[s["paras"][0] - 1][0] for s in shots[1:]]
-    cut, intro_len = intro_cut(spans)
-    starts = [cut if s["paras"][0] == 2 else t for s, t in zip(shots, starts)]
-    # a list of pictures shares its paragraphs' time equally
-    cuts = []
-    for s, lo, hi in zip(shots, starts, starts[1:] + [total]):
-        arts = s["art"] if isinstance(s["art"], list) else [s["art"]]
-        cuts += [(dict(s, art=art), lo + (hi - lo) * i / len(arts)) for i, art in enumerate(arts)]
-    shots, starts = [s for s, _ in cuts], [t for _, t in cuts]
-    ends = starts[1:] + [total]
-    if a.join:
-        with tempfile.TemporaryDirectory() as tmp:
-            wav, lst = os.path.join(tmp, "mix.wav"), os.path.join(tmp, "list.txt")
+        return print(f"{voice_path}: {total:.1f}s, {len(paras)} paragraphs")
+
+    vmeta = json.load(open(os.path.join(video, "video.json"), encoding="utf-8"))
+    is_sample = "script" in vmeta
+    use_intro = (not a.no_intro_outro) and (not is_sample) and os.path.exists(INTRO + ".mp4") and os.path.exists(OUTRO + ".mp4")
+    bed = a.bgm or vmeta.get("bgm") or bgm.pick(os.path.basename(video), os.path.join(os.path.dirname(video), "bgm_log.txt"))
+
+    chapters, cut, intro_len = load_chapters(video, paras, spans, total, use_intro)
+    cache_dir = os.path.join(video, ".cache")
+    os.makedirs(cache_dir, exist_ok=True)
+
+    # Render requested (or missing) chapters via hardware GPU
+    selected = set(a.chapters) if a.chapters is not None else set(range(len(chapters)))
+    chapter_files = []
+    for ch in chapters:
+        ch_mp4 = os.path.join(cache_dir, f"{ch['id']}_{w}x{h}_{a.fps}fps.mp4")
+        chapter_files.append(ch_mp4)
+        if ch["index"] in selected and (a.force or not os.path.exists(ch_mp4)):
+            render_chapter(ch, ch_mp4, w, h, a.fps, a)
+
+    if a.chapters is not None:
+        return print(f"Rendered chapters {sorted(selected)} into {cache_dir}")
+
+    # Assemble continuous master video + subtitles + soundscape + optional intro/outro
+    with tempfile.TemporaryDirectory() as tmp:
+        raw_list = os.path.join(tmp, "chapters.txt")
+        with open(raw_list, "w", encoding="utf-8") as f:
+            for p in chapter_files:
+                f.write(f"file '{os.path.abspath(p)}'\n")
+
+        body_mp4 = os.path.join(tmp, "body.mp4")
+        vf_parts = [f"fade=t=in:st=0:d=1.5", f"fade=t=out:st={max(0.0, total - 2.0):.3f}:d=2.0"]
+        if not a.no_captions:
+            ass_path = os.path.join(tmp, "body.ass")
+            write_ass(ass_path, cues, w, h)
+            vf_parts.append(f"ass='{ffmpeg_escape_path(ass_path)}'")
+
+        subprocess.run([
+            "ffmpeg", "-loglevel", "error", "-y",
+            "-f", "concat", "-safe", "0", "-i", raw_list,
+            "-vf", ",".join(vf_parts),
+            "-t", f"{total:.3f}",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
+            "-maxrate", "6000k", "-bufsize", "12000k", "-pix_fmt", "yuv420p", "-an",
+            body_mp4,
+        ], check=True)
+
+        wav = os.path.join(tmp, "mix.wav")
+        both = soundscape.mix(video, script, paras, voice, spans, cues, bed)
+
+        if use_intro:
             at = round(cut * SR)
-            both = soundscape.mix(a.video, script, paras, voice, spans, cues, bed)
-            sound = np.concatenate([both[:at], fixed(INTRO, bed), both[at:round(int(total * FPS) / FPS * SR)], fixed(OUTRO, bed)])
-            for edge in (at, at + round(intro_len * SR)):  # no click at the two cuts
+            sound = np.concatenate([
+                both[:at],
+                fixed(INTRO, bed),
+                both[at:round(int(total * a.fps) / a.fps * SR)],
+                fixed(OUTRO, bed),
+            ])
+            for edge in (at, at + round(intro_len * SR)):
                 k = np.abs(np.arange(-1200, 1200)) / 1200
                 sound[edge - 1200:edge + 1200] *= k[:, None].astype(np.float32)
             sf.write(wav, np.clip(sound, -1, 1), SR)
-            # the first part is cut in two (encoded again), the intro goes between
-            n, halves = round(cut * FPS), [os.path.join(tmp, f"{x}.mp4") for x in "ab"]
+
+            n = round(cut * a.fps)
+            halves = [os.path.join(tmp, "a.mp4"), os.path.join(tmp, "b.mp4")]
             for trim, half in zip((f"end_frame={n}", f"start_frame={n}"), halves):
-                subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", a.join[0], "-vf", f"trim={trim},setpts=PTS-STARTPTS", "-c:v", "libx264", "-preset", "veryfast",
-                                "-crf", "21", "-maxrate", "6000k", "-bufsize", "12000k", "-pix_fmt", "yuv420p", "-an", half], check=True)
-                if not float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", half]) or 0):
-                    raise SystemExit("the intro does not fall inside the first part")
-            with open(lst, "w") as f:
-                f.writelines(f"file '{os.path.abspath(p)}'\n" for p in [halves[0], INTRO + ".mp4", halves[1], *a.join[1:], OUTRO + ".mp4"])
-            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-i", wav, "-c:v", "copy",
-                            "-af", level(wav), "-ar", "48000", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", a.out], check=True)
-        said = [(x + cut, y + cut, line) for x, y, line in json.load(open(INTRO + ".json"))["cues"]]
-        cues = [c for c in cues if c[0] < cut] + said + [(x + intro_len, y + intro_len, line) for x, y, line in cues if x >= cut]
-        write_srt(os.path.splitext(a.out)[0] + ".srt", cues)
-        return print(f"{a.out}: {total:.1f}s + intro + outro, {len(shots)} stills, bgm {bed}")
-    lo, hi = a.part or (0.0, total)
-    need = [i for i in range(len(shots)) if starts[i] - XFADE < hi and ends[i] + XFADE > lo]
-    images = dict(zip(need, rasterize([os.path.join(a.video, "art", shots[i]["art"]) for i in need], w, h)))
-    with tempfile.TemporaryDirectory() as tmp:
-        wav = os.path.join(tmp, "mix.wav")
-        sound = ["-i", wav, "-af", "loudnorm=I=-18:TP=-2", "-ar", "48000", "-c:a", "aac", "-b:a", "160k", "-shortest"]
-        if a.part:
-            sound = ["-an"]  # parts are joined later, see --join
+                subprocess.run([
+                    "ffmpeg", "-loglevel", "error", "-y", "-i", body_mp4,
+                    "-vf", f"trim={trim},setpts=PTS-STARTPTS",
+                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
+                    "-maxrate", "6000k", "-bufsize", "12000k", "-pix_fmt", "yuv420p", "-an",
+                    half,
+                ], check=True)
+            final_list = os.path.join(tmp, "final.txt")
+            with open(final_list, "w", encoding="utf-8") as f:
+                for p in (halves[0], INTRO + ".mp4", halves[1], OUTRO + ".mp4"):
+                    f.write(f"file '{os.path.abspath(p)}'\n")
+            subprocess.run([
+                "ffmpeg", "-loglevel", "error", "-y",
+                "-f", "concat", "-safe", "0", "-i", final_list,
+                "-i", wav, "-c:v", "copy",
+                "-af", level(wav), "-ar", "48000", "-c:a", "aac", "-b:a", "160k",
+                "-movflags", "+faststart", a.out,
+            ], check=True)
+
+            said = [(x + cut, y + cut, line) for x, y, line in json.load(open(INTRO + ".json"))["cues"]]
+            final_cues = [c for c in cues if c[0] < cut] + said + [(x + intro_len, y + intro_len, line) for x, y, line in cues if x >= cut]
         else:
-            sf.write(wav, np.clip(soundscape.mix(a.video, script, paras, voice, spans, cues, bed), -1, 1), SR)
-        ff = subprocess.Popen(
-            ["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}",
-             "-r", str(FPS), "-i", "-", *sound[:2 if sound[0] == "-i" else 0], "-c:v", "libx264", "-preset", "veryfast",
-             "-crf", "25", "-maxrate", "4000k", "-bufsize", "8000k", "-pix_fmt", "yuv420p",
-             *sound[2 if sound[0] == "-i" else 0:], a.out], stdin=subprocess.PIPE)
-        write_srt(os.path.splitext(a.out)[0] + ".srt", cues)
-        SCENE.update(cues=cues, font=caption_font(h), images=images, shots=shots, starts=starts, ends=ends, total=total, cut=cut)
-        # frames are computed in parallel and written in order
-        with mp.get_context("fork").Pool(os.cpu_count()) as pool:
-            for raw in pool.imap(compose, range(round(lo * FPS), min(round(hi * FPS), int(total * FPS))), chunksize=8):
-                ff.stdin.write(raw)
-        ff.stdin.close()
-        if ff.wait():
-            raise SystemExit("ffmpeg failed")
-    print(f"{a.out}: {total:.1f}s, {len(shots)} stills, bgm {bed}")
+            sf.write(wav, np.clip(both, -1, 1), SR)
+            subprocess.run([
+                "ffmpeg", "-loglevel", "error", "-y",
+                "-i", body_mp4, "-i", wav, "-c:v", "copy",
+                "-af", level(wav), "-ar", "48000", "-c:a", "aac", "-b:a", "160k",
+                "-shortest", "-movflags", "+faststart", a.out,
+            ], check=True)
+            final_cues = cues
+
+        write_srt(os.path.splitext(a.out)[0] + ".srt", final_cues)
+
+    if a.deliver:
+        subprocess.run([sys.executable, os.path.join(BUILD_DIR, "deliver.py"), video, voice_path, a.out, a.deliver], check=True)
+
+    print(f"OK {a.out}: {total:.1f}s ({len(chapters)} pixelcore chapter(s), bgm {bed}, intro/outro={'yes' if use_intro else 'no'})")
 
 
 if __name__ == "__main__":
