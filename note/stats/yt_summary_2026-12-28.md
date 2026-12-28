@@ -2,14 +2,14 @@
 
 | Kind | Videos | Views | Watch mins | wAVD (s) | wAVP (%) | Subs |
 |---|---:|---:|---:|---:|---:|---:|
-| Long | 33 | 2215 | 6749 | 277.2 | 33.0% | 10 |
+| Long | 33 | 2215 | 6749 | 277.0 | 33.0% | 10 |
 | Short | 162 | 20934 | 16469 | 87.4 | 59.5% | 33 |
 
 ## Top Growth Since Previous Snapshot
 | Delta | Total | Kind | AVP | Title |
 |---:|---:|---|---:|---|
 | +1021 | 1021 | short | 50.3% | A Sparrow on a Branch |
-| +591 | 591 | short | 80.7% | The Eerie Blue Glow |
+| +591 | 591 | short | 80.6% | The Eerie Blue Glow |
 | +410 | 410 | short | 6.5% | The Clue in the Clay |
 | +290 | 290 | short | 72.5% | Where Did All the Whales Go? |
 | +118 | 118 | short | 23.9% | The Real Size of Megalodon |
@@ -19,7 +19,7 @@
 
 ## Long-Form Early Drop Alerts (AVP < 20%, views >= 10)
 - `2026-12-21` **Why Some Things Seem Faster Than Light**: 18 views, AVD 83s, AVP 10.1%
-- `2026-12-23` **Why the Greatest Ocean Giant Disappeared Forever**: 41 views, AVD 96s, AVP 11.2%
+- `2026-12-23` **Why the Greatest Ocean Giant Disappeared Forever**: 41 views, AVD 90s, AVP 10.4%
 - `2026-11-25` **The Beetle That Hunts Frogs Alive**: 262 views, AVD 123s, AVP 15.9%
 - `2026-11-28` **A Bedtime Journey Through Deep Time**: 92 views, AVD 170s, AVP 18.0%
 - `2026-12-16` **Fifteen Years on a Sandbank**: 43 views, AVD 149s, AVP 18.8%
@@ -28,21 +28,21 @@
 ## Thumbnail Impressions & CTR (since 2026-10-30, Reporting API)
 | Kind | Impressions | CTR |
 |---|---:|---:|
-| Long | 25690 | 1.9% |
-| Short | 15002 | 1.4% |
+| Long | 25969 | 1.9% |
+| Short | 15308 | 1.5% |
 
 | Impressions | CTR | Views | Long title |
 |---:|---:|---:|---|
-| 3585 | 3.6% | 262 | The Beetle That Hunts Frogs Alive |
+| 3587 | 3.6% | 262 | The Beetle That Hunts Frogs Alive |
 | 2755 | 0.7% | 92 | A Bedtime Journey Through Deep Time |
 | 2276 | 1.8% | 186 | When Giants of Mold Ruled the Earth |
 | 1636 | 1.8% | 113 | What Happens if You Detonate a Nuke in Space? |
-| 1528 | 2.6% | 201 | Why Your Very Existence Proves Aliens Must Exist |
+| 1529 | 2.6% | 201 | Why Your Very Existence Proves Aliens Must Exist |
 | 1304 | 1.8% | 159 | Could Life Exist on Titan? |
 | 1155 | 1.1% | 70 | Why Did the Rulers of Ancient Seas Vanish? |
-| 1091 | 1.6% | 25 | The Absolute Limits of Human Temperature |
+| 1092 | 1.6% | 25 | The Absolute Limits of Human Temperature |
 | 1068 | 0.7% | 18 | Does Quantum Physics Leave Room for God? |
-| 1019 | 2.5% | 102 | Where Did the First Virus Come From? |
+| 1020 | 2.5% | 102 | Where Did the First Virus Come From? |
 
 ## Long-Form Retention (share of viewers still watching; rel = vs similar YouTube videos, 0.5 = median)
 | 0:30 | 1:00 | 2:00 | rel @2:00 | Views | Title |
@@ -79,7 +79,7 @@
 | Source | Views | Share | Mins |
 |---|---:|---:|---:|
 | SHORTS | 18997 | 81.7% | 15418 |
-| YT_SEARCH | 1426 | 6.1% | 541 |
+| YT_SEARCH | 1428 | 6.1% | 541 |
 | RELATED_VIDEO | 1113 | 4.8% | 5885 |
 | SUBSCRIBER | 1109 | 4.8% | 498 |
 | YT_OTHER_PAGE | 373 | 1.6% | 333 |
