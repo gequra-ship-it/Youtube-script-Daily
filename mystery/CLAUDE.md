@@ -10,8 +10,8 @@ SCP 재단을 그만둔 연구원이 안에서 보고 듣고 읽은 일을 들�
 
 | 파일 | 내용 |
 |---|---|
-| `docs/AGENT_WORKBOOK.md` | **AI 에이전트 표준 작업서** (대본→사운드→Pixelcore→`.render` 자동 렌더·업로드 전체 실행 매뉴얼) |
 | `docs/miyas-exit-interview-guideline.md` | 지침서 핵심(항상 읽는다). 맨 아래 표에서 지금 단계에 해당하는 장만 `docs/guideline/`에서 읽는다 |
+| `tools/briefs/episode_build.md` | **에이전트 표준 작업 지시문** (대본→사운드→Pixelcore→`.render` 자동 렌더·Drive 업로드 전체 절차, 기준 템플릿: `videos/what-knocked-beneath-seventh-street/`) |
 | `tools/README.md` | 도구 목록·사용법, `videos/<slug>/` 폴더 구성 (Pixelcore Windows 로컬 GPU 파이프라인) |
 | `tools/art_spec.md` | Pixelcore 연속 픽셀 아트 영상 명세 |
 | `docs/repo-changes.md` | 구조 변경 기록 |

@@ -14,7 +14,8 @@ Script → voice (`Kokoro`) → thumbnail → Pixelcore continuous chapters (`48
 | `tools/check/` | gates & QA | `used_check.py`, `script_check.py`, `contact_sheet.mjs` (single-image 4×2 chapter QA + `ffprobe` A/V & BT.709 check) |
 | `tools/publish/` | YouTube | `yt_upload.py` (private, scheduled; refuses any other channel) |
 | `tools/writing/` | reference-only helpers | `hookscore.py` + `hooks.json`, `title_lint.py` |
-| `setup_win.ps1`, `check_gpu.ps1`, `render_win.ps1` | Windows local GPU helpers | One-time PC setup (deps + Kokoro models), GPU check, one-click render / preview / Drive upload (`-Upload`) |
+| `tools/briefs/` | AI agent briefs (same layout as `note/tools/briefs/`) | `episode_build.md` (end-to-end episode production + `.render` trigger SOP) |
+| `setup_win.ps1`, `setup_runner_win.ps1`, `fix_runner_user.ps1`, `check_gpu.ps1`, `render_win.ps1` | Windows local GPU helpers | PC setup, Self-Hosted Runner registration, hidden user-session task, GPU check, low-impact render / Drive upload |
 
 ## 2. Per-video folder `videos/<slug>/`
 
