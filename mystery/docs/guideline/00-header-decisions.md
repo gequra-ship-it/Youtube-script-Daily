@@ -18,3 +18,6 @@
 | 2026-12-22 | 인트로·본문·아웃트로 모두 담담한 구어체(10-1) |
 | 2026-12-22 | Drive에 올린 뒤 바로 YouTube 예약, 12/23부터 매일 한국 08:00(미국 동부 18:00). 배너도 6 PM ET로 |
 | 2026-12-23 | 효과음·공간음·장별 배경음·정적·발음 보강(9장). 예약된 2~30편을 새 소리로 전부 교체, 1편은 그대로 |
+| 2026-12-27 | 기존 SVG 스틸 + Actions CPU 파이프라인 전면 폐기. `xikhar/pixelcore` 기반 연속 픽셀 아트 + Windows 로컬 GPU 파이프라인(Plan B)으로 전환 |
+| 2026-12-28 | `nano-code2video` 기법(Raw-RGBA HTTP 스트리밍, BT.709, 4×2 컨택트 시트 검수)을 `mystery/`·`note/` 양쪽에 이식. 미스터리 기존 29편 전량 폐기·대본 `daily/` 복구 후 1편(`what-knocked-beneath-seventh-street`)부터 픽셀 아트로 재제작 |
+| 2026-12-28 | 효과음 42종·공간음 10종을 저역통과·RMS 정규화 기반으로 재설계하고, 무전·녹음·확성기·전화 대사는 `static` 덮어쓰기 대신 TTS 보컬 직접 DSP(`radio`/`tape`/`intercom`/`phone`)로 규칙화(9장). Windows 원클릭 세팅(`setup_win.ps1`)·자동 Drive 업로드(`render_win.ps1 -Upload`) 구성 |

@@ -1,26 +1,37 @@
 ## 15. 렌더
 
-> 최종 수정: 2026-12-22
+> 최종 수정: 2026-12-28 · Pixelcore 연속 픽셀 아트 + Windows 로컬 GPU 파이프라인(Plan B).
 
-### 15-1. 서버 렌더 (기본)
-1. `videos/<slug>/`에 `video.json`(`dest`, `bgm`), `shots.json`, `art/`, `deliver/`를 갖춘다.
-2. `render/.chunked`에 `<slug> 14` 한 줄을 넣고 푸시한다.
-3. `mystery-render.yml`: `used_check` → 음성 → 14구간 병렬 → 합치기·길이 확인 → Drive 업로드와 YouTube 비공개 예약을 동시에(22장). 영상마다 따로 돌아 서로 기다리지 않는다.
-4. 끝나면 그 줄을 지운다. 로그에 나온 장 시각을 `deliver/`의 메타데이터에 적어 둔다.
+### 15-1. Windows 로컬 GPU 원클릭 렌더 (기본)
+1. **최초 1회 PC 환경 세팅** (`mystery/` 폴더에서):
+   ```powershell
+   .\setup_win.ps1
+   ```
+   Python 패키지(`numpy`, `scipy`, `pillow`, `soundfile`, `kokoro-onnx==0.6.1`), Kokoro v1.0 모델(`%USERPROFILE%\tts`), `rclone`, Chrome 하드웨어 WebGL2(D3D11)를 한 번에 점검·설치한다.
+2. **영상 폴더 준비**: `videos/<slug>/`에 `video.json`(`dest`, `bgm`), `film.json`, `index.html`, `scene.js`, `sound.txt`, `thumb.py`, `deliver/`를 갖춘다.
+3. **사전 검수(렌더 전 필수)**:
+   - 대본·대본 보관: `python tools/check/used_check.py <slug>` 및 `python tools/check/script_check.py <파일>`
+   - 소리 큐 검사: `python tools/soundscape.py videos/<slug>`
+   - 실시간 브라우저 미리보기: `.\render_win.ps1 <slug> -Preview`
+   - 1장 통합 컨택트 시트 검수(4×2): `node tools/check/contact_sheet.mjs videos/<slug> --out out/<slug>_qa.jpg`
+4. **로컬 GPU 렌더 + Google Drive 자동 업로드**:
+   ```powershell
+   .\render_win.ps1 <slug> -Upload
+   ```
+   - `capture_pixelcore.mjs`가 Chrome 하드웨어 GPU(`--gpu d3d11`)에서 `480×270` Raw RGBA 프레임을 더블 버퍼 HTTP 스트리밍으로 `ffmpeg`에 직결해 **1920×1080 (정수 4배 nearest), 24fps, H.264, `yuv420p`, BT.709 색공간, AAC 160k**로 인코딩한다.
+   - `videos/<slug>/.cache/`에 `voice.npz`와 챕터별 MP4를 캐시하므로 중단 시 이어서 재개된다(강제 재렌더: `-Force`).
+   - 렌더가 끝나면 `deliver` 폴더(`mp4`, `srt`, `thumbnail.png`, `metadata.txt`)를 정리하고, `video.json`의 `dest` 경로로 `rclone` 업로드한다(18장).
+5. **YouTube 비공개 예약**: Drive 업로드 확인 뒤 `render/.upload`에 `<slug>` 한 줄을 넣고 푸시한다(22장).
 
-- `<slug> 0`은 렌더 없이 `deliver/`만 올린다(썸네일·메타데이터 교체).
-- 1080p 24fps H.264, AAC 160k.
-
-### 15-2. 이 환경에서 렌더 (서버가 막힐 때)
+### 15-2. 수동/분할 실행 (디버깅·음성만 생성)
+```powershell
+.\render_win.ps1 <slug> -VoiceOnly                  # 음성·자막 캐시만 먼저 생성
+.\render_win.ps1 <slug> -Deliver out\<slug>_deliver # Drive 업로드 없이 로컬 납품 폴더만 생성
 ```
-python3 tools/build/render.py videos/<slug> x.mp4 --models <kokoro 폴더> --voice v.npz --voice-only
-python3 tools/build/render.py videos/<slug> p00.mp4 --voice v.npz --part 0 240      # 240초씩 반복
-python3 tools/build/render.py videos/<slug> full.mp4 --voice v.npz --bgm <이름> --join p*.mp4
-```
-4코어 실측: 음성 약 25분, 영상 240초당 약 5분.
 
 ### 15-3. 렌더 뒤 확인
-영상과 소리 길이가 같은지, 구간 경계와 장면마다 한 장씩 그림·자막이 내레이션과 맞는지 본다. 보지 못한 것은 못 봤다고 쓴다.
+- `render.py`가 `ffprobe`로 영상·오디오 길이 차이(±0.5초 이내)와 BT.709 색공간을 자동 검사한다.
+- `node tools/check/contact_sheet.mjs videos/<slug> --video out/<slug>.mp4`로 최종 MP4의 4×2 챕터 프레임과 A/V 상태를 확인한다. 보지 못한 것은 못 봤다고 쓴다.
 
 ---
 
@@ -40,6 +51,6 @@ python3 tools/build/render.py videos/<slug> full.mp4 --voice v.npz --bgm <이름
 ---
 
 ### 개정 이력
-- 2026-12-22 (miya): 모든 영상에 같은 인트로를 넣는다.
-- 2026-12-22 (miya): 10초 고정 아웃트로를 영상 끝에 붙인다. 워터마크는 Studio 기능으로.
-- 2026-12-22: 신설.
+- 2026-12-28 (miya): Windows PC 원클릭 세팅(`setup_win.ps1`)·로컬 GPU 스트리밍 렌더+자동 업로드(`render_win.ps1 -Upload`), Raw-RGBA HTTP 스트리밍·BT.709·4×2 컨택트 시트 검수 규칙 반영.
+- 2026-12-27 (miya): GitHub Actions CPU 분할 렌더(`render/.chunked`) 폐지, Pixelcore 로컬 GPU 파이프라인(Plan B)으로 전환.
+- 2026-12-22 (miya): 고정 인트로·10초 고정 아웃트로 신설.
