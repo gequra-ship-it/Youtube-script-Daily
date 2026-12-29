@@ -17,10 +17,15 @@ param(
     [switch]$Force,
     [switch]$NoIntroOutro,
     [switch]$AllowSoftware,
-    [switch]$Upload
+    [switch]$Upload,
+    [switch]$HighPriority
 )
 
 $ErrorActionPreference = "Stop"
+if (-not $Preview -and -not $HighPriority) {
+    # Inherited by python, node, Chrome, and ffmpeg so Windows desktop stays responsive
+    try { [System.Diagnostics.Process]::GetCurrentProcess().PriorityClass = "BelowNormal" } catch {}
+}
 $DriveRootId = "1lBexNbmVvKNahw56d-s2rUVR5Qp76V3i"
 $VideoDir = Join-Path "videos" $Slug
 if (-not (Test-Path $VideoDir)) {

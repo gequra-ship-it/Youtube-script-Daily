@@ -17,6 +17,7 @@
 
 import fs from 'node:fs';
 import http from 'node:http';
+import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -41,6 +42,7 @@ const MIME = {
 };
 
 function parseArgs(argv) {
+  const defaultThreads = Math.max(2, Math.min(4, Math.floor((os.cpus().length || 4) / 2)));
   const out = {
     page: '',
     out: '',
@@ -56,6 +58,8 @@ function parseArgs(argv) {
     extra: '',
     crf: 19,
     preset: 'fast',
+    threads: Number(process.env.PX_FFMPEG_THREADS || defaultThreads),
+    yieldMs: Number(process.env.PX_YIELD_MS ?? (process.platform === 'win32' ? 4 : 0)),
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -69,6 +73,8 @@ function parseArgs(argv) {
     else if (a === '--gpu') out.gpu = argv[++i];
     else if (a === '--crf') out.crf = Number(argv[++i]);
     else if (a === '--preset') out.preset = argv[++i];
+    else if (a === '--threads') out.threads = Number(argv[++i]);
+    else if (a === '--yield-ms') out.yieldMs = Number(argv[++i]);
     else if (a === '--extra') out.extra = argv[++i];
     else if (a === '--allow-software') out.allowSoftware = true;
     else if (a === '--check-gpu') out.checkGpu = true;
@@ -247,6 +253,7 @@ async function main() {
       '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${dims.w}x${dims.h}`, '-r', String(opt.fps), '-i', 'pipe:0',
       '-vf', `scale=${opt.width}:${opt.height}:flags=neighbor:out_color_matrix=bt709:out_range=tv`,
       '-c:v', 'libx264', '-preset', opt.preset, '-crf', String(opt.crf),
+      '-threads', String(opt.threads),
       '-maxrate', '6000k', '-bufsize', '12000k',
       '-pix_fmt', 'yuv420p',
       '-color_primaries', 'bt709', '-colorspace', 'bt709', '-color_trc', 'bt709',
@@ -256,13 +263,14 @@ async function main() {
     ffProc.on('error', (e) => { pipeError = e; });
     const ffDone = once(ffProc, 'close');
 
-    // Run tight in-page step + raw RGBA double-buffered HTTP POST loop (nano-code2video capture.cjs pattern)
+    // Run in-page step + raw RGBA double-buffered HTTP POST loop (with gentle desktop yield on Windows)
     await page.eval(`(async () => {
       const px = window.__px;
       const r = px.app.renderer;
       const from = ${opt.from};
       const total = ${totalFrames};
       const fps = ${opt.fps};
+      const yieldMs = ${Math.max(0, opt.yieldMs)};
       if (from > 0) await px.time(from);
       else px.pause(true);
       r.captureShake = true;
@@ -282,6 +290,7 @@ async function main() {
         pending = fetch('/_px_frame', { method: 'POST', body: copy }).then((res) => {
           if (!res.ok) throw new Error('frame pipe failed: HTTP ' + res.status);
         });
+        if (yieldMs > 0) await new Promise((res) => setTimeout(res, yieldMs));
       }
       await pending;
     })()`, { timeout: Math.max(120000, totalFrames * 8000) });
