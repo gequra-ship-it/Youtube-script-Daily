@@ -1,0 +1,151 @@
+name: Mystery Render (Windows GPU Self-Hosted)
+
+# Triggered automatically when mystery/render/.render is updated on main (or claude/**),
+# or manually via workflow_dispatch.
+# Flow: Windows GPU Runner renders Pixelcore 1080p BT.709 MP4 + SRT + deliverables
+#       -> uploads to Google Drive via RCLONE_CONF
+#       -> Ubuntu runner schedules private YouTube upload (unless skip_youtube=true).
+on:
+  workflow_dispatch:
+    inputs:
+      video:
+        description: 'slug (folder under mystery/videos/)'
+        required: true
+      force:
+        description: 'ignore .cache and re-render all chapters'
+        type: boolean
+        default: false
+      skip_youtube:
+        description: 'upload to Google Drive only (skip YouTube scheduling)'
+        type: boolean
+        default: false
+  push:
+    branches: [main, 'claude/**']
+    paths: ['mystery/render/.render']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mystery-render-win
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: [self-hosted, windows]
+    timeout-minutes: 360
+    defaults:
+      run:
+        shell: powershell
+        working-directory: mystery
+    outputs:
+      video: ${{ steps.plan.outputs.video }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - id: plan
+        env:
+          INPUT_VIDEO: ${{ inputs.video }}
+        run: |
+          $v = $env:INPUT_VIDEO
+          if (-not $v -and (Test-Path "render/.render")) {
+            $lines = Get-Content "render/.render" | Where-Object { $_ -and ($_ -notmatch '^\s*#') }
+            if ($lines) { $v = ($lines[-1]).Trim() }
+          }
+          if (-not $v) {
+            Write-Host "No slug in render/.render — skipping."
+            "video=" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+            exit 0
+          }
+          if ($v -notmatch '^[a-z0-9-]+$') {
+            throw "Invalid slug: $v"
+          }
+          if (-not (Test-Path "videos/$v/video.json")) {
+            throw "Missing videos/$v/video.json"
+          }
+          Write-Host "Target episode: $v"
+          "video=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Pre-render checks (used_check & soundscape)
+        if: steps.plan.outputs.video != ''
+        env:
+          V: ${{ steps.plan.outputs.video }}
+        run: |
+          python tools/check/used_check.py $env:V
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/soundscape.py "videos/$env:V"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Render 1080p Pixelcore video on Windows GPU
+        if: steps.plan.outputs.video != ''
+        env:
+          V: ${{ steps.plan.outputs.video }}
+          FORCE_RENDER: ${{ inputs.force }}
+        run: |
+          $deliverDir = Join-Path "out" $env:V
+          $argsList = @($env:V, "-Deliver", $deliverDir)
+          if ($env:FORCE_RENDER -eq "true") { $argsList += "-Force" }
+          .\render_win.ps1 @argsList
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload deliverables to Google Drive
+        if: steps.plan.outputs.video != ''
+        env:
+          V: ${{ steps.plan.outputs.video }}
+          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+        run: |
+          $DriveRootId = "1lBexNbmVvKNahw56d-s2rUVR5Qp76V3i"
+          if (-not $env:RCLONE_CONF) {
+            throw "Missing RCLONE_CONF secret."
+          }
+          if (-not (Get-Command rclone -ErrorAction SilentlyContinue)) {
+            throw "rclone not found on Windows runner. Install via: winget install Rclone.Rclone"
+          }
+          $videoJson = Get-Content "videos/$env:V/video.json" -Raw | ConvertFrom-Json
+          $dest = $videoJson.dest
+          if ($dest -notmatch "^Miya's Exit Interview/\d{2}_") {
+            throw "Bad dest in video.json: $dest"
+          }
+          $tmpConf = Join-Path $env:TEMP ("rclone_" + [guid]::NewGuid().ToString("N") + ".conf")
+          try {
+            [System.IO.File]::WriteAllText($tmpConf, $env:RCLONE_CONF, [System.Text.UTF8Encoding]::new($false))
+            $deliverDir = Join-Path "out" $env:V
+            & rclone copy $deliverDir "gdrive:$dest/" `
+              --config $tmpConf `
+              --drive-root-folder-id $DriveRootId `
+              --drive-chunk-size 64M `
+              --retries 12 --retries-sleep 2m --low-level-retries 3 --timeout 3m
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & rclone lsl "gdrive:$dest/" --config $tmpConf --drive-root-folder-id $DriveRootId
+          } finally {
+            if (Test-Path $tmpConf) { Remove-Item -Force $tmpConf }
+          }
+
+  youtube:
+    needs: render
+    if: needs.render.outputs.video != '' && inputs.skip_youtube != true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: mystery
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Download finished video from Drive
+        env:
+          V: ${{ needs.render.outputs.video }}
+          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+        run: |
+          sudo apt-get update -y && sudo apt-get install -y rclone
+          bash tools/build/to_drive.sh "videos/$V" out --from-drive
+
+      - name: Schedule private YouTube upload
+        env:
+          V: ${{ needs.render.outputs.video }}
+          LAB_YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          LAB_YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          LAB_YT_REFRESH_TOKEN: ${{ secrets.LAB_YT_REFRESH_TOKEN }}
+        run: |
+          pip install --quiet google-api-python-client google-auth
+          python3 tools/publish/yt_upload.py "$V" out

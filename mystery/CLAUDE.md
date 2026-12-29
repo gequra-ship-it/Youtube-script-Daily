@@ -10,6 +10,7 @@ SCP 재단을 그만둔 연구원이 안에서 보고 듣고 읽은 일을 들�
 
 | 파일 | 내용 |
 |---|---|
+| `docs/AGENT_WORKBOOK.md` | **AI 에이전트 표준 작업서** (대본→사운드→Pixelcore→`.render` 자동 렌더·업로드 전체 실행 매뉴얼) |
 | `docs/miyas-exit-interview-guideline.md` | 지침서 핵심(항상 읽는다). 맨 아래 표에서 지금 단계에 해당하는 장만 `docs/guideline/`에서 읽는다 |
 | `tools/README.md` | 도구 목록·사용법, `videos/<slug>/` 폴더 구성 (Pixelcore Windows 로컬 GPU 파이프라인) |
 | `tools/art_spec.md` | Pixelcore 연속 픽셀 아트 영상 명세 |
@@ -26,16 +27,15 @@ SCP 재단을 그만둔 연구원이 안에서 보고 듣고 읽은 일을 들�
 | `pixelcore/` | `xikhar/pixelcore` WebGL2 픽셀 아트 엔진(`engine/`, `rows/`, `scripts/`) 및 채널 공용 세트 모듈(`sets/`) |
 | `tools/build/` `check/` `writing/` `publish/` | 실행 도구(용도별). `tools/*.py`는 음성·음향·썸네일 공용 라이브러리 |
 | `videos/<slug>/` | 영상별 원본(`video.json`, `film.json`, `index.html`, `scene.js`, `sound.txt`, `thumb.py`, `deliver/`) |
-| `setup_win.ps1`, `check_gpu.ps1`, `render_win.ps1` | Windows PC 최초 1회 세팅, GPU 점검, 원클릭 렌더·프리뷰·Drive 업로드 스크립트 |
-| `render/.upload` | Drive에 올린 영상을 YouTube에 비공개 예약하는 트리거 |
+| `setup_win.ps1`, `setup_runner_win.ps1`, `check_gpu.ps1`, `render_win.ps1` | Windows PC 세팅, Self-Hosted Runner 등록, GPU 점검, 원클릭 렌더·업로드 스크립트 |
+| `render/.render`, `render/.upload` | `.render`: Windows GPU Runner 자동 렌더→Drive→YouTube 트리거 / `.upload`: Drive 완성본만 YouTube 예약 |
 
 - 이 채널은 `main` 브랜치만 쓴다. `render-pipeline`은 Note 전용이다.
 
-## 로컬 GPU 렌더 & 업로드 (Windows)
+## 자동 GPU 렌더 & 업로드 (Windows Self-Hosted Runner)
 
-- 최초 1회 세팅: `.\setup_win.ps1` (Python 패키지 + Kokoro v1.0 모델 `%USERPROFILE%\tts` 자동 다운로드 + `rclone`·GPU 점검).
-- 영상 렌더 + Google Drive 자동 업로드: `.\render_win.ps1 <slug> -Upload` (실시간 미리보기: `-Preview`, 사전 점검: `.\check_gpu.ps1`).
-- `render/.upload`에 `<slug>`를 적고 푸시하면 Drive의 완성본을 YouTube에 비공개 예약한다(`--check`는 키 확인만). 한 번에 한 줄만 두고, 끝난 줄은 지운다.
+- **자동 파이프라인(기본)**: `mystery/render/.render`에 `<slug>` 한 줄을 넣고 `main`에 푸시하면 `.github/workflows/mystery-render-win.yml`이 Windows GPU Runner에서 렌더 → Drive 업로드(`RCLONE_CONF`) → YouTube 비공개 예약까지 자동 실행한다. 끝나면 `.render` 줄을 지운다.
+- **Windows PC 최초 1회 등록**: `.\setup_runner_win.ps1 -Token <GitHub_Runner_Token> -AsService` (수동 실행은 `.\render_win.ps1 <slug> -Upload`).
 - 비밀값(`RCLONE_CONF`, API 키, `LAB_YT_*`)은 읽거나 출력하지 않는다.
 
 ## 항상 지킬 것
