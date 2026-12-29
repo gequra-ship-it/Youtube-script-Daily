@@ -175,6 +175,32 @@ def ffmpeg_escape_path(p):
     return os.path.abspath(p).replace("\\", "/").replace(":", "\\:")
 
 
+_NVENC_CACHE = None
+
+
+def _video_enc_args(crf=20, preset="veryfast"):
+    """Auto-use NVIDIA h264_nvenc when available on the machine, else fall back to libx264."""
+    global _NVENC_CACHE
+    if _NVENC_CACHE is None:
+        forced = os.environ.get("PX_ENCODER", "auto").strip().lower()
+        if forced == "libx264":
+            _NVENC_CACHE = False
+        elif forced == "h264_nvenc":
+            _NVENC_CACHE = True
+        else:
+            p = subprocess.run(
+                ["ffmpeg", "-hide_banner", "-loglevel", "error", "-f", "lavfi",
+                 "-i", "color=c=black:s=256x144:d=0.04:r=24", "-c:v", "h264_nvenc", "-preset", "p4", "-f", "null", "-"],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            )
+            _NVENC_CACHE = (p.returncode == 0)
+        print(f"[encoder] {'h264_nvenc (NVIDIA GPU)' if _NVENC_CACHE else 'libx264 (CPU)'}", flush=True)
+    if _NVENC_CACHE:
+        return ["-c:v", "h264_nvenc", "-preset", "p4", "-rc", "vbr", "-cq", str(crf), "-b:v", "0"]
+    threads = str(max(2, min(4, (os.cpu_count() or 4) // 2)))
+    return ["-c:v", "libx264", "-preset", preset, "-crf", str(crf), "-threads", threads]
+
+
 def load_chapters(video_dir, paras, spans, total, use_intro):
     film_path = os.path.join(video_dir, "film.json")
     if not os.path.exists(film_path):
@@ -327,12 +353,13 @@ def main():
             vf_parts.append(f"ass='{ffmpeg_escape_path(ass_path)}'")
 
         bt709 = ["-color_primaries", "bt709", "-colorspace", "bt709", "-color_trc", "bt709"]
+        enc = _video_enc_args(crf=20, preset="veryfast")
         subprocess.run([
             "ffmpeg", "-loglevel", "error", "-y",
             "-f", "concat", "-safe", "0", "-i", raw_list,
             "-vf", ",".join(vf_parts),
             "-t", f"{total:.3f}",
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+            *enc,
             "-maxrate", "6000k", "-bufsize", "12000k", "-pix_fmt", "yuv420p", *bt709, "-an",
             body_mp4,
         ], check=True)
@@ -359,7 +386,7 @@ def main():
                 subprocess.run([
                     "ffmpeg", "-loglevel", "error", "-y", "-i", body_mp4,
                     "-vf", f"trim={trim},setpts=PTS-STARTPTS",
-                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+                    *enc,
                     "-maxrate", "6000k", "-bufsize", "12000k", "-pix_fmt", "yuv420p", *bt709, "-an",
                     half,
                 ], check=True)

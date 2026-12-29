@@ -19,7 +19,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
 import { launch, findChrome } from '../../pixelcore/scripts/harness.mjs';
@@ -58,6 +58,7 @@ function parseArgs(argv) {
     extra: '',
     crf: 19,
     preset: 'fast',
+    encoder: process.env.PX_ENCODER || 'auto',
     threads: Number(process.env.PX_FFMPEG_THREADS || defaultThreads),
     yieldMs: Number(process.env.PX_YIELD_MS ?? (process.platform === 'win32' ? 4 : 0)),
   };
@@ -73,6 +74,7 @@ function parseArgs(argv) {
     else if (a === '--gpu') out.gpu = argv[++i];
     else if (a === '--crf') out.crf = Number(argv[++i]);
     else if (a === '--preset') out.preset = argv[++i];
+    else if (a === '--encoder') out.encoder = argv[++i];
     else if (a === '--threads') out.threads = Number(argv[++i]);
     else if (a === '--yield-ms') out.yieldMs = Number(argv[++i]);
     else if (a === '--extra') out.extra = argv[++i];
@@ -82,6 +84,15 @@ function parseArgs(argv) {
     else throw new Error(`Unknown flag: ${a}`);
   }
   return out;
+}
+
+function detectNvenc(ff) {
+  const res = spawnSync(ff, [
+    '-hide_banner', '-loglevel', 'error',
+    '-f', 'lavfi', '-i', 'color=c=black:s=256x144:d=0.04:r=24',
+    '-c:v', 'h264_nvenc', '-preset', 'p4', '-f', 'null', '-',
+  ], { timeout: 8000, stdio: 'ignore' });
+  return res.status === 0;
 }
 
 function isSoftwareRenderer(renderer) {
@@ -247,13 +258,19 @@ async function main() {
     const outPath = path.resolve(opt.out);
     fs.mkdirSync(path.dirname(outPath), { recursive: true });
 
+    // Auto-select NVIDIA h264_nvenc when available, falling back cleanly to libx264
+    const useNvenc = opt.encoder === 'h264_nvenc' || (opt.encoder === 'auto' && detectNvenc(ff));
+    const encArgs = useNvenc
+      ? ['-c:v', 'h264_nvenc', '-preset', 'p4', '-rc', 'vbr', '-cq', String(opt.crf), '-b:v', '0']
+      : ['-c:v', 'libx264', '-preset', opt.preset, '-crf', String(opt.crf), '-threads', String(opt.threads)];
+    console.log(`pixelcore-capture: encoder = ${useNvenc ? 'h264_nvenc [NVIDIA GPU]' : `libx264 [CPU, ${opt.threads} threads]`}`);
+
     // Pipe raw RGBA frames directly into ffmpeg stdin -> exact integer 1080p BT.709 H.264
     const ffArgs = [
       '-loglevel', 'error', '-y',
       '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${dims.w}x${dims.h}`, '-r', String(opt.fps), '-i', 'pipe:0',
       '-vf', `scale=${opt.width}:${opt.height}:flags=neighbor:out_color_matrix=bt709:out_range=tv`,
-      '-c:v', 'libx264', '-preset', opt.preset, '-crf', String(opt.crf),
-      '-threads', String(opt.threads),
+      ...encArgs,
       '-maxrate', '6000k', '-bufsize', '12000k',
       '-pix_fmt', 'yuv420p',
       '-color_primaries', 'bt709', '-colorspace', 'bt709', '-color_trc', 'bt709',
