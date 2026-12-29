@@ -174,7 +174,7 @@ jobs:
             if (Test-Path $tmpConf) { Remove-Item -Force $tmpConf }
           }
 
-      - name: Clean up local render outputs to keep C: drive free
+      - name: Clean up local render outputs to keep C drive free
         if: steps.plan.outputs.video != ''
         env:
           V: ${{ steps.plan.outputs.video }}
