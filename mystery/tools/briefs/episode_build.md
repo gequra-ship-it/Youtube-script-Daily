@@ -115,10 +115,10 @@ python3 tools/soundscape.py videos/<slug>          # OK N cues 확인
    }
    ```
 2. **`videos/<slug>/index.html` + `scene.js`**:
-   - 반드시 채널 공용 모듈 `pixelcore/sets/{palette,backdrops,props,film}.js`를 import해 재사용한다.
-   - 내부 해상도 `480×270`, 3스크린 폭(`1440×270`) 연속 월드를 `createPathCamera`로 느리게 패닝(`u: 0..1` 자동 동기화).
-   - 4-plane 패럴랙스(`bg2` 원경 → `bg1` 중경 → `surface` 메인 → `fore` 성긴 전경 프레이밍).
-   - 개구리·마스코트·번쩍임·점프 스케어 금지.
+   - 반드시 채널 공용 모듈 `pixelcore/sets/{palette,backdrops,props,film,horror}.js`를 import해 재사용한다.
+   - **좌→우 느린 일직선 패닝 금지** (픽셀 스냅 끊김·단조로움 원인). 반드시 `film.js`의 `shots: [...]` 멀티 샷 디렉터로 챕터당 3~5개 샷(`hold` 정지 와이드, `follow` ≥24px/s 주인공 보행/역방향 도주 추적, `pov` 1인칭 손전등 탐색, `vertical` 수직 하강, `horror` 정지 서스펜스 클로즈업)을 조합한다.
+   - **SCP 공포 연출 필수**: `sets/horror.js`의 공포 개체(`drawWatcherEyes`, `drawShadowStalker`, `drawReachingHands`, `drawVatSpecimen`, `drawWardenClose`, `addPovFlashlight`)를 대본의 공포 비트를 따라 매 챕터에 배치한다.
+   - 4-plane 패럴랙스(`bg2` 원경 → `bg1` 중경 → `surface` 메인 → `fore` 성긴 전경 프레이밍). 개구리·마스코트·번쩍이는 점프 스케어 금지.
 
 **Pixelcore API 주의사항 (다른 AI가 같은 에러를 겪지 않도록 필독):**
 - `addLight({ kind: 'spot', angle, edge })`의 `angle`·`edge`는 **라디안이 아니라 도(degrees)** 단위다(예: `angle: 28, edge: 12`).
