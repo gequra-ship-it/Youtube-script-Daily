@@ -126,7 +126,29 @@ def write_ass(path, cues, w, h):
             f.write(f"Dialogue: 0,{ts(a)},{ts(b)},Default,,0,0,0,,{esc(text)}\n")
 
 
+def _register_nvidia_dlls():
+    """Ensure pip-installed CUDA 13 / cuDNN 9 DLLs under site-packages/nvidia/*/bin are visible on Windows."""
+    if os.name != "nt":
+        return
+    import glob
+    import site
+    roots = list(dict.fromkeys(site.getsitepackages() + [site.getusersitepackages()]))
+    added = []
+    for root in roots:
+        for pat in ("nvidia/*/bin", "nvidia/*/bin/x64", "nvidia/*/lib"):
+            for d in glob.glob(os.path.join(root, pat)):
+                if os.path.isdir(d) and d not in added:
+                    try:
+                        os.add_dll_directory(d)
+                    except OSError:
+                        pass
+                    added.append(d)
+    if added:
+        os.environ["PATH"] = os.pathsep.join(added) + os.pathsep + os.environ.get("PATH", "")
+
+
 def narrate(paras, models, holds=()):
+    _register_nvidia_dlls()
     import onnxruntime as ort
     from kokoro_onnx import Kokoro
     onnx_path = os.path.join(models, "kokoro-v1.0.onnx")

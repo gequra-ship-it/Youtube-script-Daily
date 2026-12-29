@@ -115,12 +115,12 @@ jobs:
           $ErrorActionPreference = "Continue"
           try {
             if (Get-Command nvidia-smi -ErrorAction SilentlyContinue) {
-              $pyTest = "import os, onnxruntime as ort; (ort.preload_dlls() if hasattr(ort,'preload_dlls') else None); p=os.path.join(os.environ['USERPROFILE'],'tts','kokoro-v1.0.onnx'); s=ort.InferenceSession(p,providers=['CUDAExecutionProvider','CPUExecutionProvider']) if os.path.exists(p) else None; print('ACTIVE:', ','.join(s.get_providers()) if s else ','.join(ort.get_available_providers()))"
+              $pyTest = "import os, glob, site; [os.add_dll_directory(d) for r in site.getsitepackages()+[site.getusersitepackages()] for d in glob.glob(os.path.join(r,'nvidia','*','bin')) if os.path.isdir(d)]; import onnxruntime as ort; (ort.preload_dlls() if hasattr(ort,'preload_dlls') else None); p=os.path.join(os.environ['USERPROFILE'],'tts','kokoro-v1.0.onnx'); s=ort.InferenceSession(p,providers=['CUDAExecutionProvider','CPUExecutionProvider']) if os.path.exists(p) else None; print('ACTIVE:', ','.join(s.get_providers()) if s else ','.join(ort.get_available_providers()))"
               $out = (& python -c $pyTest 2>&1) -join "`n"
               Write-Host $out
               if ($out -notlike "*ACTIVE: CUDAExecutionProvider*") {
-                Write-Host "Installing NVIDIA CUDA 12 / cuDNN 9 pip runtime DLLs for onnxruntime-gpu..."
-                & python -m pip install --quiet onnxruntime-gpu nvidia-cuda-runtime-cu12 nvidia-cublas-cu12 nvidia-cudnn-cu12 nvidia-cufft-cu12 2>&1 | Out-Host
+                Write-Host "Installing onnxruntime-gpu[cuda,cudnn] (CUDA 13 + cuDNN 9 runtime DLLs)..."
+                & python -m pip install --quiet "onnxruntime-gpu[cuda,cudnn]" 2>&1 | Out-Host
                 $out2 = (& python -c $pyTest 2>&1) -join "`n"
                 Write-Host $out2
               }
