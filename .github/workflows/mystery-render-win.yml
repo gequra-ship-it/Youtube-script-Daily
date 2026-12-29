@@ -109,6 +109,23 @@ jobs:
           python tools/soundscape.py "videos/$env:V"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Enable NVIDIA CUDA for Kokoro TTS (best-effort)
+        if: steps.plan.outputs.video != ''
+        run: |
+          if (Get-Command nvidia-smi -ErrorAction SilentlyContinue) {
+            $prov = & python -c "import onnxruntime as ort; print(','.join(ort.get_available_providers()))" 2>$null
+            if ($prov -notlike "*CUDAExecutionProvider*") {
+              Write-Host "NVIDIA GPU detected; trying to install onnxruntime-gpu for CUDA TTS..."
+              & python -m pip install --quiet onnxruntime-gpu 2>$null
+              $prov = & python -c "import onnxruntime as ort; print(','.join(ort.get_available_providers()))" 2>$null
+            }
+            Write-Host "ONNX providers: $prov"
+            if ($prov -like "*CUDAExecutionProvider*") {
+              "ONNX_PROVIDER=CUDAExecutionProvider" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+            }
+          }
+          exit 0
+
       - name: Render 1080p Pixelcore video on Windows GPU
         if: steps.plan.outputs.video != ''
         env:
