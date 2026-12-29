@@ -9,9 +9,9 @@ Script → voice (`Kokoro`) → thumbnail → Pixelcore continuous chapters (`48
 | Folder / File | What | Files |
 |---|---|---|
 | `pixelcore/` | WebGL2 pixel-art engine & shared mystery sets | `engine/`, `rows/`, `scripts/`, `sets/{palette,backdrops,props,film}.js`, `LICENSE` (MIT, `xikhar/pixelcore`) |
-| `tools/` | importable audio & script libraries | `script_txt` (script parts), `bgm` (10 synthesized beds), `sfx` (effects/rooms), `soundscape` (audio mix from `sound.txt`), `say` (pronunciation), `thumb_lib` (thumbnail layout), `hook_map` |
-| `tools/build/` | pipeline steps | `capture_pixelcore.mjs` (Windows D3D11/hardware GPU 24fps WebGL2 -> ffmpeg streamer), `render.py` (voice, chapter orchestration, ASS captions, intro/outro splice, soundscape mix), `deliver.py`, `intro.py`, `outro.py`, `to_drive.sh` |
-| `tools/check/` | gates | `used_check.py`, `script_check.py` |
+| `tools/` | importable audio & script libraries | `script_txt` (script parts), `bgm` (10 synthesized beds), `sfx` (warm RMS-balanced effects/rooms), `soundscape` (restrained audio mix + TTS vocal DSP: `radio`, `tape`, `intercom`, `phone`), `say` (pronunciation), `thumb_lib` (thumbnail layout), `hook_map` |
+| `tools/build/` | pipeline steps | `capture_pixelcore.mjs` (Windows D3D11/hardware GPU Raw-RGBA HTTP -> ffmpeg BT.709 streamer), `render.py` (voice, chapter orchestration, ASS captions, intro/outro splice, soundscape mix, A/V parity check), `deliver.py`, `intro.py`, `outro.py`, `to_drive.sh` |
+| `tools/check/` | gates & QA | `used_check.py`, `script_check.py`, `contact_sheet.mjs` (single-image 4×2 chapter QA + `ffprobe` A/V & BT.709 check) |
 | `tools/publish/` | YouTube | `yt_upload.py` (private, scheduled; refuses any other channel) |
 | `tools/writing/` | reference-only helpers | `hookscore.py` + `hooks.json`, `title_lint.py` |
 | `check_gpu.ps1`, `render_win.ps1` | Windows local GPU helpers | Hardware WebGL2 check & one-click local render / browser preview |

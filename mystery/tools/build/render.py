@@ -324,13 +324,14 @@ def main():
             write_ass(ass_path, cues, w, h)
             vf_parts.append(f"ass='{ffmpeg_escape_path(ass_path)}'")
 
+        bt709 = ["-color_primaries", "bt709", "-colorspace", "bt709", "-color_trc", "bt709"]
         subprocess.run([
             "ffmpeg", "-loglevel", "error", "-y",
             "-f", "concat", "-safe", "0", "-i", raw_list,
             "-vf", ",".join(vf_parts),
             "-t", f"{total:.3f}",
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
-            "-maxrate", "6000k", "-bufsize", "12000k", "-pix_fmt", "yuv420p", "-an",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+            "-maxrate", "6000k", "-bufsize", "12000k", "-pix_fmt", "yuv420p", *bt709, "-an",
             body_mp4,
         ], check=True)
 
@@ -356,8 +357,8 @@ def main():
                 subprocess.run([
                     "ffmpeg", "-loglevel", "error", "-y", "-i", body_mp4,
                     "-vf", f"trim={trim},setpts=PTS-STARTPTS",
-                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
-                    "-maxrate", "6000k", "-bufsize", "12000k", "-pix_fmt", "yuv420p", "-an",
+                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+                    "-maxrate", "6000k", "-bufsize", "12000k", "-pix_fmt", "yuv420p", *bt709, "-an",
                     half,
                 ], check=True)
             final_list = os.path.join(tmp, "final.txt")
@@ -367,7 +368,7 @@ def main():
             subprocess.run([
                 "ffmpeg", "-loglevel", "error", "-y",
                 "-f", "concat", "-safe", "0", "-i", final_list,
-                "-i", wav, "-c:v", "copy",
+                "-i", wav, "-c:v", "copy", *bt709,
                 "-af", level(wav), "-ar", "48000", "-c:a", "aac", "-b:a", "160k",
                 "-movflags", "+faststart", a.out,
             ], check=True)
@@ -378,13 +379,21 @@ def main():
             sf.write(wav, np.clip(both, -1, 1), SR)
             subprocess.run([
                 "ffmpeg", "-loglevel", "error", "-y",
-                "-i", body_mp4, "-i", wav, "-c:v", "copy",
+                "-i", body_mp4, "-i", wav, "-c:v", "copy", *bt709,
                 "-af", level(wav), "-ar", "48000", "-c:a", "aac", "-b:a", "160k",
                 "-shortest", "-movflags", "+faststart", a.out,
             ], check=True)
             final_cues = cues
 
         write_srt(os.path.splitext(a.out)[0] + ".srt", final_cues)
+
+    # Verify A/V stream parity (nano-code2video defensive floor)
+    durs = [float(x) for x in subprocess.check_output(
+        ["ffprobe", "-v", "error", "-show_entries", "stream=duration", "-of", "csv=p=0", a.out],
+        text=True,
+    ).split()]
+    if len(durs) >= 2 and abs(durs[0] - durs[1]) > 0.45:
+        raise SystemExit(f"A/V duration mismatch in {a.out}: video={durs[0]:.2f}s audio={durs[1]:.2f}s")
 
     if a.deliver:
         subprocess.run([sys.executable, os.path.join(BUILD_DIR, "deliver.py"), video, voice_path, a.out, a.deliver], check=True)
