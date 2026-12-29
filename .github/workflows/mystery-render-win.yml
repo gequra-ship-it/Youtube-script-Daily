@@ -157,6 +157,23 @@ jobs:
             if (Test-Path $tmpConf) { Remove-Item -Force $tmpConf }
           }
 
+      - name: Clean up local render outputs to keep C: drive free
+        if: steps.plan.outputs.video != ''
+        env:
+          V: ${{ steps.plan.outputs.video }}
+        run: |
+          foreach ($p in @(
+            (Join-Path "out" $env:V),
+            (Join-Path "out" "$($env:V).mp4"),
+            (Join-Path "out" "$($env:V).srt"),
+            (Join-Path "videos\$($env:V)" ".cache")
+          )) {
+            if (Test-Path $p) {
+              Write-Host "Cleaning local output: $p"
+              Remove-Item -LiteralPath $p -Recurse -Force -ErrorAction SilentlyContinue
+            }
+          }
+
   youtube:
     needs: render
     if: needs.render.outputs.video != '' && inputs.upload_youtube == true
