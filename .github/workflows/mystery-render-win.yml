@@ -117,10 +117,12 @@ jobs:
           FORCE_RENDER: ${{ inputs.force }}
         run: |
           $deliverDir = Join-Path "out" $env:V
-          $modelsDir = "C:\actions-runner\tts"
-          $argsList = @($env:V, "-Models", $modelsDir, "-Deliver", $deliverDir)
-          if ($env:FORCE_RENDER -eq "true") { $argsList += "-Force" }
-          .\render_win.ps1 @argsList
+          $params = @{
+            Slug    = $env:V
+            Deliver = $deliverDir
+          }
+          if ($env:FORCE_RENDER -eq "true") { $params["Force"] = $true }
+          .\render_win.ps1 @params
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload deliverables to Google Drive
