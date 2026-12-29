@@ -103,6 +103,7 @@ Script (English narration) → narration wavs → pictures → render folder →
 | `motion_check.py render/<slug> [--step 6]` | finds stretches where the picture hardly moves (guideline 20-4) |
 | `freezecheck.py <mp4> [sec]` | rendered picture frozen (≤ 2 distinct frames for ≥ 5 s) although the workflow succeeded |
 | `mvcheck.py <new.svg> [<original.svg>] [outdir]` | adding `mv-` groups did not change the picture; renders every group posed |
+| `av_qa.py <mp4> [--max-drift 0.35] [--retag-bt709 out.mp4]` | one-call ffprobe A/V duration parity, non-silence loudness check, and optional lossless BT.709 color retag |
 
 ### fix/
 
@@ -128,6 +129,7 @@ Script (English narration) → narration wavs → pictures → render folder →
 | `labelshot.py <slug> <dir> <uid...>` | on-screen text preview |
 | `svgshot.py <out_dir> <svg>...` | static PNG of SVG files (`SHOT_W/SHOT_H` for vertical) |
 | `grpinfo.py <slug> <uid..>` | mv groups: boxes, pivots, parents |
+| `contact_sheet.py --out sheet.jpg [--mp4 out.mp4 \| svgs...]` | tiles 6-8 SVGs or MP4 keyframes into ONE 4x2 JPEG for 1-turn visual QA |
 
 Seeking a built page from Playwright: `tl.pause(); tl.seek(t, false)` and launch Chromium with `--no-sandbox` (`timeline.pause(t)` or a launch without it hangs in the cloud container).
 

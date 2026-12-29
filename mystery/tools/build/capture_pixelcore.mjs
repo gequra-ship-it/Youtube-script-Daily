@@ -1,10 +1,13 @@
 #!/usr/bin/env node
 // @ts-check
-// Windows-first Local GPU streaming recorder for Miya's Exit Interview (Plan B — Pixelcore).
-// Launches an ephemeral HTTP server rooted at mystery/, opens Chrome with hardware WebGL2
-// (D3D11 ANGLE on Windows, Metal on macOS, GL/Vulkan on Linux), steps at exact 24fps cadence,
-// and pipes 480x270 PNG frames directly into ffmpeg's stdin (4x nearest-neighbor -> 1920x1080)
-// with zero temporary PNG files on disk.
+// Windows-first Local GPU Raw-RGBA Streaming Recorder for Miya's Exit Interview (Plan B — Pixelcore).
+// Inspired by NVlabs/nanolize (nano-code2video) capture.cjs:
+//   - Launches ephemeral HTTP server rooted at mystery/ accepting POST /_px_frame
+//   - Opens Chrome with hardware WebGL2 (D3D11 ANGLE on Windows, Metal on macOS, GL/Vulkan on Linux)
+//   - Settles GI once at start, then runs an in-page tight step loop reading raw RGBA bytes
+//     directly from app.renderer.capture('final').data and pipelining binary POSTs into ffmpeg stdin
+//     (zero PNG encode, zero base64, zero CDP string transfer, zero temp files on disk)
+//   - Outputs 1920x1080 exact integer nearest-neighbor H.264 with explicit BT.709 color tags.
 //
 // Usage:
 //   node tools/build/capture_pixelcore.mjs <page-rel-to-mystery> --out <out.mp4> --seconds <S>
@@ -16,8 +19,9 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
-import { launch, captureExpr, findChrome } from '../../pixelcore/scripts/harness.mjs';
+import { launch, findChrome } from '../../pixelcore/scripts/harness.mjs';
 import { gotoPx } from '../../pixelcore/scripts/lib/px.mjs';
 import { ffmpegBin } from '../../pixelcore/scripts/lib/ffmpeg.mjs';
 
@@ -50,7 +54,7 @@ function parseArgs(argv) {
     allowSoftware: false,
     checkGpu: false,
     extra: '',
-    crf: 20,
+    crf: 19,
     preset: 'fast',
   };
   for (let i = 0; i < argv.length; i++) {
@@ -74,10 +78,29 @@ function parseArgs(argv) {
   return out;
 }
 
-/** Start a minimal static server rooted at mystery/ on an ephemeral local port. */
-function startServer(rootDir) {
+function isSoftwareRenderer(renderer) {
+  return /swiftshader|llvmpipe|softpipe|software|microsoft basic render/i.test(renderer || '');
+}
+
+async function probeWebGL(page) {
+  return page.eval(`(() => {
+    const c = document.createElement('canvas');
+    const gl = c.getContext('webgl2');
+    if (!gl) return { ok: false, renderer: 'none' };
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const renderer = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+    const vendor = ext ? gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR);
+    return { ok: true, renderer: String(renderer || ''), vendor: String(vendor || '') };
+  })()`);
+}
+
+function startServer(rootDir, frameHandler) {
   return new Promise((resolve, reject) => {
     const server = http.createServer((req, res) => {
+      if (req.url === '/_px_frame' && req.method === 'POST') {
+        frameHandler(req, res);
+        return;
+      }
       try {
         const cleanPath = decodeURIComponent((req.url || '/').split('?')[0]);
         const rel = cleanPath.replace(/^\/+/, '');
@@ -110,22 +133,6 @@ function startServer(rootDir) {
   });
 }
 
-function isSoftwareRenderer(renderer) {
-  return /swiftshader|llvmpipe|softpipe|software|microsoft basic render/i.test(renderer || '');
-}
-
-async function probeWebGL(page) {
-  return page.eval(`(() => {
-    const c = document.createElement('canvas');
-    const gl = c.getContext('webgl2');
-    if (!gl) return { ok: false, renderer: 'none' };
-    const ext = gl.getExtension('WEBGL_debug_renderer_info');
-    const renderer = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
-    const vendor = ext ? gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR);
-    return { ok: true, renderer: String(renderer || ''), vendor: String(vendor || '') };
-  })()`);
-}
-
 async function main() {
   const opt = parseArgs(process.argv.slice(2));
   const chrome = findChrome();
@@ -140,7 +147,44 @@ async function main() {
     process.exit(1);
   }
 
-  const { server, port } = await startServer(MYSTERY_ROOT);
+  let ffProc = null;
+  let expectedBytes = 0;
+  let gotFrames = 0;
+  let totalFrames = 0;
+  let pipeError = null;
+  const t0 = Date.now();
+
+  const frameHandler = (req, res) => {
+    if (!ffProc || pipeError) {
+      res.writeHead(500); res.end('ffmpeg closed'); return;
+    }
+    let n = 0;
+    req.on('data', (c) => { n += c.length; });
+    req.pipe(ffProc.stdin, { end: false });
+    req.on('end', () => {
+      if (expectedBytes && n !== expectedBytes) {
+        pipeError = new Error(`Frame byte mismatch: got ${n}, expected ${expectedBytes}`);
+        res.writeHead(400); res.end('bad size');
+        return;
+      }
+      gotFrames++;
+      if (gotFrames % Math.max(1, Math.round(opt.fps)) === 0 || gotFrames === totalFrames) {
+        const elapsed = (Date.now() - t0) / 1000;
+        const rate = gotFrames / Math.max(0.001, elapsed);
+        const eta = (totalFrames - gotFrames) / Math.max(0.001, rate);
+        process.stdout.write(
+          `\r  rendered ${gotFrames}/${totalFrames} frames (${rate.toFixed(1)} fps, ETA ${eta.toFixed(0)}s)   `
+        );
+      }
+      res.writeHead(200); res.end('ok');
+    });
+    req.on('error', (err) => {
+      pipeError = err;
+      res.writeHead(500); res.end(String(err));
+    });
+  };
+
+  const { server, port } = await startServer(MYSTERY_ROOT, frameHandler);
   const gpuMode = opt.allowSoftware ? 'auto' : opt.gpu;
   let page;
 
@@ -163,7 +207,6 @@ async function main() {
       process.exit(1);
     }
 
-    // Build URL relative to mystery/
     const absPage = path.resolve(MYSTERY_ROOT, opt.page);
     const relUrl = path.relative(MYSTERY_ROOT, absPage).split(path.sep).join('/');
     const qs = new URLSearchParams();
@@ -178,7 +221,7 @@ async function main() {
     await gotoPx(page, url, { timeout: 60000 });
     const glInfo = await probeWebGL(page);
     const sw = isSoftwareRenderer(glInfo.renderer);
-    console.log(`pixelcore-capture: GPU = ${glInfo.renderer} [${sw ? 'SOFTWARE' : 'HARDWARE'}]`);
+    console.log(`pixelcore-capture: GPU = ${glInfo.renderer} [${sw ? 'SOFTWARE' : 'HARDWARE'}] (Raw RGBA stream + BT.709)`);
     if (sw && !opt.allowSoftware) {
       throw new Error(
         `Chrome fell back to software WebGL2 (${glInfo.renderer}). ` +
@@ -186,69 +229,77 @@ async function main() {
       );
     }
 
-    // Seek to starting timestamp if --from > 0
-    if (opt.from > 0) {
-      await page.eval(`window.__px.time(${opt.from})`);
-    } else {
-      await page.eval(`window.__px.pause(true)`);
-    }
+    // Query exact internal resolution (e.g. 480x270) from renderer
+    const dims = await page.eval(`(() => {
+      const r = window.__px.app.renderer;
+      r.captureShake = true;
+      return { w: r.width, h: r.height };
+    })()`);
+    expectedBytes = dims.w * dims.h * 4;
+    totalFrames = Math.max(1, Math.round(opt.seconds * opt.fps));
 
-    const totalFrames = Math.max(1, Math.round(opt.seconds * opt.fps));
     const outPath = path.resolve(opt.out);
     fs.mkdirSync(path.dirname(outPath), { recursive: true });
 
-    // Pipe 480x270 PNG frames directly to ffmpeg stdin -> exact integer nearest-neighbor 1080p MP4
+    // Pipe raw RGBA frames directly into ffmpeg stdin -> exact integer 1080p BT.709 H.264
     const ffArgs = [
       '-loglevel', 'error', '-y',
-      '-f', 'image2pipe', '-vcodec', 'png', '-r', String(opt.fps), '-i', '-',
-      '-vf', `scale=${opt.width}:${opt.height}:flags=neighbor`,
+      '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${dims.w}x${dims.h}`, '-r', String(opt.fps), '-i', 'pipe:0',
+      '-vf', `scale=${opt.width}:${opt.height}:flags=neighbor:out_color_matrix=bt709:out_range=tv`,
       '-c:v', 'libx264', '-preset', opt.preset, '-crf', String(opt.crf),
       '-maxrate', '6000k', '-bufsize', '12000k',
-      '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
-      '-an', outPath,
+      '-pix_fmt', 'yuv420p',
+      '-color_primaries', 'bt709', '-colorspace', 'bt709', '-color_trc', 'bt709',
+      '-movflags', '+faststart', '-an', outPath,
     ];
-    const ffProc = spawn(ff, ffArgs, { stdio: ['pipe', 'inherit', 'inherit'] });
-    let ffError = null;
-    ffProc.on('error', (e) => { ffError = e; });
+    ffProc = spawn(ff, ffArgs, { stdio: ['pipe', 'inherit', 'inherit'] });
+    ffProc.on('error', (e) => { pipeError = e; });
+    const ffDone = once(ffProc, 'close');
 
-    const capExpr = captureExpr('final', '__px', 1);
-    const t0 = Date.now();
-    let prevTick = 0;
+    // Run tight in-page step + raw RGBA double-buffered HTTP POST loop (nano-code2video capture.cjs pattern)
+    await page.eval(`(async () => {
+      const px = window.__px;
+      const r = px.app.renderer;
+      const from = ${opt.from};
+      const total = ${totalFrames};
+      const fps = ${opt.fps};
+      if (from > 0) await px.time(from);
+      else px.pause(true);
+      r.captureShake = true;
+      r.settle();
+      let prevTick = 0;
+      let pending = Promise.resolve();
+      for (let f = 0; f < total; f++) {
+        const targetTick = Math.round((f * 60) / fps);
+        const dtTicks = targetTick - prevTick;
+        if (dtTicks > 0) {
+          px.step(dtTicks);
+          prevTick = targetTick;
+        }
+        const cap = r.capture('final');
+        const copy = new Uint8Array(cap.data);
+        await pending;
+        pending = fetch('/_px_frame', { method: 'POST', body: copy }).then((res) => {
+          if (!res.ok) throw new Error('frame pipe failed: HTTP ' + res.status);
+        });
+      }
+      await pending;
+    })()`, { timeout: Math.max(120000, totalFrames * 8000) });
 
-    for (let f = 0; f < totalFrames; f++) {
-      if (ffError) throw ffError;
-      const targetTick = Math.round((f * 60) / opt.fps);
-      const stepTicks = targetTick - prevTick;
-      if (stepTicks > 0) {
-        await page.eval(`window.__px.step(${stepTicks})`);
-        prevTick = targetTick;
-      }
-      const dataUrl = await page.eval(capExpr);
-      const comma = dataUrl.indexOf(',');
-      if (comma < 0) throw new Error('Unexpected capture payload (missing data URL comma)');
-      const pngBuf = Buffer.from(dataUrl.slice(comma + 1), 'base64');
-      if (!ffProc.stdin.write(pngBuf)) {
-        await new Promise((r) => ffProc.stdin.once('drain', r));
-      }
-
-      if ((f + 1) % Math.max(1, Math.round(opt.fps)) === 0 || f + 1 === totalFrames) {
-        const elapsed = (Date.now() - t0) / 1000;
-        const rate = (f + 1) / Math.max(0.001, elapsed);
-        const eta = (totalFrames - (f + 1)) / Math.max(0.001, rate);
-        process.stdout.write(
-          `\r  rendered ${f + 1}/${totalFrames} frames (${rate.toFixed(1)} fps, ETA ${eta.toFixed(0)}s)   `
-        );
-      }
-    }
     process.stdout.write('\n');
     ffProc.stdin.end();
-    const code = await new Promise((resolve) => ffProc.on('close', resolve));
+    const [code] = await ffDone;
+    if (pipeError) throw pipeError;
     if (code !== 0) throw new Error(`ffmpeg exited with code ${code}`);
+    if (gotFrames !== totalFrames) throw new Error(`Frame count mismatch: ${gotFrames}/${totalFrames}`);
 
     const elapsed = (Date.now() - t0) / 1000;
     const mb = (fs.statSync(outPath).size / (1024 * 1024)).toFixed(2);
     console.log(`pixelcore-capture: OK ${outPath} (${totalFrames} frames @ ${opt.fps}fps, ${mb} MB in ${elapsed.toFixed(1)}s)`);
   } finally {
+    if (ffProc && !ffProc.killed) {
+      try { ffProc.stdin.end(); } catch { /* ignore */ }
+    }
     if (page) await page.close().catch(() => {});
     server.close();
   }

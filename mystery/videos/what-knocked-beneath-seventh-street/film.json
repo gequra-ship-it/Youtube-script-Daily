@@ -1,0 +1,55 @@
+{
+  "engine": "pixelcore",
+  "resolution": [480, 270],
+  "chapters": [
+    {
+      "id": "ch01_blast_cap",
+      "title": "The Blast-Cap at Seventh Street",
+      "page": "index.html",
+      "extra": "ch=1",
+      "paras": [1, 20]
+    },
+    {
+      "id": "ch02_funicular_descent",
+      "title": "Forty Degrees Below Bedrock",
+      "page": "index.html",
+      "extra": "ch=2",
+      "paras": [21, 40]
+    },
+    {
+      "id": "ch03_brine_terraces",
+      "title": "The Brine-Lit Terraces",
+      "page": "index.html",
+      "extra": "ch=3",
+      "paras": [41, 65]
+    },
+    {
+      "id": "ch04_vat_house",
+      "title": "The Vat-House and the Serial Plate",
+      "page": "index.html",
+      "extra": "ch=4",
+      "paras": [66, 88]
+    },
+    {
+      "id": "ch05_ceramic_wardens",
+      "title": "The Ceramic Wardens",
+      "page": "index.html",
+      "extra": "ch=5",
+      "paras": [89, 121]
+    },
+    {
+      "id": "ch06_weir_keeper",
+      "title": "The Weir-Keeper's Ledger",
+      "page": "index.html",
+      "extra": "ch=6",
+      "paras": [122, 141]
+    },
+    {
+      "id": "ch07_bleed_valve",
+      "title": "The Bleed-Valve and the Second Knock",
+      "page": "index.html",
+      "extra": "ch=7",
+      "paras": [142, 157]
+    }
+  ]
+}
