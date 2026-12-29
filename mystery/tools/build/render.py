@@ -127,8 +127,26 @@ def write_ass(path, cues, w, h):
 
 
 def narrate(paras, models, holds=()):
+    import onnxruntime as ort
     from kokoro_onnx import Kokoro
-    k = Kokoro(os.path.join(models, "kokoro-v1.0.onnx"), os.path.join(models, "voices-v1.0.bin"))
+    onnx_path = os.path.join(models, "kokoro-v1.0.onnx")
+    voices_path = os.path.join(models, "voices-v1.0.bin")
+    if hasattr(ort, "preload_dlls"):
+        try:
+            ort.preload_dlls()
+        except Exception as e:
+            print(f"[tts] preload_dlls note: {e}", flush=True)
+    avail = ort.get_available_providers()
+    want = [p for p in ("CUDAExecutionProvider", "DmlExecutionProvider", "CPUExecutionProvider") if p in avail]
+    if hasattr(Kokoro, "from_session") and want:
+        sess_opts = ort.SessionOptions()
+        sess_opts.log_severity_level = 3
+        sess = ort.InferenceSession(onnx_path, sess_options=sess_opts, providers=want)
+        print(f"[tts] active ONNX providers: {sess.get_providers()}", flush=True)
+        k = Kokoro.from_session(sess, voices_path)
+    else:
+        print(f"[tts] available ONNX providers: {avail}", flush=True)
+        k = Kokoro(onnx_path, voices_path)
     chunks, spans, cues, t = [np.zeros(int(LEAD * SR), np.float32)], [], [], LEAD
     holds = dict(holds)
     for i, p in enumerate(paras, 1):
