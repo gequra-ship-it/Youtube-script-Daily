@@ -24,21 +24,27 @@ try {
     Pop-Location
 }
 
-Write-Host "`n=== 2/3: Registering auto-start Logon Task for current user ($env:USERNAME) ===" -ForegroundColor Cyan
+Write-Host "`n=== 2/3: Registering hidden auto-start Logon Task for current user ($env:USERNAME) ===" -ForegroundColor Cyan
 $taskName = "GitHubActionsRunner-MysteryGPU"
 Unregister-ScheduledTask -TaskName $taskName -Confirm:$false -ErrorAction SilentlyContinue
 
-$action = New-ScheduledTaskAction -Execute "cmd.exe" -Argument "/c `"$RunnerDir\run.cmd`"" -WorkingDirectory $RunnerDir
+$vbsPath = Join-Path $RunnerDir "start_hidden.vbs"
+$vbsContent = @"
+Set WshShell = CreateObject("WScript.Shell")
+WshShell.CurrentDirectory = "$RunnerDir"
+WshShell.Run "cmd.exe /c ""$RunnerDir\run.cmd""", 0, False
+"@
+Set-Content -Path $vbsPath -Value $vbsContent -Encoding ASCII
+
+$action = New-ScheduledTaskAction -Execute "wscript.exe" -Argument "//B `"$vbsPath`"" -WorkingDirectory $RunnerDir
 $trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
 $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) -ExecutionTimeLimit ([TimeSpan]::Zero)
 $principal = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive -RunLevel Highest
 
 Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Force | Out-Null
-Write-Host "[OK] Registered auto-start logon task: $taskName (User: $env:USERNAME)" -ForegroundColor Green
+Write-Host "[OK] Registered hidden auto-start logon task: $taskName (User: $env:USERNAME)" -ForegroundColor Green
 
-Write-Host "`n=== 3/3: Starting Runner in current user session (full GPU + Python + ffmpeg) ===" -ForegroundColor Cyan
+Write-Host "`n=== 3/3: Starting hidden Runner in current user session (no CMD window) ===" -ForegroundColor Cyan
 Start-ScheduledTask -TaskName $taskName
 Start-Sleep -Seconds 3
-$state = (Get-ScheduledTask -TaskName $taskName).State
-Write-Host "[OK] Runner task state: $state" -ForegroundColor Green
-Write-Host "Done! Tell the AI '전환 완료' and it will immediately trigger Episode 1." -ForegroundColor Cyan
+Write-Host "[OK] Hidden Runner started! Queued jobs will now run automatically in the background." -ForegroundColor Green
