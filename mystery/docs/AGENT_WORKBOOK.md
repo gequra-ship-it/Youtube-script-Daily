@@ -141,18 +141,18 @@ node tools/check/contact_sheet.mjs videos/<slug> --out /tmp/<slug>_qa.jpg --fram
 
 ---
 
-## 6단계. 자동 렌더·Drive 업로드·YouTube 예약 트리거
+## 6단계. 자동 렌더·Drive 업로드 트리거 (YouTube 업로드는 별도)
 
 1. 모든 검증(`used_check.py`, `script_check.py`, `soundscape.py`, `contact_sheet.mjs`)을 통과하면 `mystery/render/.render`에 슬러그 한 줄을 적는다:
    ```text
-   # One slug per line to trigger Windows GPU Self-Hosted Runner render -> Drive -> YouTube.
+   # One slug per line to trigger Windows GPU Self-Hosted Runner render -> Google Drive.
    <slug>
    ```
 2. `main` 브랜치에 커밋·푸시한다.
 3. GitHub Actions [`mystery-render-win.yml`](../../.github/workflows/mystery-render-win.yml)이 자동 실행되어:
    - Windows GPU Runner가 `1080p 24fps BT.709` MP4 + SRT + 납품 폴더를 생성하고,
-   - `secrets.RCLONE_CONF`로 Google Drive(`Video & Thumbnail/Miya's Exit Interview/NN_<slug>/`)에 자동 업로드한 뒤,
-   - Ubuntu Runner가 `yt_upload.py`로 YouTube 비공개 예약을 완료한다.
+   - `secrets.RCLONE_CONF`로 Google Drive(`Video & Thumbnail/Miya's Exit Interview/NN_<slug>/`)에 자동 업로드한다.
+   - **기본값은 Drive 저장까지이며 YouTube 업로드는 하지 않는다.** (YouTube 업로드는 사용자가 나중에 일괄 지시할 때 `mystery/render/.upload`로 진행.)
 4. 완료 확인 후 `mystery/render/.render`의 슬러그 줄을 지워 커밋한다.
 
 ---

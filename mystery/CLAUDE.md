@@ -34,8 +34,8 @@ SCP 재단을 그만둔 연구원이 안에서 보고 듣고 읽은 일을 들�
 
 ## 자동 GPU 렌더 & 업로드 (Windows Self-Hosted Runner)
 
-- **자동 파이프라인(기본)**: `mystery/render/.render`에 `<slug>` 한 줄을 넣고 `main`에 푸시하면 `.github/workflows/mystery-render-win.yml`이 Windows GPU Runner에서 렌더 → Drive 업로드(`RCLONE_CONF`) → YouTube 비공개 예약까지 자동 실행한다. 끝나면 `.render` 줄을 지운다.
-- **Windows PC 최초 1회 등록**: `.\setup_runner_win.ps1 -Token <GitHub_Runner_Token> -AsService` (수동 실행은 `.\render_win.ps1 <slug> -Upload`).
+- **자동 파이프라인(기본)**: `mystery/render/.render`에 `<slug>` 한 줄을 넣고 `main`에 푸시하면 `.github/workflows/mystery-render-win.yml`이 Windows GPU Runner에서 렌더 → **Google Drive 업로드(`RCLONE_CONF`)까지만** 자동 실행한다(YouTube 업로드는 나중에 `render/.upload`로 일괄 진행). 끝나면 `.render` 줄을 지운다.
+- **Windows PC 최초 1회 등록**: `.\setup_runner_win.ps1 -Token <GitHub_Runner_Token> -AsService` → `.\fix_runner_user.ps1` (수동 실행은 `.\render_win.ps1 <slug> -Upload`).
 - 비밀값(`RCLONE_CONF`, API 키, `LAB_YT_*`)은 읽거나 출력하지 않는다.
 
 ## 항상 지킬 것

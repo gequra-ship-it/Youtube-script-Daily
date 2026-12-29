@@ -3,8 +3,7 @@ name: Mystery Render (Windows GPU Self-Hosted)
 # Triggered automatically when mystery/render/.render is updated on main (or claude/**),
 # or manually via workflow_dispatch.
 # Flow: Windows GPU Runner renders Pixelcore 1080p BT.709 MP4 + SRT + deliverables
-#       -> uploads to Google Drive via RCLONE_CONF
-#       -> Ubuntu runner schedules private YouTube upload (unless skip_youtube=true).
+#       -> uploads to Google Drive via RCLONE_CONF (Drive-only by default; YouTube upload only when upload_youtube=true).
 on:
   workflow_dispatch:
     inputs:
@@ -15,8 +14,8 @@ on:
         description: 'ignore .cache and re-render all chapters'
         type: boolean
         default: false
-      skip_youtube:
-        description: 'upload to Google Drive only (skip YouTube scheduling)'
+      upload_youtube:
+        description: 'also schedule private YouTube upload after Drive upload (default: false, Drive only)'
         type: boolean
         default: false
   push:
@@ -160,7 +159,7 @@ jobs:
 
   youtube:
     needs: render
-    if: needs.render.outputs.video != '' && inputs.skip_youtube != true
+    if: needs.render.outputs.video != '' && inputs.upload_youtube == true
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     defaults:
