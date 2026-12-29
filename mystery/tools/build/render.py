@@ -136,16 +136,20 @@ def narrate(paras, models, holds=()):
             ort.preload_dlls()
         except Exception as e:
             print(f"[tts] preload_dlls note: {e}", flush=True)
+    k = None
     avail = ort.get_available_providers()
     want = [p for p in ("CUDAExecutionProvider", "DmlExecutionProvider", "CPUExecutionProvider") if p in avail]
     if hasattr(Kokoro, "from_session") and want:
-        sess_opts = ort.SessionOptions()
-        sess_opts.log_severity_level = 3
-        sess = ort.InferenceSession(onnx_path, sess_options=sess_opts, providers=want)
-        print(f"[tts] active ONNX providers: {sess.get_providers()}", flush=True)
-        k = Kokoro.from_session(sess, voices_path)
-    else:
-        print(f"[tts] available ONNX providers: {avail}", flush=True)
+        try:
+            sess_opts = ort.SessionOptions()
+            sess_opts.log_severity_level = 3
+            sess = ort.InferenceSession(onnx_path, sess_options=sess_opts, providers=want)
+            print(f"[tts] active ONNX providers: {sess.get_providers()}", flush=True)
+            k = Kokoro.from_session(sess, voices_path)
+        except Exception as e:
+            print(f"[tts] CUDA session fallback ({e}); using default Kokoro()", flush=True)
+    if k is None:
+        print(f"[tts] using default Kokoro() (available: {avail})", flush=True)
         k = Kokoro(onnx_path, voices_path)
     chunks, spans, cues, t = [np.zeros(int(LEAD * SR), np.float32)], [], [], LEAD
     holds = dict(holds)
