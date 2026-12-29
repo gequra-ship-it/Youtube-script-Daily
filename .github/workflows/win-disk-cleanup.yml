@@ -1,0 +1,142 @@
+name: Windows PC Disk Scan & Safe Cleanup
+
+# Manual workflow_dispatch only.
+# mode=scan  -> read-only disk usage report (deletes nothing).
+# mode=clean -> deletes ONLY explicitly passed newline-separated paths/targets (never touches C:\actions-runner or tts).
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'scan (read-only) or clean (delete approved targets)'
+        type: choice
+        options:
+          - scan
+          - clean
+        default: scan
+      targets:
+        description: 'Newline-separated absolute paths to delete (used only when mode=clean)'
+        required: false
+        default: ''
+      clear_caches:
+        description: 'Clear safe system/dev caches (pip, npm, Temp) when mode=clean'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  disk:
+    runs-on: [self-hosted, windows]
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: powershell -ExecutionPolicy Bypass -File {0}
+    steps:
+      - name: Scan C drive usage (read-only)
+        if: inputs.mode == 'scan'
+        run: |
+          $u = $env:USERPROFILE
+          Write-Host "=== C: Drive Summary (User: $u) ==="
+          $d = Get-PSDrive C
+          Write-Host ("Used: {0:N1} GB | Free: {1:N1} GB" -f ($d.Used/1GB), ($d.Free/1GB))
+
+          function Get-DirGB($p) {
+            if (-not (Test-Path $p -ErrorAction SilentlyContinue)) { return 0 }
+            $b = (Get-ChildItem $p -Recurse -Force -File -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum
+            return [math]::Round(($b / 1GB), 2)
+          }
+
+          Write-Host "`n=== Top-level C:\ folders (>= 0.5 GB) ==="
+          Get-ChildItem "C:\" -Directory -Force -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -notin @("Windows","Program Files","Program Files (x86)","ProgramData","Users","$Recycle.Bin","System Volume Information") } |
+            ForEach-Object { [PSCustomObject]@{ SizeGB = (Get-DirGB $_.FullName); Path = $_.FullName } } |
+            Where-Object { $_.SizeGB -ge 0.5 } | Sort-Object SizeGB -Descending | Format-Table -AutoSize
+
+          Write-Host "`n=== Top-level User Profile ($u) folders (>= 0.1 GB) ==="
+          Get-ChildItem $u -Directory -Force -ErrorAction SilentlyContinue |
+            ForEach-Object { [PSCustomObject]@{ SizeGB = (Get-DirGB $_.FullName); Path = $_.FullName } } |
+            Where-Object { $_.SizeGB -ge 0.1 } | Sort-Object SizeGB -Descending | Format-Table -AutoSize
+
+          Write-Host "`n=== AI / Dev Caches & AppData (>= 0.1 GB) ==="
+          @(
+            "$u\AppData\Local\Temp",
+            "$u\AppData\Local\pip",
+            "$u\AppData\Local\npm-cache",
+            "$u\AppData\Local\pnpm",
+            "$u\AppData\Local\Yarn",
+            "$u\AppData\Local\ms-playwright",
+            "$u\AppData\Local\Claude",
+            "$u\AppData\Roaming\Claude",
+            "$u\AppData\Roaming\Antigravity",
+            "$u\AppData\Local\Antigravity",
+            "$u\AppData\Roaming\Code",
+            "$u\AppData\Local\Google\Chrome\User Data",
+            "$u\AppData\Local\Packages",
+            "$u\.claude", "$u\.codex", "$u\.gemini", "$u\.antigravity", "$u\.npm", "$u\.cache",
+            "$u\Desktop", "$u\Documents", "$u\Downloads"
+          ) | ForEach-Object {
+            $g = Get-DirGB $_
+            if ($g -ge 0.1) { [PSCustomObject]@{ SizeGB = $g; Path = $_ } }
+          } | Sort-Object SizeGB -Descending | Format-Table -AutoSize
+
+          Write-Host "`n=== Project Folders & Artifacts under $u (depth 2-3, >= 0.1 GB) ==="
+          Get-ChildItem $u -Directory -Depth 2 -Force -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -notlike "*\AppData\*" -and $_.Name -in @("node_modules",".next","dist","build","out",".cache",".git","venv",".venv","__pycache__") } |
+            ForEach-Object { [PSCustomObject]@{ SizeGB = (Get-DirGB $_.FullName); Path = $_.FullName } } |
+            Where-Object { $_.SizeGB -ge 0.1 } | Sort-Object SizeGB -Descending | Select-Object -First 35 | Format-Table -AutoSize
+
+          Write-Host "`n=== Subfolders of Desktop / Documents / Downloads / Projects (>= 0.1 GB) ==="
+          foreach ($root in @("$u\Desktop", "$u\Documents", "$u\Downloads")) {
+            if (Test-Path $root) {
+              Get-ChildItem $root -Directory -Force -ErrorAction SilentlyContinue |
+                ForEach-Object { [PSCustomObject]@{ SizeGB = (Get-DirGB $_.FullName); Path = $_.FullName } } |
+                Where-Object { $_.SizeGB -ge 0.1 } | Sort-Object SizeGB -Descending | Format-Table -AutoSize
+            }
+          }
+
+      - name: Safe Cleanup (only approved targets)
+        if: inputs.mode == 'clean'
+        env:
+          TARGETS: ${{ inputs.targets }}
+          CLEAR_CACHES: ${{ inputs.clear_caches }}
+        run: |
+          $u = $env:USERPROFILE
+          $before = (Get-PSDrive C).Free
+          Write-Host ("Before Free: {0:N2} GB" -f ($before/1GB))
+
+          $protected = @("C:\actions-runner", "$u\tts", "C:\Windows", "C:\Program Files", "C:\Program Files (x86)")
+
+          if ($env:CLEAR_CACHES -eq "true") {
+            Write-Host "`nClearing safe dev/temp caches..."
+            foreach ($c in @("$u\AppData\Local\Temp", "$u\AppData\Local\pip\cache", "$u\AppData\Local\npm-cache", "$u\.npm\_cacache")) {
+              if (Test-Path $c) {
+                Write-Host "  Cleaning cache: $c"
+                Get-ChildItem $c -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+              }
+            }
+          }
+
+          if ($env:TARGETS) {
+            $lines = $env:TARGETS -split "`r?`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ -and -not $_.StartsWith("#") }
+            foreach ($t in $lines) {
+              $blocked = $false
+              foreach ($p in $protected) {
+                if ($t.ToLower().StartsWith($p.ToLower()) -or $p.ToLower().StartsWith($t.ToLower())) {
+                  Write-Host "  [BLOCKED PROTECTED PATH] $t"
+                  $blocked = $true
+                  break
+                }
+              }
+              if ($blocked) { continue }
+              if (Test-Path $t) {
+                Write-Host "  Removing: $t"
+                Remove-Item -LiteralPath $t -Recurse -Force -ErrorAction SilentlyContinue
+              } else {
+                Write-Host "  [SKIP NOT FOUND] $t"
+              }
+            }
+          }
+
+          $after = (Get-PSDrive C).Free
+          Write-Host ("`nAfter Free:  {0:N2} GB (Freed: {1:N2} GB)" -f ($after/1GB), (($after - $before)/1GB))
