@@ -45,7 +45,8 @@ jobs:
 
       - name: Ensure user-installed tools (Python, Node, ffmpeg, rclone) are on PATH
         run: |
-          $extra = @()
+          Write-Host "Runner user: $(whoami)"
+          $extra = @("C:\Program Files\nodejs", "C:\Program Files\Git\cmd")
           foreach ($userDir in (Get-ChildItem "C:\Users" -Directory -ErrorAction SilentlyContinue)) {
             $localApp = Join-Path $userDir.FullName "AppData\Local"
             $extra += @(
@@ -58,19 +59,22 @@ jobs:
               (Join-Path $localApp "Programs\Python\Python314\Scripts")
             )
             $pyCore = Join-Path $localApp "Python"
-            if (Test-Path $pyCore) {
+            if (Test-Path $pyCore -ErrorAction SilentlyContinue) {
               Get-ChildItem $pyCore -Directory -ErrorAction SilentlyContinue | ForEach-Object {
                 $extra += $_.FullName
                 $extra += (Join-Path $_.FullName "Scripts")
               }
             }
           }
-          $extra += @("C:\Program Files\nodejs", "C:\Program Files\Git\cmd")
           foreach ($p in ($extra | Select-Object -Unique)) {
-            if ((Test-Path $p) -and ($env:PATH -notlike "*$p*")) {
+            if ((Test-Path $p -ErrorAction SilentlyContinue) -and ($env:PATH -notlike "*$p*")) {
               $p | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
               Write-Host "Added to PATH: $p"
             }
+          }
+          foreach ($cmd in @("python", "node", "ffmpeg", "rclone")) {
+            $found = Get-Command $cmd -ErrorAction SilentlyContinue
+            Write-Host ("Tool {0}: {1}" -f $cmd, $(if ($found) { $found.Source } else { "MISSING" }))
           }
 
       - id: plan
