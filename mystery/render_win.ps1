@@ -67,8 +67,8 @@ if ($Preview) {
     if ($Deliver)       { $argsList += @("--deliver", $Deliver) }
 }
 
-Write-Host "Running: python $($argsList -join ' ')" -ForegroundColor Cyan
-& python @argsList
+Write-Host "Running: python -u $($argsList -join ' ')" -ForegroundColor Cyan
+& python -u @argsList
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }

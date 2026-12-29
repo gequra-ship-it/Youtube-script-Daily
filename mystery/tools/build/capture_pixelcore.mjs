@@ -174,13 +174,13 @@ async function main() {
         return;
       }
       gotFrames++;
-      if (gotFrames % Math.max(1, Math.round(opt.fps)) === 0 || gotFrames === totalFrames) {
+      const step = process.stdout.isTTY ? Math.max(1, Math.round(opt.fps)) : Math.max(1, Math.round(opt.fps * 15));
+      if (gotFrames % step === 0 || gotFrames === totalFrames) {
         const elapsed = (Date.now() - t0) / 1000;
         const rate = gotFrames / Math.max(0.001, elapsed);
         const eta = (totalFrames - gotFrames) / Math.max(0.001, rate);
-        process.stdout.write(
-          `\r  rendered ${gotFrames}/${totalFrames} frames (${rate.toFixed(1)} fps, ETA ${eta.toFixed(0)}s)   `
-        );
+        const msg = `  rendered ${gotFrames}/${totalFrames} frames (${rate.toFixed(1)} fps, ETA ${eta.toFixed(0)}s)`;
+        process.stdout.write(process.stdout.isTTY ? `\r${msg}   ` : `${msg}\n`);
       }
       res.writeHead(200); res.end('ok');
     });
