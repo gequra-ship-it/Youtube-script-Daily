@@ -206,22 +206,31 @@ async function main() {
   let page;
 
   try {
-    page = await launch({ chrome, gpu: gpuMode, uncapped: true });
+    page = await launch({ chrome, gpu: gpuMode, uncapped: true, watchBusy: false });
+
+    await page.goto('about:blank');
+    const glInfo = await probeWebGL(page);
+    const sw = isSoftwareRenderer(glInfo.renderer);
 
     if (opt.checkGpu) {
-      await page.goto('about:blank');
-      const info = await probeWebGL(page);
-      const sw = isSoftwareRenderer(info.renderer);
       console.log(`Chrome:   ${chrome}`);
       console.log(`ffmpeg:   ${ff || '(NOT FOUND)'}`);
-      console.log(`WebGL2:   ${info.ok ? 'OK' : 'MISSING'}`);
-      console.log(`GPU:      ${info.renderer} (${sw ? 'SOFTWARE - SLOW' : 'HARDWARE ACCELERATED'})`);
-      process.exit(info.ok && !sw ? 0 : 2);
+      console.log(`WebGL2:   ${glInfo.ok ? 'OK' : 'MISSING'}`);
+      console.log(`GPU:      ${glInfo.renderer} (${sw ? 'SOFTWARE - SLOW' : 'HARDWARE ACCELERATED'})`);
+      process.exit(glInfo.ok && !sw ? 0 : 2);
     }
 
     if (!opt.page || !opt.out || !(opt.seconds > 0)) {
       console.error('Usage: capture_pixelcore.mjs <page> --out <out.mp4> --seconds <S> [--fps 24] [--allow-software]');
       process.exit(1);
+    }
+
+    console.log(`pixelcore-capture: GPU = ${glInfo.renderer} [${sw ? 'SOFTWARE' : 'HARDWARE'}] (Raw RGBA stream + BT.709)`);
+    if (sw && !opt.allowSoftware) {
+      throw new Error(
+        `Chrome fell back to software WebGL2 (${glInfo.renderer}). ` +
+        `Check GPU drivers or try --gpu vulkan / --gpu gl, or pass --allow-software for slow CPU testing.`
+      );
     }
 
     const absPage = path.resolve(MYSTERY_ROOT, opt.page);
@@ -235,16 +244,7 @@ async function main() {
     }
     const url = `http://127.0.0.1:${port}/${relUrl}?${qs.toString()}`;
 
-    await gotoPx(page, url, { timeout: 60000 });
-    const glInfo = await probeWebGL(page);
-    const sw = isSoftwareRenderer(glInfo.renderer);
-    console.log(`pixelcore-capture: GPU = ${glInfo.renderer} [${sw ? 'SOFTWARE' : 'HARDWARE'}] (Raw RGBA stream + BT.709)`);
-    if (sw && !opt.allowSoftware) {
-      throw new Error(
-        `Chrome fell back to software WebGL2 (${glInfo.renderer}). ` +
-        `Check GPU drivers or try --gpu vulkan / --gpu gl, or pass --allow-software for slow CPU testing.`
-      );
-    }
+    await gotoPx(page, url, { timeout: 180000 });
 
     // Query exact internal resolution (e.g. 480x270) from renderer
     const dims = await page.eval(`(() => {
