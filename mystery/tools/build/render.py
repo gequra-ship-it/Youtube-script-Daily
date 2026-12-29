@@ -151,6 +151,8 @@ def narrate(paras, models, holds=()):
             t += (len(audio) + len(gap)) / SR
             chunks += [audio.astype(np.float32), gap]
         spans.append((start, t))
+        if i == 1 or i % 10 == 0 or i == len(paras):
+            print(f"[tts] paragraph {i}/{len(paras)} ({t / 60:.1f} min spoken)", flush=True)
     chunks.append(np.zeros(int(TAIL * SR), np.float32))
     return np.concatenate(chunks), spans, cues
 

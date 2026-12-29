@@ -25,6 +25,9 @@ $ErrorActionPreference = "Stop"
 if (-not $Preview -and -not $HighPriority) {
     # Inherited by python, node, Chrome, and ffmpeg so Windows desktop stays responsive
     try { [System.Diagnostics.Process]::GetCurrentProcess().PriorityClass = "BelowNormal" } catch {}
+    $halfCores = [Math]::Max(2, [Math]::Min(4, [int]([Environment]::ProcessorCount / 2)))
+    if (-not $env:OMP_NUM_THREADS) { $env:OMP_NUM_THREADS = "$halfCores" }
+    if (-not $env:OPENBLAS_NUM_THREADS) { $env:OPENBLAS_NUM_THREADS = "$halfCores" }
 }
 $DriveRootId = "1lBexNbmVvKNahw56d-s2rUVR5Qp76V3i"
 $VideoDir = Join-Path "videos" $Slug
