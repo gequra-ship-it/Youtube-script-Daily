@@ -36,12 +36,42 @@ jobs:
     timeout-minutes: 360
     defaults:
       run:
-        shell: powershell
+        shell: powershell -ExecutionPolicy Bypass -File {0}
         working-directory: mystery
     outputs:
       video: ${{ steps.plan.outputs.video }}
     steps:
       - uses: actions/checkout@v5
+
+      - name: Ensure user-installed tools (Python, Node, ffmpeg, rclone) are on PATH
+        run: |
+          $extra = @()
+          foreach ($userDir in (Get-ChildItem "C:\Users" -Directory -ErrorAction SilentlyContinue)) {
+            $localApp = Join-Path $userDir.FullName "AppData\Local"
+            $extra += @(
+              (Join-Path $localApp "Microsoft\WinGet\Links"),
+              (Join-Path $localApp "Programs\Python\Python312"),
+              (Join-Path $localApp "Programs\Python\Python312\Scripts"),
+              (Join-Path $localApp "Programs\Python\Python313"),
+              (Join-Path $localApp "Programs\Python\Python313\Scripts"),
+              (Join-Path $localApp "Programs\Python\Python314"),
+              (Join-Path $localApp "Programs\Python\Python314\Scripts")
+            )
+            $pyCore = Join-Path $localApp "Python"
+            if (Test-Path $pyCore) {
+              Get-ChildItem $pyCore -Directory -ErrorAction SilentlyContinue | ForEach-Object {
+                $extra += $_.FullName
+                $extra += (Join-Path $_.FullName "Scripts")
+              }
+            }
+          }
+          $extra += @("C:\Program Files\nodejs", "C:\Program Files\Git\cmd")
+          foreach ($p in ($extra | Select-Object -Unique)) {
+            if ((Test-Path $p) -and ($env:PATH -notlike "*$p*")) {
+              $p | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+              Write-Host "Added to PATH: $p"
+            }
+          }
 
       - id: plan
         env:
@@ -83,7 +113,8 @@ jobs:
           FORCE_RENDER: ${{ inputs.force }}
         run: |
           $deliverDir = Join-Path "out" $env:V
-          $argsList = @($env:V, "-Deliver", $deliverDir)
+          $modelsDir = "C:\actions-runner\tts"
+          $argsList = @($env:V, "-Models", $modelsDir, "-Deliver", $deliverDir)
           if ($env:FORCE_RENDER -eq "true") { $argsList += "-Force" }
           .\render_win.ps1 @argsList
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
