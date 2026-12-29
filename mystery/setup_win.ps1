@@ -23,7 +23,7 @@ if ($missing.Count -gt 0) {
 # 2. Install Python TTS & audio dependencies
 if (-not $SkipPip) {
     Write-Host "`n[1/4] Installing Python packages (numpy, scipy, pillow, soundfile, kokoro-onnx)..." -ForegroundColor Cyan
-    & python -m pip install --upgrade numpy scipy pillow soundfile "kokoro-onnx==0.6.1"
+    & python -m pip install --upgrade numpy scipy pillow soundfile "kokoro-onnx>=0.6.1"
     if ($LASTEXITCODE -ne 0) { throw "pip install failed." }
 }
 
