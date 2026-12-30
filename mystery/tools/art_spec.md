@@ -6,7 +6,7 @@
 |---|---|
 | Engine & Resolution | `pixelcore` (`480x270` internal pixels, exact 4x nearest-neighbor integer upscale to `1920x1080` @ 24 fps) |
 | Format | Continuous chapter worlds (`videos/<slug>/film.json` with separate `"page": "index.html"` & `"extra": "ch=N"` + `index.html` containing `<canvas id="view">` + `scene.js`), ~7–10 chapters per episode. Model templates: `videos/what-knocked-beneath-seventh-street/`, `videos/the-brass-canister-in-sub-level-three/` |
-| Shared Library | Reuse `pixelcore/sets/{palette,backdrops,props,film,horror}.js` for consistent channel look, multi-shot camera direction, and SCP horror entities |
+| Shared Library | Reuse `pixelcore/sets/{palette,backdrops,props,film,horror,rig}.js` for consistent channel look, multi-shot camera direction, and Option B 2D articulated IK actors (`createArticulatedActor`, 7 roles, Verlet cloth/scarf, crouch/sit/reach/pickup, `evalDrop2D`, `drawPendulumLamp`) |
 | Palette | `#07090d #141a24 #2b3040` (dark slate), `#8a6a3b #c9a46a #e3b566 #e8d9b8` (warm brass light), `#a5322a` (muted red accent), brine/telemetry accents (`sets/palette.js`) |
 | Look & Lighting | Unlit albedo + real computed deferred 2D lighting (spotlights, point lamps, volumetric `air` `'rain'|'mist'`, cast shadows, wet reflections, subtle bloom); textured stone/brick/timber/metal with real surface forms (`formBevel`, `formRelief`, `formRound`, `formPlane`); no cute outlines, no mascot, no frog |
 | Depth Planes | 4-plane parallax stack (`bg2` far -> `bg1` mid -> `surface` play -> sparse `fore` corner framing that never occludes hero subjects) |
