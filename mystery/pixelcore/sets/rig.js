@@ -372,10 +372,11 @@ export function createArticulatedActor(opts = {}) {
       const dir = state.dir ?? 1;
       const t = state.t ?? 0;
       const pose = state.pose ?? (state.walking ? 'walk' : 'stand');
-      const moving = pose === 'walk' || pose === 'run';
-      const sitting = pose === 'sit';
-      const crouch = state.crouch ?? (pose === 'crouch' ? 1 : sitting ? 0.62 : 0);
-      const headTilt = state.headTilt ?? 0;
+      const moving = pose === 'walk' || pose === 'run' || pose === 'climb';
+      const sitting = pose === 'sit' || pose === 'row' || pose === 'drive';
+      const working = pose === 'work';
+      const crouch = state.crouch ?? (pose === 'crouch' ? 1 : sitting ? 0.62 : working ? 0.18 : 0);
+      const headTilt = state.headTilt ?? (working ? 0.35 : 0);
 
       // Ground-locked phase: increases strictly as actor travels in `dir`
       const dist = dir >= 0 ? x : -x;
@@ -384,7 +385,8 @@ export function createArticulatedActor(opts = {}) {
 
       const hipX = x;
       const hipY = groundY - legL * 1.93 + crouch * (14 * s) - walkBob;
-      const spineLean = (moving ? (pose === 'run' ? 0.22 : 0.09) : 0.04) + (sitting ? 0.05 : crouch * 0.55);
+      const rowLean = pose === 'row' ? Math.sin(t * 2.6) * 0.24 : 0;
+      const spineLean = (moving ? (pose === 'run' ? 0.22 : 0.09) : 0.04) + (sitting ? 0.05 + rowLean : crouch * 0.55);
       const shX = hipX + dir * Math.sin(spineLean) * torsoL;
       const shY = hipY - Math.cos(spineLean) * torsoL;
       const headX = shX + dir * Math.sin(spineLean * 0.65) * (8 * s);
@@ -403,8 +405,8 @@ export function createArticulatedActor(opts = {}) {
           fy = groundY;
         } else if (moving) {
           const p = phase + (leg === 0 ? Math.PI : 0);
-          const ampX = (pose === 'run' ? 17 : 13) * s;
-          const ampY = (pose === 'run' ? 9.5 : 6.5) * s;
+          const ampX = (pose === 'run' ? 17 : pose === 'climb' ? 10 : 13) * s;
+          const ampY = (pose === 'run' ? 9.5 : pose === 'climb' ? 12 : 6.5) * s;
           const g = evalFootGait(p, dir, ampX, ampY);
           fx = hipX + g.stepX;
           fy = groundY - g.liftY;
@@ -424,11 +426,20 @@ export function createArticulatedActor(opts = {}) {
         b.rect(bx, Math.round(ik.ey) - bh + 1, bw, bh, SLATE[0]);
       }
 
-      // 3) Back Arm (natural opposite-phase counter-swing to front leg, or reaches toward reachTarget)
+      // 3) Back Arm (2-Bone IK: reaches toward reachTarget, works at bench, rows/drives, or swings naturally)
       let handX, handY;
       if (state.reachTarget) {
         handX = state.reachTarget.x;
         handY = state.reachTarget.y;
+      } else if (working) {
+        handX = shX + dir * (13 + Math.sin(t * 5.2) * 3) * s;
+        handY = shY + (11 + Math.cos(t * 5.2) * 2) * s;
+      } else if (pose === 'row') {
+        handX = shX + dir * (12 + Math.sin(t * 2.6) * 5) * s;
+        handY = shY + (10 + Math.cos(t * 2.6) * 3) * s;
+      } else if (pose === 'drive') {
+        handX = shX + dir * 14 * s;
+        handY = shY + 6 * s;
       } else {
         const swing = moving ? -Math.sin(phase) * (pose === 'run' ? 14 : 9) * s * dir : 2 * s * dir;
         handX = shX + swing;
@@ -455,7 +466,7 @@ export function createArticulatedActor(opts = {}) {
         .rect(hx - (hw >> 1), hy - (hh >> 1) - 1, hw, Math.max(2, Math.round(3 * s)), cfg.hair)
         .rect(hx + (dir > 0 ? 1 : -3), hy - 1 + Math.round(headTilt * 2), 2, 1, SLATE[0]);
 
-      // 6) Front Arm (aims flashlight, carries item, or counter-swings naturally)
+      // 6) Front Arm (aims flashlight, works/rows/drives, or counter-swings naturally)
       let fTx, fTy;
       if (state.torch) {
         fTx = shX + dir * 15 * s;
@@ -463,6 +474,15 @@ export function createArticulatedActor(opts = {}) {
       } else if (state.frontTarget) {
         fTx = state.frontTarget.x;
         fTy = state.frontTarget.y;
+      } else if (working) {
+        fTx = shX + dir * (15 + Math.cos(t * 5.2) * 3.5) * s;
+        fTy = shY + (12 + Math.sin(t * 5.2) * 2.5) * s;
+      } else if (pose === 'row') {
+        fTx = shX + dir * (14 + Math.sin(t * 2.6) * 5) * s;
+        fTy = shY + (11 + Math.cos(t * 2.6) * 3) * s;
+      } else if (pose === 'drive') {
+        fTx = shX + dir * 15 * s;
+        fTy = shY + 8 * s;
       } else {
         const swing = moving ? Math.sin(phase) * (pose === 'run' ? 14 : 9) * s * dir : 4 * s * dir;
         fTx = shX + swing;

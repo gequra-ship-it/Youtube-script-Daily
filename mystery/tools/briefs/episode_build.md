@@ -116,10 +116,10 @@ python3 tools/soundscape.py videos/<slug>          # OK N cues 확인
    ```
 2. **`videos/<slug>/index.html` + `scene.js`**:
    - **`index.html`의 `<body>` 안에 `<canvas id="view"></canvas>` 필수** (누락 시 `app.renderer`가 `null`이 되어 `registerRamps` 에러 발생).
-   - 반드시 채널 공용 모듈 `pixelcore/sets/{palette,backdrops,props,film,horror,rig,biomes,anomalies}.js`를 조합해 재사용하고, 최하단은 `await createMysteryFilm({ ..., paintWorld: spec.paint, setupScene: spec.setup })` 형식으로 호출한다:
-     - **인물·물리 (`sets/rig.js`)**: `createArticulatedActor`(9종 직업 프리셋, 역주행/문워크 없는 2-Bone IK 걷기·뛰기·앉기·숙여 줍기 + Verlet 코트·스카프), `evalDrop2D`(낙하·바닥 반동), `drawPendulumLamp`(진자 조명)
-     - **배경 바이옴 (`sets/biomes.js`)**: 6종 파라메트릭 환경(`paintInstitutionalInterior`, `paintForestBiome`, `paintSnowMountainBiome`, `paintOceanShipBiome`, `paintAquariumLabBiome`, `paintControlRoomBiome`) + 10종 시대/분위기 팔레트(`BIOME_PALETTES`)
-     - **모듈형 이상현상 (`sets/anomalies.js`)**: `drawCognitoVoid`, `drawFloatingObjects`, `drawShadowElongation`, `drawSignalGlitch`, `drawBiolumGlow`
+   - 반드시 채널 공용 모듈 `pixelcore/sets/{palette,backdrops,props,film,horror,rig,biomes,anomalies,vehicles,creatures,weather}.js`를 조합해 재사용하고, 최하단은 `await createMysteryFilm({ ..., paintWorld: spec.paint, setupScene: spec.setup })` 형식으로 호출한다:
+     - **인물·물리 (`sets/rig.js`)**: `createArticulatedActor`(9종 직업 × 9종 포즈: `stand/walk/run/sit/crouch/work/climb/row/drive`, 역주행 없는 2-Bone IK + Verlet 코트·스카프), `evalDrop2D`(낙하·반동), `drawPendulumLamp`(진자 조명)
+     - **배경 바이옴 (`sets/biomes.js`)**: 10종 파라메트릭 환경(기관실·숲·설산·선박·수족관·관제실·마을/상점·교량/고속도로/선로·작업실/대장간·사막/무한계단) + 10종 팔레트(`BIOME_PALETTES`)
+     - **탈것·동물·기상·이상현상**: `sets/vehicles.js`(트럭·버스·카누/페리 부력·드론), `sets/creatures.js`(4족 보행 개/염소/소·파동형 뱀/머리카락/촉수·조류), `sets/weather.js`(눈보라·불/재·수중 기포·우주/일출), `sets/anomalies.js`(광학 공백·부유·그림자 신장·신호 글리치·생체발광)
    - **주인공 캐릭터는 선택 사항**: 모든 영상이나 모든 챕터에 주인공을 억지로 넣지 않는다. 대본 성격에 따라 **인물 없는 공간·사물·CCTV/관찰자 시점·1인칭 POV·군중/NPC 중심 연출**을 자유롭게 선택한다.
    - **좌→우 느린 일직선 패닝·걷는 중 줌 팝·걷다 멈추기 반복 금지**. 반드시 `film.js`의 `shots: [...]` 멀티 샷 디렉터로 챕터당 4~6개 샷(`hold` 정지 와이드, `pan`/`vertical` 카메라 이동, `pov` 1인칭 탐색, 필요 시에만 `follow` 1회 연속 보행·줌 `1.0` 고정, `horror` 클로즈업)을 조합한다. 같은 구간에 `follow`를 연속 2개로 쪼개지 말고 1개의 연속 샷으로 합치며, 같은 구도에서 클로즈업(`zoom: 1.5~2.0`)으로 넘어갈 때는 `film.js`가 ~2.8초 부드럽게 줌인한다.
    - **편별 고유 색감·구도·이상현상 필수 (1편 괴물·구도 복붙 금지)**: 대본마다 `sets/biomes.js`와 `sets/anomalies.js`로 고유한 색감·배경·이상현상을 조합한다. **대본에 그림자 괴물이 없는데 `drawShadowStalker`/`drawWatcherEyes`를 기계적으로 재활용하지 않는다.**

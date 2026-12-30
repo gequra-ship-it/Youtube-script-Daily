@@ -207,3 +207,125 @@ export function paintControlRoomBiome(surf, putSurf, {
     }
   }
 }
+
+// 7. Rural Village / Farmhouse / Inn / Bakery / Department Store Street
+export function paintVillageStreetBiome(bg2, bg1, surf, putSurf, stack, {
+  x0 = 0, x1 = 1440, groundY = 212, seed = 701,
+  skyRamp = BIOME_PALETTES.PINE_DAWN,
+  houseRamp = BIOME_PALETTES.SEPIA_MEM,
+} = {}) {
+  const w = Math.max(1, x1 - x0);
+  if (bg2) {
+    const sky = shapeRect(0, 0, bg2.w, bg2.h);
+    paintSurface(bg2, sky, formFlat(), {
+      ramp: skyRamp.map((c) => stack.tone('bg2', c)),
+      body: 1, pattern: patternOf('panels', { cell: 48, seed }), wear: 0.1, occ: 0, seed,
+    }, { z: 0.9 });
+  }
+  // Row of gabled wooden/brick village houses & storefronts
+  for (let hx = x0 + 30; hx < x1 - 140; hx += 210) {
+    const hh = 112 + ((hx * 13 + seed) % 30);
+    const body = shapeRect(hx, groundY - hh, 165, hh);
+    putSurf(body, formBevel(body, { width: 2 }), houseRamp, 2, 'boards', { cell: 10, along: 'u' }, { z: Z.WALL, occ: 130 });
+    const roof = shapePoly([[hx - 10, groundY - hh], [hx + 82, groundY - hh - 34], [hx + 175, groundY - hh]]);
+    putSurf(roof, formBevel(roof, { width: 2 }), SLATE, 1, 'courses', { cell: 12 }, { z: Z.WALL - 0.01, occ: 150 });
+    // Warm lit windows + doorway
+    const eb = surf.brush({ z: Z.WALL - 0.02, occ: 0, emis: 110 });
+    eb.rect(hx + 22, groundY - hh + 24, 28, 30, BRONZE[4])
+      .rect(hx + 114, groundY - hh + 24, 28, 30, BRONZE[4]);
+    surf.brush({ z: Z.PROP, occ: 0 }).rect(hx + 68, groundY - 62, 30, 62, TIMBER[1]);
+  }
+  // Dirt/paved village street + wooden fence rail
+  const street = shapeRect(x0, groundY, w, 270 - groundY);
+  putSurf(street, formBevel(street, { width: 1 }), SLATE, 2, 'courses', { cell: 16, bond: 'slabs' }, { z: Z.SURFACE, occ: 190 });
+}
+
+// 8. Bridge, Night Highway, Railway Track & Telegraph Poles
+export function paintBridgeHighwayBiome(bg2, bg1, surf, putSurf, stack, {
+  x0 = 0, x1 = 1440, roadY = 206, seed = 801, railway = false,
+} = {}) {
+  const w = Math.max(1, x1 - x0);
+  if (bg2) {
+    const sky = shapeRect(0, 0, bg2.w, bg2.h);
+    paintSurface(bg2, sky, formFlat(), {
+      ramp: BIOME_PALETTES.BRIDGE_HUD.map((c) => stack.tone('bg2', c)),
+      body: 1, pattern: patternOf('panels', { cell: 48, seed }), wear: 0.1, occ: 0, seed,
+    }, { z: 0.9 });
+  }
+  // Steel bridge truss arches / telegraph poles every 180px
+  const b = surf.brush({ z: Z.PROP, occ: 0 });
+  for (let px = x0 + 60; px < x1; px += 180) {
+    b.rect(px, 44, 6, roadY - 44, SLATE[1])
+      .rect(px - 18, 56, 42, 4, SLATE[2]) // telegraph crossarm
+      .line(px, 58, px + 180, 58, SLATE[2], 1); // power/telegraph wire
+  }
+  // Guardrail + road deck (or railway ties + rails)
+  b.rect(x0, roadY - 22, w, 3, SLATE[3]);
+  const deck = shapeRect(x0, roadY, w, 270 - roadY);
+  putSurf(deck, formBevel(deck, { width: 2 }), SLATE, 1, 'courses', { cell: 18, bond: 'slabs' }, { z: Z.SURFACE, occ: 200 });
+  if (railway) {
+    const rb = surf.brush({ z: Z.SURFACE - 0.01, occ: 0 });
+    rb.rect(x0, roadY + 2, w, 3, BIOME_PALETTES.STERILE[3]);
+    for (let tx = x0; tx < x1; tx += 18) rb.rect(tx, roadY + 5, 8, 4, TIMBER[1]);
+  } else {
+    // Dashed amber highway center line
+    const hb = surf.brush({ z: Z.SURFACE - 0.01, occ: 0 });
+    for (let dx = x0 + 16; dx < x1; dx += 48) hb.rect(dx, roadY + 12, 24, 3, BRONZE[3]);
+  }
+}
+
+// 9. Workshop / Blacksmith Forge / Ice or Ivory Warehouse
+export function paintWorkshopForgeBiome(surf, putSurf, {
+  x0 = 0, x1 = 1440, floorY = 216, ceilH = 34,
+  wallRamp = BIOME_PALETTES.SEPIA_MEM,
+} = {}) {
+  const w = Math.max(1, x1 - x0);
+  const ceil = shapeRect(x0, 0, w, ceilH);
+  putSurf(ceil, formFlat(), TIMBER, 0, 'boards', { cell: 10, along: 'u' }, { z: Z.SURFACE - 0.01, occ: 180 });
+  const wall = shapeRect(x0, ceilH, w, floorY - ceilH);
+  putSurf(wall, formFlat(), wallRamp, 1, 'boards', { cell: 12, along: 'v' }, { z: Z.WALL + 0.02, occ: 90 });
+  const floor = shapeRect(x0, floorY, w, 270 - floorY);
+  putSurf(floor, formBevel(floor, { width: 1 }), STONE, 1, 'courses', { cell: 16, bond: 'slabs' }, { z: Z.SURFACE, occ: 200 });
+  // Workbenches, hanging tools & storage crates
+  for (let bx = x0 + 90; bx < x1 - 140; bx += 280) {
+    const bench = shapeRect(bx, floorY - 44, 110, 10);
+    putSurf(bench, formBevel(bench, { width: 1 }), TIMBER, 2, 'boards', { cell: 6, along: 'u' }, { z: Z.PROP, occ: 140 });
+    surf.brush({ z: Z.PROP, occ: 0 })
+      .rect(bx + 6, floorY - 34, 6, 34, TIMBER[1])
+      .rect(bx + 98, floorY - 34, 6, 34, TIMBER[1]);
+    // Iron anvil beside bench
+    surf.brush({ z: Z.PROP - 0.01, occ: 0 })
+      .rect(bx + 132, floorY - 22, 26, 8, SLATE[2])
+      .rect(bx + 138, floorY - 14, 14, 14, SLATE[1]);
+  }
+}
+
+// 10. Desert Dunes (Under the Sand) or Infinite Descending Stairwell
+export function paintDesertStairsBiome(bg2, bg1, surf, putSurf, stack, {
+  x0 = 0, x1 = 1440, mode = 'desert', seed = 901,
+} = {}) {
+  const w = Math.max(1, x1 - x0);
+  if (mode === 'stairs') {
+    // Deep concrete infinite stairwell descending diagonally left -> right
+    const wall = shapeRect(x0, 0, w, 270);
+    putSurf(wall, formFlat(), STONE, 1, 'courses', { cell: 16, bond: 'running' }, { z: Z.WALL + 0.02, occ: 100 });
+    for (let i = 0; i < 40; i++) {
+      const sx = x0 + i * 36;
+      const sy = 80 + ((i * 12) % 150);
+      const step = shapeRect(sx, sy, 38, 270 - sy);
+      putSurf(step, formBevel(step, { width: 1 }), SLATE, 2, 'courses', { cell: 12 }, { z: Z.SURFACE, occ: 180 });
+    }
+    return;
+  }
+  // Arid desert dunes under deep twilight sky
+  const D = BIOME_PALETTES.SEPIA_MEM;
+  if (bg2) {
+    const sky = shapeRect(0, 0, bg2.w, bg2.h);
+    paintSurface(bg2, sky, formFlat(), {
+      ramp: BIOME_PALETTES.BRIDGE_HUD.map((c) => stack.tone('bg2', c)),
+      body: 1, pattern: patternOf('panels', { cell: 48, seed }), wear: 0.1, occ: 0, seed,
+    }, { z: 0.9 });
+  }
+  const dune = shapePoly([[x0, 270], [x0, 206], [x0 + w * 0.25, 188], [x0 + w * 0.55, 212], [x0 + w * 0.8, 192], [x1, 208], [x1, 270]]);
+  putSurf(dune, formRelief({ shape: dune, round: 6, bumps: [[0.03, 10]], seed }), D, 3, 'courses', { cell: 24 }, { z: Z.SURFACE, occ: 150 });
+}

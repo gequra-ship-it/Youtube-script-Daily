@@ -14,10 +14,20 @@ import {
 import {
   BIOME_PALETTES, paintInstitutionalInterior, paintForestBiome, paintSnowMountainBiome,
   paintOceanShipBiome, paintAquariumLabBiome, paintControlRoomBiome,
+  paintVillageStreetBiome, paintBridgeHighwayBiome, paintWorkshopForgeBiome, paintDesertStairsBiome,
 } from '../../pixelcore/sets/biomes.js';
 import {
   drawCognitoVoid, drawFloatingObjects, drawShadowElongation, drawSignalGlitch, drawBiolumGlow,
 } from '../../pixelcore/sets/anomalies.js';
+import {
+  evalWheelAngle, evalBuoyancy, drawTruck, drawBus, drawBoat, drawDrone,
+} from '../../pixelcore/sets/vehicles.js';
+import {
+  QUADRUPED_SPECIES, drawQuadruped, drawWaveChain, drawBird,
+} from '../../pixelcore/sets/creatures.js';
+import {
+  drawSnowfall, drawFireAndEmbers, drawUnderwaterBubbles, drawCelestialSky,
+} from '../../pixelcore/sets/weather.js';
 import { evalShot } from '../../pixelcore/sets/film.js';
 
 // 1. Gait Kinematics & Zero-Moonwalk Proof (both dir = +1 right & dir = -1 left)
@@ -30,12 +40,12 @@ for (const dir of [1, -1]) {
     const g0 = evalFootGait(p, dir, 13, 6.5);
     const g1 = evalFootGait(p + eps, dir, 13, 6.5);
     const velInDir = ((g1.stepX - g0.stepX) / eps) * dir;
-    if (Math.abs(Math.cos(p)) < 0.08) continue; // skip exact lift-off/touchdown transition point
+    if (Math.abs(Math.cos(p)) < 0.08) continue;
     if (g0.inAir) {
-      assert.ok(velInDir > 0, `MOONWALK DETECTED (dir=${dir}, p=${p.toFixed(2)}): lifted foot moved backward (${velInDir.toFixed(2)})`);
+      assert.ok(velInDir > 0, `MOONWALK DETECTED (dir=${dir}, p=${p.toFixed(2)}): lifted foot moved backward`);
       airForwardOk++;
     } else {
-      assert.ok(velInDir < 0, `MOONWALK DETECTED (dir=${dir}, p=${p.toFixed(2)}): planted foot slid forward (${velInDir.toFixed(2)})`);
+      assert.ok(velInDir < 0, `MOONWALK DETECTED (dir=${dir}, p=${p.toFixed(2)}): planted foot slid forward`);
       groundBackwardOk++;
     }
   }
@@ -50,40 +60,45 @@ for (const dir of [1, -1]) {
   const d2 = Math.hypot(ik.ex - ik.mx, ik.ey - ik.my);
   assert.ok(Math.abs(d1 - L1) < 0.05, `Upper leg length drift: ${d1}`);
   assert.ok(Math.abs(d2 - L2) < 0.05, `Lower leg length drift: ${d2}`);
-  assert.ok((ik.mx - 100) * dir > 0, `Knee bent backwards for dir=${dir}: kneeX=${ik.mx}`);
+  assert.ok((ik.mx - 100) * dir > 0, `Knee bent backwards for dir=${dir}`);
 }
 
-// 3. Verlet Cloth Stability & Deterministic Rigid-Body Drop
+// 3. Verlet Cloth Stability, Rigid-Body Drop, Vehicle Wheel & Buoyancy Physics
 const vc = createVerletChain(5, 4.5, 100, 180);
-for (let f = 0; f < 180; f++) {
-  vc.step(100 + f * 0.4, 180, -40, 1 / 60);
-}
-for (const p of vc.pts) {
-  assert.ok(Number.isFinite(p.x) && Number.isFinite(p.y), 'Verlet produced NaN');
-}
+for (let f = 0; f < 180; f++) vc.step(100 + f * 0.4, 180, -40, 1 / 60);
+for (const p of vc.pts) assert.ok(Number.isFinite(p.x) && Number.isFinite(p.y), 'Verlet NaN');
 const dropA = evalDrop2D(5.2, { dropT: 3.85, x0: 374, y0: 148, floorY: 211 });
 const dropB = evalDrop2D(5.2, { dropT: 3.85, x0: 374, y0: 148, floorY: 211 });
 assert.deepEqual(dropA, dropB, 'evalDrop2D is not deterministic');
-assert.ok(dropA.bounced && dropA.y <= 211.01, 'Rigid-body drop failed to bounce on floor');
+assert.ok(dropA.bounced && dropA.y <= 211.01, 'Rigid-body drop failed to bounce');
+assert.ok(evalWheelAngle(80, 8) === 10, 'Wheel rotation mismatch');
+const buoy = evalBuoyancy(1.2);
+assert.ok(Number.isFinite(buoy.bobY) && Number.isFinite(buoy.pitch), 'Buoyancy NaN');
 
-// 4. All 9 Character Roles, 6 Biomes, 5 Anomaly Primitives, & Film Smoothness
+// 4. All 9 Roles + Poses, 10 Biomes, 5 Anomalies, 4 Vehicles, 3 Creatures, 4 Weather Effects
 const roles = Object.keys(CHARACTER_ROLES);
 assert.ok(roles.length >= 9, `Expected >=9 roles, got ${roles.length}`);
 for (const role of roles) {
   const actor = createArticulatedActor({ role });
   actor.reset(100, 216);
-  actor.update(1 / 60, { x: 102, groundY: 216, pose: 'walk', dir: 1 });
+  for (const pose of ['stand', 'walk', 'run', 'sit', 'crouch', 'work', 'climb', 'row', 'drive']) {
+    actor.update(1 / 60, { x: 102, groundY: 216, pose, dir: 1 });
+  }
 }
-assert.equal(typeof paintInstitutionalInterior, 'function');
-assert.equal(typeof paintForestBiome, 'function');
-assert.equal(typeof paintSnowMountainBiome, 'function');
-assert.equal(typeof paintOceanShipBiome, 'function');
-assert.equal(typeof paintAquariumLabBiome, 'function');
-assert.equal(typeof paintControlRoomBiome, 'function');
+const biomeFns = [
+  paintInstitutionalInterior, paintForestBiome, paintSnowMountainBiome, paintOceanShipBiome,
+  paintAquariumLabBiome, paintControlRoomBiome, paintVillageStreetBiome, paintBridgeHighwayBiome,
+  paintWorkshopForgeBiome, paintDesertStairsBiome,
+];
+for (const fn of biomeFns) assert.equal(typeof fn, 'function');
 assert.ok(Object.keys(BIOME_PALETTES).length >= 10);
-for (const fn of [drawCognitoVoid, drawFloatingObjects, drawShadowElongation, drawSignalGlitch, drawBiolumGlow]) {
-  assert.equal(typeof fn, 'function');
-}
+for (const fn of [
+  drawCognitoVoid, drawFloatingObjects, drawShadowElongation, drawSignalGlitch, drawBiolumGlow,
+  drawTruck, drawBus, drawBoat, drawDrone,
+  drawQuadruped, drawWaveChain, drawBird,
+  drawSnowfall, drawFireAndEmbers, drawUnderwaterBubbles, drawCelestialSky,
+]) assert.equal(typeof fn, 'function');
+assert.ok(Object.keys(QUADRUPED_SPECIES).length >= 3);
 
 // 5. Film.js Steady-Zoom & Single-Walk Regression Check
 const shots = [
@@ -102,4 +117,4 @@ assert.equal(starts, 1, `Expected 1 uninterrupted walk, got ${starts}`);
 const zMid = evalShot(shots, 76.5, 100, 480, 270, 1440, 270).zoom;
 assert.ok(zMid > 1.1 && zMid < 1.9, `Expected smooth eased zoom transition, got ${zMid}`);
 
-console.log(`verify_foundation: ALL CHECKS PASSED (gait dir ±1 zero-moonwalk, 2-bone IK, Verlet, rigid-body drop, ${roles.length} roles, 6 biomes, 5 anomaly primitives, film.js smooth zoom)`);
+console.log(`verify_foundation: ALL CHECKS PASSED (gait dir ±1 zero-moonwalk, 2-bone IK, Verlet, rigid-body drop, ${roles.length} roles x 9 poses, ${biomeFns.length} biomes, 4 vehicles, 3 creatures, 4 weather effects, 5 anomaly primitives, film.js smooth zoom)`);
