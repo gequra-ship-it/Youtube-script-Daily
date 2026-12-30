@@ -82,8 +82,8 @@ jobs:
         run: |
           $v = $env:INPUT_VIDEO
           if (-not $v -and (Test-Path "render/.render")) {
-            $lines = Get-Content "render/.render" | Where-Object { $_ -and ($_ -notmatch '^\s*#') }
-            if ($lines) { $v = ($lines[-1]).Trim() }
+            $lines = @(Get-Content "render/.render" | Where-Object { $_ -and ($_ -notmatch '^\s*#') })
+            if ($lines.Count -gt 0) { $v = "$($lines[-1])".Trim() }
           }
           if (-not $v) {
             Write-Host "No slug in render/.render — skipping."
