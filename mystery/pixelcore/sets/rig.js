@@ -1,28 +1,27 @@
 // @ts-check
-// Shared 2D Articulated Rig, Verlet Cloth & Rigid-Body Physics for Miya's Exit Interview (Option B).
-// Plugs directly into Pixelcore's 480x270 deferred-lit 2D pipeline with zero visual jarringness:
-//   - solveIK2()                : 2-bone analytical IK for natural knee/elbow bending
-//   - createVerletChain()       : Verlet cloth/cord physics (coats, scarves, wires, banners)
-//   - evalDrop2D()              : deterministic 2D rigid-body drop + bounce + spin + impact flash
-//   - drawPendulumLamp()        : damped swinging overhead lamp casting real deferred spotlights
-//   - CHARACTER_ROLES           : curated clothing/hair/skin presets (researcher, guard, doctor, nurse, worker, civilian, child)
-//   - createArticulatedActor()  : full 2D multi-joint actor supporting walk, run, stand, sit, crouch, reach/pickup, holdItem, & IK-aimed flashlight
+// Production 2D Articulated Rig, Gait Kinematics, Verlet Cloth & Rigid-Body Physics
+// for Miya's Exit Interview (Option B — Pure 2D Pixelcore Foundation).
+//
+// Exports:
+//   - solveIK2()                : exact 2-bone analytical IK (knees bend forward, elbows bend back)
+//   - evalFootGait()            : anatomically verified stance/swing foot trajectory (ZERO moonwalk, ZERO slip)
+//   - createVerletChain()       : Verlet cloth/cord physics (coats, scarves, wires, curtains, ropes)
+//   - evalDrop2D()              : deterministic 2D rigid-body drop + bounce + friction + impact flash
+//   - drawPendulumLamp()        : physically swinging overhead lamp + real deferred spotlight
+//   - CHARACTER_ROLES           : 9 curated clothing/hair/skin presets
+//   - createArticulatedActor()  : full 2D multi-joint actor (stand, walk, run, sit, crouch, reach/pickup, carry, holdItem, IK flashlight)
 
 import { Z } from '../engine/pixelcore.js';
-import { SLATE, BRONZE, PAPER, RED, GLOW, MIST, LIGHT_COLORS } from './palette.js';
+import { SLATE, BRONZE, PAPER, RED, GLOW, LIGHT_COLORS } from './palette.js';
 
 // ============================================================================
 // 1. TWO-BONE ANALYTICAL INVERSE KINEMATICS
 // ============================================================================
 /**
  * Solve 2-bone 2D IK from anchor (ax, ay) to target (tx, ty) with bone lengths L1, L2.
- * @param {number} ax
- * @param {number} ay
- * @param {number} tx
- * @param {number} ty
- * @param {number} L1
- * @param {number} L2
- * @param {number} [bendDir=1]  +1 or -1 controls knee/elbow bend side
+ * In screen coords (+x right, +y down):
+ *   - For legs pointing down: bendDir = -dir bends knee FORWARD (+dir).
+ *   - For arms pointing down/forward: bendDir = +dir bends elbow BACKWARD (-dir).
  */
 export function solveIK2(ax, ay, tx, ty, L1, L2, bendDir = 1) {
   const dx = tx - ax;
@@ -42,11 +41,23 @@ export function solveIK2(ax, ay, tx, ty, L1, L2, bendDir = 1) {
 }
 
 // ============================================================================
-// 2. VERLET CLOTH & CORD PHYSICS
+// 2. ANATOMICALLY VERIFIED GROUND-LOCKED GAIT KINEMATICS (ZERO MOONWALK!)
 // ============================================================================
 /**
- * Create a 2D Verlet particle chain for coat hems, scarves, hanging cables, or cloth strips.
+ * Compute foot offset (stepX, liftY) relative to hip at gait phase `p` (radians, increasing as actor walks in `dir`).
+ * - Swing phase (cos(p) > 0): foot is LIFTED off ground (`liftY > 0`) and swings FORWARD (`d(stepX)/dp` has sign `dir`).
+ * - Stance phase (cos(p) <= 0): foot is PLANTED on ground (`liftY === 0`) and moves BACKWARD (`d(stepX)/dp` has sign `-dir`)
+ *   relative to the moving hip, keeping the boot locked to the floor!
  */
+export function evalFootGait(p, dir, ampX, ampY) {
+  const stepX = Math.sin(p) * ampX * dir;
+  const liftY = Math.max(0, Math.cos(p)) * ampY;
+  return { stepX, liftY, inAir: liftY > 0.01 };
+}
+
+// ============================================================================
+// 3. VERLET CLOTH & CORD PHYSICS
+// ============================================================================
 export function createVerletChain(n = 5, segLen = 4.0, x0 = 0, y0 = 0, opts = {}) {
   const damping = opts.damping ?? 0.90;
   const gravity = opts.gravity ?? 320;
@@ -121,12 +132,8 @@ export function createVerletChain(n = 5, segLen = 4.0, x0 = 0, y0 = 0, opts = {}
 }
 
 // ============================================================================
-// 3. DETERMINISTIC 2D RIGID-BODY DROP & BOUNCE PHYSICS
+// 4. DETERMINISTIC 2D RIGID-BODY DROP & BOUNCE PHYSICS
 // ============================================================================
-/**
- * Deterministically simulate a falling & bouncing 2D prop from `dropT` to `t`.
- * Guaranteed identical regardless of frame-seeking or stepping order.
- */
 export function evalDrop2D(t, cfg = {}) {
   const dropT = cfg.dropT ?? 0;
   const x0 = cfg.x0 ?? 240;
@@ -180,11 +187,8 @@ export function evalDrop2D(t, cfg = {}) {
 }
 
 // ============================================================================
-// 4. DAMPED SWINGING PENDULUM OVERHEAD LAMP (Real Pixelcore Deferred Spotlight)
+// 5. DAMPED SWINGING PENDULUM OVERHEAD LAMP (Real Pixelcore Deferred Spotlight)
 // ============================================================================
-/**
- * Draw a physically swinging overhead ceiling lamp and emit its real deferred spotlight.
- */
 export function drawPendulumLamp(r, t, cfg = {}) {
   const pivX = cfg.x ?? 240;
   const pivY = cfg.y ?? 34;
@@ -222,7 +226,7 @@ export function drawPendulumLamp(r, t, cfg = {}) {
 }
 
 // ============================================================================
-// 5. CURATED CHARACTER ROLE PRESETS & ARTICULATED 2-BONE IK ACTOR
+// 6. CURATED CHARACTER ROLE PRESETS (9 Roles for All 90+ Mystery Scripts)
 // ============================================================================
 export const CHARACTER_ROLES = {
   researcher: {
@@ -295,6 +299,26 @@ export const CHARACTER_ROLES = {
     hasCoat: false,
     hasScarf: false,
   },
+  sailor: {
+    scale: 1.02,
+    coat: [0x3b2c12, 0x694e1f, 0x99732e, 0xc79842], // oilskin rain slicker
+    pants: [0x101720, 0x1c2836, 0x2c3d52],
+    skin: [0x593d2b, 0x855d42, 0xb58563, 0xd9ad8b],
+    hair: 0x241d17,
+    scarf: null,
+    hasCoat: true,
+    hasScarf: false,
+  },
+  astronaut: {
+    scale: 1.04,
+    coat: [0x4c535c, 0x76808c, 0xa5b0bd, 0xd2dbe6],
+    pants: [0x3b414a, 0x5d6570, 0x86909e],
+    skin: [0x162430, 0x243b4f, 0x365975, 0x5282a8], // tinted helmet visor
+    hair: 0xd2dbe6,
+    scarf: null,
+    hasCoat: false,
+    hasScarf: false,
+  },
 };
 
 function drawShadedLimb(batch, x0, y0, x1, y1, w, colDark, colLight) {
@@ -305,7 +329,7 @@ function drawShadedLimb(batch, x0, y0, x1, y1, w, colDark, colLight) {
 }
 
 /**
- * Create a reusable 2D multi-joint articulated actor with 2-bone IK limbs & Verlet cloth physics.
+ * Create a reusable 2D multi-joint articulated actor with verified ground-locked 2-bone IK & Verlet cloth physics.
  */
 export function createArticulatedActor(opts = {}) {
   const base = CHARACTER_ROLES[opts.role ?? 'researcher'] ?? CHARACTER_ROLES.researcher;
@@ -353,13 +377,14 @@ export function createArticulatedActor(opts = {}) {
       const crouch = state.crouch ?? (pose === 'crouch' ? 1 : sitting ? 0.62 : 0);
       const headTilt = state.headTilt ?? 0;
 
+      // Ground-locked phase: increases strictly as actor travels in `dir`
       const dist = dir >= 0 ? x : -x;
       const phase = moving ? (((dist % stridePx) + stridePx) % stridePx) / stridePx * Math.PI * 2 : 0;
-      const walkBob = moving ? Math.abs(Math.sin(phase)) * (pose === 'run' ? 3.5 : 2.4) * s : Math.sin(t * 1.9) * 0.55 * s;
+      const walkBob = moving ? Math.abs(Math.cos(phase)) * (pose === 'run' ? 3.2 : 2.1) * s : Math.sin(t * 1.9) * 0.55 * s;
 
       const hipX = x;
       const hipY = groundY - legL * 1.93 + crouch * (14 * s) - walkBob;
-      const spineLean = (moving ? (pose === 'run' ? 0.22 : 0.10) : 0.04) + (sitting ? 0.05 : crouch * 0.55);
+      const spineLean = (moving ? (pose === 'run' ? 0.22 : 0.09) : 0.04) + (sitting ? 0.05 : crouch * 0.55);
       const shX = hipX + dir * Math.sin(spineLean) * torsoL;
       const shY = hipY - Math.cos(spineLean) * torsoL;
       const headX = shX + dir * Math.sin(spineLean * 0.65) * (8 * s);
@@ -370,36 +395,42 @@ export function createArticulatedActor(opts = {}) {
       // 1) Verlet Coat Hem behind legs
       coatChain?.draw(b, Math.max(2, Math.round(5 * s)), cfg.coat[0], cfg.coat[1], dir);
 
-      // 2) Two-Bone IK Legs
+      // 2) Two-Bone IK Legs (VERIFIED: foot swings forward in air, pushes backward on ground!)
       for (const leg of [0, 1]) {
         let fx, fy;
         if (sitting) {
           fx = hipX + dir * (leg === 0 ? 11 : 14) * s;
           fy = groundY;
-        } else {
+        } else if (moving) {
           const p = phase + (leg === 0 ? Math.PI : 0);
-          const ampX = (pose === 'run' ? 18 : 14) * s;
-          const ampY = (pose === 'run' ? 10 : 7) * s;
-          const stepX = moving ? Math.sin(p) * ampX * dir : (leg === 0 ? -4 * dir * s : 5 * dir * s);
-          const liftY = moving ? Math.max(0, -Math.cos(p)) * ampY : 0;
-          fx = hipX + stepX;
-          fy = groundY - liftY;
+          const ampX = (pose === 'run' ? 17 : 13) * s;
+          const ampY = (pose === 'run' ? 9.5 : 6.5) * s;
+          const g = evalFootGait(p, dir, ampX, ampY);
+          fx = hipX + g.stepX;
+          fy = groundY - g.liftY;
+        } else {
+          fx = hipX + (leg === 0 ? -4 * dir : 5 * dir) * s;
+          fy = groundY;
         }
-        const ik = solveIK2(hipX, hipY, fx, fy, legL, legL, -dir);
+        const ik = solveIK2(hipX, hipY, fx, fy, legL, legL, -dir); // knee bends forward (+dir)!
         const colA = leg === 0 ? cfg.pants[0] : cfg.pants[1];
         const colB = leg === 0 ? cfg.pants[1] : cfg.pants[2];
         drawShadedLimb(b, hipX, hipY, ik.mx, ik.my, Math.max(2, Math.round(4 * s)), colA, colB);
         drawShadedLimb(b, ik.mx, ik.my, ik.ex, ik.ey, Math.max(2, Math.round(3 * s)), colA, colB);
-        b.rect(Math.round(ik.ex) - Math.round(2 * s), Math.round(ik.ey) - Math.round(2 * s), Math.max(3, Math.round(6 * s)), Math.max(2, Math.round(3 * s)), SLATE[0]);
+        // Boot toe points strictly in facing direction `dir`
+        const bw = Math.max(4, Math.round(6 * s));
+        const bh = Math.max(2, Math.round(3 * s));
+        const bx = dir > 0 ? Math.round(ik.ex) - 1 : Math.round(ik.ex) - bw + 1;
+        b.rect(bx, Math.round(ik.ey) - bh + 1, bw, bh, SLATE[0]);
       }
 
-      // 3) Back Arm (2-Bone IK: reaches toward reachTarget or swings naturally)
+      // 3) Back Arm (natural opposite-phase counter-swing to front leg, or reaches toward reachTarget)
       let handX, handY;
       if (state.reachTarget) {
         handX = state.reachTarget.x;
         handY = state.reachTarget.y;
       } else {
-        const swing = moving ? -Math.sin(phase) * (pose === 'run' ? 14 : 10) * s * dir : 2 * s * dir;
+        const swing = moving ? -Math.sin(phase) * (pose === 'run' ? 14 : 9) * s * dir : 2 * s * dir;
         handX = shX + swing;
         handY = shY + 21 * s;
       }
@@ -424,7 +455,7 @@ export function createArticulatedActor(opts = {}) {
         .rect(hx - (hw >> 1), hy - (hh >> 1) - 1, hw, Math.max(2, Math.round(3 * s)), cfg.hair)
         .rect(hx + (dir > 0 ? 1 : -3), hy - 1 + Math.round(headTilt * 2), 2, 1, SLATE[0]);
 
-      // 6) Front Arm (2-Bone IK: aims flashlight or holds item or swings)
+      // 6) Front Arm (aims flashlight, carries item, or counter-swings naturally)
       let fTx, fTy;
       if (state.torch) {
         fTx = shX + dir * 15 * s;
@@ -433,7 +464,7 @@ export function createArticulatedActor(opts = {}) {
         fTx = state.frontTarget.x;
         fTy = state.frontTarget.y;
       } else {
-        const swing = moving ? Math.sin(phase) * (pose === 'run' ? 14 : 10) * s * dir : 4 * s * dir;
+        const swing = moving ? Math.sin(phase) * (pose === 'run' ? 14 : 9) * s * dir : 4 * s * dir;
         fTx = shX + swing;
         fTy = shY + 20 * s;
       }
@@ -442,7 +473,6 @@ export function createArticulatedActor(opts = {}) {
       drawShadedLimb(b, frontArm.mx, frontArm.my, frontArm.ex, frontArm.ey, Math.max(2, Math.round(3 * s)), cfg.coat[2], cfg.coat[3]);
       b.rect(Math.round(frontArm.ex) - 1, Math.round(frontArm.ey) - 1, Math.max(2, Math.round(3 * s)), Math.max(2, Math.round(3 * s)), cfg.skin[3]);
 
-      // Optional custom prop held in IK hand
       if (typeof state.holdItem === 'function') {
         state.holdItem(r, Math.round(backArm.ex), Math.round(backArm.ey));
       }

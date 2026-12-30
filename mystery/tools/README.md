@@ -8,10 +8,10 @@ Script → voice (`Kokoro` CUDA 13 GPU) → thumbnail → Pixelcore continuous c
 
 | Folder / File | What | Files |
 |---|---|---|
-| `pixelcore/` | WebGL2 pixel-art engine & shared mystery sets | `engine/`, `rows/`, `scripts/`, `sets/{palette,backdrops,props,film,horror}.js`, `LICENSE` (MIT, `xikhar/pixelcore`) |
+| `pixelcore/` | WebGL2 pixel-art engine & shared mystery sets | `engine/`, `rows/`, `scripts/`, `sets/{palette,backdrops,props,film,horror,rig,biomes,anomalies}.js`, `LICENSE` (MIT, `xikhar/pixelcore`) |
 | `tools/` | importable audio & script libraries | `script_txt` (script parts), `bgm` (10 synthesized beds), `sfx` (42 warm RMS-balanced effects + 10 rooms), `soundscape` (restrained audio mix + TTS vocal DSP: `radio`, `tape`, `intercom`, `phone`), `say` (pronunciation), `thumb_lib` (thumbnail layout), `hook_map` |
 | `tools/build/` | pipeline steps | `capture_pixelcore.mjs` (Windows D3D11/hardware GPU Raw-RGBA HTTP -> ffmpeg `h264_nvenc`/BT.709 streamer + smooth float nearest-neighbor zoom), `render.py` (CUDA 13 voice, chapter orchestration, ASS captions, intro/outro splice, soundscape mix, A/V parity check), `pixel_intro_outro.py`, `deliver.py`, `to_drive.sh` |
-| `tools/check/` | gates & QA | `used_check.py`, `script_check.py`, `contact_sheet.mjs` (single-image 4×2 chapter QA at `u=0.72` + `ffprobe` A/V & BT.709 check) |
+| `tools/check/` | gates & QA | `used_check.py`, `script_check.py`, `verify_foundation.mjs` (gait/IK/Verlet/physics regression gate), `contact_sheet.mjs` (single-image 4×2 chapter QA at `u=0.72` + `ffprobe` A/V & BT.709 check) |
 | `tools/publish/` | YouTube | `yt_upload.py` (private, scheduled; refuses any other channel) |
 | `tools/writing/` | reference-only helpers | `hookscore.py` + `hooks.json`, `title_lint.py` |
 | `tools/briefs/` | AI agent briefs (same layout as `note/tools/briefs/`) | `episode_build.md` (end-to-end episode production + `.render` trigger SOP + Pixelcore pitfalls) |
