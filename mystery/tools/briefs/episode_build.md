@@ -117,7 +117,8 @@ python3 tools/soundscape.py videos/<slug>          # OK N cues 확인
 2. **`videos/<slug>/index.html` + `scene.js`**:
    - **`index.html`의 `<body>` 안에 `<canvas id="view"></canvas>` 필수** (누락 시 `app.renderer`가 `null`이 되어 `registerRamps` 에러 발생).
    - 반드시 채널 공용 모듈 `pixelcore/sets/{palette,backdrops,props,film,horror}.js`를 import해 재사용하고, 최하단은 `await createMysteryFilm({ ..., paintWorld: spec.paint, setupScene: spec.setup })` 형식으로 호출한다.
-   - **좌→우 느린 일직선 패닝·걷는 중 줌 팝·걷다 멈추기 반복 금지**. 반드시 `film.js`의 `shots: [...]` 멀티 샷 디렉터로 챕터당 4~6개 샷(`hold` 정지 와이드, `follow` 1회 연속 보행/역방향 도주 추적·줌 `1.0` 고정, `pov` 1인칭 손전등 탐색, `vertical` 수직 하강, `horror` 서스펜스 클로즈업)을 조합한다. 같은 구간에 `follow`를 연속 2개로 쪼개지 말고 1개의 연속 샷으로 합치며, 같은 구도에서 클로즈업(`zoom: 1.5~2.0`)으로 넘어갈 때는 `film.js`가 ~2.8초 부드럽게 줌인한다.
+   - **주인공 캐릭터는 선택 사항**: 모든 영상이나 모든 챕터에 주인공(`onTwo`)을 억지로 넣지 않는다. 대본 성격에 따라 **인물 없는 공간·사물·CCTV/관찰자 시점·1인칭 POV·군중/NPC 중심 연출**을 자유롭게 선택한다.
+   - **좌→우 느린 일직선 패닝·걷는 중 줌 팝·걷다 멈추기 반복 금지**. 반드시 `film.js`의 `shots: [...]` 멀티 샷 디렉터로 챕터당 4~6개 샷(`hold` 정지 와이드, `pan`/`vertical` 카메라 이동, `pov` 1인칭 탐색, 필요 시에만 `follow` 1회 연속 보행·줌 `1.0` 고정, `horror` 클로즈업)을 조합한다. 같은 구간에 `follow`를 연속 2개로 쪼개지 말고 1개의 연속 샷으로 합치며, 같은 구도에서 클로즈업(`zoom: 1.5~2.0`)으로 넘어갈 때는 `film.js`가 ~2.8초 부드럽게 줌인한다.
    - **편별 고유 색감·구도·이상현상 필수 (1편 괴물·구도 복붙 금지)**: 대본마다 고유한 색감 팔레트(예: 1960년대 병원 크림/세이지, 세피아 기억 잔상, 밝은 구내식당, 무채색 사무실, 소나무 새벽 도로 등)와 샷 순서(`hold`/`pan`/`follow`/`pov`/`vertical` 조합)를 새로 설계한다. **대본에 그림자 괴물이 없는데 `drawShadowStalker`/`drawWatcherEyes`를 기계적으로 재활용하지 않는다.** 대본의 핵심 이상현상(인식재해 얼굴 공백, 과거 병동 잔상, 사라진 추억 물건들 등)을 전용 비주얼로 직접 그린다.
    - 4-plane 패럴랙스(`bg2` 원경 → `bg1` 중경 → `surface` 메인 → `fore` 성긴 전경 프레이밍). 개구리·마스코트·번쩍이는 점프 스케어 금지.
 
