@@ -109,8 +109,8 @@ python3 tools/soundscape.py videos/<slug>          # OK N cues 확인
      "engine": "pixelcore",
      "resolution": [480, 270],
      "chapters": [
-       {"id": "ch01", "page": "index.html?ch=1", "paras": [1, 22]},
-       {"id": "ch02", "page": "index.html?ch=2", "paras": [23, 48]}
+       {"id": "ch01", "page": "index.html", "extra": "ch=1", "paras": [1, 22]},
+       {"id": "ch02", "page": "index.html", "extra": "ch=2", "paras": [23, 48]}
      ]
    }
    ```

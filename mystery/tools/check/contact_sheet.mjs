@@ -138,9 +138,9 @@ async function main() {
     const n = Math.max(2, opt.frames);
     for (let i = 0; i < n; i++) shots.push({ ch: chapters[0], u: (i + 0.5) / n });
   } else {
-    for (const ch of chapters) shots.push({ ch, u: 0.48 });
+    for (const ch of chapters) shots.push({ ch, u: 0.72 });
     if (shots.length < opt.frames) {
-      shots.push({ ch: chapters[chapters.length - 1], u: 0.88 });
+      shots.push({ ch: chapters[chapters.length - 1], u: 0.90 });
     }
   }
 
