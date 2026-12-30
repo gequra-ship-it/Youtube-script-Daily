@@ -80,11 +80,11 @@ function poseResearcher(res, simT, shot) {
   const dir = shot ? shot.dir : 1;
   res.heading = dir >= 0 ? 0 : Math.PI;
   if (walking) {
-    res.set('walk');
-    res.pose.phase = (simT * 5.2) % (Math.PI * 2);
-    res.pose.bow = 0.10;
-    res.pose.nod = Math.sin(simT * 2.1) * 0.08;
-    res.pose.hands = [12, 26, 8, 22];
+    const speed = (shot && shot.shot && shot.shot.speed) ? shot.shot.speed : 26;
+    const stride = (simT * (speed / 22)) % 1; // 0..1 full walk cycle synced to walking speed!
+    res.set('walk', stride);
+    res.pose.bow = 0.08;
+    res.pose.nod = Math.sin(stride * Math.PI * 2) * 0.06;
   } else {
     res.set('stand');
     res.pose.breath = Math.sin(simT * 1.6) * 1.2;
