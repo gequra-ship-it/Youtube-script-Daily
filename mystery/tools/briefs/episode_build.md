@@ -128,7 +128,7 @@ python3 tools/soundscape.py videos/<slug>          # OK N cues 확인
 - `paintSurface`의 `occ`는 5번째 옵션이 아니라 `material` 객체 안에 넣는다.
 - `bakeOcclusion` 옵션은 `{ reach, contact, crevice }`.
 - `PixelBuf.line(x0, y0, x1, y1, color, width)` (인자 순서 주의: `r.batch.line`과 반대).
-- `createBody({ built: onTwo() })` 걷기 모션은 **`res.set('walk', stride)` (`stride`는 0~1 사이, 예: `(simT * (speed / 22)) % 1`)**로 반드시 두 번째 인자를 넘겨야 다리가 움직인다(`pose.phase`는 존재하지 않으므로 금지).
+- `createBody({ built: onTwo() })` 걷기 모션은 **`res.set('walk', stride)`**로 반드시 두 번째 인자를 넘겨야 하며(`pose.phase` 금지), `stride`는 시간이 아닌 **실제 이동 거리 기준**(`stridePx ≈ size * 0.93`, 62px 기준 58px당 1사이클: `(((dist % 58) + 58) % 58) / 58`)으로 맞춰 발이 헛구르거나 미끄러지지 않게 한다.
 
 ---
 

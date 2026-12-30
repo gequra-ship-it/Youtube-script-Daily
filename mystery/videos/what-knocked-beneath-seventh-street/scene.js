@@ -79,12 +79,14 @@ function poseResearcher(res, simT, shot) {
   const walking = Boolean(shot && shot.walking);
   const dir = shot ? shot.dir : 1;
   res.heading = dir >= 0 ? 0 : Math.PI;
-  if (walking) {
-    const speed = (shot && shot.shot && shot.shot.speed) ? shot.shot.speed : 26;
-    const stride = (simT * (speed / 22)) % 1; // 0..1 full walk cycle synced to walking speed!
+  if (walking && shot.actorX !== null) {
+    // Ground-locked stride: 1 full 2-step walk cycle = 58px of travel for a 62px tall person (~0.9 step/s)
+    const stridePx = 58;
+    const dist = dir >= 0 ? shot.actorX : -shot.actorX;
+    const stride = (((dist % stridePx) + stridePx) % stridePx) / stridePx;
     res.set('walk', stride);
-    res.pose.bow = 0.08;
-    res.pose.nod = Math.sin(stride * Math.PI * 2) * 0.06;
+    res.pose.bow = 0.06;
+    res.pose.nod = Math.sin(stride * Math.PI * 2) * 0.04;
   } else {
     res.set('stand');
     res.pose.breath = Math.sin(simT * 1.6) * 1.2;
