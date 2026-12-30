@@ -1,22 +1,18 @@
 // @ts-check
 // Unified cinema-shot film harness for Miya's Exit Interview (Plan B — Local GPU Pixelcore).
 // Supports:
-//   - Multi-shot cinematic editing (`shots: [...]`) eliminating monotonous L->R pans and slow-pan pixel judder:
-//       * 'hold' / 'pov' / 'horror' : locked camera (0px judder), living weather/flashlight/entities
-//       * 'follow'                  : tracks moving protagonist at natural walking speed (smooth 1px+/frame)
+//   - Multi-shot cinematic editing (`shots: [...]`) with dynamic ~20s sub-cut rhythm & crisp integer zoom (1x / 1.5x / 2x):
+//       * 'hold' / 'pov' / 'horror' : locked camera (0px judder), automatic sub-cut framing (wide -> medium 1.5x -> tight 2x)
+//       * 'follow'                  : continuous multi-waypoint protagonist walk/explore/pause/lookback at smooth >=24 px/s
 //       * 'pan' / 'vertical'        : intentional smooth horizontal/vertical camera moves (e.g. shaft descent)
+//   - Exposes `window.__px.shotZoom` ({ zoom, focusX, focusY }) for zero-blur nearest-neighbor close-up crops in capture_pixelcore.mjs
 //   - Legacy `cameraKeys` compatibility for existing samples (knock-sample)
-//   - Fast incremental update(dt) for hardware GPU step-mode recording AND exact time(t) seeking
 
 import {
   createApp, setFrame, setStyle, STEP, createPathCamera,
 } from '../engine/pixelcore.js';
 import { makeMysteryStack, makeMysteryEnv, registerMysteryPalette } from './palette.js';
 
-/**
- * Convert normalized camera keyframes [{ u: 0..1, x, y }] (or timed [{ t, x, y }]) into
- * absolute seconds matching the requested chapter duration.
- */
 export function resolveCameraKeys(keys, duration) {
   if (!keys || !keys.length) return [{ t: 0, x: 0, y: 0 }, { t: duration, x: 0, y: 0 }];
   if (typeof keys[0].u === 'number') {
@@ -34,8 +30,8 @@ function easeInOut(u) {
 
 /**
  * Evaluate a multi-shot cinematic timeline at time `t` (0..duration).
- * Each shot: { u0, u1, type, x0, y0, x1?, y1?, actorX0?, actorX1?, dir?, pov?, label? }
- * Moves only when intentionally tracking/descending (at smooth >=18 px/s or locked hold = zero judder).
+ * Automatically injects dynamic ~20s sub-cut framing (wide 1x -> medium 1.5x -> tight 2x close-up)
+ * on long shots so no shot ever feels static, while keeping zero pixel-snap judder.
  */
 export function evalShot(shots, t, duration, W, H, worldW, worldH) {
   const u = duration > 0 ? Math.max(0, Math.min(1, t / duration)) : 0;
@@ -49,55 +45,124 @@ export function evalShot(shots, t, duration, W, H, worldW, worldH) {
   const s = shots[idx];
   const span = Math.max(1e-5, s.u1 - s.u0);
   const localU = Math.max(0, Math.min(1, (u - s.u0) / span));
-  const localT = localU * span * duration;
   const shotDur = span * duration;
+  const localT = localU * shotDur;
 
-  // Brief 0.22s dark transition fade right on shot cuts (never on very start/end)
+  // Dynamic ~20s sub-beat index inside long shots for varied close-up/wide cutting rhythm
+  const subLen = 20;
+  const subCount = Math.max(1, Math.round(shotDur / subLen));
+  const subDur = shotDur / subCount;
+  const subIdx = Math.min(subCount - 1, Math.floor(localT / Math.max(0.1, subDur)));
+  const subT = localT - subIdx * subDur;
+
+  // Crisp 0.18s dark transition on main shot cuts (and ultra-brief 0.10s blink on sub-cuts)
   let cutFade = 0;
-  if (idx > 0 && localT < 0.22) cutFade = 1 - localT / 0.22;
-  else if (idx < shots.length - 1 && shotDur - localT < 0.22) cutFade = 1 - (shotDur - localT) / 0.22;
+  if (idx > 0 && localT < 0.18) cutFade = 1 - localT / 0.18;
+  else if (idx < shots.length - 1 && shotDur - localT < 0.18) cutFade = 1 - (shotDur - localT) / 0.18;
+  else if (subCount > 1 && subIdx > 0 && subT < 0.10) cutFade = (1 - subT / 0.10) * 0.65;
 
   let camX = s.x0 ?? 0;
   let camY = s.y0 ?? 0;
   let actorX = s.actorX0 ?? null;
   let walking = false;
+  let dir = s.dir ?? ((s.actorX1 ?? 0) < (s.actorX0 ?? 0) ? -1 : 1);
+  let zoom = s.zoom ?? 1.0;
+  let focusX = s.focusX ?? 0.5;
+  let focusY = s.focusY ?? 0.55;
 
   if (s.type === 'follow') {
-    // Protagonist walks across a deliberate distance at smooth >=22px/s, then pauses to inspect/react
-    const walkDist = Math.abs((s.actorX1 ?? s.actorX0) - (s.actorX0 ?? 0));
-    const targetSpeed = s.speed ?? 26; // ~1.08 internal px/frame @ 24fps -> buttery smooth!
-    const walkSec = Math.min(shotDur * 0.72, Math.max(2.5, walkDist / targetSpeed));
-    const walkStart = Math.min(shotDur * 0.14, 2.2);
-    const wU = Math.max(0, Math.min(1, (localT - walkStart) / Math.max(0.1, walkSec)));
-    walking = localT >= walkStart && localT <= walkStart + walkSec && walkDist > 4;
     const ax0 = s.actorX0 ?? 120;
     const ax1 = s.actorX1 ?? ax0;
-    actorX = ax0 + (ax1 - ax0) * easeInOut(wU);
-    // Keep protagonist framed in the trailing third so the viewer sees what lies ahead
-    const dir = ax1 >= ax0 ? 1 : -1;
-    const leadOffset = dir > 0 ? W * 0.34 : W * 0.66;
+    const walkDist = Math.abs(ax1 - ax0);
+    const targetSpeed = s.speed ?? 26;
+    // Continuous multi-segment patrol/exploration: walk -> inspect -> advance -> lookback -> finish
+    const segDur = Math.max(4.0, Math.min(shotDur * 0.88, walkDist / targetSpeed));
+    if (shotDur <= segDur * 1.45) {
+      const startPad = Math.min(1.2, shotDur * 0.08);
+      const wU = Math.max(0, Math.min(1, (localT - startPad) / Math.max(0.1, segDur)));
+      walking = localT >= startPad && localT <= startPad + segDur && walkDist > 4;
+      actorX = ax0 + (ax1 - ax0) * easeInOut(wU);
+    } else {
+      // Long follow shot: break into walk-pause-walk-lookback cadence across the full shot duration!
+      const phases = 4;
+      const pSpan = shotDur / phases;
+      const pIdx = Math.min(phases - 1, Math.floor(localT / pSpan));
+      const pU = Math.max(0, Math.min(1, (localT - pIdx * pSpan) / pSpan));
+      const wps = [ax0, ax0 + (ax1 - ax0) * 0.36, ax0 + (ax1 - ax0) * 0.68, ax0 + (ax1 - ax0) * 0.86, ax1];
+      const aStart = wps[pIdx];
+      const aEnd = wps[pIdx + 1];
+      const legDist = Math.abs(aEnd - aStart);
+      const legMoveU = Math.min(0.76, Math.max(0.32, (legDist / targetSpeed) / pSpan));
+      if (pU < legMoveU && legDist > 3) {
+        walking = true;
+        actorX = aStart + (aEnd - aStart) * easeInOut(pU / legMoveU);
+      } else {
+        walking = false;
+        actorX = aEnd;
+        // Brief nervous look-back during pause on phase 1/2
+        if (pIdx === 1 && pU > legMoveU + 0.08 && pU < 0.92) dir = -dir;
+      }
+    }
+    const leadOffset = dir > 0 ? W * 0.36 : W * 0.64;
     camX = Math.max(0, Math.min(worldW - W, actorX - leadOffset));
     camY = s.y0 ?? 0;
+    // Alternate wide (1x) and medium (1.5x) close-follow on sub-cuts
+    if (!s.zoom && subCount > 1) {
+      zoom = (subIdx % 2 === 1) ? 1.5 : 1.0;
+      focusX = Math.max(0.22, Math.min(0.78, (actorX - camX) / W));
+      focusY = 0.62;
+    }
   } else if (s.type === 'vertical' || s.type === 'pan') {
     const dx = (s.x1 ?? s.x0 ?? 0) - (s.x0 ?? 0);
     const dy = (s.y1 ?? s.y0 ?? 0) - (s.y0 ?? 0);
     const dist = Math.hypot(dx, dy);
     const targetSpeed = s.speed ?? 24;
-    const moveSec = Math.min(shotDur * 0.78, Math.max(3.0, dist / targetSpeed));
-    const moveStart = Math.min(shotDur * 0.12, 2.0);
+    const moveSec = Math.min(shotDur * 0.84, Math.max(3.5, dist / targetSpeed));
+    const moveStart = Math.min(shotDur * 0.08, 1.5);
     const mU = Math.max(0, Math.min(1, (localT - moveStart) / Math.max(0.1, moveSec)));
     const e = easeInOut(mU);
     camX = Math.max(0, Math.min(worldW - W, (s.x0 ?? 0) + dx * e));
     camY = Math.max(0, Math.min(worldH - H, (s.y0 ?? 0) + dy * e));
-  } else {
-    // 'hold', 'pov', 'horror' -> rock-steady camera (zero pixel judder!)
+    if (!s.zoom && subCount > 1) {
+      zoom = (subIdx % 2 === 1) ? 1.5 : 1.0;
+      focusX = 0.5;
+      focusY = 0.52;
+    }
+  } else if (s.type === 'horror') {
     camX = Math.max(0, Math.min(worldW - W, s.x0 ?? 0));
     camY = Math.max(0, Math.min(worldH - H, s.y0 ?? 0));
     actorX = s.actorX0 ?? null;
+    // Escalating dread cuts: Wide (1x) -> Medium (1.5x) -> Tight Horror Close-Up (2x)!
+    if (!s.zoom) {
+      if (localU < 0.34) zoom = 1.0;
+      else if (localU < 0.68) zoom = 1.5;
+      else zoom = 2.0;
+    }
+    focusX = s.focusX ?? 0.64;
+    focusY = s.focusY ?? 0.54;
+  } else if (s.type === 'pov') {
+    camX = Math.max(0, Math.min(worldW - W, s.x0 ?? 0));
+    camY = Math.max(0, Math.min(worldH - H, s.y0 ?? 0));
+    actorX = null;
+    // 1st-person POV alternates 1x wide scan and 1.5x focused inspection
+    if (!s.zoom) zoom = (subIdx % 2 === 1) ? 1.5 : 1.0;
+    focusX = s.focusX ?? (0.48 + 0.14 * Math.sin(localU * Math.PI * 2));
+    focusY = s.focusY ?? 0.52;
+  } else {
+    // 'hold' establishing -> alternates 1x wide and 1.5x detail cut on long holds
+    camX = Math.max(0, Math.min(worldW - W, s.x0 ?? 0));
+    camY = Math.max(0, Math.min(worldH - H, s.y0 ?? 0));
+    actorX = s.actorX0 ?? null;
+    if (!s.zoom && subCount > 1 && subIdx % 2 === 1) {
+      zoom = 1.5;
+      focusX = s.focusX ?? 0.45;
+      focusY = s.focusY ?? 0.56;
+    }
   }
 
   return {
     index: idx,
+    subIdx,
     shot: s,
     type: s.type,
     localU,
@@ -108,13 +173,13 @@ export function evalShot(shots, t, duration, W, H, worldW, worldH) {
     camY,
     actorX,
     walking,
-    dir: s.dir ?? ((s.actorX1 ?? 0) < (s.actorX0 ?? 0) ? -1 : 1),
+    dir,
+    zoom,
+    focusX,
+    focusY,
   };
 }
 
-/**
- * Boot a Miya's Exit Interview pixelcore film chapter (supports both multi-shot `shots` and legacy `cameraKeys`).
- */
 export async function createMysteryFilm(cfg) {
   const params = new URLSearchParams(globalThis.location?.search ?? '');
   const W = cfg.width ?? 480;
@@ -142,7 +207,9 @@ export async function createMysteryFilm(cfg) {
 
     const initCam = hasShots
       ? evalShot(cfg.shots, 0, duration, W, H, worldW, worldH)
-      : { camX: resolvedKeys[0].x, camY: resolvedKeys[0].y };
+      : { camX: resolvedKeys[0].x, camY: resolvedKeys[0].y, zoom: 1, focusX: 0.5, focusY: 0.5 };
+
+    /** @type {any} */ (globalThis).__shotZoom = { zoom: initCam.zoom ?? 1, focusX: initCam.focusX ?? 0.5, focusY: initCam.focusY ?? 0.5 };
 
     const camera = {
       x: initCam.camX,
@@ -156,6 +223,7 @@ export async function createMysteryFilm(cfg) {
           out.y = st.camY;
           camera.x = st.camX;
           camera.y = st.camY;
+          /** @type {any} */ (globalThis).__shotZoom = { zoom: st.zoom, focusX: st.focusX, focusY: st.focusY };
         } else {
           path.at(clamped);
           out.x = path.x;
@@ -172,7 +240,9 @@ export async function createMysteryFilm(cfg) {
 
     const stepSim = (dt) => {
       if (dt > 0) simT += dt;
-      hooks.update(dt, simT, getShot(simT));
+      const st = getShot(simT);
+      if (st) /** @type {any} */ (globalThis).__shotZoom = { zoom: st.zoom, focusX: st.focusX, focusY: st.focusY };
+      hooks.update(dt, simT, st);
     };
 
     return {
@@ -208,7 +278,9 @@ export async function createMysteryFilm(cfg) {
       },
       render(r) {
         const t = Math.min(Math.max(r.time, 0), duration);
-        hooks.render(r, t, getShot(t));
+        const st = getShot(t);
+        if (st) /** @type {any} */ (globalThis).__shotZoom = { zoom: st.zoom, focusX: st.focusX, focusY: st.focusY };
+        hooks.render(r, t, st);
       },
       inspect: () => ({
         duration,

@@ -280,14 +280,37 @@ async function main() {
     ffProc.on('error', (e) => { pipeError = e; });
     const ffDone = once(ffProc, 'close');
 
-    // Run in-page step + raw RGBA double-buffered HTTP POST loop (with gentle desktop yield on Windows)
+    // Run in-page step + raw RGBA double-buffered HTTP POST loop (with crisp integer shotZoom & gentle desktop yield)
     await page.eval(`(async () => {
       const px = window.__px;
       const r = px.app.renderer;
+      const W = r.width, H = r.height;
       const from = ${opt.from};
       const total = ${totalFrames};
       const fps = ${opt.fps};
       const yieldMs = ${Math.max(0, opt.yieldMs)};
+      const zoomBuf = new Uint8Array(W * H * 4);
+      const zoomBuf32 = new Uint32Array(zoomBuf.buffer);
+      function applyZoom(srcBytes, zInfo) {
+        if (!zInfo || !(zInfo.zoom > 1.01)) return new Uint8Array(srcBytes);
+        const z = Math.min(2.5, Math.max(1.0, zInfo.zoom));
+        const cw = Math.max(64, Math.round(W / z));
+        const ch = Math.max(36, Math.round(H / z));
+        const fx = Math.max(0, Math.min(1, zInfo.focusX ?? 0.5));
+        const fy = Math.max(0, Math.min(1, zInfo.focusY ?? 0.5));
+        const x0 = Math.max(0, Math.min(W - cw, Math.round(fx * W - cw * 0.5)));
+        const y0 = Math.max(0, Math.min(H - ch, Math.round(fy * H - ch * 0.5)));
+        const src32 = new Uint32Array(srcBytes.buffer, srcBytes.byteOffset, W * H);
+        for (let y = 0; y < H; y++) {
+          const sy = y0 + ((y * ch) / H | 0);
+          const sRow = sy * W + x0;
+          const dRow = y * W;
+          for (let x = 0; x < W; x++) {
+            zoomBuf32[dRow + x] = src32[sRow + ((x * cw) / W | 0)];
+          }
+        }
+        return new Uint8Array(zoomBuf);
+      }
       if (from > 0) await px.time(from);
       else px.pause(true);
       r.captureShake = true;
@@ -302,7 +325,7 @@ async function main() {
           prevTick = targetTick;
         }
         const cap = r.capture('final');
-        const copy = new Uint8Array(cap.data);
+        const copy = applyZoom(cap.data, window.__shotZoom);
         await pending;
         pending = fetch('/_px_frame', { method: 'POST', body: copy }).then((res) => {
           if (!res.ok) throw new Error('frame pipe failed: HTTP ' + res.status);
