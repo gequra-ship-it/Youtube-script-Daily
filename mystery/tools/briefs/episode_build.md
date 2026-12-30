@@ -101,9 +101,9 @@ python3 tools/soundscape.py videos/<slug>          # OK N cues 확인
 
 ## 4단계. Pixelcore 연속 챕터 월드 작성 (`tools/art_spec.md`)
 
-기준 템플릿: `videos/what-knocked-beneath-seventh-street/` (7챕터 풀버전) 및 `videos/knock-sample/`.
+기준 템플릿: `videos/what-knocked-beneath-seventh-street/` 및 `videos/the-brass-canister-in-sub-level-three/` (7챕터 풀버전).
 
-1. **`videos/<slug>/film.json`**: 대본 1문단~마지막 문단을 빠짐없이 순서대로 7~10개 챕터로 분할.
+1. **`videos/<slug>/film.json`**: 대본 1문단~마지막 문단을 빠짐없이 순서대로 7~10개 챕터로 분할. **반드시 `"page": "index.html"`과 `"extra": "ch=N"`을 분리**한다(`"index.html?ch=1"`처럼 합치면 뒤에 `?paused=1`이 중복 붙어 모든 챕터가 1장으로 렌더됨).
    ```json
    {
      "engine": "pixelcore",
@@ -115,14 +115,18 @@ python3 tools/soundscape.py videos/<slug>          # OK N cues 확인
    }
    ```
 2. **`videos/<slug>/index.html` + `scene.js`**:
-   - 반드시 채널 공용 모듈 `pixelcore/sets/{palette,backdrops,props,film,horror}.js`를 import해 재사용한다.
-   - **좌→우 느린 일직선 패닝·걷는 중 줌 팝·걷다 멈추기 반복 금지**. 반드시 `film.js`의 `shots: [...]` 멀티 샷 디렉터로 챕터당 4~6개 샷(`hold` 정지 와이드, `follow` 1회 연속 보행/역방향 도주 추적·줌 `1.0` 고정, `pov` 1인칭 손전등 탐색, `vertical` 수직 하강, `horror` 서스펜스 클로즈업)을 조합한다. 같은 구도에서 클로즈업(`zoom: 1.5~2.0`)으로 넘어갈 때는 `film.js`가 ~2.8초 부드럽게 줌인한다.
+   - **`index.html`의 `<body>` 안에 `<canvas id="view"></canvas>` 필수** (누락 시 `app.renderer`가 `null`이 되어 `registerRamps` 에러 발생).
+   - 반드시 채널 공용 모듈 `pixelcore/sets/{palette,backdrops,props,film,horror}.js`를 import해 재사용하고, 최하단은 `await createMysteryFilm({ ..., paintWorld: spec.paint, setupScene: spec.setup })` 형식으로 호출한다.
+   - **좌→우 느린 일직선 패닝·걷는 중 줌 팝·걷다 멈추기 반복 금지**. 반드시 `film.js`의 `shots: [...]` 멀티 샷 디렉터로 챕터당 4~6개 샷(`hold` 정지 와이드, `follow` 1회 연속 보행/역방향 도주 추적·줌 `1.0` 고정, `pov` 1인칭 손전등 탐색, `vertical` 수직 하강, `horror` 서스펜스 클로즈업)을 조합한다. 같은 구간에 `follow`를 연속 2개로 쪼개지 말고 1개의 연속 샷으로 합치며, 같은 구도에서 클로즈업(`zoom: 1.5~2.0`)으로 넘어갈 때는 `film.js`가 ~2.8초 부드럽게 줌인한다.
    - **SCP 공포 연출 필수**: `sets/horror.js`의 공포 개체(`drawWatcherEyes`, `drawShadowStalker`, `drawReachingHands`, `drawVatSpecimen`, `drawWardenClose`, `addPovFlashlight`)를 대본의 공포 비트를 따라 매 챕터에 배치한다.
    - 4-plane 패럴랙스(`bg2` 원경 → `bg1` 중경 → `surface` 메인 → `fore` 성긴 전경 프레이밍). 개구리·마스코트·번쩍이는 점프 스케어 금지.
 
 **Pixelcore API 주의사항 (다른 AI가 같은 에러를 겪지 않도록 필독):**
 - `addLight({ kind: 'spot', angle, edge })`의 `angle`·`edge`는 **라디안이 아니라 도(degrees)** 단위다(예: `angle: 28, edge: 12`).
 - `shapeCircle`은 없다 → `shapeEllipse` 사용.
+- `envOverrides.air`는 `'rain' | 'mist'`만 허용(`'fog'` 금지). `formRound`는 `of: 'cylinder'` 사용(`'cylinderY'` 금지).
+- `patternOf('boards', { along })`의 축은 **`'u'`(가로) / `'v'`(세로)**만 허용(`'h'` 금지).
+- `paintCorridorBackdrop(bg1, stack, seed)`는 **인자 3개**(`bg2` 넘기지 말 것).
 - `layerStack({ near: 1 })`의 전경 레이어 이름은 `L.fore` (`L.fg` 아님).
 - `env.bloom` 세기는 `intensity` (`strength` 아님). `env.vignette` 없음.
 - `paintSurface`의 `occ`는 5번째 옵션이 아니라 `material` 객체 안에 넣는다.

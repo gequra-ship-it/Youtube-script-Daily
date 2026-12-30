@@ -54,13 +54,14 @@ SCP 재단을 그만둔 연구원이 안에서 보고 듣고 읽은 일을 들�
 | 창작 표시 | 모든 설명란에 창작·SCP CC BY-SA 3.0·비공식·합성 음성 표기 + 소재 문서 제목·작가·주소 | 17장 |
 | 음성·효과음 | Kokoro `bm_george` 0.85(분당 약 129단어, 40분+). 효과음 42종·공간음 10종(`tools/sfx.py`) 재사용, 절제된 배치(12~25개, `!` 4~8회). 무전·녹음·확성기·전화 대사는 `static` 덮어쓰기 금지, 반드시 `radio`/`tape`/`intercom`/`phone` 보컬 DSP 사용 | 9장 |
 | 썸네일 | 영상당 1장, `tools/thumb_lib.py` 틀만 쓴다. 확인 없이 올린다 | 16장 |
-| 비주얼 | `pixelcore` 연속 픽셀 아트 챕터 월드(`480x270` -> `1080p` 정수 4배, `film.json` + `scene.js`), 개구리·마스코트 없음. 템플릿: `videos/knock-sample/` | `tools/art_spec.md` |
+| 비주얼 | `pixelcore` 연속 픽셀 아트 챕터 월드(`480x270` -> `1080p` 정수 4배, `film.json` + `scene.js`), 지면 고정 보폭(`58px/cycle`)·단일 연속 보행(`zoom 1.0` 고정)·~2.8초 부드러운 클로즈업 줌, 개구리·마스코트 없음. 템플릿: `videos/what-knocked-beneath-seventh-street/` | `tools/art_spec.md` |
 | 보고 | Drive에 올라갔을 때, 질문받았을 때, 결정이 필요할 때만 1~3줄 | 21-4 |
 | 문서 유지 | 본문에는 지금 유효한 규칙만. 이력은 장 맨 아래 한 줄 | 핵심 파일 |
 
 ---
 
 ### 개정 이력
+- 2026-12-30 (miya): CUDA 13 Kokoro TTS·NVIDIA `h264_nvenc`·숨김 사용자 세션 Runner·Drive 단독 기본 업로드/C: 캐시 자동 정리, 픽셀 아트 인트로/아웃트로(`pixel_intro_outro.py`), 지면 고정 보폭(`58px/cycle`)·단일 연속 보행·부드러운 클로즈업 줌 규칙화, 구형 샘플(`knock-sample`) 및 미사용 워크플로(`win-disk-cleanup.yml`) 정리.
 - 2026-12-28 (miya): Windows PC 원클릭 세팅(`setup_win.ps1`)·Drive 자동 업로드(`render_win.ps1 -Upload`), 절제된 효과음 42종·공간음 10종·TTS 보컬 DSP(`radio`/`tape`/`intercom`/`phone`) 규칙 반영(9장, 15장, 18장).
 - 2026-12-27 (miya): 기존 SVG 정지화면·GitHub Actions CPU 렌더 파이프라인 제거. `xikhar/pixelcore` 기반 Windows 로컬 GPU 연속 픽셀 아트 파이프라인(Plan B)으로 전환(`pixelcore/`, `capture_pixelcore.mjs`, `render_win.ps1`, `videos/knock-sample/` 템플릿).
 - 2026-12-22 (miya): 채널 시작. Miya's Note와 같은 구조로 정리(`scripts/daily/used/`, 장별 지침서, `render/.chunked`).
