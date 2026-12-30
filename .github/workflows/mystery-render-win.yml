@@ -155,8 +155,25 @@ jobs:
           if (-not $env:RCLONE_CONF) {
             throw "Missing RCLONE_CONF secret."
           }
-          if (-not (Get-Command rclone -ErrorAction SilentlyContinue)) {
-            throw "rclone not found on Windows runner. Install via: winget install Rclone.Rclone"
+          $rcloneCmd = Get-Command rclone -ErrorAction SilentlyContinue
+          if (-not $rcloneCmd) {
+            $binDir = "C:\actions-runner\bin"
+            $localExe = Join-Path $binDir "rclone.exe"
+            if (-not (Test-Path $localExe)) {
+              Write-Host "Downloading standalone rclone.exe -> $localExe ..."
+              New-Item -ItemType Directory -Force -Path $binDir | Out-Null
+              $zip = Join-Path $env:TEMP "rclone-win.zip"
+              $ext = Join-Path $env:TEMP "rclone-ext"
+              Invoke-WebRequest -Uri "https://downloads.rclone.org/rclone-current-windows-amd64.zip" -OutFile $zip
+              if (Test-Path $ext) { Remove-Item $ext -Recurse -Force }
+              Expand-Archive -Path $zip -DestinationPath $ext -Force
+              $found = Get-ChildItem $ext -Recurse -Filter "rclone.exe" | Select-Object -First 1
+              Copy-Item $found.FullName $localExe -Force
+              Remove-Item $zip, $ext -Recurse -Force -ErrorAction SilentlyContinue
+            }
+            $rcloneExe = $localExe
+          } else {
+            $rcloneExe = $rcloneCmd.Source
           }
           $videoJson = Get-Content "videos/$env:V/video.json" -Raw | ConvertFrom-Json
           $dest = $videoJson.dest
@@ -167,13 +184,13 @@ jobs:
           try {
             [System.IO.File]::WriteAllText($tmpConf, $env:RCLONE_CONF, [System.Text.UTF8Encoding]::new($false))
             $deliverDir = Join-Path "out" $env:V
-            & rclone copy $deliverDir "gdrive:$dest/" `
+            & $rcloneExe copy $deliverDir "gdrive:$dest/" `
               --config $tmpConf `
               --drive-root-folder-id $DriveRootId `
               --drive-chunk-size 64M `
               --retries 12 --retries-sleep 2m --low-level-retries 3 --timeout 3m
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            & rclone lsl "gdrive:$dest/" --config $tmpConf --drive-root-folder-id $DriveRootId
+            & $rcloneExe lsl "gdrive:$dest/" --config $tmpConf --drive-root-folder-id $DriveRootId
           } finally {
             if (Test-Path $tmpConf) { Remove-Item -Force $tmpConf }
           }
