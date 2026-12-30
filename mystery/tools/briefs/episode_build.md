@@ -116,7 +116,7 @@ python3 tools/soundscape.py videos/<slug>          # OK N cues 확인
    ```
 2. **`videos/<slug>/index.html` + `scene.js`**:
    - 반드시 채널 공용 모듈 `pixelcore/sets/{palette,backdrops,props,film,horror}.js`를 import해 재사용한다.
-   - **좌→우 느린 일직선 패닝 금지** (픽셀 스냅 끊김·단조로움 원인). 반드시 `film.js`의 `shots: [...]` 멀티 샷 디렉터로 챕터당 3~5개 샷(`hold` 정지 와이드, `follow` ≥24px/s 주인공 보행/역방향 도주 추적, `pov` 1인칭 손전등 탐색, `vertical` 수직 하강, `horror` 정지 서스펜스 클로즈업)을 조합한다.
+   - **좌→우 느린 일직선 패닝·걷는 중 줌 팝·걷다 멈추기 반복 금지**. 반드시 `film.js`의 `shots: [...]` 멀티 샷 디렉터로 챕터당 4~6개 샷(`hold` 정지 와이드, `follow` 1회 연속 보행/역방향 도주 추적·줌 `1.0` 고정, `pov` 1인칭 손전등 탐색, `vertical` 수직 하강, `horror` 서스펜스 클로즈업)을 조합한다. 같은 구도에서 클로즈업(`zoom: 1.5~2.0`)으로 넘어갈 때는 `film.js`가 ~2.8초 부드럽게 줌인한다.
    - **SCP 공포 연출 필수**: `sets/horror.js`의 공포 개체(`drawWatcherEyes`, `drawShadowStalker`, `drawReachingHands`, `drawVatSpecimen`, `drawWardenClose`, `addPovFlashlight`)를 대본의 공포 비트를 따라 매 챕터에 배치한다.
    - 4-plane 패럴랙스(`bg2` 원경 → `bg1` 중경 → `surface` 메인 → `fore` 성긴 전경 프레이밍). 개구리·마스코트·번쩍이는 점프 스케어 금지.
 

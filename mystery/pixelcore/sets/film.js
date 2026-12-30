@@ -28,10 +28,24 @@ function easeInOut(u) {
   return c < 0.5 ? 2 * c * c : 1 - Math.pow(-2 * c + 2, 2) / 2;
 }
 
+function smoothMove(u) {
+  const c = Math.max(0, Math.min(1, u));
+  // Smooth 12% ease-in / 76% constant cruise / 12% ease-out for natural steady walking
+  const r = 0.12;
+  const k = 1 / (1 - r);
+  if (c < r) return 0.5 * k * (c * c) / r;
+  if (c > 1 - r) {
+    const d = 1 - c;
+    return 1 - 0.5 * k * (d * d) / r;
+  }
+  return k * (c - 0.5 * r);
+}
+
 /**
  * Evaluate a multi-shot cinematic timeline at time `t` (0..duration).
- * Automatically injects dynamic ~20s sub-cut framing (wide 1x -> medium 1.5x -> tight 2x close-up)
- * on long shots so no shot ever feels static, while keeping zero pixel-snap judder.
+ * - 'follow'         : single uninterrupted smooth walk from actorX0 -> actorX1 at natural speed, steady zoom (no stop-and-go, no zoom popping)
+ * - 'pan'/'vertical' : smooth single camera move, steady zoom (or smooth eased zoom if continuing same vertical shaft)
+ * - 'hold'/'pov'/'horror' : locked camera (0px judder); smooth eased zoom-in when cutting to a closer zoom on the same framing
  */
 export function evalShot(shots, t, duration, W, H, worldW, worldH) {
   const u = duration > 0 ? Math.max(0, Math.min(1, t / duration)) : 0;
@@ -43,100 +57,98 @@ export function evalShot(shots, t, duration, W, H, worldW, worldH) {
     }
   }
   const s = shots[idx];
+  const prev = idx > 0 ? shots[idx - 1] : null;
+  const next = idx < shots.length - 1 ? shots[idx + 1] : null;
   const span = Math.max(1e-5, s.u1 - s.u0);
   const localU = Math.max(0, Math.min(1, (u - s.u0) / span));
   const shotDur = span * duration;
   const localT = localU * shotDur;
 
-  // Dynamic ~20s sub-beat index inside long shots for varied close-up/wide cutting rhythm
-  const subLen = 20;
-  const subCount = Math.max(1, Math.round(shotDur / subLen));
-  const subDur = shotDur / subCount;
-  const subIdx = Math.min(subCount - 1, Math.floor(localT / Math.max(0.1, subDur)));
-  const subT = localT - subIdx * subDur;
+  // Detect seamless continuations (same scene & camera position, only zooming in/out or continuing walk/descent)
+  const sameAsPrev = Boolean(prev && prev.type === s.type && (
+    (s.type === 'horror' || s.type === 'pov' || s.type === 'hold') && Math.abs((prev.x0 ?? 0) - (s.x0 ?? 0)) <= 40 && Math.abs((prev.y0 ?? 0) - (s.y0 ?? 0)) <= 40
+    || (s.type === 'follow' && Math.abs((prev.actorX1 ?? -9999) - (s.actorX0 ?? 9999)) <= 20)
+    || (s.type === 'vertical' && Math.abs((prev.y1 ?? -9999) - (s.y0 ?? 9999)) <= 20 && Math.abs((prev.x1 ?? prev.x0 ?? 0) - (s.x0 ?? 0)) <= 20)
+  ));
+  const sameAsNext = Boolean(next && next.type === s.type && (
+    (s.type === 'horror' || s.type === 'pov' || s.type === 'hold') && Math.abs((next.x0 ?? 0) - (s.x0 ?? 0)) <= 40 && Math.abs((next.y0 ?? 0) - (s.y0 ?? 0)) <= 40
+    || (s.type === 'follow' && Math.abs((s.actorX1 ?? -9999) - (next.actorX0 ?? 9999)) <= 20)
+    || (s.type === 'vertical' && Math.abs((s.y1 ?? -9999) - (next.y0 ?? 9999)) <= 20 && Math.abs((s.x1 ?? s.x0 ?? 0) - (next.x0 ?? 0)) <= 20)
+  ));
 
-  // Crisp 0.18s dark transition on main shot cuts (and ultra-brief 0.10s blink on sub-cuts)
+  // Crisp 0.22s dark fade ONLY on genuine scene/angle cuts (never on seamless continuations or arbitrary sub-timers)
   let cutFade = 0;
-  if (idx > 0 && localT < 0.18) cutFade = 1 - localT / 0.18;
-  else if (idx < shots.length - 1 && shotDur - localT < 0.18) cutFade = 1 - (shotDur - localT) / 0.18;
-  else if (subCount > 1 && subIdx > 0 && subT < 0.10) cutFade = (1 - subT / 0.10) * 0.65;
+  if (idx > 0 && !sameAsPrev && localT < 0.22) cutFade = 1 - localT / 0.22;
+  else if (idx < shots.length - 1 && !sameAsNext && shotDur - localT < 0.22) cutFade = 1 - (shotDur - localT) / 0.22;
 
   let camX = s.x0 ?? 0;
   let camY = s.y0 ?? 0;
   let actorX = s.actorX0 ?? null;
   let walking = false;
   let dir = s.dir ?? ((s.actorX1 ?? 0) < (s.actorX0 ?? 0) ? -1 : 1);
-  let zoom = s.zoom ?? 1.0;
+  const targetZoom = s.zoom ?? 1.0;
+  let zoom = targetZoom;
   let focusX = s.focusX ?? 0.5;
   let focusY = s.focusY ?? 0.55;
+
+  // Smooth eased zoom transition (2.8s) when continuing from the previous shot with a different zoom
+  if (sameAsPrev && prev) {
+    const prevZoom = prev.zoom ?? 1.0;
+    if (Math.abs(targetZoom - prevZoom) > 0.01) {
+      const zDur = Math.min(3.0, Math.max(1.8, shotDur * 0.22));
+      const zU = easeInOut(Math.min(1, localT / zDur));
+      zoom = prevZoom + (targetZoom - prevZoom) * zU;
+      const pfx = prev.focusX ?? focusX;
+      const pfy = prev.focusY ?? focusY;
+      focusX = pfx + (focusX - pfx) * zU;
+      focusY = pfy + (focusY - pfy) * zU;
+    }
+  }
 
   if (s.type === 'follow') {
     const ax0 = s.actorX0 ?? 120;
     const ax1 = s.actorX1 ?? ax0;
     const walkDist = Math.abs(ax1 - ax0);
-    const targetSpeed = s.speed ?? 26;
-    // Continuous multi-segment patrol/exploration: walk -> inspect -> advance -> lookback -> finish
-    const segDur = Math.max(4.0, Math.min(shotDur * 0.88, walkDist / targetSpeed));
-    if (shotDur <= segDur * 1.45) {
-      const startPad = Math.min(1.2, shotDur * 0.08);
-      const wU = Math.max(0, Math.min(1, (localT - startPad) / Math.max(0.1, segDur)));
-      walking = localT >= startPad && localT <= startPad + segDur && walkDist > 4;
-      actorX = ax0 + (ax1 - ax0) * easeInOut(wU);
+    const targetSpeed = s.speed ?? 22;
+    // Single uninterrupted smooth walk (no stop-and-go phases, no zoom popping)
+    const startPad = sameAsPrev ? 0 : Math.min(1.0, shotDur * 0.04);
+    const endPad = sameAsNext ? 0 : Math.min(1.5, shotDur * 0.06);
+    const availDur = Math.max(1.0, shotDur - startPad - endPad);
+    // Walk at natural speed; if the shot is longer, hold calmly at destination once arrived
+    const walkDur = Math.min(availDur, Math.max(4.0, walkDist / Math.max(10, targetSpeed)));
+    if (walkDist > 4 && localT >= startPad && localT <= startPad + walkDur) {
+      const wU = (localT - startPad) / walkDur;
+      walking = true;
+      actorX = ax0 + (ax1 - ax0) * smoothMove(wU);
+    } else if (localT < startPad) {
+      walking = false;
+      actorX = ax0;
     } else {
-      // Long follow shot: break into walk-pause-walk-lookback cadence across the full shot duration!
-      const phases = 4;
-      const pSpan = shotDur / phases;
-      const pIdx = Math.min(phases - 1, Math.floor(localT / pSpan));
-      const pU = Math.max(0, Math.min(1, (localT - pIdx * pSpan) / pSpan));
-      const wps = [ax0, ax0 + (ax1 - ax0) * 0.36, ax0 + (ax1 - ax0) * 0.68, ax0 + (ax1 - ax0) * 0.86, ax1];
-      const aStart = wps[pIdx];
-      const aEnd = wps[pIdx + 1];
-      const legDist = Math.abs(aEnd - aStart);
-      const legMoveU = Math.min(0.76, Math.max(0.32, (legDist / targetSpeed) / pSpan));
-      if (pU < legMoveU && legDist > 3) {
-        walking = true;
-        actorX = aStart + (aEnd - aStart) * easeInOut(pU / legMoveU);
-      } else {
-        walking = false;
-        actorX = aEnd;
-        // Brief nervous look-back during pause on phase 1/2
-        if (pIdx === 1 && pU > legMoveU + 0.08 && pU < 0.92) dir = -dir;
-      }
+      walking = false;
+      actorX = ax1;
     }
     const leadOffset = dir > 0 ? W * 0.36 : W * 0.64;
     camX = Math.max(0, Math.min(worldW - W, actorX - leadOffset));
     camY = s.y0 ?? 0;
-    // Alternate wide (1x) and medium (1.5x) close-follow on sub-cuts
-    if (!s.zoom && subCount > 1) {
-      zoom = (subIdx % 2 === 1) ? 1.5 : 1.0;
-      focusX = Math.max(0.22, Math.min(0.78, (actorX - camX) / W));
-      focusY = 0.62;
-    }
   } else if (s.type === 'vertical' || s.type === 'pan') {
     const dx = (s.x1 ?? s.x0 ?? 0) - (s.x0 ?? 0);
     const dy = (s.y1 ?? s.y0 ?? 0) - (s.y0 ?? 0);
     const dist = Math.hypot(dx, dy);
-    const targetSpeed = s.speed ?? 24;
-    const moveSec = Math.min(shotDur * 0.84, Math.max(3.5, dist / targetSpeed));
-    const moveStart = Math.min(shotDur * 0.08, 1.5);
+    const targetSpeed = s.speed ?? 20;
+    const moveStart = sameAsPrev ? 0 : Math.min(shotDur * 0.06, 1.2);
+    const availDur = Math.max(1.0, shotDur - moveStart);
+    const moveSec = Math.min(availDur, Math.max(4.0, dist / Math.max(8, targetSpeed)));
     const mU = Math.max(0, Math.min(1, (localT - moveStart) / Math.max(0.1, moveSec)));
-    const e = easeInOut(mU);
+    const e = smoothMove(mU);
     camX = Math.max(0, Math.min(worldW - W, (s.x0 ?? 0) + dx * e));
     camY = Math.max(0, Math.min(worldH - H, (s.y0 ?? 0) + dy * e));
-    if (!s.zoom && subCount > 1) {
-      zoom = (subIdx % 2 === 1) ? 1.5 : 1.0;
-      focusX = 0.5;
-      focusY = 0.52;
-    }
   } else if (s.type === 'horror') {
     camX = Math.max(0, Math.min(worldW - W, s.x0 ?? 0));
     camY = Math.max(0, Math.min(worldH - H, s.y0 ?? 0));
     actorX = s.actorX0 ?? null;
-    // Escalating dread cuts: Wide (1x) -> Medium (1.5x) -> Tight Horror Close-Up (2x)!
-    if (!s.zoom) {
-      if (localU < 0.34) zoom = 1.0;
-      else if (localU < 0.68) zoom = 1.5;
-      else zoom = 2.0;
+    if (!s.zoom && !sameAsPrev) {
+      // Gentle continuous creeping dread zoom if no explicit zoom was provided
+      zoom = 1.0 + 0.5 * easeInOut(localU);
     }
     focusX = s.focusX ?? 0.64;
     focusY = s.focusY ?? 0.54;
@@ -144,25 +156,18 @@ export function evalShot(shots, t, duration, W, H, worldW, worldH) {
     camX = Math.max(0, Math.min(worldW - W, s.x0 ?? 0));
     camY = Math.max(0, Math.min(worldH - H, s.y0 ?? 0));
     actorX = null;
-    // 1st-person POV alternates 1x wide scan and 1.5x focused inspection
-    if (!s.zoom) zoom = (subIdx % 2 === 1) ? 1.5 : 1.0;
-    focusX = s.focusX ?? (0.48 + 0.14 * Math.sin(localU * Math.PI * 2));
+    focusX = s.focusX ?? 0.50;
     focusY = s.focusY ?? 0.52;
   } else {
-    // 'hold' establishing -> alternates 1x wide and 1.5x detail cut on long holds
+    // 'hold' establishing: completely rock-solid, no random zoom pops
     camX = Math.max(0, Math.min(worldW - W, s.x0 ?? 0));
     camY = Math.max(0, Math.min(worldH - H, s.y0 ?? 0));
     actorX = s.actorX0 ?? null;
-    if (!s.zoom && subCount > 1 && subIdx % 2 === 1) {
-      zoom = 1.5;
-      focusX = s.focusX ?? 0.45;
-      focusY = s.focusY ?? 0.56;
-    }
   }
 
   return {
     index: idx,
-    subIdx,
+    subIdx: 0,
     shot: s,
     type: s.type,
     localU,

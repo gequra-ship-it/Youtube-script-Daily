@@ -292,21 +292,24 @@ async function main() {
       const zoomBuf = new Uint8Array(W * H * 4);
       const zoomBuf32 = new Uint32Array(zoomBuf.buffer);
       function applyZoom(srcBytes, zInfo) {
-        if (!zInfo || !(zInfo.zoom > 1.01)) return new Uint8Array(srcBytes);
+        if (!zInfo || !(zInfo.zoom > 1.002)) return new Uint8Array(srcBytes);
         const z = Math.min(2.5, Math.max(1.0, zInfo.zoom));
-        const cw = Math.max(64, Math.round(W / z));
-        const ch = Math.max(36, Math.round(H / z));
+        const cw = W / z;
+        const ch = H / z;
         const fx = Math.max(0, Math.min(1, zInfo.focusX ?? 0.5));
         const fy = Math.max(0, Math.min(1, zInfo.focusY ?? 0.5));
-        const x0 = Math.max(0, Math.min(W - cw, Math.round(fx * W - cw * 0.5)));
-        const y0 = Math.max(0, Math.min(H - ch, Math.round(fy * H - ch * 0.5)));
+        const x0 = Math.max(0, Math.min(W - cw, fx * W - cw * 0.5));
+        const y0 = Math.max(0, Math.min(H - ch, fy * H - ch * 0.5));
         const src32 = new Uint32Array(srcBytes.buffer, srcBytes.byteOffset, W * H);
+        const sxStep = cw / W;
+        const syStep = ch / H;
         for (let y = 0; y < H; y++) {
-          const sy = y0 + ((y * ch) / H | 0);
-          const sRow = sy * W + x0;
+          const sy = Math.min(H - 1, (y0 + (y + 0.5) * syStep) | 0);
+          const sRow = sy * W;
           const dRow = y * W;
           for (let x = 0; x < W; x++) {
-            zoomBuf32[dRow + x] = src32[sRow + ((x * cw) / W | 0)];
+            const sx = Math.min(W - 1, (x0 + (x + 0.5) * sxStep) | 0);
+            zoomBuf32[dRow + x] = src32[sRow + sx];
           }
         }
         return new Uint8Array(zoomBuf);

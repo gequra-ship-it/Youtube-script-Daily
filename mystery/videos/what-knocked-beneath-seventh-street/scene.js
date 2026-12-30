@@ -131,8 +131,7 @@ const CHAPTERS = {
     worldH: 270,
     shots: [
       { u0: 0.00, u1: 0.12, type: 'hold',   x0: 0,   y0: 0, actorX0: 156, dir: 1, zoom: 1.0 },
-      { u0: 0.12, u1: 0.30, type: 'follow', x0: 80,  y0: 0, actorX0: 156, actorX1: 450, speed: 26 },
-      { u0: 0.30, u1: 0.46, type: 'follow', x0: 360, y0: 0, actorX0: 450, actorX1: 720, speed: 24 },
+      { u0: 0.12, u1: 0.46, type: 'follow', x0: 80,  y0: 0, actorX0: 156, actorX1: 720, speed: 20 },
       { u0: 0.46, u1: 0.62, type: 'pov',    x0: 930, y0: 0, focusX: 0.42, focusY: 0.52 },
       { u0: 0.62, u1: 0.76, type: 'pov',    x0: 950, y0: 0, zoom: 2.0, focusX: 0.36, focusY: 0.52 }, // Tight 8x close-up on reaching pale fingers!
       { u0: 0.76, u1: 0.88, type: 'horror', x0: 440, y0: 0, actorX0: 640, dir: -1, zoom: 1.0 },
@@ -344,8 +343,7 @@ const CHAPTERS = {
     worldW: 1440,
     worldH: 270,
     shots: [
-      { u0: 0.00, u1: 0.22, type: 'follow', x0: 0,   y0: 0, actorX0: 120, actorX1: 480, speed: 26 },
-      { u0: 0.22, u1: 0.40, type: 'follow', x0: 320, y0: 0, actorX0: 480, actorX1: 780, speed: 25 },
+      { u0: 0.00, u1: 0.40, type: 'follow', x0: 0,   y0: 0, actorX0: 120, actorX1: 780, speed: 20 },
       { u0: 0.40, u1: 0.56, type: 'pov',    x0: 760, y0: 0, zoom: 1.0 },
       { u0: 0.56, u1: 0.70, type: 'pov',    x0: 780, y0: 0, zoom: 1.5, focusX: 0.60, focusY: 0.55 },
       { u0: 0.70, u1: 0.86, type: 'horror', x0: 940, y0: 0, actorX0: 1030, dir: 1, zoom: 1.0 },
@@ -427,8 +425,7 @@ const CHAPTERS = {
     worldH: 270,
     shots: [
       { u0: 0.00, u1: 0.14, type: 'hold',   x0: 0,   y0: 0, actorX0: 110, dir: 1, zoom: 1.0 },
-      { u0: 0.14, u1: 0.36, type: 'follow', x0: 80,  y0: 0, actorX0: 140, actorX1: 520, speed: 26 },
-      { u0: 0.36, u1: 0.56, type: 'follow', x0: 420, y0: 0, actorX0: 520, actorX1: 860, speed: 24 },
+      { u0: 0.14, u1: 0.56, type: 'follow', x0: 80,  y0: 0, actorX0: 140, actorX1: 860, speed: 20 },
       { u0: 0.56, u1: 0.72, type: 'horror', x0: 820, y0: 0, actorX0: 930, dir: 1, zoom: 1.0 },
       { u0: 0.72, u1: 0.86, type: 'horror', x0: 820, y0: 0, actorX0: 930, dir: 1, zoom: 1.5, focusX: 0.54, focusY: 0.50 },
       { u0: 0.86, u1: 1.00, type: 'horror', x0: 820, y0: 0, actorX0: 930, dir: 1, zoom: 2.0, focusX: 0.54, focusY: 0.48 }, // Tight 8x close-up on awakening Vat 14,210!
@@ -502,8 +499,7 @@ const CHAPTERS = {
     worldH: 270,
     shots: [
       { u0: 0.00, u1: 0.16, type: 'hold',   x0: 880, y0: 0, actorX0: 1120, dir: -1, zoom: 1.0 },
-      { u0: 0.16, u1: 0.38, type: 'follow', x0: 880, y0: 0, actorX0: 1120, actorX1: 720, speed: 32, dir: -1 },
-      { u0: 0.38, u1: 0.58, type: 'follow', x0: 540, y0: 0, actorX0: 720,  actorX1: 340, speed: 34, dir: -1 },
+      { u0: 0.16, u1: 0.58, type: 'follow', x0: 880, y0: 0, actorX0: 1120, actorX1: 340, speed: 28, dir: -1 },
       { u0: 0.58, u1: 0.72, type: 'horror', x0: 120, y0: 0, actorX0: 250, dir: 1, zoom: 1.0 },
       { u0: 0.72, u1: 0.86, type: 'horror', x0: 120, y0: 0, actorX0: 250, dir: 1, zoom: 1.5, focusX: 0.62, focusY: 0.52 },
       { u0: 0.86, u1: 1.00, type: 'horror', x0: 120, y0: 0, actorX0: 250, dir: 1, zoom: 2.0, focusX: 0.66, focusY: 0.48 }, // Tight 8x close-up on Ceramic Wardens!
@@ -664,8 +660,7 @@ const CHAPTERS = {
     worldW: 1440,
     worldH: 270,
     shots: [
-      { u0: 0.00, u1: 0.18, type: 'follow', x0: 0,   y0: 0, actorX0: 140, actorX1: 380, speed: 32 },
-      { u0: 0.18, u1: 0.34, type: 'follow', x0: 240, y0: 0, actorX0: 380, actorX1: 610, speed: 32 },
+      { u0: 0.00, u1: 0.34, type: 'follow', x0: 0,   y0: 0, actorX0: 140, actorX1: 610, speed: 22 },
       { u0: 0.34, u1: 0.52, type: 'hold',   x0: 700, y0: 0, actorX0: 960, dir: 1, zoom: 1.0 },
       { u0: 0.52, u1: 0.68, type: 'follow', x0: 740, y0: 0, actorX0: 960, actorX1: 1120, speed: 22 },
       { u0: 0.68, u1: 0.84, type: 'horror', x0: 960, y0: 0, actorX0: 1120, dir: 1, zoom: 1.0 },
