@@ -1,25 +1,19 @@
 // @ts-check
-// Unified cinema-shot film harness for Miya's Exit Interview (Plan B — Local GPU Pixelcore).
-// Supports:
-//   - Multi-shot cinematic editing (`shots: [...]`) with dynamic ~20s sub-cut rhythm & crisp integer zoom (1x / 1.5x / 2x):
-//       * 'hold' / 'pov' / 'horror' : locked camera (0px judder), automatic sub-cut framing (wide -> medium 1.5x -> tight 2x)
-//       * 'follow'                  : continuous multi-waypoint protagonist walk/explore/pause/lookback at smooth >=24 px/s
-//       * 'pan' / 'vertical'        : intentional smooth horizontal/vertical camera moves (e.g. shaft descent)
-//   - Exposes `window.__px.shotZoom` ({ zoom, focusX, focusY }) for zero-blur nearest-neighbor close-up crops in capture_pixelcore.mjs
-//   - Legacy `cameraKeys` compatibility for existing samples (knock-sample)
+// The film harness: a timeline of shots over one baked world. Shots are compiled from narration-tied rows (director.js) or written by hand.
+//   - whole-px camera; zoom in quarters, only ever changed by a cut (window.__shotZoom { zoom, focusX, focusY } is the crop the capture takes)
+//   - cfg.setupScene(ctx) -> { reset, update(dt, t, shot), render(r, t, shot), onBaked?({ renderer, baked, layer }), registerRamps?, inspect?, boxes? }
+//   - cfg.stack (your planes), cfg.fittedPalette (colours), cfg.buildPalette({ baked, env, stack, name }) -> colours, cfg.cameraKeys (the first sample)
+// One clock: camera, people and light of a frame read the time of the last tick, so nothing shivers against anything else.
 
 import {
-  createApp, setFrame, setStyle, STEP, createPathCamera,
+  createApp, bakeScene, setFrame, setStyle, STEP, createPathCamera, registerPalette,
 } from '../engine/pixelcore.js';
 import { makeMysteryStack, makeMysteryEnv, registerMysteryPalette } from './palette.js';
 
 export function resolveCameraKeys(keys, duration) {
   if (!keys || !keys.length) return [{ t: 0, x: 0, y: 0 }, { t: duration, x: 0, y: 0 }];
-  if (typeof keys[0].u === 'number') {
-    return keys.map((k) => ({ ...k, t: Number(k.u) * duration }));
-  }
-  const origDur = Math.max(0.001, keys[keys.length - 1].t ?? duration);
-  const scale = duration / origDur;
+  if (typeof keys[0].u === 'number') return keys.map((k) => ({ ...k, t: Number(k.u) * duration }));
+  const scale = duration / Math.max(0.001, keys[keys.length - 1].t ?? duration);
   return keys.map((k) => ({ ...k, t: (k.t ?? 0) * scale }));
 }
 
@@ -28,178 +22,147 @@ function easeInOut(u) {
   return c < 0.5 ? 2 * c * c : 1 - Math.pow(-2 * c + 2, 2) / 2;
 }
 
+/** 12 % ease in, 76 % cruise, 12 % ease out (hand-written shots) */
 function smoothMove(u) {
-  const c = Math.max(0, Math.min(1, u));
-  // Smooth 12% ease-in / 76% constant cruise / 12% ease-out for natural steady walking
-  const r = 0.12;
-  const k = 1 / (1 - r);
+  const c = Math.max(0, Math.min(1, u)), r = 0.12, k = 1 / (1 - r);
   if (c < r) return 0.5 * k * (c * c) / r;
-  if (c > 1 - r) {
-    const d = 1 - c;
-    return 1 - 0.5 * k * (d * d) / r;
-  }
+  if (c > 1 - r) return 1 - 0.5 * k * ((1 - c) * (1 - c)) / r;
   return k * (c - 0.5 * r);
 }
 
+// ---- whole-px camera arithmetic ------------------------------------------------------------------------------
+// What moves is counted in film frames (24 a second), never in seconds: a move is `k` px every `hold` frames, so its cadence is
+// even in the capture (which shows ticks round(2.5 n)) and the same after a seek.
+
+export const FPS = 24;
+/** frames of film since a moment; the quarter takes up that the capture's ticks fall up to half a tick beside a frame */
+export const frameOf = (t) => Math.floor(t * FPS + 0.25);
+
+/** The steady way to cover at most `dist` px in `sec` s without ever standing still: { dir, hold, k, total }. */
+export function evenMove(dist, sec) {
+  const n = Math.abs(Math.round(dist)), frames = Math.max(1, Math.round(sec * FPS)), dir = dist < 0 ? -1 : 1;
+  if (!n) return { dir, hold: 1, k: 0, total: 0 };
+  const k = Math.max(1, Math.floor(n / frames)), hold = n >= frames ? 1 : Math.ceil(frames / n);
+  return { dir, hold, k, total: k * Math.floor((frames - 1) / hold) };
+}
+/** px gone at frame `f` of a move, never past its end */
+export const moveAt = (m, f) => (m ? m.dir * Math.min(m.total, m.k * Math.floor(Math.max(0, f) / m.hold)) : 0);
+
+/** the breath of the hand that holds the camera: -1, 0 or 1 px, one value for 0.75 s */
+export function handheld(t, seed = 1) {
+  let x = Math.imul(Math.floor(t / 0.75 + 1e-6) ^ Math.imul(seed, 7919), 0x9E3779B1);
+  x ^= x >>> 15; x = Math.imul(x, 0x85EBCA6B);
+  return [0, 0, 1, 0, 0, -1][Math.floor((((x ^ (x >>> 13)) >>> 0) / 4294967296) * 6)];
+}
+
+/** zooms are quarters: at 1080p every art px is then the same whole number of screen px */
+export const snapZoom = (z) => Math.max(1, Math.min(2.5, Math.round(z * 4) / 4));
+
+const STILL = new Set(['hold', 'pov', 'horror', 'insert']);
+/** half of a cut's dark dip, s: the whole dip stays under 0.2 s */
+export const DIP = 0.09;
+
+/** does the picture go on from shot a to shot b without a jump of the camera? */
+function continues(a, b) {
+  if (!a || !b) return false;
+  const same = (p, q) => Math.abs((p ?? 0) - (q ?? 0)) < 1;
+  if (STILL.has(a.type) && STILL.has(b.type)) return same(a.x0, b.x0) && same(a.y0, b.y0);
+  if (a.type === 'follow' && b.type === 'follow') return same(a.actorX1 ?? -9999, b.actorX0 ?? 9999);
+  if (a.type === 'vertical' && b.type === 'vertical') return same(a.y1 ?? -9999, b.y0 ?? 9999) && same(a.x1 ?? a.x0, b.x0);
+  return false;
+}
+/** a dark dip between two neighbours? A compiled shot says so (cut: 'dip'); a hand-written one dips where the camera jumps. */
+const dips = (a, b) => Boolean(a && b) && (b.v === 2 ? b.cut === 'dip' : !continues(a, b));
+
 /**
- * Evaluate a multi-shot cinematic timeline at time `t` (0..duration).
- * - 'follow'         : single uninterrupted smooth walk from actorX0 -> actorX1 at natural speed, steady zoom (no stop-and-go, no zoom popping)
- * - 'pan'/'vertical' : smooth single camera move, steady zoom (or smooth eased zoom if continuing same vertical shaft)
- * - 'hold'/'pov'/'horror' : locked camera (0px judder); smooth eased zoom-in when cutting to a closer zoom on the same framing
+ * The film at time `t` (0..duration). Shots come from director.js (v: 2, seconds t0..t1, moves worked out) or are written by hand:
+ * { u0, u1, type, x0, y0, actorX0, actorX1, speed, zoom, focusX, focusY } (the first two episodes).
+ *   hold pov horror insert            the camera stands · push: it stands and cuts closer along its axis (shot.ladder), the light closes in (iris)
+ *   drift truck reveal pan vertical   the camera moves in whole px at an even pace · hand: it stands and breathes 1 px
+ *   follow                            somebody walks for as long as the shot lasts, at one place of the frame to the px
+ *   rack                              it stands; the eye goes from the foreground to the play plane
  */
-export function evalShot(shots, t, duration, W, H, worldW, worldH) {
-  const u = duration > 0 ? Math.max(0, Math.min(1, t / duration)) : 0;
+export function evalShot(shots, t, duration, W, H, worldW, worldH, seed = 1) {
+  const startOf = (s) => s.t0 ?? s.u0 * duration, endOf = (s) => s.t1 ?? s.u1 * duration;
+  const now = Math.max(0, Math.min(duration, t));
   let idx = shots.length - 1;
-  for (let i = 0; i < shots.length; i++) {
-    if (u < shots[i].u1 || i === shots.length - 1) {
-      idx = i;
-      break;
-    }
-  }
-  const s = shots[idx];
-  const prev = idx > 0 ? shots[idx - 1] : null;
-  const next = idx < shots.length - 1 ? shots[idx + 1] : null;
-  const span = Math.max(1e-5, s.u1 - s.u0);
-  const localU = Math.max(0, Math.min(1, (u - s.u0) / span));
-  const shotDur = span * duration;
-  const localT = localU * shotDur;
+  for (let i = 0; i < shots.length; i++) if (now + 1e-4 < endOf(shots[i])) { idx = i; break; }
+  const s = shots[idx], prev = shots[idx - 1] ?? null, next = shots[idx + 1] ?? null;
+  const t0 = startOf(s), shotDur = Math.max(1e-4, endOf(s) - t0);
+  const localT = Math.max(0, Math.min(shotDur, now - t0)), localU = localT / shotDur, f = frameOf(localT);
+  const sameAsPrev = continues(prev, s), sameAsNext = continues(s, next);
 
-  // Detect seamless continuations (same scene & camera position, only zooming in/out or continuing walk/descent)
-  const sameAsPrev = Boolean(prev && prev.type === s.type && (
-    (s.type === 'horror' || s.type === 'pov' || s.type === 'hold') && Math.abs((prev.x0 ?? 0) - (s.x0 ?? 0)) <= 40 && Math.abs((prev.y0 ?? 0) - (s.y0 ?? 0)) <= 40
-    || (s.type === 'follow' && Math.abs((prev.actorX1 ?? -9999) - (s.actorX0 ?? 9999)) <= 20)
-    || (s.type === 'vertical' && Math.abs((prev.y1 ?? -9999) - (s.y0 ?? 9999)) <= 20 && Math.abs((prev.x1 ?? prev.x0 ?? 0) - (s.x0 ?? 0)) <= 20)
-  ));
-  const sameAsNext = Boolean(next && next.type === s.type && (
-    (s.type === 'horror' || s.type === 'pov' || s.type === 'hold') && Math.abs((next.x0 ?? 0) - (s.x0 ?? 0)) <= 40 && Math.abs((next.y0 ?? 0) - (s.y0 ?? 0)) <= 40
-    || (s.type === 'follow' && Math.abs((s.actorX1 ?? -9999) - (next.actorX0 ?? 9999)) <= 20)
-    || (s.type === 'vertical' && Math.abs((s.y1 ?? -9999) - (next.y0 ?? 9999)) <= 20 && Math.abs((s.x1 ?? s.x0 ?? 0) - (next.x0 ?? 0)) <= 20)
-  ));
-
-  // Crisp 0.22s dark fade ONLY on genuine scene/angle cuts (never on seamless continuations or arbitrary sub-timers)
   let cutFade = 0;
-  if (idx > 0 && !sameAsPrev && localT < 0.22) cutFade = 1 - localT / 0.22;
-  else if (idx < shots.length - 1 && !sameAsNext && shotDur - localT < 0.22) cutFade = 1 - (shotDur - localT) / 0.22;
+  if (localT < DIP && dips(prev, s)) cutFade = 1 - localT / DIP;
+  else if (shotDur - localT < DIP && dips(s, next)) cutFade = 1 - (shotDur - localT) / DIP;
 
-  let camX = s.x0 ?? 0;
-  let camY = s.y0 ?? 0;
-  let actorX = s.actorX0 ?? null;
-  let walking = false;
-  let dir = s.dir ?? ((s.actorX1 ?? 0) < (s.actorX0 ?? 0) ? -1 : 1);
-  const targetZoom = s.zoom ?? 1.0;
-  let zoom = targetZoom;
-  let focusX = s.focusX ?? 0.5;
-  let focusY = s.focusY ?? 0.55;
+  const cx = (x) => Math.max(s.minX ?? 0, Math.min(s.maxX ?? worldW - W, Math.round(x))), cy = (y) => Math.max(0, Math.min(worldH - H, Math.round(y)));
+  const dir = s.dir ?? ((s.actorX1 ?? 0) < (s.actorX0 ?? 0) ? -1 : 1);
+  let camX = cx(s.x0 ?? 0), camY = cy(s.y0 ?? 0), actorX = s.actorX0 ?? null, walking = false, walkD = 0, walkTotal = 0;
+  let zoom = snapZoom(s.zoom ?? 1), focusX = s.focusX ?? 0.5, focusY = s.focusY ?? 0.55, iris = 1, lamp = 1, rack = null;
 
-  // Smooth eased zoom transition (2.8s) when continuing from the previous shot with a different zoom
-  if (sameAsPrev && prev) {
-    const prevZoom = prev.zoom ?? 1.0;
-    if (Math.abs(targetZoom - prevZoom) > 0.01) {
-      const zDur = Math.min(3.0, Math.max(1.8, shotDur * 0.22));
-      const zU = easeInOut(Math.min(1, localT / zDur));
-      zoom = prevZoom + (targetZoom - prevZoom) * zU;
-      const pfx = prev.focusX ?? focusX;
-      const pfy = prev.focusY ?? focusY;
-      focusX = pfx + (focusX - pfx) * zU;
-      focusY = pfy + (focusY - pfy) * zU;
+  if (s.v === 2) {
+    if (s.type === 'follow') {
+      walkTotal = s.walk.total; walkD = Math.abs(moveAt(s.walk, f)); walking = walkTotal > 0;
+      actorX = s.actorX0 + moveAt(s.walk, f);
+      camX = cx(actorX - s.lead);
+    } else if (s.move) { if (s.type === 'vertical') camY = cy(s.y0 + moveAt(s.move, f)); else camX = cx(s.x0 + moveAt(s.move, f)); }
+    if (s.type === 'hand') {
+      const h = handheld(localT, seed + idx);
+      if (worldH > H) camY = cy(camY + h); else camX = cx(camX + h);
     }
-  }
-
-  if (s.type === 'follow') {
-    const ax0 = s.actorX0 ?? 120;
-    const ax1 = s.actorX1 ?? ax0;
-    const walkDist = Math.abs(ax1 - ax0);
-    const targetSpeed = s.speed ?? 22;
-    // Single uninterrupted smooth walk (no stop-and-go phases, no zoom popping)
-    const startPad = sameAsPrev ? 0 : Math.min(1.0, shotDur * 0.04);
-    const endPad = sameAsNext ? 0 : Math.min(1.5, shotDur * 0.06);
-    const availDur = Math.max(1.0, shotDur - startPad - endPad);
-    // Walk at natural speed; if the shot is longer, hold calmly at destination once arrived
-    const walkDur = Math.min(availDur, Math.max(4.0, walkDist / Math.max(10, targetSpeed)));
-    if (walkDist > 4 && localT >= startPad && localT <= startPad + walkDur) {
-      const wU = (localT - startPad) / walkDur;
-      walking = true;
-      actorX = ax0 + (ax1 - ax0) * smoothMove(wU);
-    } else if (localT < startPad) {
-      walking = false;
-      actorX = ax0;
-    } else {
-      walking = false;
-      actorX = ax1;
+    if (s.ladder) {
+      const q = s.ladder[Math.min(s.ladder.length - 1, Math.floor(localU * s.ladder.length))];
+      zoom = q.zoom; focusX = q.focusX; focusY = q.focusY;
+      iris = 1 - 0.05 * Math.round(9 * easeInOut(localU));
     }
-    const leadOffset = dir > 0 ? W * 0.36 : W * 0.64;
-    camX = Math.max(0, Math.min(worldW - W, actorX - leadOffset));
-    camY = s.y0 ?? 0;
+    if (s.light) lamp = [0.35, 0.55, 0.8, 1][Math.min(3, Math.floor(localT / 0.7))];
+    if (s.type === 'rack') rack = localU < 0.45 ? s.from ?? 'fore' : s.to ?? 'play';
+  } else if (s.type === 'follow') {
+    const ax0 = s.actorX0 ?? 120, ax1 = s.actorX1 ?? ax0, walkDist = Math.abs(ax1 - ax0), startPad = sameAsPrev ? 0 : Math.min(1, shotDur * 0.04);
+    const avail = Math.max(1, shotDur - startPad - (sameAsNext ? 0 : Math.min(1.5, shotDur * 0.06)));
+    const walkDur = Math.min(avail, Math.max(4, walkDist / Math.max(10, s.speed ?? FPS) / 0.88));       // (0.88: the cruise of smoothMove is that speed)
+    walking = walkDist > 4 && localT >= startPad && localT <= startPad + walkDur;
+    actorX = walking ? Math.round(ax0 + (ax1 - ax0) * smoothMove((localT - startPad) / walkDur)) : localT < startPad ? ax0 : ax1;
+    walkTotal = walkDist; walkD = Math.abs(actorX - ax0);
+    camX = cx(actorX - Math.round(dir > 0 ? W * 0.36 : W * 0.64));
   } else if (s.type === 'vertical' || s.type === 'pan') {
-    const dx = (s.x1 ?? s.x0 ?? 0) - (s.x0 ?? 0);
-    const dy = (s.y1 ?? s.y0 ?? 0) - (s.y0 ?? 0);
-    const dist = Math.hypot(dx, dy);
-    const targetSpeed = s.speed ?? 20;
-    const moveStart = sameAsPrev ? 0 : Math.min(shotDur * 0.06, 1.2);
-    const availDur = Math.max(1.0, shotDur - moveStart);
-    const moveSec = Math.min(availDur, Math.max(4.0, dist / Math.max(8, targetSpeed)));
-    const mU = Math.max(0, Math.min(1, (localT - moveStart) / Math.max(0.1, moveSec)));
-    const e = smoothMove(mU);
-    camX = Math.max(0, Math.min(worldW - W, (s.x0 ?? 0) + dx * e));
-    camY = Math.max(0, Math.min(worldH - H, (s.y0 ?? 0) + dy * e));
+    const dx = (s.x1 ?? s.x0 ?? 0) - (s.x0 ?? 0), dy = (s.y1 ?? s.y0 ?? 0) - (s.y0 ?? 0), start = sameAsPrev ? 0 : Math.min(shotDur * 0.06, 1.2);
+    const moveSec = Math.min(Math.max(1, shotDur - start), Math.max(4, Math.hypot(dx, dy) / Math.max(8, s.speed ?? FPS)));
+    const e = smoothMove((localT - start) / Math.max(0.1, moveSec));
+    camX = cx((s.x0 ?? 0) + dx * e); camY = cy((s.y0 ?? 0) + dy * e);
   } else if (s.type === 'horror') {
-    camX = Math.max(0, Math.min(worldW - W, s.x0 ?? 0));
-    camY = Math.max(0, Math.min(worldH - H, s.y0 ?? 0));
-    actorX = s.actorX0 ?? null;
-    if (!s.zoom && !sameAsPrev) {
-      // Gentle continuous creeping dread zoom if no explicit zoom was provided
-      zoom = 1.0 + 0.5 * easeInOut(localU);
-    }
-    focusX = s.focusX ?? 0.64;
-    focusY = s.focusY ?? 0.54;
-  } else if (s.type === 'pov') {
-    camX = Math.max(0, Math.min(worldW - W, s.x0 ?? 0));
-    camY = Math.max(0, Math.min(worldH - H, s.y0 ?? 0));
-    actorX = null;
-    focusX = s.focusX ?? 0.50;
-    focusY = s.focusY ?? 0.52;
-  } else {
-    // 'hold' establishing: completely rock-solid, no random zoom pops
-    camX = Math.max(0, Math.min(worldW - W, s.x0 ?? 0));
-    camY = Math.max(0, Math.min(worldH - H, s.y0 ?? 0));
-    actorX = s.actorX0 ?? null;
-  }
+    if (!s.zoom && !sameAsPrev) zoom = [1, 1.25, 1.5][Math.min(2, Math.floor(localU * 3))];      // dread comes closer by cuts
+    focusX = s.focusX ?? 0.64; focusY = s.focusY ?? 0.54;
+  } else if (s.type === 'pov') { actorX = null; focusY = s.focusY ?? 0.52; }
 
   return {
-    index: idx,
-    subIdx: 0,
-    shot: s,
-    type: s.type,
-    localU,
-    localT,
-    shotDur,
-    cutFade,
-    camX,
-    camY,
-    actorX,
-    walking,
-    dir,
-    zoom,
-    focusX,
-    focusY,
+    index: idx, subIdx: 0, shot: s, type: s.type, localU, localT, shotDur, cutFade, camX, camY, actorX, walking, dir, walkD, walkTotal, zoom, focusX, focusY,
+    iris, lamp, rack, tag: s.tag ?? '', p: s.p ?? null, who: s.who ?? null, on: s.on ?? null, bay: s.bay ?? null, t: now,
+    /** seconds since the first shot with that tag began, or -1: an event keyed to this survives any change of the edit @param {string} name */
+    since(name) { const q = shots.find((x) => x.tag === name); return q && now + 1e-4 >= startOf(q) ? Math.max(0, now - startOf(q)) : -1; },
   };
 }
 
 export async function createMysteryFilm(cfg) {
   const params = new URLSearchParams(globalThis.location?.search ?? '');
-  const W = cfg.width ?? 480;
-  const H = cfg.height ?? 270;
-  const worldW = cfg.worldW ?? W * 3;
-  const worldH = cfg.worldH ?? H;
+  const W = cfg.width ?? 480, H = cfg.height ?? 270;
+  const worldW = cfg.worldW ?? W * 3, worldH = cfg.worldH ?? H;
   const duration = Number(params.get('duration')) || cfg.duration || 24;
   const seed = Number(params.get('seed')) || cfg.seed || 7114;
+
+  // a checker in Node asks for the plan, not for the pictures (tools/check/film_check.mjs)
+  const sink = /** @type {any} */ (globalThis).__filmSink;
+  if (sink) { sink({ cfg, W, H, worldW, worldH, duration, seed, shots: cfg.shots ?? null }); return null; }
 
   setFrame(W, H);
   setStyle({ seed });
 
   const stack = cfg.stack ?? makeMysteryStack();
   const env = makeMysteryEnv(stack, cfg.envOverrides ?? {});
-  registerMysteryPalette(env, env.palette ?? 'mystery', cfg.extraRamps ?? []);
+  const paletteName = env.palette ?? 'mystery';
+  registerMysteryPalette(env, paletteName, cfg.extraRamps ?? []);
+  if (cfg.fittedPalette) registerPalette(paletteName, cfg.fittedPalette);
 
   const hasShots = Array.isArray(cfg.shots) && cfg.shots.length > 0;
   const resolvedKeys = hasShots ? null : resolveCameraKeys(cfg.cameraKeys, duration);
@@ -207,34 +170,30 @@ export async function createMysteryFilm(cfg) {
   const sceneFactory = (app) => {
     const path = resolvedKeys ? createPathCamera(resolvedKeys) : null;
     let simT = 0;
+    /** the time a frame shows: that of the last tick, unless it lies somewhere else altogether (a seek that has not run yet) */
+    const clock = (t) => {
+      const c = Math.min(Math.max(t, 0), duration);
+      return Math.abs(c - simT) <= 2 * STEP ? Math.min(simT, duration) : c;
+    };
+    const getShot = (t) => (hasShots ? evalShot(cfg.shots, t, duration, W, H, worldW, worldH, seed) : null);
+    const zoomOf = (st) => { /** @type {any} */ (globalThis).__shotZoom = { zoom: st?.zoom ?? 1, focusX: st?.focusX ?? 0.5, focusY: st?.focusY ?? 0.5 }; };
 
-    const getShot = (t) => (hasShots ? evalShot(cfg.shots, t, duration, W, H, worldW, worldH) : null);
-
-    const initCam = hasShots
-      ? evalShot(cfg.shots, 0, duration, W, H, worldW, worldH)
-      : { camX: resolvedKeys[0].x, camY: resolvedKeys[0].y, zoom: 1, focusX: 0.5, focusY: 0.5 };
-
-    /** @type {any} */ (globalThis).__shotZoom = { zoom: initCam.zoom ?? 1, focusX: initCam.focusX ?? 0.5, focusY: initCam.focusY ?? 0.5 };
-
+    const first = getShot(0);
+    zoomOf(first);
     const camera = {
-      x: initCam.camX,
-      y: initCam.camY,
+      x: first ? first.camX : resolvedKeys[0].x,
+      y: first ? first.camY : resolvedKeys[0].y,
       interp(alpha, out) {
         const t = app.timeOverride ?? (app.loop.frame + alpha) * STEP + app.timeOffset;
-        const clamped = Math.min(Math.max(t, 0), duration);
         if (hasShots) {
-          const st = getShot(clamped);
-          out.x = st.camX;
-          out.y = st.camY;
-          camera.x = st.camX;
-          camera.y = st.camY;
-          /** @type {any} */ (globalThis).__shotZoom = { zoom: st.zoom, focusX: st.focusX, focusY: st.focusY };
+          const st = getShot(clock(t));
+          out.x = camera.x = st.camX;
+          out.y = camera.y = st.camY;
+          zoomOf(st);
         } else {
-          path.at(clamped);
-          out.x = path.x;
-          out.y = path.y;
-          camera.x = path.x;
-          camera.y = path.y;
+          path.at(Math.min(Math.max(t, 0), duration));
+          out.x = camera.x = path.x;
+          out.y = camera.y = path.y;
         }
       },
     };
@@ -246,74 +205,60 @@ export async function createMysteryFilm(cfg) {
     const stepSim = (dt) => {
       if (dt > 0) simT += dt;
       const st = getShot(simT);
-      if (st) /** @type {any} */ (globalThis).__shotZoom = { zoom: st.zoom, focusX: st.focusX, focusY: st.focusY };
+      if (st) { camera.x = st.camX; camera.y = st.camY; zoomOf(st); }       // (kits are culled by where the camera is, also in a seek)
       hooks.update(dt, simT, st);
     };
 
     return {
       camera,
       enter() {
-        const baked = app.bakeScene
-          ? app.bakeScene({
-              seed,
-              view: [W, H],
-              size: [worldW, worldH],
-              layers: stack.layers,
-              stages: [{ name: 'world', paint: (ctx) => cfg.paintWorld(ctx, { stack, env, seed, W, H, worldW, worldH }) }],
-            })
-          : null;
-        if (baked) {
-          if (hooks.registerRamps) app.renderer.registerRamps(hooks.registerRamps);
-          app.renderer.setEnvironment(env);
-          app.renderer.preloadPalette(env.palette ?? 'mystery');
-          app.setLayers(baked.layers);
-        }
+        const baked = bakeScene({
+          seed,
+          view: [W, H],
+          size: [worldW, worldH],
+          layers: stack.layers,
+          stages: [{ name: 'world', paint: (ctx) => cfg.paintWorld(ctx, { stack, env, seed, W, H, worldW, worldH }) }],
+        });
+        const colors = cfg.fittedPalette ?? cfg.buildPalette?.({ baked, env, stack, name: paletteName });
+        if (colors) registerPalette(paletteName, colors);
+        else if (hooks.registerRamps) registerMysteryPalette(env, paletteName, cfg.extraRamps ?? [], { exact: Object.values(hooks.registerRamps) });   // (a registered ramp is held to the step)
+        if (hooks.registerRamps) app.renderer.registerRamps(hooks.registerRamps);
+        app.renderer.setEnvironment(env);
+        app.renderer.preloadPalette(paletteName);
+        app.setLayers(baked.layers);
+        // what needs the painted px: fracture, matter, slant water, emitter switches, the env of a lightning
+        hooks.onBaked?.({ renderer: app.renderer, baked, layer: (n) => baked.layers.find((l) => l.name === n) });
         stepSim(0);
       },
-      update(dt) {
-        stepSim(dt);
-      },
+      update(dt) { stepSim(dt); },
       time(t) {
         hooks.reset();
         simT = 0;
-        const clamped = Math.min(Math.max(t, 0), duration);
-        const ticks = Math.round(clamped / STEP);
+        const ticks = Math.round(Math.min(Math.max(t, 0), duration) / STEP);
         for (let i = 0; i < ticks; i++) stepSim(STEP);
         stepSim(0);
       },
       render(r) {
-        const t = Math.min(Math.max(r.time, 0), duration);
-        const st = getShot(t);
-        if (st) /** @type {any} */ (globalThis).__shotZoom = { zoom: st.zoom, focusX: st.focusX, focusY: st.focusY };
+        const t = clock(r.time), st = getShot(t);
+        if (st) zoomOf(st);
         hooks.render(r, t, st);
       },
-      inspect: () => ({
-        duration,
-        world: [worldW, worldH],
-        view: [W, H],
-        ...(hooks.inspect ? hooks.inspect() : {}),
-      }),
+      inspect: () => ({ duration, world: [worldW, worldH], view: [W, H], ...(hooks.inspect ? hooks.inspect() : {}) }),
       boxes: () => (hooks.boxes ? hooks.boxes() : []),
     };
   };
 
-  const { bakeScene } = await import('../engine/pixelcore.js');
   const app = await createApp({
     canvas: /** @type {HTMLCanvasElement} */ (document.getElementById('view')),
     width: W,
     height: H,
     seed,
     rendererOptions: { depth: stack.depth },
-    scenes: {
-      main: (a) => {
-        a.bakeScene = bakeScene;
-        return sceneFactory(a);
-      },
-    },
+    scenes: { main: sceneFactory },
     initial: 'main',
   });
 
-  /** @type {any} */ (globalThis).__demo = { app, duration, worldW, worldH, W, H };
+  /** @type {any} */ (globalThis).__demo = { app, duration, worldW, worldH, W, H, shots: cfg.shots ?? null, plan: cfg.plan ?? null };
   app.start();
   return app;
 }

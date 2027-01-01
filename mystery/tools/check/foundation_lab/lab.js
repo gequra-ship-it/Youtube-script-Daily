@@ -1,0 +1,79 @@
+// @ts-check
+// The foundation lab: every kind of every library, seen through runEpisode as an episode sees it. Chapters are made from the dispatch
+// tables, so a new kind is in the next lab by itself. film.json lists them: node tools/check/verify_foundation.mjs --write-lab
+//
+//   node tools/check/film_check.mjs tools/check/foundation_lab [--chapter N] --sheet ../../lab.png      on the CPU, every shot
+//   node tools/check/contact_sheet.mjs tools/check/foundation_lab --out lab.jpg                          in Chrome, one frame a chapter
+
+import { ACTORS, BIOMES, EFFECTS, INSERTS, OBJECTS, ROLES } from '../../../pixelcore/sets/episode.js';
+import * as creatures from '../../../pixelcore/sets/creatures.js';
+import * as vehicles from '../../../pixelcore/sets/vehicles.js';
+import * as weather from '../../../pixelcore/sets/weather.js';
+import * as people from '../../../pixelcore/sets/people.js';
+
+/** seconds a paragraph of the lab lasts */
+export const BEAT = 9;
+const WORLD = 1440;
+const kindsOf = (/** @type {any} */ lib, /** @type {string} */ tail) => Object.entries(lib).filter(([n]) => n.endsWith(tail)).flatMap(([, t]) => Object.keys(/** @type {any} */ (t)));
+/** parts of n @template T @param {T[]} a @param {number} n @returns {T[][]} */
+const parts = (a, n) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
+const wide = Object.keys(BIOMES), out = wide.filter((k) => BIOMES[k].outdoor), inn = wide.filter((k) => !BIOMES[k].outdoor);
+const yard = out[0] ?? wide[0], room = inn[0] ?? wide[0];
+/** x of thing i of n along the world, unevenly */
+const along = (/** @type {number} */ i, /** @type {number} */ n) => Math.round(((i + 0.5) / n) * (WORLD - 240) + 120 + ((i * 37) % 23) - 11);
+
+/** @type {{ id: string, paras: number, chapter: any }[]} */
+export const LAB = [];
+const add = (/** @type {string} */ id, /** @type {number} */ paras, /** @type {any} */ chapter) => LAB.push({ id, paras, chapter: { worldW: WORLD, minShots: 1, paras: [1, paras], ...chapter } });
+
+const casts = Object.keys(ROLES);
+wide.forEach((kind, i) => add(`biome_${kind}`, 5, {
+  biome: { kind },
+  people: [
+    { id: 'hero', role: 'researcher', x: 330, path: [{ p: 2, x: 620 }] },
+    { id: 'other', role: casts[(i * 5 + 1) % casts.length], x: 720, dir: -1, lookAt: 'hero' },
+    { id: 'behind', role: casts[(i * 5 + 2) % casts.length], x: 560, depth: 4, path: [{ p: 1, x: 900 }] },
+    { id: 'passer', role: casts[(i * 5 + 3) % casts.length], x: 180, depth: -2, path: [{ p: 1, x: 760 }] },
+  ],
+  rows: [
+    { p: 1, type: 'truck', on: 'hero', at: 'left3' }, { p: 2, type: 'follow', who: 'hero' }, { p: 3, type: 'hand', on: 'hero', size: 'closeup', at: 'left3' },
+    { p: 4, type: 'push', on: 'other' }, { p: 5, type: 'reveal', on: 'other', size: 'wide', at: 'right3' },
+  ],
+}));
+
+parts(casts, 8).forEach((cast, i) => add(`people_${i + 1}`, 3, {
+  biome: { kind: inn[i % Math.max(1, inn.length)] ?? room },
+  people: cast.map((role, k) => ({ id: role, role, x: 200 + k * 52, dir: k % 2 ? -1 : 1, seed: 20 + k })),
+  rows: [{ p: 1, type: 'hold', on: cast[Math.floor(cast.length / 2)] }, { p: 2, type: 'drift', on: cast[1], size: 'medium' }, { p: 3, type: 'hand', on: cast[0], size: 'closeup' }],
+}));
+const poses = /** @type {any} */ (people).POSES ?? ['stand'], still = poses.filter((/** @type {string} */ p) => p !== 'walk' && p !== 'climb');
+parts(still, 7).forEach((some, i) => add(`poses_${i + 1}`, 2, {
+  biome: { kind: room }, people: /** @type {string[]} */ (some).map((pose, k) => ({ id: pose, role: casts[(k * 3 + i) % casts.length], x: 210 + k * 76, pose, seed: 40 + k })),
+  rows: [{ p: 1, type: 'hold', on: some[Math.floor(some.length / 2)] }, { p: 2, type: 'drift', on: some[1] ?? some[0], size: 'medium' }],
+}));
+
+const movers = (/** @type {string} */ name, /** @type {string[]} */ kinds, /** @type {number} */ n, /** @type {string} */ place) => parts(kinds.filter((k) => ACTORS[k]), n).forEach((some, i) => add(`${name}_${i + 1}`, some.length, {
+  biome: { kind: place }, people: [{ id: 'hero', x: 80, depth: 0 }],
+  actors: some.map((kind, k) => ({ id: kind, kind, x: along(k, some.length) })),
+  rows: some.map((kind, k) => ({ p: k + 1, type: k % 2 ? 'hold' : 'drift', on: kind, at: k % 2 ? 'left3' : 'center', size: k % 2 ? 'full' : 'wide' })), cover: some,
+}));
+const beasts = kindsOf(creatures, '_ACTORS'), cars = kindsOf(vehicles, '_ACTORS');
+movers('creatures', beasts, 4, yard); movers('vehicles', cars, 3, out[1] ?? yard); movers('actors', Object.keys(ACTORS).filter((k) => !beasts.includes(k) && !cars.includes(k)), 3, yard);
+
+const sky = kindsOf(weather, '_EFFECTS'), things = Object.keys(EFFECTS);
+parts(things, 6).forEach((some, i) => add(`effects_${i + 1}`, some.length, {
+  biome: { kind: some.some((k) => sky.includes(k)) ? yard : room }, people: [{ id: 'hero', x: 420, lookAt: [560, 120] }],
+  effects: some.map((kind, k) => ({ id: kind, kind, p: k + 1, ...(sky.includes(kind) ? {} : { x: 560 }) })),
+  rows: some.map((kind, k) => ({ p: k + 1, type: k % 2 ? 'hold' : 'drift', x: 260, size: 'wide', dx: 12, keep: true })), cover: ['hero'],
+}));
+parts(Object.keys(INSERTS), 6).forEach((some, i) => add(`inserts_${i + 1}`, some.length, {
+  biome: { kind: room }, people: [{ id: 'hero', x: 420 }], inserts: some.map((kind) => ({ id: kind, kind })), rows: some.map((kind, k) => ({ p: k + 1, type: 'insert', on: kind })),
+}));
+parts(Object.keys(OBJECTS), 9).forEach((some, i) => add(`objects_${i + 1}`, 3, {
+  biome: { kind: i % 2 ? yard : room }, people: [{ id: 'hero', x: 420 }], objects: some.map((kind, k) => ({ id: kind, kind, x: along(k, some.length) })),
+  rows: [0, 1, 2].map((k) => ({ p: k + 1, type: 'drift', x: k * 480, dx: 14 })), cover: some,
+}));
+
+export const EPISODE = { slug: 'foundation_lab', seed: 7114, chapters: Object.fromEntries(LAB.map((q, i) => [i + 1, q.chapter])) };
+/** what film.json has to hold */
+export const FILM = { engine: 'pixelcore', resolution: [480, 270], chapters: LAB.map((q, i) => ({ id: q.id, page: 'index.html', extra: `ch=${i + 1}`, paras: [1, q.paras], seconds: q.paras * BEAT })) };

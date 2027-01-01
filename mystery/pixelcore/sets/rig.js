@@ -1,22 +1,24 @@
 // @ts-check
-// Production 2D Articulated Rig, Gait Kinematics, Verlet Cloth & Rigid-Body Physics
-// for Miya's Exit Interview (Option B — Pure 2D Pixelcore Foundation).
+// rig — small joints and steps by hand: two bones, a foot that holds, the plan of a walk, a cord, and the old thin actor.
 //
-// Exports:
-//   - solveIK2()                : exact 2-bone analytical IK (knees bend forward, elbows bend back)
-//   - evalFootGait()            : anatomically verified stance/swing foot trajectory (ZERO moonwalk, ZERO slip)
-//   - createVerletChain()       : Verlet cloth/cord physics (coats, scarves, wires, curtains, ropes)
-//   - evalDrop2D()              : deterministic 2D rigid-body drop + bounce + friction + impact flash
-//   - drawPendulumLamp()        : physically swinging overhead lamp + real deferred spotlight
-//   - CHARACTER_ROLES           : 9 curated clothing/hair/skin presets
-//   - createArticulatedActor()  : full 2D multi-joint actor (stand, walk, run, sit, crouch, reach/pickup, carry, holdItem, IK flashlight)
+//   solveIK2()               two bones to a target (knees bend forward with -dir, elbows back with +dir)
+//   evalFootGait()           one foot of a walk that goes on: planted it stands still in the world when the body goes gaitCycle(ampX, stance) px a round
+//   evalFootsteps()          all the steps of a walk from here to there, by distance: it begins and ends with the feet side by side, no slip, no pop
+//   createVerletChain()      a hanging chain (new work: PHYSICS_EFFECTS.rope in physics.js)
+//   evalDrop2D()             one thing that falls, hops and lies flat (new work: bakeBodies2D in physics.js)
+//   drawPendulumLamp()       the lamp on a cord (new work: PHYSICS_EFFECTS.pendulum)
+//
+//   *** createArticulatedActor() and CHARACTER_ROLES are NOT FOR FILMS. The people of the films are createPerson() in people.js, on the body of the
+//   *** protagonist. The thin actor stays for old test pages only.
 
 import { Z } from '../engine/pixelcore.js';
-import { SLATE, BRONZE, PAPER, RED, GLOW, LIGHT_COLORS } from './palette.js';
+import { SLATE, BRONZE, RED, GLOW, LIGHT_COLORS } from './palette.js';
+import { evalPendulum, hop } from './physics.js';
 
-// ============================================================================
-// 1. TWO-BONE ANALYTICAL INVERSE KINEMATICS
-// ============================================================================
+const TAU = Math.PI * 2;
+const clamp = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => (v < a ? a : v > b ? b : v);
+const smooth = (/** @type {number} */ u) => { const c = clamp(u, 0, 1); return c * c * (3 - 2 * c); };
+
 /**
  * Solve 2-bone 2D IK from anchor (ax, ay) to target (tx, ty) with bone lengths L1, L2.
  * In screen coords (+x right, +y down):
@@ -40,194 +42,74 @@ export function solveIK2(ax, ay, tx, ty, L1, L2, bendDir = 1) {
   return { mx, my, ex: ax + ux * dist, ey: ay + uy * dist };
 }
 
-// ============================================================================
-// 2. ANATOMICALLY VERIFIED GROUND-LOCKED GAIT KINEMATICS (ZERO MOONWALK!)
-// ============================================================================
+/** px the body goes in one round of evalFootGait() for its planted feet to stand still */
+export const gaitCycle = (/** @type {number} */ ampX, /** @type {number} */ stance = 0.5) => (2 * ampX) / stance;
 /**
- * Compute foot offset (stepX, liftY) relative to hip at gait phase `p` (radians, increasing as actor walks in `dir`).
- * - Swing phase (cos(p) > 0): foot is LIFTED off ground (`liftY > 0`) and swings FORWARD (`d(stepX)/dp` has sign `dir`).
- * - Stance phase (cos(p) <= 0): foot is PLANTED on ground (`liftY === 0`) and moves BACKWARD (`d(stepX)/dp` has sign `-dir`)
- *   relative to the moving hip, keeping the boot locked to the floor!
+ * A foot against its hip at phase `p` (radians, growing with the way). On the ground it goes back at an even pace from +ampX to -ampX (so it holds its px of the
+ * world); in the air it swings forward, lifted. stance: share of the round it stands, 0.62 a walk, 0.38 a run.
  */
-export function evalFootGait(p, dir, ampX, ampY) {
-  const stepX = Math.sin(p) * ampX * dir;
-  const liftY = Math.max(0, Math.cos(p)) * ampY;
-  return { stepX, liftY, inAir: liftY > 0.01 };
+export function evalFootGait(/** @type {number} */ p, /** @type {number} */ dir, /** @type {number} */ ampX, /** @type {number} */ ampY, stance = 0.5) {
+  const r = (p - Math.PI / 2) / TAU, u = r - Math.floor(r);
+  if (u < stance) return { stepX: ampX * (1 - (2 * u) / stance) * dir, liftY: 0, inAir: false };
+  const s = (u - stance) / (1 - stance), liftY = Math.sin(Math.PI * s) * ampY;
+  return { stepX: ampX * (2 * smooth(s) - 1) * dir, liftY, inAir: liftY > 0.01 };
+}
+/**
+ * The steps of a walk of D px, at d px of it. Every foot stands on one px of the floor until it is carried to the next; the last swing closes the feet.
+ * x is px along the walk from where the body started, y px up, swing 0..1 or -1 on the ground.
+ * @param {number} d @param {number} D @param {{ step?: number, lift?: number, double?: number }} [o] double: share of a step with both feet down
+ */
+export function evalFootsteps(d, D, { step = 26, lift = 5, double = 0.24 } = {}) {
+  const N = Math.max(1, Math.ceil(D / step)), S = D / N, out = [{ x: 0, y: 0, swing: -1 }, { x: 0, y: 0, swing: -1 }]; if (!(D > 0)) return { A: out[0], B: out[1] };
+  for (let i = 1; i <= N + 1; i++) {
+    const F = out[(i - 1) % 2], from = Math.max(0, i - 2) * S, to = Math.min(i, N) * S, a = Math.max(0, (i - 1.5 + double) * S), b = Math.min(D, (i - 0.5 - double) * S);
+    if (d <= a) break; if (d >= b) { F.x = to; F.y = 0; F.swing = -1; continue; }
+    const s = (d - a) / (b - a); F.x = from + (to - from) * smooth(s); F.y = lift * Math.sin(Math.PI * s); F.swing = s;
+  }
+  return { A: out[0], B: out[1] };
 }
 
-// ============================================================================
-// 3. VERLET CLOTH & CORD PHYSICS
-// ============================================================================
-export function createVerletChain(n = 5, segLen = 4.0, x0 = 0, y0 = 0, opts = {}) {
-  const damping = opts.damping ?? 0.90;
-  const gravity = opts.gravity ?? 320;
-  const iterations = opts.iterations ?? 4;
-  const pts = [];
-  for (let i = 0; i < n; i++) {
-    pts.push({ x: x0, y: y0 + i * segLen, ox: x0, oy: y0 + i * segLen });
-  }
+/** A hanging chain. The wind (px/s) pushes it against its own speed, so a body that walks trails its cloth by a few degrees and no more; a jump of its anchor carries it along. */
+export function createVerletChain(n = 5, segLen = 4, x0 = 0, y0 = 0, /** @type {any} */ opts = {}) {
+  const keep = opts.damping ?? 0.97, g = opts.gravity ?? 600, rounds = opts.iterations ?? 8, drag = opts.windResponse ?? 3;
+  const pts = Array.from({ length: n }, (_, i) => ({ x: x0, y: y0 + i * segLen, ox: x0, oy: y0 + i * segLen })); let last = 1 / 60;
   return {
-    pts,
-    segLen,
-    reset(x, y) {
-      for (let i = 0; i < n; i++) {
-        pts[i].x = pts[i].ox = x;
-        pts[i].y = pts[i].oy = y + i * segLen;
-      }
+    pts, segLen,
+    reset(/** @type {number} */ x, /** @type {number} */ y) { pts.forEach((p, i) => { p.x = p.ox = x; p.y = p.oy = y + i * segLen; }); },
+    step(/** @type {number} */ ax, /** @type {number} */ ay, windX = 0, dt = 1 / 60) {
+      const jx = ax - pts[0].x, jy = ay - pts[0].y;
+      if (Math.hypot(jx, jy) > 24) for (const p of pts) { p.x += jx; p.ox += jx; p.y += jy; p.oy += jy; }
+      pts[0].x = pts[0].ox = ax; pts[0].y = pts[0].oy = ay; if (!(dt > 0)) return;
+      const h = Math.min(0.05, dt), f = (Math.pow(keep, h * 60) * h) / last; last = h;
+      for (let i = 1; i < n; i++) { const p = pts[i], vx = (p.x - p.ox) * f, vy = (p.y - p.oy) * f; p.ox = p.x; p.oy = p.y; p.x += vx + (windX - vx / h) * drag * h * h; p.y += vy + (g - (vy / h) * drag) * h * h; }
+      for (let it = 0; it < rounds; it++) for (let i = 1; i < n; i++) { const a = pts[i - 1], b = pts[i], dx = b.x - a.x, dy = b.y - a.y, q = Math.hypot(dx, dy) || 0.001, k = (q - segLen) / q; if (i === 1) { b.x -= dx * k; b.y -= dy * k; } else { a.x += dx * k * 0.5; a.y += dy * k * 0.5; b.x -= dx * k * 0.5; b.y -= dy * k * 0.5; } }
     },
-    step(ax, ay, windX = 0, dt = 1 / 60) {
-      const h = Math.min(0.05, Math.max(1 / 120, dt || 1 / 60));
-      const h2 = h * h;
-      pts[0].x = ax;
-      pts[0].y = ay;
-      for (let i = 1; i < n; i++) {
-        const p = pts[i];
-        const vx = (p.x - p.ox) * damping;
-        const vy = (p.y - p.oy) * damping;
-        p.ox = p.x;
-        p.oy = p.y;
-        p.x += vx + windX * h2 * 28;
-        p.y += vy + gravity * h2;
-      }
-      for (let it = 0; it < iterations; it++) {
-        pts[0].x = ax;
-        pts[0].y = ay;
-        for (let i = 1; i < n; i++) {
-          const a = pts[i - 1];
-          const b = pts[i];
-          const dx = b.x - a.x;
-          const dy = b.y - a.y;
-          const d = Math.hypot(dx, dy) || 0.001;
-          const diff = (d - segLen) / d;
-          if (i === 1) {
-            b.x -= dx * diff;
-            b.y -= dy * diff;
-          } else {
-            a.x += dx * diff * 0.45;
-            a.y += dy * diff * 0.45;
-            b.x -= dx * diff * 0.55;
-            b.y -= dy * diff * 0.55;
-          }
-        }
-      }
-    },
-    draw(batch, width, colDark, colLight = null, lightShiftX = 0) {
-      for (let i = 0; i < n - 1; i++) {
-        const p0 = pts[i];
-        const p1 = pts[i + 1];
-        batch.line(Math.round(p0.x), Math.round(p0.y), Math.round(p1.x), Math.round(p1.y), width, colDark);
-        if (colLight !== null && width > 2) {
-          batch.line(
-            Math.round(p0.x) + lightShiftX,
-            Math.round(p0.y),
-            Math.round(p1.x) + lightShiftX,
-            Math.round(p1.y),
-            Math.max(1, width - 2),
-            colLight,
-          );
-        }
-      }
+    draw(/** @type {any} */ batch, /** @type {number} */ width, /** @type {number} */ dark, /** @type {number | null} */ light = null, shift = 0) {
+      for (let i = 0; i < n - 1; i++) { const p = pts[i], q = pts[i + 1]; batch.line(Math.round(p.x), Math.round(p.y), Math.round(q.x), Math.round(q.y), width, dark); if (light !== null && width > 2) batch.line(Math.round(p.x) + shift, Math.round(p.y), Math.round(q.x) + shift, Math.round(q.y), Math.max(1, width - 2), light); }
     },
   };
 }
 
-// ============================================================================
-// 4. DETERMINISTIC 2D RIGID-BODY DROP & BOUNCE PHYSICS
-// ============================================================================
-export function evalDrop2D(t, cfg = {}) {
-  const dropT = cfg.dropT ?? 0;
-  const x0 = cfg.x0 ?? 240;
-  const y0 = cfg.y0 ?? 100;
-  const floorY = cfg.floorY ?? 212;
-  if (t < dropT) {
-    return { active: false, x: x0, y: y0, ang: cfg.ang0 ?? 0, bounced: false, impactFlash: 0 };
-  }
-  let x = x0;
-  let y = y0;
-  let vx = cfg.vx ?? -36;
-  let vy = cfg.vy ?? 0;
-  let ang = cfg.ang0 ?? 0;
-  let vang = cfg.vang ?? -4.5;
-  const g = cfg.gravity ?? 460;
-  const bounce = cfg.bounce ?? 0.44;
-  const friction = cfg.friction ?? 0.72;
-  const dt = 1 / 120;
-  const steps = Math.min(2400, Math.floor((t - dropT) / dt));
-  let lastBounceAge = 99;
-  let bounced = false;
-  for (let i = 0; i < steps; i++) {
-    vy += g * dt;
-    x += vx * dt;
-    y += vy * dt;
-    ang += vang * dt;
-    lastBounceAge += dt;
-    if (y > floorY) {
-      y = floorY;
-      bounced = true;
-      if (Math.abs(vy) > 20) {
-        vy = -vy * bounce;
-        vx *= friction;
-        vang *= friction;
-        lastBounceAge = 0;
-      } else {
-        vy = 0;
-        vx *= 0.90;
-        vang *= 0.85;
-      }
-    }
-  }
-  return {
-    active: true,
-    x,
-    y,
-    ang,
-    bounced,
-    impactFlash: Math.max(0, 1 - lastBounceAge * 4.5),
-  };
+/** One thing that falls from (x0, y0) at dropT: a pure function of t at any cost-free moment; it comes to rest lying flat (a whole half turn). */
+export function evalDrop2D(/** @type {number} */ t, /** @type {any} */ cfg = {}) {
+  const x0 = cfg.x0 ?? 240, y0 = cfg.y0 ?? 100, a0 = cfg.ang0 ?? 0, s = t - (cfg.dropT ?? 0); if (s < 0) return { active: false, x: x0, y: y0, ang: a0, bounced: false, impactFlash: 0 };
+  const g = cfg.gravity ?? 460, e = cfg.bounce ?? 0.44, q = { x: x0, y: y0, vx: cfg.vx ?? -36, vy: cfg.vy ?? 0, floor: cfg.floorY ?? 212, g, e }, P = hop(s, q);
+  const T1 = (-q.vy + Math.sqrt(Math.max(0, q.vy * q.vy + 2 * g * Math.max(0, q.floor - y0)))) / g; let v = (q.vy + g * T1) * e, T = T1, last = T1; while (v > 12) { const d = (2 * v) / g; if (s >= T + d) last = T + d; T += d; v *= e; }
+  // the turn runs down with the bounces and ends on the half turn that lies nearest to where its spin would carry it
+  const free = a0 + (cfg.vang ?? -4.5) * (T1 + (T - T1) * 0.6), end = Math.round(free / Math.PI) * Math.PI, u = clamp(s / Math.max(0.01, T), 0, 1);
+  return { active: true, x: P.x, y: P.y, ang: a0 + (end - a0) * (u * (1.6 - 0.6 * u * u)), bounced: P.n > 0, impactFlash: s < T1 ? 0 : Math.max(0, 1 - (s - last) * 4.5) };
 }
 
-// ============================================================================
-// 5. DAMPED SWINGING PENDULUM OVERHEAD LAMP (Real Pixelcore Deferred Spotlight)
-// ============================================================================
-export function drawPendulumLamp(r, t, cfg = {}) {
-  const pivX = cfg.x ?? 240;
-  const pivY = cfg.y ?? 34;
-  const len = cfg.len ?? 40;
-  const amp = cfg.amp ?? 0.24;
-  const freq = cfg.freq ?? 2.2;
-  const phase = cfg.phase ?? 0;
-  const swing = Math.sin(t * freq + phase) * amp;
-  const lx = pivX + Math.sin(swing) * len;
-  const ly = pivY + Math.cos(swing) * len;
-  const flicker = cfg.flicker ? (Math.sin(t * 27 + phase) > 0.93 ? 0.35 : 1.0) : 1.0;
-
-  r.batch.style({ z: Z.PROP - 0.02, occ: 0 })
-    .line(Math.round(pivX), Math.round(pivY), Math.round(lx), Math.round(ly), 1, SLATE[1])
-    .rect(Math.round(lx) - 6, Math.round(ly) - 2, 12, 4, SLATE[2]);
-  r.batch.style({ z: Z.PROP - 0.03, occ: 0, emis: Math.round(190 * flicker) })
-    .rect(Math.round(lx) - 3, Math.round(ly) + 2, 6, 3, GLOW[3]);
-
-  r.addLight({
-    name: cfg.name ?? `pendulum_${Math.round(pivX)}`,
-    x: lx,
-    y: ly + 4,
-    color: cfg.color ?? LIGHT_COLORS.lamp,
-    intensity: (cfg.intensity ?? 1.85) * flicker,
-    radius: cfg.radius ?? 250,
-    kind: 'spot',
-    dir: Math.PI * 0.5 - swing * 1.15,
-    angle: cfg.angle ?? 44,
-    edge: cfg.edge ?? 18,
-    width: cfg.width ?? 10,
-    scatter: cfg.scatter ?? 0.62,
-    front: 10,
-  });
+/** The lamp on a cord: the period comes from `len`, the swing dies down after `t0`, the beam is fast to the shade. */
+export function drawPendulumLamp(/** @type {any} */ r, /** @type {number} */ t, /** @type {any} */ cfg = {}) {
+  const x = cfg.x ?? 240, y = cfg.y ?? 34, len = cfg.len ?? 40, { swing } = evalPendulum(t, { len, amp: cfg.amp ?? 0.12, t0: cfg.t0, phase: cfg.phase, zeta: cfg.zeta ?? 0.008, idle: cfg.idle }), lx = x + Math.sin(swing) * len, ly = y + Math.cos(swing) * len, fl = cfg.flicker && Math.sin(t * 27 + (cfg.phase ?? 0)) > 0.93 ? 0.35 : 1, z = cfg.z ?? Z.PROP;
+  r.batch.style({ z: z - 0.02, occ: 0, emis: 0 }).line(Math.round(x), Math.round(y), Math.round(lx), Math.round(ly), 1, SLATE[1]).rect(Math.round(lx) - 6, Math.round(ly) - 2, 12, 4, SLATE[2]);
+  r.batch.style({ z: z - 0.03, occ: 0, emis: Math.round(190 * fl) }).rect(Math.round(lx) - 3, Math.round(ly) + 2, 6, 3, GLOW[3]);
+  r.addLight({ name: cfg.name ?? `pendulum_${Math.round(x)}`, x: lx, y: ly + 4, color: cfg.color ?? LIGHT_COLORS.lamp, intensity: (cfg.intensity ?? 1.85) * fl, radius: cfg.radius ?? 250, kind: 'spot', dir: Math.PI / 2 - swing, angle: cfg.angle ?? 44, edge: cfg.edge ?? 18, width: cfg.width ?? 10, scatter: cfg.scatter ?? 0.62, front: 10 });
   return { x: lx, y: ly, swing };
 }
 
-// ============================================================================
-// 6. CURATED CHARACTER ROLE PRESETS (9 Roles for All 90+ Mystery Scripts)
-// ============================================================================
+/** @deprecated the colours of the thin actor; the roles of the films are ROLES in people.js */
 export const CHARACTER_ROLES = {
   researcher: {
     scale: 1.0,
@@ -321,210 +203,61 @@ export const CHARACTER_ROLES = {
   },
 };
 
-function drawShadedLimb(batch, x0, y0, x1, y1, w, colDark, colLight) {
-  batch.line(Math.round(x0), Math.round(y0), Math.round(x1), Math.round(y1), w, colDark);
-  if (w > 2) {
-    batch.line(Math.round(x0) - 1, Math.round(y0), Math.round(x1) - 1, Math.round(y1), Math.max(1, w - 2), colLight);
+/** every joint of the thin actor for a state, in one place: update() and draw() and reset() read the same numbers */
+function solvePose(/** @type {any} */ cfg, /** @type {any} */ st) {
+  const s = cfg.scale ?? 1, legL = 15 * s, torso = 19 * s, x = st.x ?? 0, gy = st.groundY ?? 216, dir = st.dir ?? 1, t = st.t ?? 0, pose = st.pose ?? (st.walking ? 'walk' : 'stand'), walk = pose === 'walk', run = pose === 'run', climb = pose === 'climb', sit = pose === 'sit' || pose === 'row' || pose === 'drive', work = pose === 'work';
+  const amp = (run ? 15 : 14) * s, stance = run ? 0.38 : 0.62, lift = (run ? 8 : 5) * s, cyc = gaitCycle(amp, stance), dist = climb ? gy : dir * x, ph = walk || run ? ((dist / cyc) % 1) * TAU : 0, crouch = sit ? 0 : st.crouch ?? (pose === 'crouch' ? 1 : work ? 0.18 : 0);
+  /** @type {{ x: number, y: number, planted: boolean, swing: number }[]} */ const feet = [];
+  for (const leg of [0, 1]) {
+    if (sit) feet.push({ x: x + dir * (leg ? 16 : 13) * s, y: gy, planted: true, swing: 0 });
+    else if ((walk || run) && st.walkTotal > 0 && st.walkD !== undefined) { const S = evalFootsteps(st.walkD, st.walkTotal, { step: 26 * s, lift }), F = leg ? S.B : S.A; feet.push({ x: x + dir * (F.x - st.walkD + (leg ? 5 : -4) * s), y: gy - F.y, planted: F.swing < 0, swing: Math.max(0, F.swing) }); }
+    else if (walk || run) { const g = evalFootGait(ph + (leg ? 0 : Math.PI), dir, amp, lift, stance); feet.push({ x: x + g.stepX, y: gy - g.liftY, planted: !g.inAir, swing: 0 }); }
+    else if (climb) { const P = 12 * s, up = -(gy - (st.rungY ?? 0)), u = up / (2 * P) + (leg ? 0 : 0.5), n = Math.floor(u); feet.push({ x: x + dir * 5 * s, y: gy + up - 2 * P * (n + smooth((u - n - 0.5) / 0.5)) - (leg ? P : 0), planted: false, swing: 0 }); }
+    else feet.push({ x: x + dir * (leg ? 5 : -4) * s, y: gy, planted: true, swing: 0 });
   }
+  // the hip rides as high as the legs on the ground let it
+  let high = legL * 1.93; for (const f of feet) if (f.planted && !sit) high = Math.min(high, Math.sqrt(Math.max(1, (legL * 2 - 0.1) ** 2 - (f.x - x) ** 2)));
+  const hipY = sit ? (st.seatY ?? gy - 20 * s) - 2 * s : gy - high + crouch * 14 * s - (walk || run || climb ? 0 : Math.sin(t * 1.9) * 0.3 * s + 0.3 * s);
+  const lean = (walk ? 0.09 : run ? 0.22 : 0.04) + (sit ? 0.05 + (pose === 'row' ? Math.sin(t * 2.6) * 0.24 : 0) : crouch * 0.55), shX = x + dir * Math.sin(lean) * torso, shY = hipY - Math.cos(lean) * torso;
+  return { s, legL, dir, t, pose, walk, run, climb, sit, work, amp, hipX: x, hipY, shX, shY, headX: shX + dir * Math.sin(lean * 0.65) * 8 * s, headY: shY - Math.cos(lean * 0.65) * 8 * s, lean, feet };
 }
+const limb = (/** @type {any} */ b, x0, y0, x1, y1, w, dark, light) => { b.line(Math.round(x0), Math.round(y0), Math.round(x1), Math.round(y1), w, dark); if (w > 2) b.line(Math.round(x0) - 1, Math.round(y0), Math.round(x1) - 1, Math.round(y1), Math.max(1, w - 2), light); };
 
-/**
- * Create a reusable 2D multi-joint articulated actor with verified ground-locked 2-bone IK & Verlet cloth physics.
- */
-export function createArticulatedActor(opts = {}) {
-  const base = CHARACTER_ROLES[opts.role ?? 'researcher'] ?? CHARACTER_ROLES.researcher;
-  const cfg = { ...base, ...opts };
-  const s = cfg.scale ?? 1.0;
-  const legL = 15 * s;
-  const armL = 12 * s;
-  const torsoL = 19 * s;
-  const stridePx = Math.round(56 * s);
-
-  const coatChain = cfg.hasCoat ? createVerletChain(5, 4.5 * s, 0, 0) : null;
-  const scarfChain = cfg.hasScarf && cfg.scarf ? createVerletChain(5, 3.2 * s, 0, 0) : null;
-
+/** @deprecated NOT FOR FILMS: use createPerson() in people.js. The thin actor of the old test pages, its joints put right. */
+export function createArticulatedActor(/** @type {any} */ opts = {}) {
+  const cfg = { .../** @type {any} */ (CHARACTER_ROLES)[opts.role ?? 'researcher'] ?? CHARACTER_ROLES.researcher, ...opts }, s = cfg.scale ?? 1, armL = 12 * s;
+  const coatChain = cfg.hasCoat ? createVerletChain(5, 4.5 * s) : null, scarfChain = cfg.hasScarf && cfg.scarf ? createVerletChain(5, 3.2 * s) : null; /** @type {any} */ let shot;
+  const pin = (/** @type {any} */ P) => [P.hipX - P.dir * 3 * s, P.hipY + 3 * s, P.shX - P.dir * 2 * s, P.shY + s];
   return {
-    cfg,
-    coatChain,
-    scarfChain,
-    reset(x, groundY) {
-      const hipY = groundY - legL * 1.93;
-      const shY = hipY - torsoL;
-      coatChain?.reset(x, hipY + 3 * s);
-      scarfChain?.reset(x, shY + 1 * s);
+    cfg, coatChain, scarfChain,
+    reset(/** @type {number} */ x, /** @type {number} */ groundY, /** @type {any} */ state = {}) { const a = pin(solvePose(cfg, { ...state, x, groundY })); coatChain?.reset(a[0], a[1]); scarfChain?.reset(a[2], a[3]); shot = undefined; },
+    update(/** @type {number} */ dt, /** @type {any} */ state) {
+      const a = pin(solvePose(cfg, state)); if (state.shotIndex !== undefined && shot !== undefined && state.shotIndex !== shot) { coatChain?.reset(a[0], a[1]); scarfChain?.reset(a[2], a[3]); } shot = state.shotIndex;
+      coatChain?.step(a[0], a[1], state.windX ?? 0, dt); scarfChain?.step(a[2], a[3], (state.windX ?? 0) * 1.15, dt);
     },
-    update(dt, state) {
-      const dir = state.dir ?? 1;
-      const pose = state.pose ?? (state.walking ? 'walk' : 'stand');
-      const crouch = state.crouch ?? (pose === 'crouch' ? 1 : pose === 'sit' ? 0.65 : 0);
-      const x = state.x ?? 0;
-      const groundY = state.groundY ?? 216;
-      const hipY = groundY - legL * 1.93 + crouch * (14 * s);
-      const shY = hipY - torsoL * Math.cos(0.06 + crouch * 0.52);
-      const moving = pose === 'walk' || pose === 'run';
-      const drag = moving ? -dir * (pose === 'run' ? 68 : 42) : (state.windX ?? -5);
-      coatChain?.step(x - dir * 3 * s, hipY + 3 * s, drag, dt);
-      scarfChain?.step(x - dir * 2 * s, shY + 1 * s, drag * 1.15, dt);
-    },
-    draw(r, state) {
-      const x = state.x ?? 0;
-      const groundY = state.groundY ?? 216;
-      const dir = state.dir ?? 1;
-      const t = state.t ?? 0;
-      const pose = state.pose ?? (state.walking ? 'walk' : 'stand');
-      const moving = pose === 'walk' || pose === 'run' || pose === 'climb';
-      const sitting = pose === 'sit' || pose === 'row' || pose === 'drive';
-      const working = pose === 'work';
-      const crouch = state.crouch ?? (pose === 'crouch' ? 1 : sitting ? 0.62 : working ? 0.18 : 0);
-      const headTilt = state.headTilt ?? (working ? 0.35 : 0);
-
-      // Ground-locked phase: increases strictly as actor travels in `dir`
-      const dist = dir >= 0 ? x : -x;
-      const phase = moving ? (((dist % stridePx) + stridePx) % stridePx) / stridePx * Math.PI * 2 : 0;
-      const walkBob = moving ? Math.abs(Math.cos(phase)) * (pose === 'run' ? 3.2 : 2.1) * s : Math.sin(t * 1.9) * 0.55 * s;
-
-      const hipX = x;
-      const hipY = groundY - legL * 1.93 + crouch * (14 * s) - walkBob;
-      const rowLean = pose === 'row' ? Math.sin(t * 2.6) * 0.24 : 0;
-      const spineLean = (moving ? (pose === 'run' ? 0.22 : 0.09) : 0.04) + (sitting ? 0.05 + rowLean : crouch * 0.55);
-      const shX = hipX + dir * Math.sin(spineLean) * torsoL;
-      const shY = hipY - Math.cos(spineLean) * torsoL;
-      const headX = shX + dir * Math.sin(spineLean * 0.65) * (8 * s);
-      const headY = shY - Math.cos(spineLean * 0.65) * (8 * s);
-
-      const b = r.batch.style({ z: state.z ?? Z.ACTOR, occ: 0 });
-
-      // 1) Verlet Coat Hem behind legs
-      coatChain?.draw(b, Math.max(2, Math.round(5 * s)), cfg.coat[0], cfg.coat[1], dir);
-
-      // 2) Two-Bone IK Legs (VERIFIED: foot swings forward in air, pushes backward on ground!)
-      for (const leg of [0, 1]) {
-        let fx, fy;
-        if (sitting) {
-          fx = hipX + dir * (leg === 0 ? 11 : 14) * s;
-          fy = groundY;
-        } else if (moving) {
-          const p = phase + (leg === 0 ? Math.PI : 0);
-          const ampX = (pose === 'run' ? 17 : pose === 'climb' ? 10 : 13) * s;
-          const ampY = (pose === 'run' ? 9.5 : pose === 'climb' ? 12 : 6.5) * s;
-          const g = evalFootGait(p, dir, ampX, ampY);
-          fx = hipX + g.stepX;
-          fy = groundY - g.liftY;
-        } else {
-          fx = hipX + (leg === 0 ? -4 * dir : 5 * dir) * s;
-          fy = groundY;
-        }
-        const ik = solveIK2(hipX, hipY, fx, fy, legL, legL, -dir); // knee bends forward (+dir)!
-        const colA = leg === 0 ? cfg.pants[0] : cfg.pants[1];
-        const colB = leg === 0 ? cfg.pants[1] : cfg.pants[2];
-        drawShadedLimb(b, hipX, hipY, ik.mx, ik.my, Math.max(2, Math.round(4 * s)), colA, colB);
-        drawShadedLimb(b, ik.mx, ik.my, ik.ex, ik.ey, Math.max(2, Math.round(3 * s)), colA, colB);
-        // Boot toe points strictly in facing direction `dir`
-        const bw = Math.max(4, Math.round(6 * s));
-        const bh = Math.max(2, Math.round(3 * s));
-        const bx = dir > 0 ? Math.round(ik.ex) - 1 : Math.round(ik.ex) - bw + 1;
-        b.rect(bx, Math.round(ik.ey) - bh + 1, bw, bh, SLATE[0]);
-      }
-
-      // 3) Back Arm (2-Bone IK: reaches toward reachTarget, works at bench, rows/drives, or swings naturally)
-      let handX, handY;
-      if (state.reachTarget) {
-        handX = state.reachTarget.x;
-        handY = state.reachTarget.y;
-      } else if (working) {
-        handX = shX + dir * (13 + Math.sin(t * 5.2) * 3) * s;
-        handY = shY + (11 + Math.cos(t * 5.2) * 2) * s;
-      } else if (pose === 'row') {
-        handX = shX + dir * (12 + Math.sin(t * 2.6) * 5) * s;
-        handY = shY + (10 + Math.cos(t * 2.6) * 3) * s;
-      } else if (pose === 'drive') {
-        handX = shX + dir * 14 * s;
-        handY = shY + 6 * s;
-      } else {
-        const swing = moving ? -Math.sin(phase) * (pose === 'run' ? 14 : 9) * s * dir : 2 * s * dir;
-        handX = shX + swing;
-        handY = shY + 21 * s;
-      }
-      const backArm = solveIK2(shX, shY + 2 * s, handX, handY, armL, armL, dir);
-      drawShadedLimb(b, shX, shY + 2 * s, backArm.mx, backArm.my, Math.max(2, Math.round(3 * s)), cfg.coat[0], cfg.coat[1]);
-      drawShadedLimb(b, backArm.mx, backArm.my, backArm.ex, backArm.ey, Math.max(2, Math.round(3 * s)), cfg.coat[1], cfg.coat[2]);
-      b.rect(Math.round(backArm.ex) - 1, Math.round(backArm.ey) - 1, Math.max(2, Math.round(3 * s)), Math.max(2, Math.round(3 * s)), cfg.skin[2]);
-
-      // 4) Torso / Coat + Verlet Scarf
-      b.line(Math.round(hipX), Math.round(hipY), Math.round(shX), Math.round(shY), Math.max(4, Math.round(8 * s)), cfg.coat[1]);
-      b.line(Math.round(hipX) + dir * 2, Math.round(hipY), Math.round(shX) + dir * 2, Math.round(shY), Math.max(2, Math.round(4 * s)), cfg.coat[2]);
-      if (scarfChain && cfg.scarf) {
-        scarfChain.draw(b, Math.max(1, Math.round(2 * s)), cfg.scarf);
-      }
-
-      // 5) Head + Hair + Gaze Pitch
-      const hx = Math.round(headX);
-      const hy = Math.round(headY);
-      const hw = Math.max(5, Math.round(8 * s));
-      const hh = Math.max(6, Math.round(9 * s));
-      b.rect(hx - (hw >> 1), hy - (hh >> 1), hw, hh, cfg.skin[2])
-        .rect(hx - (hw >> 1), hy - (hh >> 1) - 1, hw, Math.max(2, Math.round(3 * s)), cfg.hair)
-        .rect(hx + (dir > 0 ? 1 : -3), hy - 1 + Math.round(headTilt * 2), 2, 1, SLATE[0]);
-
-      // 6) Front Arm (aims flashlight, works/rows/drives, or counter-swings naturally)
-      let fTx, fTy;
-      if (state.torch) {
-        fTx = shX + dir * 15 * s;
-        fTy = shY + (7 + headTilt * 9) * s;
-      } else if (state.frontTarget) {
-        fTx = state.frontTarget.x;
-        fTy = state.frontTarget.y;
-      } else if (working) {
-        fTx = shX + dir * (15 + Math.cos(t * 5.2) * 3.5) * s;
-        fTy = shY + (12 + Math.sin(t * 5.2) * 2.5) * s;
-      } else if (pose === 'row') {
-        fTx = shX + dir * (14 + Math.sin(t * 2.6) * 5) * s;
-        fTy = shY + (11 + Math.cos(t * 2.6) * 3) * s;
-      } else if (pose === 'drive') {
-        fTx = shX + dir * 15 * s;
-        fTy = shY + 8 * s;
-      } else {
-        const swing = moving ? Math.sin(phase) * (pose === 'run' ? 14 : 9) * s * dir : 4 * s * dir;
-        fTx = shX + swing;
-        fTy = shY + 20 * s;
-      }
-      const frontArm = solveIK2(shX, shY + 2 * s, fTx, fTy, armL, armL, dir);
-      drawShadedLimb(b, shX, shY + 2 * s, frontArm.mx, frontArm.my, Math.max(2, Math.round(4 * s)), cfg.coat[1], cfg.coat[2]);
-      drawShadedLimb(b, frontArm.mx, frontArm.my, frontArm.ex, frontArm.ey, Math.max(2, Math.round(3 * s)), cfg.coat[2], cfg.coat[3]);
-      b.rect(Math.round(frontArm.ex) - 1, Math.round(frontArm.ey) - 1, Math.max(2, Math.round(3 * s)), Math.max(2, Math.round(3 * s)), cfg.skin[3]);
-
-      if (typeof state.holdItem === 'function') {
-        state.holdItem(r, Math.round(backArm.ex), Math.round(backArm.ey));
-      }
-
-      const aimAngle = dir > 0 ? headTilt * 0.7 : Math.PI - headTilt * 0.7;
-      const torchX = frontArm.ex + dir * 3 * s;
-      const torchY = frontArm.ey;
-
-      if (state.torch) {
-        r.addLight({
-          name: state.torchName ?? 'actor_ik_torch',
-          x: torchX,
-          y: torchY,
-          color: state.torchColor ?? [1.0, 0.94, 0.80],
-          intensity: state.torchIntensity ?? 2.2,
-          radius: state.torchRadius ?? 235,
-          kind: 'spot',
-          dir: aimAngle,
-          angle: 24,
-          edge: 12,
-          width: 4,
-          scatter: 0.62,
-          front: 8,
-        });
-      }
-
-      return {
-        torchX, torchY, aimAngle,
-        handX: backArm.ex, handY: backArm.ey,
-        frontHandX: frontArm.ex, frontHandY: frontArm.ey,
-        shX, shY, hipX, hipY, headX, headY,
+    draw(/** @type {any} */ r, /** @type {any} */ state) {
+      const P = solvePose(cfg, state), { dir, t, hipX, hipY, shX, shY, headX, headY, legL } = P, tilt = state.headTilt ?? (P.work ? 0.35 : 0), b = r.batch.style({ z: state.z ?? Z.ACTOR, occ: 0, emis: 0 }), W = (/** @type {number} */ v) => Math.max(2, Math.round(v * s)), R = Math.round;
+      coatChain?.draw(b, W(5), cfg.coat[0], cfg.coat[1], dir);
+      P.feet.forEach((f, leg) => {
+        const q = solveIK2(hipX, hipY + Math.sin(Math.PI * f.swing) * s, f.x, f.y, legL, legL, -dir), c0 = cfg.pants[leg ? 1 : 0], c1 = cfg.pants[leg ? 2 : 1]; limb(b, hipX, hipY, q.mx, q.my, W(4), c0, c1); limb(b, q.mx, q.my, q.ex, q.ey, W(3), c0, c1);
+        const bw = Math.max(4, R(6 * s)), bh = W(3); b.rect(dir > 0 ? R(q.ex) - 1 : R(q.ex) - bw + 1, R(q.ey) - bh + 1, bw, bh, SLATE[0]);
+      });
+      // each arm goes with the leg of the other side
+      const arm = (/** @type {number} */ side) => {
+        const other = ((P.feet[side ? 0 : 1].x - hipX) * dir) / P.amp;
+        if (P.walk || P.run) { const th = other * (P.run ? 0.9 : 0.5), fo = th + (P.run ? 1.45 : 0.25 + 0.2 * Math.max(0, other)), mx = shX + dir * Math.sin(th) * armL, my = shY + 2 * s + Math.cos(th) * armL; return { mx, my, ex: mx + dir * Math.sin(fo) * armL, ey: my + Math.cos(fo) * armL }; }
+        const k = side ? 1 : -1, hx = P.work ? 14 + Math.sin(t * 5.2 + side) * 3 : P.pose === 'row' ? 13 + Math.sin(t * 2.6) * 5 : P.pose === 'drive' ? 14 + side : P.climb ? 9 : 3 + side, hy = P.work ? 11 + Math.cos(t * 5.2 + side) * 2 : P.pose === 'row' ? 10 + Math.cos(t * 2.6) * 3 : P.pose === 'drive' ? 7 : P.climb ? -6 + k * 5 * Math.cos((state.groundY ?? 0) / (12 * s) * Math.PI) : 21; return solveIK2(shX, shY + 2 * s, shX + dir * hx * s, shY + hy * s, armL, armL, dir);
       };
+      const back = state.reachTarget ? solveIK2(shX, shY + 2 * s, state.reachTarget.x, state.reachTarget.y, armL, armL, dir) : arm(0);
+      limb(b, shX, shY + 2 * s, back.mx, back.my, W(3), cfg.coat[0], cfg.coat[1]); limb(b, back.mx, back.my, back.ex, back.ey, W(3), cfg.coat[1], cfg.coat[2]); b.rect(R(back.ex) - 1, R(back.ey) - 1, W(3), W(3), cfg.skin[2]);
+      b.line(R(hipX), R(hipY), R(shX), R(shY), Math.max(4, R(8 * s)), cfg.coat[1]).line(R(hipX) + dir * 2, R(hipY), R(shX) + dir * 2, R(shY), W(4), cfg.coat[2]); if (scarfChain) scarfChain.draw(b, W(2), cfg.scarf);
+      const hx = R(headX), hy = R(headY), hw = Math.max(5, R(8 * s)), hh = Math.max(6, R(9 * s)); b.rect(hx - (hw >> 1), hy - (hh >> 1), hw, hh, cfg.skin[2]).rect(hx - (hw >> 1), hy - (hh >> 1) - 1, hw, W(3), cfg.hair).rect(hx + (dir > 0 ? 1 : -3), hy - 1 + R(tilt * 2), 2, 1, SLATE[0]);
+      const aim = state.torch ? [shX + dir * 15 * s, shY + (7 + tilt * 9) * s] : state.frontTarget ? [state.frontTarget.x, state.frontTarget.y] : null, front = aim ? solveIK2(shX, shY + 2 * s, aim[0], aim[1], armL, armL, dir) : arm(1);
+      limb(b, shX, shY + 2 * s, front.mx, front.my, W(4), cfg.coat[1], cfg.coat[2]); limb(b, front.mx, front.my, front.ex, front.ey, W(3), cfg.coat[2], cfg.coat[3]); b.rect(R(front.ex) - 1, R(front.ey) - 1, W(3), W(3), cfg.skin[3]);
+      if (typeof state.holdItem === 'function') state.holdItem(r, R(back.ex), R(back.ey));
+      const aimAngle = dir > 0 ? tilt * 0.7 : Math.PI - tilt * 0.7, torchX = front.ex + dir * 3 * s, torchY = front.ey;
+      if (state.torch) r.addLight({ name: state.torchName ?? 'actor_ik_torch', x: torchX, y: torchY, color: state.torchColor ?? [1, 0.94, 0.8], intensity: state.torchIntensity ?? 2.2, radius: state.torchRadius ?? 235, kind: 'spot', dir: aimAngle, angle: 24, edge: 12, width: 4, scatter: 0.62, front: 8 });
+      return { torchX, torchY, aimAngle, handX: back.ex, handY: back.ey, frontHandX: front.ex, frontHandY: front.ey, shX, shY, hipX, hipY, headX, headY, feet: P.feet };
     },
   };
 }

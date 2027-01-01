@@ -2436,7 +2436,7 @@ function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } ca
 async function figuresOnFrame(frame, boxes) {
   const usable = boxes.filter((b) => b.w >= 4 && b.h >= 8);
   if (!usable.length) return [];
-  const { figureCheckLit } = await import(pathToFileURL(path.join(SKILL_DIR, 'assets', 'engine', 'anim', 'readable.js')).href);
+  const { figureCheckLit } = await import(pathToFileURL(path.join(SKILL_DIR, 'engine', 'anim', 'readable.js')).href);
   return usable.map((b) => {
     const r = figureCheckLit(frame, { x: b.vx ?? b.x, y: b.vy ?? b.y, w: b.w, h: b.h }, b.role ? { role: b.role } : {});   // boxes() row { role: 'hero' }: the face test too
     return { name: b.name, ok: r.ok, problems: r.problems, edge: r.edge, sep: r.sep, range: r.range, h: b.h };
@@ -3318,7 +3318,7 @@ async function main() {
     const planRel = path.relative(cwd, planFile) || planFile;
     try { plan = JSON.parse(fs.readFileSync(planFile, 'utf8')); } catch (e) { warn.push(`PLAN — ${planRel} cannot be read (${/** @type {any} */ (e).message}): no region rows this round. Write it again: refkit.mjs plan <picture | --brief file> --out ${planRel}.`); }
     if (plan && typeof plan === 'object') {
-      const { validatePlan } = await import(pathToFileURL(path.join(SKILL_DIR, 'assets', 'engine', 'world', 'blockout.js')).href);
+      const { validatePlan } = await import(pathToFileURL(path.join(SKILL_DIR, 'engine', 'world', 'blockout.js')).href);
       const problems = validatePlan(plan);
       if (problems.length) warn.push(`PLAN — ${planRel} has ${problems.length} problem(s), the first: ${problems[0]}. All of them: refkit.mjs plan-check ${planRel}.`);
       try { planSaid = groundNotes((await import('./lib/plan.mjs')).planNotes(plan)); } catch { /* a plan that does not load gives no note */ }
@@ -3370,7 +3370,7 @@ async function main() {
   /** @type {ReturnType<typeof figureClip> | null} */ let fclip = null;
   if (stillMore && stillFrames && stillMore.actors && stillMore.actors.length === stillFrames.length) {
     try {
-      const rd = await import(pathToFileURL(path.join(SKILL_DIR, 'assets', 'engine', 'anim', 'readable.js')).href);
+      const rd = await import(pathToFileURL(path.join(SKILL_DIR, 'engine', 'anim', 'readable.js')).href);
       fclip = figureClip(stillFrames.map((f, i) => ({ frame: f, boxes: stillMore.actors[i].boxes, states: stillMore.actors[i].states, page: stillMore.actors[i].figs, t: i })), rd);
       for (const p of fclip.problems.slice(0, 3)) warn.push(`FIGURE OVER THE SAMPLE — ${p}. A figure is judged in every state it shows, not at one moment: ${figureAdvice(p)} (characters.md)${/^cloth /.test(p) ? '' : `; ${NO_FIGURE}`}.`);
     } catch (e) { notes.push(`figures over the sample not checked: ${/** @type {any} */ (e).message}`); }

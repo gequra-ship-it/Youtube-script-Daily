@@ -8,8 +8,8 @@ import path from 'node:path';
 import { checkOutputs, parseArgs, parseSize, runMain, UsageError, isMain } from './lib/cli.mjs';
 import { loadImage, resizeBox, resizeNearest, saveImage, createImage, imageToOklab } from './lib/image.mjs';
 import { unitSize, analysisSize } from './lib/frame.mjs';
-import { MAT_MAX } from '../assets/engine/gfx/material.js';
-import { hexToOklab } from '../assets/engine/gfx/palette.js';
+import { MAT_MAX } from '../engine/gfx/material.js';
+import { hexToOklab } from '../engine/gfx/palette.js';
 export { unitSize, analysisSize };
 
 /** Value-plane thresholds (Rec.709 luma of sRGB bytes, 0-1): dark plane below DARK, light plane at/above LIGHT. */

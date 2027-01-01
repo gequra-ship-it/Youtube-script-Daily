@@ -13,7 +13,7 @@ import { helpOf, partOf, shortManual } from './lib/manual.mjs';
 import { exampleFiles, MOVED, movedText, rowFiles, rowsText } from './lib/rows.mjs';
 
 const SKILL_DIR = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const ENGINE = path.join('assets', 'engine');
+const ENGINE = 'engine';
 /** what a page calls them by, and the module that has their methods @type {Record<string, string>} */
 const OWNERS = { r: 'gfx/renderer', fx: 'gfx/passes/fx', b: 'gfx/batch', batch: 'gfx/batch' };
 
@@ -293,7 +293,7 @@ export function gist(doc, max = 160) {
 }
 
 /** Every heading of every reference file with its text. @param {string} root */
-const passages = (root) => fs.readdirSync(path.join(root, 'references')).filter((f) => f.endsWith('.md')).sort().flatMap((f) => passagesOf(f, root));
+const passages = (root) => (fs.existsSync(path.join(root, 'references')) ? fs.readdirSync(path.join(root, 'references')) : []).filter((f) => f.endsWith('.md')).sort().flatMap((f) => passagesOf(f, root));
 
 /** The line naming the sections that use `names` the most, a rare name counting more than a common one. @param {string[]} names @param {string} root @returns {string[]} */
 function citedLine(names, root) {

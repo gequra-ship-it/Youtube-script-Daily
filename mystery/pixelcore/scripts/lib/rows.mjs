@@ -9,7 +9,7 @@ import { UsageError } from './cli.mjs';
 
 /** Every rows file with its first lines and its rows. @param {string} root the skill folder @returns {{ name: string, says: string, rows: Row[] }[]} */
 export function rowFiles(root) {
-  const dir = path.join(root, 'assets', 'rows');
+  const dir = path.join(root, 'rows');
   if (!fs.existsSync(dir)) return [];
   return fs.readdirSync(dir).filter((f) => f.endsWith('.js')).sort().map((f) => {
     const lines = fs.readFileSync(path.join(dir, f), 'utf8').split('\n'), end = lines.findIndex((l) => !l.startsWith('//'));

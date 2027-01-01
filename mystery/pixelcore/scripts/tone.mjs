@@ -19,9 +19,9 @@ import { paletteSheet, startPalettes } from './lib/hues.mjs';
 import { snapMoves } from './lib/measure.mjs';
 import { unlitMask } from './look.mjs';
 import { FIT_LIMITS, PATCH, fitFrames, hueRamps, smoothGradients, snapError, worstPatch } from './lib/quant.mjs';
-import { albedoFor, giFromView, lightModel, rampShown, shownRange } from '../assets/engine/gfx/shade.js';
-import { SKY_SNAP_Z } from '../assets/engine/gfx/depth.js';
-import { getPaletteLUT, hexToOklab } from '../assets/engine/gfx/palette.js';
+import { albedoFor, giFromView, lightModel, rampShown, shownRange } from '../engine/gfx/shade.js';
+import { SKY_SNAP_Z } from '../engine/gfx/depth.js';
+import { getPaletteLUT, hexToOklab } from '../engine/gfx/palette.js';
 
 const HELP = `tone — colours for a page's own light
 
@@ -331,7 +331,7 @@ const isModule = (/** @type {string} */ f) => /\.m?js$/.test(f.split(/[?#]/)[0])
 const labOf = (/** @type {number} */ k) => rgbToOklab(k >> 16, (k >> 8) & 255, k & 255);
 /** The palette entry a colour shows as, by the renderer's own table: 0xRRGGBB → index. @param {number[]} palette */
 function snapper(palette) {
-  const { size: n, data } = /** @type {import('../assets/engine/gfx/palette.js').PaletteLUT} */ (getPaletteLUT(palette)), u = (/** @type {number} */ v) => Math.min(n - 1, ((v * n) / 255) | 0);
+  const { size: n, data } = /** @type {import('../engine/gfx/palette.js').PaletteLUT} */ (getPaletteLUT(palette)), u = (/** @type {number} */ v) => Math.min(n - 1, ((v * n) / 255) | 0);
   return (/** @type {number} */ k) => data[(u(k >> 16) + n * (u((k >> 8) & 255) + n * u(k & 255))) * 4];
 }
 
