@@ -39,6 +39,11 @@ export function keyed(keys, t, over = 0) {
   return v;
 }
 
+/** the lamps of one group of a place go out and come back: put it at the start of its paint(). keys as above. What the clock says counts for this very picture, not for the next one */
+export function power(/** @type {any} */ sp, /** @type {string} */ group, /** @type {any[][]} */ keys) {
+  const was = sp.render; if (was) sp.render = (/** @type {any} */ r, /** @type {any} */ q) => { sp.level(group, keyed(keys, q.t ?? 0)); return was(r, q); };
+}
+
 // ---- a picture in design px: 35.4 to the metre, 0 0 is the floor under its middle, up is minus
 export function pen(/** @type {number} */ w, /** @type {number} */ up, k = 1, down = 2) {
   const A = createArt(Math.ceil(w * k) + 2, Math.ceil((up + down) * k) + 2, Math.ceil(w * k / 2) + 1, Math.ceil(up * k) + 1);

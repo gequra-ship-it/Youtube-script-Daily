@@ -378,6 +378,7 @@ def how_said(paras, split, script):
     for p, text in enumerate(paras, 1):
         row, sents = [], split(text)
         mine = {_sentence(p, b["words"], sents): b["beat"] for b in beats if b["p"] == p and b["words"] in text and any(b["words"][:60] in s for s in sents)}
+        strong = {_sentence(p, b["words"], sents): b["strength"] for b in beats if b["p"] == p and b["beat"] == "startle" and b["words"] in text}
         for i, s in enumerate(sents):
             said, words = bool(re.search(r"[\"\u201c]", s)), len(s.split())
             x = (1.4 - 2.8 * i / (len(sents) - 1) if len(sents) > 2 else 0.) + .5 * said  # a paragraph begins fresh and runs down
@@ -391,7 +392,7 @@ def how_said(paras, split, script):
             beat = mine.get(i)
             x += {"dread": -3, "relief": -1, "reveal": -1.5}.get(beat, 0) - 2 * (kinds.get(p) == "상실")
             if beat == "startle":
-                x = 2.5
+                x = 2.5 if strong.get(i) == 3 else -1  # (after a small blow he goes on below it: the blow stays the loudest)
             elif any(b == "startle" and 0 < j - i < 4 for j, b in mine.items()):
                 x = min(x, -2) - 1  # lower and lower towards the blow
             elif any(b == "dread" and 0 < i - j < 4 for j, b in mine.items()):

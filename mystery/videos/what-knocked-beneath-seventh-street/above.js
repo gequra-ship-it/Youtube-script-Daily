@@ -3,8 +3,10 @@
 import { KIT } from '../../pixelcore/sets/scene3d.js';
 import { roleRamps } from '../../pixelcore/sets/people.js';
 import { figure } from './bodies.js';
-import { bar, blow, clamp, ease, keyed, lay, once, pen, R, rnd, secs, TAU, thing } from './kit.js';
+import { bar, blow, clamp, ease, keyed, lay, once, pen, power, R, rnd, secs, TAU, thing } from './kit.js';
 
+/** the skin of those from below, where a lamp falls on it */
+const FISH = [0x2c3a34, 0x61776a, 0x9bb19c, 0xd0ddc4];
 const GONE = ['BRONZE', 'IRON', 'INK', 'GLOW', 'PLASTER', 'CLOTH', 'STONE', 'NAVY', 'SKIN'];
 const P = (/** @type {string} */ ramp, tone = 2.5) => once(`m${ramp}${tone}`, () => ({ k: 'plain', ramp, tone }));
 const STONES = { k: 'course', ramp: 'STONE', tone: 2.7, cw: 1.3, ch: 0.62, vary: 1, joint: 1.3 };
@@ -16,6 +18,7 @@ export const BIOMES = {
   // ------------------------------------------------------------------------------------------------ the trench under the street, at night, in the rain
   trench: { sound: 'rooftop', outdoor: true, rig: 'yard', marks: (/** @type {any} */ o) => ({ wall: [o.worldW * 0.56, 150, 2.6], street: [o.worldW * 0.3, 88, 4] }), paint(/** @type {any} */ c) {
     const sp = c.space, L = sp.lane, W = sp.worldW / sp.ppm, zb = 1.3 * L, h = 3.3, a = W * 0.4, b = W * 0.72;
+    power(sp, 'works', [[1, 0, 1], [8, 0.655, 0.25], [8, 0.668, 1], [8, 0.69, 0.4], [8, 0.7, 1], [8, 0.728, 0], [9, 0.1, 0.5], [9, 0.112, 0], [9, 0.13, 1]]); // (the generator up on the street)
     sp.sky({ clouds: 0.25, moon: false }); sp.ridge({ kind: 'city', z: 70, h: 26, y: 3, seed: 5, lit: 0.16 });
     sp.floor({ x0: -3, x1: W + 3, z0: 0.3 * L, z1: zb, mat: { k: 'rough', ramp: 'SOIL', tone: 2.6, cw: 0.9, ch: 0.9, vary: 1.1, marks: 0.06 } });
     for (const [x, z, w, d] of [[0.16, 1.05, 2.6, 0.5], [0.34, 0.86, 1.8, 0.35], [0.5, 1.16, 3, 0.4], [0.66, 0.92, 2.2, 0.4], [0.86, 1.1, 2.4, 0.5]]) sp.floor({ poly: Array.from({ length: 10 }, (_, i) => [W * x + Math.cos(i / 10 * TAU) * w / 2 * (0.8 + 0.3 * rnd(i, 3)), z * L + Math.sin(i / 10 * TAU) * d]), y: 0.004, mat: P('NAVY', 2.2), wet: 0.8 });
@@ -27,10 +30,10 @@ export const BIOMES = {
     // the street over it: kerb, a fence of the works, two lamps, the fronts
     sp.box({ x: W / 2, z: zb + 0.5, y: h, w: W + 8, d: 1, h: 0.12, mat: 'concrete' }); sp.fence({ from: [-3, zb + 0.7], to: [W * 0.26, zb + 0.7], y: h + 0.1, h: 1.1, kind: 'mesh', every: 0.5, mat: P('STEEL', 2.6) }); sp.fence({ from: [W * 0.6, zb + 0.7], to: [W + 3, zb + 0.7], y: h + 0.1, h: 1.1, kind: 'mesh', every: 0.5, mat: P('STEEL', 2.6) });
     sp.box({ x: W * 0.1, z: 2.5 * L, y: h, w: 13, d: 4, h: 9, mat: 'tenement' }); sp.box({ x: W * 0.52, z: 2.7 * L, y: h, w: 11, d: 4, h: 12, mat: 'tenementB' }); sp.box({ x: W * 0.95, z: 2.5 * L, y: h, w: 14, d: 4, h: 10, mat: 'tenement' });
-    for (const x of [0.36, 0.84]) { sp.box({ x: W * x, z: zb + 1.4, y: h, w: 0.14, d: 0.14, h: 3.6, mat: P('IRON', 2.4) }); sp.lamp({ x: W * x, y: h + 3.5, z: zb + 1.3, kind: 'down', color: 'sodium', k: 1.6, r: 11, angle: 50, people: false }); }
+    for (const x of [0.36, 0.84]) { sp.box({ x: W * x, z: zb + 1.4, y: h, w: 0.14, d: 0.14, h: 3.6, mat: P('IRON', 2.4) }); sp.lamp({ x: W * x, y: h + 3.5, z: zb + 1.3, kind: 'down', color: 'sodium', k: 1.6, r: 11, angle: 50, people: false, group: 'works' }); }
     // earth and timber before the lens, low
     for (const [x, w] of [[0.03, 2.4], [0.97, 2.6]]) KIT.rock(sp, { x: W * x, z: 0.6 * L, w, h: 0.7, ramp: 'SOIL', seed: 4 });
-    sp.lamp({ x: W * 0.5, y: 3.05, z: 1.02 * L, kind: 'down', color: 'head', k: 2.6, r: 9, angle: 58, people: true, fixture: false }); sp.lamp({ x: W * 0.16, y: 2.9, z: 1.08 * L, kind: 'down', color: 'lamp', k: 1.5, r: 7, angle: 50, people: true });
+    sp.lamp({ x: W * 0.5, y: 3.05, z: 1.02 * L, kind: 'down', color: 'head', k: 2.6, r: 9, angle: 58, people: true, fixture: false, group: 'works' }); sp.lamp({ x: W * 0.16, y: 2.9, z: 1.08 * L, kind: 'down', color: 'lamp', k: 1.5, r: 7, angle: 50, people: true, group: 'works' });
   }, movers: () => [{ kind: 'rain', k: 1.5 }] },
 
   // ------------------------------------------------------------------------------------------------ behind the wall: where the car stands (what the helmet saw)
@@ -68,7 +71,9 @@ export const BIOMES = {
 const B = (/** @type {number} */ i) => [R.BRONZE, i];
 /** what is behind the door and the windows */
 const inside = (/** @type {number} */ k) => once(`car_in${k}`, () => { const q = pen(190, 108, k); q.glow(40).box(-84, -88, 168, 82, B(2)); for (let x = -80; x < 84; x += 20) q.box(x, -88, 1, 60, B(1)); q.box(-84, -92, 168, 6, B(1)).box(-80, -30, 50, 6, [R.OXBLOOD, 3]).box(30, -30, 50, 6, [R.OXBLOOD, 3]).box(-80, -24, 50, 18, B(1)).box(30, -24, 50, 18, B(1)).box(-84, -8, 168, 3, B(1));
-  for (const x of [-56, 0, 56]) q.glow(40).box(x - 1, -88, 2, 6, B(0)).glow(170).oval(x, -79, 9, 6, [R.GLOW, 3]).oval(x, -79, 5, 3.5, [R.GLOW, 4]).glow(40); return q.A; });
+  for (const x of [-56, 0, 56]) q.glow(40).box(x - 1, -88, 2, 6, B(0)).glow(170).oval(x, -79, 9, 6, [R.GLOW, 3]).oval(x, -79, 5, 3.5, [R.GLOW, 4]).glow(40);
+  // through the door one looks down the car: dark, a bench across its end, a pole to hold on to, a floor with light on it
+  const K = (/** @type {number} */ i) => [R.INK, i]; q.glow(0).box(-27, -88, 54, 82, K(0)).box(-19, -76, 38, 52, K(1)).box(-19, -76, 38, 1, B(1)).box(-19, -76, 1, 52, B(1)).box(18, -76, 1, 52, B(1)).box(-15, -42, 30, 9, [R.OXBLOOD, 2]).box(-15, -42, 30, 1, [R.OXBLOOD, 4]).box(-15, -33, 30, 9, [R.OXBLOOD, 1]).box(-15, -34, 30, 1, [R.OXBLOOD, 3]).poly([[-19, -24], [19, -24], [27, -6], [-27, -6]], B(0)).poly([[-8, -24], [8, -24], [13, -6], [-13, -6]], B(1)).glow(60).box(9, -86, 2, 79, B(5)).box(8, -50, 4, 2, B(6)).glow(170).oval(0, -84, 7, 3, [R.GLOW, 3]).box(-4, -84, 8, 2, [R.GLOW, 4]).glow(0); return q.A; });
 /** the shell: its door and its windows are open holes */
 const shell = (/** @type {number} */ k) => once(`car_shell${k}`, () => { const q = pen(200, 124, k);
   q.poly([[-94, -96], [-84, -108], [84, -108], [94, -96]], B(2)).box(-88, -110, 176, 3, B(4)).box(-30, -120, 60, 10, B(1)).box(-28, -121, 56, 2, B(3)).box(-95, -97, 190, 4, B(4)).box(-94, -93, 188, 87, B(2)).box(-94, -40, 188, 3, B(4)).box(-94, -37, 188, 2, B(1)).box(-94, -12, 188, 6, B(1)).box(-90, -6, 180, 4, [R.IRON, 2]);
@@ -84,7 +89,7 @@ export function car(/** @type {any} */ r, /** @type {any} */ at, open = 1, part 
   const { x, y, k, z } = at, w = 25 * k;
   if (part !== 'front') lay(r, inside(k), x, y, { z: z + 0.004, clip, lift: 24, dim });
   if (part === 'back') return;
-  const a = leaf(k), box = [x - Math.round(w), -99, x + Math.round(w), 999], c = clip ? [Math.max(box[0], clip[0]), clip[1], Math.min(box[2], clip[2]), clip[3]] : box, d = Math.round(w * open);
+  const a = leaf(k), box = [x - Math.round(w), -99, x + Math.round(w), 999], c = clip ? [Math.max(box[0], clip[0]), clip[1], Math.min(box[2], clip[2]), clip[3]] : box, d = Math.round(w * open * 0.8); // (open: the leaves stand folded at the two sides of the hole)
   lay(r, a, x - Math.round(w / 2) - d, y - Math.round(6 * k), { z: z + 0.002, clip: c, lift: 8 }); lay(r, a, x + Math.round(w / 2) + d, y - Math.round(6 * k), { z: z + 0.002, clip: c, lift: 8, dir: -1 });
   lay(r, shell(k), x, y, { z, clip, lift: 8 });
 }
@@ -192,17 +197,21 @@ Object.assign(OBJECTS, {
       seg([[6, -86], [3, -78], [5, -71], [-1, -64], [1, -57], [-3, -50], [-1, -44], [0, -38]], 2); seg([[5, -71], [11, -67], [13, -61]], 1); seg([[-1, -64], [-9, -60], [-12, -53], [-18, -50]], 1); seg([[-3, -50], [4, -45], [10, -44], [14, -38]], 1); q.limb(-2, -42, 2, -42, 3, 3, K); return q.A; }), x, y, { z });
     const h = Math.round(42 * k), g = Math.round(h * clamp(u)), w = Math.max(3, Math.round(5 * k)); for (let j = 0; j < g; j++) { const a = Math.round(Math.sin(j * 0.16 + Math.floor(t * 12) * 0.9) * 0.6 + j * 0.02); bar(r, x - w / 2 + a, y - h + j, w, 1, R.AQUA[5], z - 0.001, 40); bar(r, x - w / 2 + a + 1, y - h + j, Math.max(1, w - 3), 1, (j - Math.floor(t * 60)) % 11 === 0 || (j - Math.floor(t * 60)) % 11 === -10 ? R.SALT[3] : R.AQUA[6], z - 0.002, 70); }
     if (u > 0.9) { for (let i = 0; i < 10; i++) { const a = (t * 2.4 + i / 10) % 1, s = i % 2 ? 1 : -1; bar(r, x + s * (2 + a * 9 * (0.5 + rnd(i, 2))) * k, y - (a * (1 - a) * 22 * rnd(i, 3) + 1) * k, 2, 1, R.SALT[3], z - 0.003, 90); } for (let i = 0; i < 5; i++) { const a = (t * 0.25 + i / 5) % 1; bar(r, x + (Math.sin(a * 5 + i) * 6 + 4) * k, y - (12 + a * 34) * k, 3 - a, 1, R.STONE[5], z - 0.003, 20); } } }, { ramps: [...GONE, 'AQUA', 'SALT'], mark: (/** @type {any} */ o) => [o.x, o.y - 40] }),
-  /** the arm that comes out of the dark of the car and over his shoulder from behind. u: keys 0..1. Black behind, a dark thin sleeve, only the hand is pale */
-  reach: thing([60, 70], (r, t, o, at) => { const u = keyed(o.u, t); if (u <= 0) return; const { x, y, k, z } = at, n = Math.round(clamp(u) * 8) / 8, in1 = ease(clamp(n * 1.5)), down1 = clamp(n * 2 - 1), d = o.dir ?? 1;
-    const A = once(`reach${k}${n}`, () => { const q = pen(120, 80, k, 4), K = (/** @type {number} */ i) => [R.INK, i], W = (/** @type {number} */ i) => [R.SALT, i], sx = 34 - 31 * in1, sy = -51, ex = 30 - 12 * in1, ey = -60;
-      q.limb(36, -40, ex, ey, 7, 5.4, K(1)).limb(36, -41.6, ex, ey - 1.6, 1, 1, K(4)).limb(ex, ey, sx + 5, sy - 1.5, 5, 4, K(1)).limb(ex, ey - 1.8, sx + 5, sy - 3, 1, 1, K(4)).box(sx + 3.4, sy - 3.4, 2, 5, K(3));
-      q.limb(sx + 3, sy, sx - 2, sy - 0.6, 3.6, 5.4, W(2)).box(sx - 3, sy - 3, 5, 1, W(3));
-      for (let i = 0; i < 4; i++) { const bx = sx - 6.4 + i * 3, by = sy - 0.4 - (i === 1 || i === 2 ? 0.6 : 0), L = [3.6, 3.4, 3.2, 2.8], drop = 0.3 + 0.7 * down1; let yy = by; q.box(bx - 1, by - 1.4, 1, 3 + 12 * drop, K(0)); for (let j = 0; j < 4; j++) { const h = L[j] * drop, off = j === 1 ? -1 : j === 2 ? -1 : 0; q.box(bx + off, yy, 2, Math.max(1, h), W(3)); q.box(bx + off, yy + h - 0.8, 2, 1, W(1)); yy += h; } } return q.A; });
-    lay(r, A, x, y, { z, dir: d, lift: 12, clip: [x - 25 * k, 0, x + 25 * k, 999] }); }, { ramps: ['SALT', 'INK'], mark: (/** @type {any} */ o) => [o.x, o.y - 48] }),
+  /** the arm that comes out of the dark of the car and over his shoulder from behind. u: keys 0..1 · bend: keys 0..1, one finger bends where no finger has a joint. The light of the door runs along the sleeve, the hand is the only pale thing */
+  reach: thing([60, 70], (r, t, o, at) => { const u = keyed(o.u, t); if (u <= 0) return; const { x, y, k, z } = at, n = Math.round(clamp(u) * 8) / 8, m = Math.round(clamp(keyed(o.bend ?? 0, t)) * 3) / 3, in1 = ease(clamp(n * 1.5)), down1 = clamp(n * 2 - 1), d = o.dir ?? 1;
+    const A = once(`reach${k}${n}${m}`, () => { const q = pen(120, 80, k, 4), K = (/** @type {number} */ i) => [R.SLATE, i], F = (/** @type {number} */ i) => FISH[i], sx = 34 - 31 * in1, sy = -51, ex = 30 - 12 * in1, ey = -60;
+      q.limb(36, -40, ex, ey, 8, 6.4, [R.INK, 0]).limb(ex, ey, sx + 5, sy - 1.5, 6, 5, [R.INK, 0]).limb(36, -40, ex, ey, 6.4, 5, K(2)).limb(36.6, -41, ex + 0.6, ey - 0.6, 3, 2.4, K(4)).limb(35, -43, ex - 0.6, ey - 2, 1, 1, B(5)).limb(ex, ey, sx + 5, sy - 1.5, 5, 4, K(2)).limb(ex, ey - 0.6, sx + 5, sy - 2, 2.4, 2, K(4)).limb(ex, ey - 2.2, sx + 5, sy - 3.4, 1, 1, B(5)).box(sx + 3.4, sy - 3.4, 2, 5, B(3));
+      q.limb(sx + 3, sy, sx - 2, sy - 0.6, 4.4, 6.2, [R.INK, 0]).limb(sx + 3, sy, sx - 2, sy - 0.6, 3.4, 5.2, F(1)).box(sx - 4, sy - 3.2, 6, 1, F(3)).box(sx - 4, sy - 2.2, 6, 1, F(2));
+      for (let i = 0; i < 4; i++) { const bx = sx - 7.4 + i * 3.1, by = sy - 0.6 - (i === 1 || i === 2 ? 0.8 : 0), L = [4.4, 4.2, 3.8, 3.4], drop = 0.3 + 0.7 * down1, w = i === 2 ? m : 0; let yy = by; q.box(bx - 1, by - 1, 4, 2 + 15.4 * drop, [R.INK, 0]); for (let j = 0; j < 4; j++) { const h = Math.max(1, L[j] * drop * (w && j > 1 ? 1 - 0.45 * w : 1)), off = (j === 1 || j === 2 ? -1 : 0) + (j > 1 ? -2 * w * (j - 1) : 0); if (w && j > 1) q.box(bx + off - 1, yy - 0.6, 4, h + 1.4, [R.INK, 0]); q.box(bx + off, yy, 2, h, F(j ? 2 : 3)).box(bx + off, yy, 1, h, F(3)).box(bx + off - (j < 3 ? 0.5 : 0), yy + h - 1, 2.6, 1, F(0)); yy += h; } } return q.A; });
+    lay(r, A, x, y, { z, dir: d, lift: 26, clip: [x - 25 * k, 0, x + 25 * k, 999] }); }, { ramps: ['SLATE', 'INK', 'BRONZE', FISH], mark: (/** @type {any} */ o) => [o.x, o.y - 48] }),
   /** the door of the car from inside: two leaves full of rivets, three bolts. bolts: keys 0..1, open: keys */
   cardoor: thing([90, 130], (r, t, o, at) => { const { x, y, z } = at, k = at.k / 1.48, b = keyed(o.bolts ?? 0, t), u = keyed(o.open ?? 0, t), h = Math.round(118 * k), w = Math.round(38 * k); bar(r, x - w, y - h, w * 2, h, R.INK[0], z + 0.001);
     for (const s of [-1, 1]) { const d = Math.round(w * u * 0.92); lay(r, once(`cdoor${k}${s}`, () => { const q = pen(42, 122, k), L = s < 0; q.box(-19, -118, 38, 118, B(3)).box(-19, -118, 38, 2, B(5)).box(L ? 17 : -19, -118, 2, 118, B(L ? 1 : 5)).box(-13, -108, 26, 40, B(2)).box(-13, -108, 26, 1, B(1)).box(-13, -69, 26, 1, B(4)).box(-13, -44, 26, 34, B(2)).box(-13, -11, 26, 1, B(4)); for (let i = 0; i < 9; i++) q.box(-17, -112 + i * 13, 2, 2, B(6)).box(14, -112 + i * 13, 2, 2, B(6)); for (let i = 0; i < 4; i++) q.box(-10 + i * 6.4, -64, 2, 2, B(6)).box(-10 + i * 6.4, -49, 2, 2, B(6)); return q.A; }), x + s * (Math.round(19 * k) + d), y, { z, clip: [x - w, 0, x + w, 999], lift: 6 }); }
     if (!u) for (const yy of [92, 56, 22]) { bar(r, x - (13 - b * 17) * k, y - yy * k, 26 * k, 5 * k, R.IRON[6], z - 0.001); bar(r, x - (13 - b * 17) * k, y - yy * k + 4 * k, 26 * k, 1, R.IRON[2], z - 0.002); } }, { ramps: ['BRONZE', 'IRON', 'INK'], mark: (/** @type {any} */ o) => [o.x, o.y - 70] }),
+  /** a copper handle on a slotted plate beside the door, and the rod behind it that ends in the air. pull: keys 0..1 it comes down far too easily */
+  lever: thing([50, 110], (r, t, o, at) => { const { x, y, k, z } = at, u = keyed(o.pull ?? 0, t), sway = u > 0 && u < 1 ? 0.3 : u >= 1 ? Math.sin(t * 5) * 0.12 * Math.max(0, 1 - (t - secs(...o.cut)) / 3) : 0; lay(r, once(`lever${k}`, () => { const q = pen(34, 90, k); q.glow(30).box(-9, -58, 18, 40, B(2)).box(-9, -58, 18, 1, B(6)).box(-9, -19, 18, 1, B(1)).box(-9, -58, 1, 40, B(5)).box(-2, -53, 4, 30, [R.INK, 0]).box(-7, -56, 2, 2, B(6)).box(5, -56, 2, 2, B(6)).box(-7, -22, 2, 2, B(6)).box(5, -22, 2, 2, B(6)); return q.A; }), x, y, { z, lift: 8 });
+    const ay = y - 38 * k, a = -1.05 + u * 2.1, L = 19 * k, hx = x - Math.cos(a) * L, hy = ay + Math.sin(a) * L, n = Math.round(L); for (let i = 0; i < n; i++) bar(r, x + (hx - x) * i / n - 1, ay + (hy - ay) * i / n - 1, 3, 3, R.COPPER[i % 5 === 0 ? 5 : 4], z - 0.002, 40); bar(r, hx - 3 * k, hy - 3 * k, 6 * k, 6 * k, R.COPPER[5], z - 0.003, 60); bar(r, hx - 2 * k, hy - 3 * k, 3 * k, 1, R.SALT[3], z - 0.0031, 120);
+    for (let i = 0; i < 12 * k; i++) bar(r, x + Math.sin(sway) * i, y - 18 * k + i, 2, 1, R.IRON[i > 10 * k ? 6 : 4], z - 0.001); }, { ramps: ['BRONZE', 'INK', 'COPPER', 'IRON', 'SALT'], mark: (/** @type {any} */ o) => [o.x - 8, o.y - 56] }),
   /** what is outside the window while Vance pulls the lever: himself on a stone ledge, two knocks on the glass, then chest, belt and boots go up past, then stone. go: keys 0..1 쨌 tap, pull: keys */
   ledge: thing([180, 66], (r, t, o, at) => { const w = Math.round(o.half * o.lane.p), m = o.lane.size / 1.75, y1 = at.y - Math.round(1.02 * m), y0 = y1 - Math.round(1.22 * m), c = [at.x - w, y0, at.x + w, y1], up = Math.round(keyed(o.go, t) * 3.3 * m), foot = y1 + Math.round(0.62 * m) - up, S = R.STONE; bar(r, c[0], y0, w * 2, y1 - y0, R.NAVY[1], at.z + 0.003);
     const box = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ a, /** @type {number} */ h, /** @type {number} */ col, /** @type {number} */ z, e = 0) => { const X0 = Math.max(c[0], x), Y0 = Math.max(c[1], y), X1 = Math.min(c[2], x + a), Y1 = Math.min(c[3], y + h); if (X1 > X0 && Y1 > Y0) bar(r, X0, Y0, X1 - X0, Y1 - Y0, col, z, e); };
@@ -214,7 +223,7 @@ Object.assign(OBJECTS, {
 });
 
 // ---- over the whole picture -----------------------------------------------------------------------------------------------------------------
-/** what a helmet saw: the frame of the recorder and its clock, in the part x0..x1 of the chapter */
+/** what a helmet saw: the frame of the recorder and its clock, in the part x0..x1 of the chapter. zero: [p, f] where it says 1:40 */
 export const EFFECTS = {
   /** rain where the lamp shines through it, and on the ground under it. x: px, w: px */
   conerain: { high: 200, wide: 200, make: (/** @type {any} */ c, /** @type {any} */ o) => ({ reset() {}, update() {}, draw(/** @type {any} */ r, /** @type {number} */ t) { const g = c.ground; for (let i = 0; i < (o.n ?? 64); i++) { const a = (t * (1.5 + rnd(i, 1) * 0.5) + rnd(i, 2)) % 1, y = g - 150 + a * 152, w = 12 + (y - g + 150) * 0.62, x = o.x + (rnd(i, 3) * 2 - 1) * w - a * 9; bar(r, x, y, 1, 5, R.NAVY[6], 0.42, 40); if (a > 0.96) bar(r, x - 2, g + rnd(i, 4) * 16, 4, 1, R.NAVY[6], 0.42, 60); } } }) },
@@ -222,6 +231,6 @@ export const EFFECTS = {
     if (o.during && (t < secs(o.during[0], o.during[1]) || t > secs(o.during[2], o.during[3]))) return; const f = s.zoom ?? 1, w = 480 / f, h = 270 / f, x = Math.round((s.camX ?? 0) + (s.focusX ?? 0.5) * 480 - w / 2), y = Math.round((s.camY ?? 0) + (s.focusY ?? 0.5) * 270 - h / 2), C = R.CRT[R.CRT.length - 1], z = 0.02; if (x + w / 2 < o.x0 || x + w / 2 > o.x1) return;
     const e = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ c, /** @type {number} */ d) => bar(r, a, b, c, d, C, z, 70);
     for (const sx of [0, 1]) for (const sy of [0, 1]) { const px = sx ? x + w - 8 : x + 8, py = sy ? y + h - 8 : y + 8; e(sx ? px - 12 : px, py, 12, 1); e(px, sy ? py - 8 : py, 1, 8); }
-    const sec = 48 + Math.floor(t) % 12, A = once(`rec${sec}`, () => { const q = pen(80, 10, 1, 0); q.glow(70).text(`01:39:${sec}`, -38, -7, C); return q.A; }); lay(r, A, x + 56, y + 21, { z }); if (Math.floor(t * 1.5) % 2) bar(r, x + 52, y + 14, 4, 4, R.RED[3], z, 70); const b = (t * 31) % (h + 60); bar(r, x, y + b, w, 1, C, z, 24);
+    const n = Math.max(0, Math.floor(2400 + t - secs(o.zero[0], o.zero[1]))), two = (/** @type {number} */ v) => String(v).padStart(2, '0'), A = once(`rec${n}`, () => { const q = pen(80, 10, 1, 0); q.glow(70).text(`01:${two(Math.floor(n / 60))}:${two(n % 60)}`, -38, -7, C); return q.A; }); lay(r, A, x + 56, y + 21, { z }); if (Math.floor(t * 1.5) % 2) bar(r, x + 52, y + 14, 4, 4, R.RED[3], z, 70); const b = (t * 31) % (h + 60); bar(r, x, y + b, w, 1, C, z, 24);
   } }) },
 };

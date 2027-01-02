@@ -234,9 +234,38 @@ def organ(r):  # distant deep hydraulic pipe chord
     return room(_lp(env(sig, .55, 1.4) * .38, 1300), r, 3.4, .65, 1500)
 
 
+def wheel_squeak(r):  # one bad wheel of a trolley or a bucket, down a long corridor: a chirp a turn, the other wheels roll under it
+    turn, top = r.uniform(.55, .7), r.uniform(2300, 2900)
+    ev, at = [], .05
+    for i in range(int(r.integers(5, 8))):
+        d = r.uniform(.09, .16)
+        u = np.linspace(0, 1, len(_t(d)))
+        f = top * r.uniform(.95, 1.06) * (1 + .16 * np.sin(np.pi * u) - .05 * u)
+        p = 2 * np.pi * np.cumsum(f) / SR
+        ev.append((at, r.uniform(.6, 1) * env((np.sin(p) + .35 * np.sin(2.02 * p)) * (.8 + .2 * np.sin(2 * np.pi * 42 * _t(d))), .018, .05)))
+        at += turn * r.uniform(.92, 1.08)
+    roll = env(noise(r, at, 120, 300), .4, .5) * (.7 + .3 * np.sin(2 * np.pi * _t(at) / turn))[:max(64, int(at * SR))]
+    return room(lay(at, (0, .22 * roll), *ev), r, 2.6, .5, 3400)
+
+
+def brass_can(r):  # a brass can falls into a wire basket: the knock, and the wire that goes on shaking
+    hit = modes(1.1, ((310, .8, .10), (740, 1.0, .16), (1650, .6, .09), (2480, .2, .05))) + .7 * noise(r, 1.1, 300, 4200) * np.exp(-_t(1.1) / .012)
+    ev, at, k = [(0, hit)], .09, .6
+    while at < .75:
+        ev.append((at, k * r.uniform(.7, 1.1) * (modes(.2, ((740 * r.uniform(.97, 1.03), .7, .04), (2100 * r.uniform(.9, 1.1), .6, .02))) + .5 * noise(r, .2, 1200, 4600) * np.exp(-_t(.2) / .005))))
+        at, k = at + r.uniform(.05, .11), k * .78
+    return room(lay(1.2, *ev), r, .9, .22, 4200)
+
+
+def string_snap(r):  # a string that is loose and then tight: the crack of it, the desk it jerks
+    x = noise(r, .5, 1500, 5000) * np.exp(-_t(.5) / .016) + .35 * modes(.5, ((196, 1.0, .09), (392, .5, .05), (590, .3, .04)))
+    desk = .8 * modes(.5, ((118, 1.0, .07), (232, .6, .05))) + .3 * noise(r, .5, 250, 1500) * np.exp(-_t(.5) / .02)
+    return room(lay(.7, (0, x), (.02, desk)), r, .7, .2, 4600)
+
+
 OLD = {f.__name__: (f, lev, kind) for lev, kind, fs in (
-    (-3, "story", (knock_stone, metal, splash, bell, siren, horn, crack, howl, organ, chime, crow)),
-    (-6, "story", (thunder, rumble, engine, hum_voice, whisper, breath, small_bell, match)),
+    (-3, "story", (brass_can, string_snap, knock_stone, metal, splash, bell, siren, horn, crack, howl, organ, chime, crow)),
+    (-6, "story", (thunder, rumble, engine, hum_voice, whisper, breath, small_bell, match, wheel_squeak)),
     (-8, "small", (click, static, beeps, ears)),
     (-12, "move", (gravel, paper, keys)),
 ) for f in fs}

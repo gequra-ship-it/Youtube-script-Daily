@@ -39,8 +39,23 @@ R.night_nurse ??= like('nurse', { skin: BONE, top: NURSE, skirt: NURSE, over: LI
 R.night_nurse_glasses ??= { ...R.night_nurse, look: { ...R.night_nurse.look, glass: 'crooked' } };
 R.sick ??= like('patient', { skin: BONE, top: GOWN, skirt: GOWN, legs: BONE, shoes: BONE, hair: W.ash }, { face: 'hook', hair: 'ring', hat: undefined }, { k: 0.95, idle: ['hang'] });
 R.sick_woman ??= like('patient', { skin: BONE, top: GOWN, skirt: GOWN, legs: BONE, shoes: BONE, hair: W.ash }, { face: 'soft', hair: 'long' }, { k: 0.92, idle: ['hang'] });
+/** three more of the ward, so that no two neighbours are the same */
+R.sick_girl ??= like('patient', { skin: BONE, top: GOWN, skirt: GOWN, legs: BONE, shoes: BONE, hair: W.chestnut }, { face: 'child', hair: 'plaits' }, { k: 0.78, idle: ['hang'] });
+R.sick_beard ??= like('patient', { skin: BONE, top: LINEN, skirt: LINEN, legs: BONE, shoes: BONE, hair: W.brown }, { face: 'round', hair: 'crop', beard: 'short', hat: undefined }, { k: 1, idle: ['hang'] });
+R.sick_bun ??= like('patient', { skin: BONE, top: W.rust, skirt: GOWN, legs: BONE, shoes: BONE, hair: W.ash }, { face: 'soft', hair: 'bun' }, { k: 0.9, idle: ['hang'] });
 R.sick_boy ??= like('patient', { skin: BONE, top: GOWN, skirt: GOWN, legs: BONE, shoes: BONE, hair: W.hair }, { face: 'child', hair: 'mop' }, { k: 0.72, idle: ['hang'] });
 void WIDE12;
 /** the third man: dark glasses, looking at his own shoes */
 R.third_man ??= like('man', { top: W.navy, legs: W.navy, hair: W.hair }, { face: 'square', hair: 'crop', beard: undefined, glass: 'dark', cut: 'jacket', hem: 0.47, suit: 1, collar: 'high' }, { k: 1, bow: 0.12 });
 R.wife ??= like('woman', { top: LINEN, hair: W.ash, skin: W.umber }, { face: 'soft', hair: 'long', cut: 'dress', collar: 'round' }, { k: 0.95, idle: ['hang'] });
+/** Graham's wife: brown hair, a dark red coat */
+R.graham_wife ??= like('woman', { top: W.rust, legs: W.navy, hair: W.chestnut }, { face: 'soft', hair: 'long', cut: 'coat', hem: 0.24, flare: 1, collar: 'high', belt: 1, build: 0.88 }, { k: 0.95, idle: ['hang'] });
+/** the wife at the gate: headscarf, long skirt */
+R.gate_wife ??= like('woman', { top: W.navy, skirt: W.brown, legs: W.brown, hair: W.ash }, { face: 'soft', hair: 'bun', hat: 'kerchief', cut: 'dress', hem: 0.16, flare: 2, collar: 'high', build: 0.94 }, { k: 0.94, idle: ['hang'] });
+/** the sister as he knew her, before the gray */
+R.sister_young ??= like('woman', { top: W.cream, skirt: W.rust, legs: W.pale, hair: W.chestnut }, { face: 'soft', hair: 'bob', cut: 'dress', hem: 0.24, flare: 2, collar: 'round', belt: 1, build: 0.84 }, { k: 0.93, idle: ['hang', 'rest'] });
+/** the woman from payroll: bun, blue cardigan, skirt */
+R.payroll ??= like('woman', { top: COVER, skirt: W.grey, legs: W.pale, hair: W.hair }, { face: 'round', hair: 'bun', cut: 'dress', hem: 0.24, flare: 1, collar: 'round', belt: 1, build: 1.02 }, { k: 0.95, idle: ['hang'] });
+/** a boy as somebody remembers him at the wrong moment: all of one pale colour */
+const PALE = [0x6d7f8c, 0x8ba0ab, 0xa9bcc4, 0xc4d3d8, 0xdbe6e8];
+R.pale_boy ??= { ...like('child', { skin: PALE, top: PALE, legs: PALE, skirt: PALE, shoes: PALE, hair: PALE }, {}, {}), eyes: false };

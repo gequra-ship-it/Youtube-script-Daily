@@ -883,7 +883,7 @@ export function createPerson(o = {}) {
       const arm = live === 'phone' ? [1, 1] : live ? [q.held ? 0 : 1, 1] : [1 - own2(0), 1 - own2(1)]; wear(W2, g, [arm[0] * g, arm[1] * g], REST[c.name]); if (live && !q.word) hP = [handOfPose(P, 0), handOfPose(P, 1)];
     }
     if (go > 0.05 && flat) { const P = walkOf(st), old = role.slow ? 0.35 : 1; wear(bonesOfPose(P, d, solveFigure), go * old, [0, 1].map((i) => go * (1 - own2(i) * (S.run > 0.3 && !(i ? q.far : q.near) ? 0 : 1))), null); }   // walking: the legs are laid down by the way, the back and the arms are recorded
-    const pics = (/** @type {number} */ from) => Math.floor((t - from) * 12 + 1e-6), C = CLIP.on, O = CLIP.off; let back = O && pics(O.until) < 2 && yaw === 0 ? played(O, O.until) : null;
+    const pics = (/** @type {number} */ from) => Math.floor((t - from) * 12 + 1e-6), C = CLIP.on, O = CLIP.off; let back = O && !O.upper && pics(O.until) < 2 && yaw === 0 ? played(O, O.until) : null;      // (only arms and back: who kneels does not stand up for it)
     if (back) K = mixBones(K, back.K, 0.66 - 0.4 * pics(/** @type {any} */ (O).until));
     if (C?.upper && C.mend && yaw === 0) { const m = { K, P: {}, hands: ['fist', 'fist'] }; mended(m, { ...C.mend, whole: 0, hips: undefined, feet: undefined }, Math.floor(Math.max(0, t - C.t0) * 12 + 1e-6)); K = m.K; hP = m.hands; }
     else if (C?.upper && yaw === 0) { const m = played(C, t), n = pics(C.since), g = n < 2 ? 0.4 + 0.35 * n : 1, first = bonesOfPose(FRIGHTS[C.play[0]] ? clip('idle').picture(0) : clip(C.play[0]).picture(0), d, solveFigure); wear(m.K, g, [q.held && !q.pass ? 0 : g, g], first); hP = m.hands; lookH = m.P.headYaw + S.look; }

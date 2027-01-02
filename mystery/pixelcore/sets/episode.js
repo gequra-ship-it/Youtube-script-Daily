@@ -525,10 +525,10 @@ function cuesOf(plan) {
   }
   for (const q of plan.inserts) for (const c of q.def.cues?.(q, clock) ?? []) if (c.t >= 0 && c.t < duration) out.push({ k: 0.67, who: q.id, ...c });
   for (const c of people) {
-    let from = -1, far = 0;
+    let from = -1, far = 0, was = 0; const heard = (/** @type {number} */ end, /** @type {number} */ x) => { const dur = end - from, px = Math.abs(x - far); if (dur > 0.5) out.push({ t: from, kind: 'steps', dur, rate: Math.round((px / dur / (c.lane.size * 0.36)) * 10) / 10, k: Math.min(1, 0.5 * c.lane.scale), who: c.id, ...(placeAt(far / c.lane.p).def.floor ? { floor: placeAt(far / c.lane.p).def.floor } : {}) }); };
     for (let t = 0; t <= duration + 0.25; t += 0.25) {
       const st = t <= duration ? shotAt(t) : null, w = st && c.track.at(t), x = w ? w.x + c.lane.shift(st.camX, st.camY)[0] - st.camX : -999, on = Boolean(w?.walking && !st.bay && x > -20 && x < W + 20 && plan.present(c, (st.shot.t0 + st.shot.t1) / 2));
-      if (on && from < 0) { from = t; far = c.track.at(t).x; } else if (!on && from >= 0) { const dur = t - from, px = Math.abs(c.track.at(t).x - far); if (dur > 0.5) out.push({ t: from, kind: 'steps', dur, rate: Math.round((px / dur / (c.lane.size * 0.36)) * 10) / 10, k: Math.min(1, 0.5 * c.lane.scale), who: c.id, ...(placeAt(far / c.lane.p).def.floor ? { floor: placeAt(far / c.lane.p).def.floor } : {}) }); from = -1; }
+      const here = c.track.at(t).x, jump = Math.abs(here - was) > c.lane.size * 1.2; if (on && from < 0) { from = t; far = here; } else if (from >= 0 && (!on || jump)) { heard(jump ? t - 0.25 : t, jump ? was : here); from = on ? t : -1; far = here; } was = here;      // (set down elsewhere by a cut: not walked)
     }
   }
   for (const q of out) if (q.kind === 'gasp') { const c = people.find((/** @type {any} */ v) => v.id === q.who); q.voice ??= c?.rec.voice ?? (/child|girl|boy|kid/.test(c?.role ?? '') ? 1.3 : /nurse|woman|maid|girl|lady|nun|mother|widow/.test(c?.role ?? '') ? 1.12 : 1); }
@@ -783,7 +783,7 @@ function sceneOf(plan) {
         for (const c of cast) {
           const st = stateOf(c, t, shot), on = there(c, shot) && inView(c.lane, st.x, shot);
           if (on && c.on && !st.walking && stunned(c.id, t)) continue;
-          if (on && (!c.on || (c.shotNow !== shot.index && c.state && c.state.dir !== st.dir && !st.walking))) c.body.reset(st.x, st.groundY); c.shotNow = shot.index;      // (nobody turns round on a cut: he stands so)
+          if (on && (!c.on || (c.shotNow !== shot.index && c.state && c.state.dir !== st.dir && !st.walking))) { c.body.reset(st.x, st.groundY); if (!st.walking && !['stand', 'walk'].includes(st.pose ?? 'stand')) for (let i = 0; i < 14; i++) c.body.update(1 / 24, { ...st, gesture: undefined }); } c.shotNow = shot.index;      // (nobody turns round on a cut: he stands so)
           c.on = on; c.state = st;
           if (on) { c.body.update(dt, st); if (st.walking && !c.lane.depth) life.actor({ x: st.x - 7, y: st.groundY - c.lane.size, w: 14, h: c.lane.size }, 24 * st.dir, 0); }
           if (c.big && shot.shot.closeup === c.id) {

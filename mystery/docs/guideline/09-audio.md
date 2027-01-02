@@ -7,7 +7,7 @@
 - 모델: `kokoro-v1.0.onnx`, `voices-v1.0.bin`(338 MB), https://github.com/thewh1teagle/kokoro-onnx 의 공개 파일, Apache-2.0. `setup_win.ps1`이 받는다.
 - 고른 까닭(2027-01-02, 측정만 했고 사람이 들어 비교하지는 않았다): 여섯 후보 가운데 문장 사이 크기와 높이가 가장 고르고, 10분 동안 흔들리지 않으며, 틀린 낱말이 300문장에 4개였다.
 - 목소리를 바꾸면 `tools/voice.py`만 고치고 `python -B tools/build/pixel_intro_outro.py --voice`로 인트로와 아웃트로를 다시 만든다. 본편은 저절로 새로 말한다.
-- 크기: 한 문장씩 달라진다(`soundscape.how_said()`). 속삭임·작은 목소리 -5 dB, dread -3, 상실 -2, 깜짝 장면 앞 문장들은 점점 낮게, 외침과 깜짝 문장 +2.5. 보통 말보다 6 dB 넘게 낮아지지 않는다. 대본에 "whispered", "in a small voice"처럼 적힌 대로 읽는다.
+- 크기: 한 문장씩 달라진다(`soundscape.how_said()`). 속삭임·작은 목소리 -5 dB, dread -3, 상실 -2, 깜짝 장면 앞 문장들은 점점 낮게, 외침과 강도 3 깜짝 문장 +2.5, 강도 1·2 깜짝 문장 -1(맞는 소리보다 작게). 보통 말보다 6 dB 넘게 낮아지지 않는다. 대본에 "whispered", "in a small voice"처럼 적힌 대로 읽는다.
 - 반전과 깜짝 장면 앞뒤의 정적은 대본 5부를 보고 저절로 들어간다. 비트가 dread, reveal, startle인 문단은 조금 느리게 말하고 더 오래 쉰다. dread 문장 뒤에는 4.6초, 고정 인트로 뒤에는 1.2초를 비운다. 비트 줄을 바꾸면 본편 목소리를 새로 만든다.
 - **발음**: 자막은 원래 철자, 소리만 바뀐다. 새 대본마다 `python tools/tts_text.py --scan <대본>` → 처음 보는 이름은 `tools/say.py`의 `SAYS`(그래도 틀리면 `IPA`)에 넣는다 → 확인한 낱말은 `--learn <대본>`.
 - **검사**: 렌더가 문장마다 `tools/check/voice_check.py`로 확인한다(잡음, 끊김, 이상한 쉼, 음성 인식기로 빠진 말과 반복). 걸린 문장은 다시 말하게 하고, 그래도 나쁘면 멈춘다. 들어 보니 괜찮은 문장은 `video.json`의 `"voice_ok": ["그 문장"]`. 모음 하나가 틀린 것은 열에 넷쯤 놓치므로 이름은 직접 듣는다.

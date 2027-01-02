@@ -103,8 +103,10 @@ export function bar(/** @type {any} */ r, /** @type {number} */ x, /** @type {nu
 /** @type {Map<string, any>} */ const KEPT = new Map();
 /** painted once for each key */
 export const once = (/** @type {string} */ key, /** @type {() => any} */ make) => { let a = KEPT.get(key); if (!a) KEPT.set(key, a = make()); return a; };
-/** a thing of this film: drawn live in its lane. look(k, state) → picture; or draw it itself. at: where it stands on the picture */
+/** [p, f] or [p, f, 'hit', seconds after it] */
+export const moment = (/** @type {any[]} */ e) => (e[2] === 'hit' ? blow(e[0], e[1]) + (e[3] ?? 0) : secs(e[0], e[1] ?? 0));
+/** a thing of this film. since, until: it is only there then. It is: drawn live in its lane. look(k, state) → picture; or draw it itself. at: where it stands on the picture */
 export function thing(/** @type {number[]} */ size, /** @type {(r: any, t: number, o: any, at: { x: number, y: number, k: number, z: number }) => void} */ draw, /** @type {any} */ more = {}) {
   return { size, ramps: (more.ramps ?? ['BRONZE', 'IRON', 'INK', 'GLOW', 'PLASTER', 'CLOTH']).map((/** @type {any} */ n) => (typeof n === 'string' ? R[n] : n)), paint() {}, ...more, ramps2: 0,
-    draw(/** @type {any} */ r, /** @type {number} */ t, /** @type {any} */ o) { draw(r, t, o, { x: Math.round(o.x * o.lane.p), y: o.y, k: (o.lane.size / 62) * (o.scale ?? 1), z: o.lane.z }); } };
+    draw(/** @type {any} */ r, /** @type {number} */ t, /** @type {any} */ o) { if (o.since && t < moment(o.since) || o.until && t >= moment(o.until)) return; draw(r, t, o, { x: Math.round(o.x * o.lane.p), y: o.y, k: (o.lane.size / 62) * (o.scale ?? 1), z: o.lane.z }); } };
 }
