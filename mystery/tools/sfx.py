@@ -360,6 +360,27 @@ def loudest(x):
     return 10 * np.log10(max((p[STEP:] - p[:-STEP]).max() / STEP, 1e-12))
 
 
+def kweight(x):
+    """as the ear weighs it (ITU-R BS.1770), mono or stereo (n, 2), at 24 kHz"""
+    def shelf():
+        a, w, q = 10 ** (3.99984385397 / 40), 2 * np.pi * 1681.9744509555319 / SR, .7071752369554193
+        al, c, s = np.sin(w) / (2 * q), np.cos(w), 2 * np.sqrt(a) * np.sin(w) / (2 * q)
+        b = np.array([a * ((a + 1) + (a - 1) * c + s), -2 * a * ((a - 1) + (a + 1) * c), a * ((a + 1) + (a - 1) * c - s), (a + 1) - (a - 1) * c + s, 2 * ((a - 1) - (a + 1) * c), (a + 1) - (a - 1) * c - s])
+        return b / b[3] if al else b
+    low = butter(2, 38.1, "high", fs=SR, output="sos")
+    return sosfilt(np.vstack([shelf()[None], low]), np.asarray(x, np.float64), axis=0)
+
+
+def momentary(x, step=.02):
+    """LUFS of every 400 ms (the needle of a level meter), one value each `step` s, as if mono went to both ears"""
+    y = kweight(x)
+    p = (y ** 2).sum(1) if y.ndim > 1 else 2 * y ** 2
+    n, k = int(.4 * SR), int(step * SR)
+    c = np.cumsum(np.r_[0, p, np.zeros(n)])
+    at = np.arange(0, max(1, len(p)), k)
+    return -.691 + 10 * np.log10((c[at + n] - c[at]) / n + 1e-12)
+
+
 def true_peak(x):
     """dBTP: the peak between the samples too (4 x)"""
     x = np.asarray(x, np.float64)

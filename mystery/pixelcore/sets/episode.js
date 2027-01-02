@@ -37,7 +37,7 @@ import { filmMoods, moodOfGrade, MOODS } from './places/moods.js';
 import { openAir, takeTurns } from './places/light.js';
 import { camOf, clockFromUrl, compileShots, createTrack, expandBeat, hitView, OPENING, windowOf } from './director.js';
 import { EMOTES, EMOTE_RAMPS, REST } from './emotes.js';
-import { bindSays, partsOf, shotsOf } from './says.js';
+import { bindSays, partsOf, shotsOf, termsOf } from './says.js';
 import { actSaid, CREATURE_ACTS } from './creatures.js';
 import { doorTones, drawDoor, horizonOf, pickAngles } from './angles.js';
 import { BEAST, BLOW_RAMP, BOAT, EYES, HITS, bringHits, createHit, fitHit, hairAt, hitColors, lightOf, planHits } from './blows.js';
@@ -143,6 +143,8 @@ function survey(q, b) {
 // ---- the plan: no pixels ---------------------------------------------------------------------------------------------------
 const FACE = { stand: 0.88, walk: 0.88, run: 0.86, sit: 0.66, drive: 0.66, row: 0.6, kneel: 0.62, crouch: 0.58, work: 0.8, write: 0.8, sleep: 0.14, lie: 0.14, climb: 0.9 };
 const CHAPTER = 'title mood cold angles says lead air grade env wind hero paras duration worldW worldH ground biome biomes objects inserts people actors effects lights marks rows stage sight cover emotes cues wet occlusion ramps minShots';
+/** how fast a step of a path is gone, px a second for a body of 62 px. Over 55 he runs; crawl goes on hands and knees and stays there until a step says otherwise */
+const PACES = Object.freeze({ crawl: 14, slow: 24, walk: 48, fast: 50, run: 72 });
 const STATE = ['pose', 'dir', 'gesture', 'lookAt', 'hold', 'torch', 'aimAt', 'seatY', 'rungY', 'bed', 'torchOff', 'dark', 'expr', 'face', 'light', 'act', 'clip', 'facing', 'idle', 'hands', 'talking', 'walk', 'table', 'load', 'span', 'sign', 'balloon', 'bundle'];
 
 /** The name of the mood of every chapter; undefined: its grade decides, as it always did. Violet is for one chapter of a film. @param {any} EP @returns {Record<string, string | undefined>} */
@@ -274,14 +276,16 @@ export function planChapter(EP, ch, o = {}) {
   });
   for (const q of inserts) {
     const m = q.def.mark?.({ ...q, x: q.x0 }) ?? [q.x0 + W / 2, H / 2];
-    mark(q.id, { x: m[0], y: m[1], bay: { id: q.id, x0: q.x0, kind: q.kind === 'closeup' ? 'insert' : q.kind } });
+    mark(q.id, { x: m[0], y: m[1], bay: { id: q.id, x0: q.x0, kind: q.kind === 'closeup' ? 'insert' : q.kind, nearest: q.def.nearest } });
   }
   /** @type {Record<string, ReturnType<typeof createTrack>>} */
   const tracks = {};
   // (who goes somewhere while his gesture is one of BACKWARDS goes there backwards: the track keeps his face)
   const backs = (/** @type {any} */ q, /** @type {any} */ s) => { const t = clock.at(s.p, s.f ?? 0), g = [...(q.path ?? [])].filter((v) => v.gesture !== undefined && clock.at(v.p, v.f ?? 0) <= t).sort((a, b) => clock.at(a.p, a.f ?? 0) - clock.at(b.p, b.f ?? 0)).pop()?.gesture; return BACKWARDS.has(String((g === undefined ? q.gesture : g)?.name ?? (g === undefined ? q.gesture : g))); };
+  /** px a second of a step that says how he goes: slow, walk, fast, run, or crawl (on hands and knees: under a beam, through a duct) */
+  const paceOf = (/** @type {any} */ s, /** @type {string} */ id) => { if (s.pace === undefined || s.pace === null) return undefined; if (!Object.hasOwn(PACES, s.pace)) throw new Error(`${id} p${s.p}: no pace "${s.pace}" (have: ${Object.keys(PACES).join(' ')})`); return PACES[/** @type {'slow'} */ (s.pace)]; };
   const wayOf = (/** @type {any} */ q, /** @type {Lane} */ l, /** @type {string} */ id) => createTrack({ x: num(q.x, `${id}: x`) * l.p, dir: q.dir ?? 1, speed: (q.speed ?? 24) * l.p,
-    path: (q.path ?? []).filter((/** @type {any} */ s) => s.x !== undefined).map((/** @type {any} */ s) => ({ ...s, x: s.x * l.p, back: backs(q, s), speed: s.speed === undefined ? undefined : s.speed * l.p })) }, clock);
+    path: (q.path ?? []).filter((/** @type {any} */ s) => s.x !== undefined).map((/** @type {any} */ s) => { const v = s.speed ?? paceOf(s, id); return { ...s, x: s.x * l.p, back: backs(q, s), speed: v === undefined ? undefined : v * l.p }; }) }, clock);
   // Who carries the chapter: the film names a role (lead: 'fisherman'); a chapter may name another, or nobody (null). There is no default figure, and the "I" of
   // the one who tells puts nobody on the screen (CONTRACT.md, addendum 2)
   const leadRole = C.lead !== undefined ? C.lead || null : EP.lead !== undefined ? EP.lead || null : undefined, cast = C.people ?? [];
@@ -307,7 +311,11 @@ export function planChapter(EP, ch, o = {}) {
       if (['lie', 'sleep'].includes(q.pose) && o.def.lie) rec.dy ??= -Math.round(o.def.lie * grown); else if (s[1] !== null) rec.seatY ??= Math.round(o.o.y + s[1]);
     }
     const track = wayOf(rec, l, id), window = q.p === undefined ? null : called2(id, windowOf(q.p, clock), q.p);
-    const cues = (q.path ?? []).map((/** @type {any} */ s) => ({ t: clock.at(s.p, s.f ?? 0), set: Object.fromEntries(STATE.filter((k) => s[k] !== undefined).map((k) => [k, s[k]])) })).filter((/** @type {any} */ s) => Object.keys(s.set).length).sort((/** @type {any} */ a, /** @type {any} */ b) => a.t - b.t);
+    // (on hands and knees from that step until one that walks, stands or does something else)
+    const steps2 = [...(q.path ?? [])].sort((/** @type {any} */ a, /** @type {any} */ b) => clock.at(a.p, a.f ?? 0) - clock.at(b.p, b.f ?? 0)); { let down = false; steps2.forEach((/** @type {any} */ s, /** @type {number} */ i) => { if (s.pace === 'crawl') { down = true; steps2[i] = { ...s, clip: s.clip ?? 'crawlKnees' }; } else if (down && ['x', 'pose', 'gesture', 'clip', 'act'].some((k) => s[k] !== undefined)) { down = false; steps2[i] = { clip: null, ...s }; } }); }
+    // (what his torch or rifle points at holds until he walks on or turns round: then the light goes ahead again)
+    { let aim = /** @type {any} */ (null); steps2.forEach((/** @type {any} */ s, /** @type {number} */ i) => { if (s.aimAt !== undefined) aim = s.aimAt ? { dir: s.dir } : null; else if (aim && (s.x !== undefined || (s.dir && aim.dir && s.dir !== aim.dir))) { aim = null; steps2[i] = { ...s, aimAt: null }; } else if (aim && s.dir) aim.dir ??= s.dir; }); }
+    const cues = steps2.map((/** @type {any} */ s) => ({ t: clock.at(s.p, s.f ?? 0), set: Object.fromEntries(STATE.filter((k) => s[k] !== undefined).map((k) => [k, s[k]])) })).filter((/** @type {any} */ s) => Object.keys(s.set).length).sort((/** @type {any} */ a, /** @type {any} */ b) => a.t - b.t);
     if (!l.depth) tracks[id] = track;
     mark(id, { x: track.at(0).x / l.p, y: l.y - l.size * 0.9 * (FACE[/** @type {'stand'} */ (q.pose ?? 'stand')] ?? 0.88), par: l.p, depth: l.depth, person: true, pose: q.pose, goes: (q.path ?? []).some((/** @type {any} */ s) => s.x !== undefined), shadow: Boolean(q.shadow), narrates: Boolean(q.shadow && q.pose === 'narrate'), window, closeup: closeups ? `${id}:closeup` : null, face: closeups && i < 2 && !['sleep', 'lie'].includes(q.pose), at: (/** @type {number} */ t) => ({ x: track.at(t).x / l.p }) });
     if (closeups) marks[`${id}:closeup`] = { x: stageX + W / 2, y: BIG_Y - Math.round(BIG * 0.86), faces: (/** @type {number} */ t) => track.at(t).dir, bay: { id: `${id}:closeup`, x0: stageX, kind: 'closeup', who: id } };
@@ -420,7 +428,12 @@ export function planChapter(EP, ch, o = {}) {
   const firstCh = ch === Math.min(...Object.keys(EP.chapters).map(Number)), omen = [...(C.rows ?? [])].filter((/** @type {any} */ r) => ['startle', 'dread', 'reveal'].includes(r.beat) && r.threat && marks[r.threat] && !marks[r.threat].bay).sort((/** @type {any} */ a, /** @type {any} */ b) => a.p + (a.f ?? 0) - b.p - (b.f ?? 0))[0];
   const cold = C.cold === undefined || C.cold === true ? ((firstCh && !says.some((/** @type {any} */ q) => q.t0 < 4.2)) || C.cold ? omen?.threat ?? null : null) : C.cold || null;
   if (typeof cold === 'string' && !marks[cold]) throw new Error(`chapter ${ch}: cold "${cold}" is no mark (have: ${Object.keys(marks).join(' ')})`);
-  const shots = compileShots(C.rows ?? [], { cold, says: shotsOf(says, parts, marks, { W, H, duration, warn }), main: leadAt >= 0 && !people[leadAt].lane.depth ? people[leadAt].id : undefined, sight, moments, marks, clock, cover: C.cover, tracks, W, H, playW, worldH, seed, warn, signs: own, opening: ch === Math.min(...Object.keys(EP.chapters).map(Number)) ? OPENING.seconds : 0, places: places.map((/** @type {any} */ b) => ({ x0: b.opts.x0, x1: b.opts.x1 })) });
+  /** what is named when, as marks: &names=<second>:<word>,... (word_clock.mjs, film_check) */
+  const namedOf = () => {
+    const by = new Map(); for (const [k, list] of /** @type {[string, any[]][]} */ ([['people', people], ['objects', objects], ['actors', actors], ['inserts', inserts]])) (C[k] ?? []).forEach((/** @type {any} */ q, /** @type {number} */ i) => { const id = list[i]?.id; if (id && marks[id]) for (const w of termsOf(q)) by.set(w, [...(by.get(w) ?? []), id]); });
+    return (query.get('names') ?? '').split(',').filter(Boolean).map((v) => { const [t, w] = v.split(':'); if (!Number.isFinite(Number(t)) || !w) throw new Error(`names: "${v}": <second>:<word>`); return { t: Number(t), word: w, ids: by.get(w) ?? [] }; }).filter((q) => q.ids.length);
+  };
+  const shots = compileShots(C.rows ?? [], { cold, says: shotsOf(says, parts, marks, { W, H, duration, warn }), main: leadAt >= 0 && !people[leadAt].lane.depth ? people[leadAt].id : undefined, sight, moments, marks, clock, cover: C.cover, tracks, W, H, playW, worldH, seed, warn, signs: own, named: namedOf(), opening: ch === Math.min(...Object.keys(EP.chapters).map(Number)) ? OPENING.seconds : 0, places: places.map((/** @type {any} */ b) => ({ x0: b.opts.x0, x1: b.opts.x1, joins: b.opts.joins })) });
   /** two places never see each other */
   const inPlace = (/** @type {any} */ q, /** @type {number} */ mid) => { const m = marks[q.id] ?? q.mark, s = shots.find((/** @type {any} */ v) => mid < v.t1) ?? shots[shots.length - 1]; return !m || m.bay || q.whole || s.bay || s.place === placeAt(m.at ? m.at(mid).x : m.x).i; };
   /** hidden for a while: a threat that only the blow shows @type {any[]} */
@@ -452,11 +465,34 @@ export function planChapter(EP, ch, o = {}) {
     for (const s of shots) if (s.angle === 'low' || s.angle === 'high') (places[s.place].stands ??= {})[s.angle] = sightOf(s.angle, s.place).o;
   }
   const plan = { faults, moodName: moodName ?? places[0].opts.mood ?? moodOfGrade(grade), says, kinds: { things: Object.keys(objectsOf), animals: Object.keys(actorsOf) }, lead: leadAt >= 0 ? people[leadAt].id : null, leadNamed: leadRole !== undefined || leadAt >= 0, placeAt, sight, moments, EP, C, ch, clock, duration, seed, W, H, playW, worldW, worldH, ground, hero, grade, mood, air, places, rig, space, laneOf, marks, objects, inserts, stageX, closeups, people, actors, effects, tracks, shots, emotes, own, signOf: (/** @type {string} */ k) => EMOTES[k], portraits: closeups, acts: shots.acts, present, cues: /** @type {any[]} */ ([]), warn };
+  plan.beams = beamsOf(plan);
   const heard = cuesOf(plan), kits = /** @type {any[]} */ ([]);
   /** what things with a course of their own sound like ({ cues: [{ t, sound }] }) is known once they are made @param {any} q */
   plan.addKit = (q) => { if (Array.isArray(q.kit?.cues)) kits.push(q); };
   Object.defineProperty(plan, 'cues', { enumerable: true, get: () => [...heard, ...kits.flatMap((q) => q.kit.cues.filter((/** @type {any} */ c) => c.sound && c.t >= 0 && c.t <= duration).map((/** @type {any} */ c) => ({ t: Math.round(c.t * 1000) / 1000, kind: c.sound, k: c.k ?? 0.67, who: q.id })))].sort((a, b) => a.t - b.t || (a.kind < b.kind ? -1 : 1)) });
   return plan;
+}
+
+/** gestures of somebody who turns from what frightens him, or has no eyes for it */
+const TURNED = new Set(['backAway', 'cower', 'cover', 'shield', 'fallBack', 'pushAway', 'hug', 'sitHug', 'sitWall', 'start', 'coverMouth', 'turnLook', 'talk', 'call', 'wave']);
+/**
+ * Where a torch shines: on what the picture is about, and who holds it stands turned to it. In a picture of himself: on what the picture before it was about, in the same paragraph.
+ * Keyed '<person>:<shot>': { to, dir: the side it lies on, against: the chapter has him look the other way }. film_check reports `against`.
+ * @param {any} plan @returns {Record<string, { to: string, dir: number, against: boolean }>}
+ */
+function beamsOf(plan) {
+  const { people, shots, marks, placeAt, clock } = plan, out = /** @type {Record<string, any>} */ ({});
+  for (const c of people) {
+    if (c.lane.depth || ![c.rec, ...(c.rec.path ?? [])].some((s) => s.torch || s.hold === 'torch')) continue;
+    shots.forEach((/** @type {any} */ s, /** @type {number} */ i) => {
+      if (s.bay || s.black || s.closeup) return; const t = (s.t0 + s.t1) / 2, st = { ...c.rec }; for (const q of c.cues) if (q.t <= t + 1e-4) Object.assign(st, q.set);
+      const g = typeof st.gesture === 'string' ? st.gesture : st.gesture?.name; if (!(st.torch || st.hold === 'torch') || st.torchOff || st.aimAt || TURNED.has(g)) return;
+      const here = c.track.at(t), good = (/** @type {any} */ v) => { const m = v && !v.bay && v.on && v.on !== c.id ? marks[v.on] : null; if (!m || m.bare || (m.person && !(m.depth > 0.5)) || !plan.present({ id: v.on, window: m.window, mark: m }, t)) return null; const x = m.at ? m.at(t).x : m.x, d = x - here.x; return placeAt(x) === placeAt(here.x) && Math.abs(d) > 16 && Math.abs(d) < 320 ? { to: v.on, dir: Math.sign(d) } : null; };
+      const p = clock.of(t); let got = good(s); if (!got && s.on === c.id) { for (let k = i - 1; k >= 0 && k >= i - 3 && !got && clock.of(shots[k].t1 - 0.1) === p && Math.abs(c.track.at(shots[k].t0 + 0.1).x - here.x) < 24; k--) got = good(shots[k]); if (got && got.dir !== (st.dir ?? here.dir)) got = null; }
+      if (got) out[`${c.id}:${i}`] = { ...got, against: !here.walking && got.dir !== (st.dir ?? here.dir) };
+    });
+  }
+  return out;
 }
 
 /** does an effect take the colour out? Then the grey ramp is in the palette @param {any} plan */
@@ -480,7 +516,7 @@ function cuesOf(plan) {
   plan.own.forEach((/** @type {any} */ q, /** @type {number} */ i) => { if (EMOTES[q.kind].sound && i % 2 === 0) out.push({ t: q.t0, kind: 'emote', name: q.kind, who: q.who, k: 0.5 }); });      // (every second one is silent: B14)
   shots.forEach((/** @type {any} */ s) => { const c = s.row?.cue; if (c && !s.auto) out.push({ k: 0.67, ...(typeof c === 'string' ? { kind: c } : c), p: s.p, t: s.t0 }); });
   // (every place has a bed, for as long as the camera is in it: 62 kinds in tools/sfx_places.py. An insert between two pictures of a place does not stop it)
-  { let from = 0, on = -1; const end = (/** @type {number} */ t) => { if (on >= 0 && t - from > 0.05) out.push({ t: from, kind: 'loop', name: places[on].def.sound ?? places[on].opts.kind, dur: t - from, k: 0.5 }); };
+  { let from = 0, on = -1; const end = (/** @type {number} */ t) => { if (on >= 0 && t - from > 0.05) out.push({ t: from, kind: 'loop', name: places[on].def.sound ?? places[on].opts.kind, dur: t - from, k: 0.5, ...(typeof places[on].opts.high === 'number' ? { high: places[on].opts.high } : {}) }); };
     for (const s of shots) { const i = s.bay ? on : s.place ?? 0; if (i === on || i < 0) continue; end(s.t0); from = on < 0 ? 0 : s.t0; on = i; } end(duration); }
   for (const q of [...actors, ...effects]) {
     const [t0, t1] = [Math.max(0, q.window?.[0] ?? 0), Math.min(duration, q.window?.[1] ?? duration)];
@@ -716,16 +752,19 @@ function sceneOf(plan) {
     };
     /** what somebody does now */
     const stateOf = (/** @type {any} */ c, /** @type {number} */ t, /** @type {any} */ shot) => {
-      const w = c.track.at(t), st = { ...c.base }; let held = null;
+      const w = c.track.at(t), st = { ...c.base }; let held = null, acted = false;
       // (a gesture knows when it began: the same picture for who comes in the middle of it)
       const since = (/** @type {any} */ set, /** @type {number} */ t0) => { Object.assign(st, set); const g = set.gesture; if (g) { const named = typeof g === 'string' ? { name: g } : g; st.gesture = { t0, ...named }; } };
       for (const q of c.cues) if (q.t <= t + 1e-4) { since(q.set, q.t); if (q.set.dir) held = q.t; }
-      for (const a of acts) if (a.who === c.id && t >= a.t0 && t < a.t1) { since(a.set, a.t0); if (a.set.dir) held = t; }
+      for (const a of acts) if (a.who === c.id && t >= a.t0 && t < a.t1) { since(a.set, a.t0); if (a.set.dir) { held = t; acted = true; } }
       const walkBegan = w.walking || w.d > 0;
       if (!(st.dir && !w.walking && (held !== null || !walkBegan))) st.dir = w.dir;
       if (w.walking && (!st.pose || !['carry', 'row', 'drive', 'climb', 'lie', 'sleep'].includes(st.pose))) st.pose = 'walk';
+      // (the light goes to what the picture is about, and he with it, unless he walks: then only while it lies ahead)
+      const beam = (st.torch || st.hold === 'torch') && !st.aimAt ? plan.beams[`${c.id}:${shot.index}`] : null; if (beam) { if (!w.walking && !acted) st.dir = beam.dir; if (st.dir === beam.dir) st.aimAt = beam.to; }
       const [sx, sy] = c.lane.shift(shot.camX, shot.camY);
       for (const k of ['lookAt', 'aimAt']) if (st[k]) { const q = spot(st[k], shot, t); st[k] = [q[0] - sx, q[1] - sy]; if (k === 'lookAt' && !w.walking && !st.dir) st.dir = Math.sign(st[k][0] - w.x) || 1; }
+      if (beam && st.aimAt) { const y0 = c.lane.y - c.lane.size * 0.55, far = Math.max(60, Math.abs(st.aimAt[0] - w.x)); st.aimAt = [w.x + st.dir * far, Math.max(y0 - far * 0.3, Math.min(y0 + far * 0.3, st.aimAt[1]))]; }      // (never steep: what stands close by is lit by a beam that goes past him at the height of a chest)
       if (st.gesture && typeof st.gesture === 'object' && typeof st.gesture.aim === 'string') { const q = spot(st.gesture.aim, shot, t), m = marks[st.gesture.aim], on = st.gesture.name === 'latch' ? latchOf(m) : [0, 0]; st.gesture = { ...st.gesture, aim: [q[0] - sx + Math.round(on[0]), q[1] - sy + Math.round(on[1])] }; }
       return { ...st, x: w.x, groundY: c.lane.y + (c.rec.dy ?? 0), walking: w.walking, t, z: c.lane.z, ...(['lie', 'sleep'].includes(st.pose) ? { walking: false, dir: c.base.dir ?? st.dir } : {}) };
     };
@@ -744,7 +783,7 @@ function sceneOf(plan) {
         for (const c of cast) {
           const st = stateOf(c, t, shot), on = there(c, shot) && inView(c.lane, st.x, shot);
           if (on && c.on && !st.walking && stunned(c.id, t)) continue;
-          if (on && !c.on) c.body.reset(st.x, st.groundY);
+          if (on && (!c.on || (c.shotNow !== shot.index && c.state && c.state.dir !== st.dir && !st.walking))) c.body.reset(st.x, st.groundY); c.shotNow = shot.index;      // (nobody turns round on a cut: he stands so)
           c.on = on; c.state = st;
           if (on) { c.body.update(dt, st); if (st.walking && !c.lane.depth) life.actor({ x: st.x - 7, y: st.groundY - c.lane.size, w: 14, h: c.lane.size }, 24 * st.dir, 0); }
           if (c.big && shot.shot.closeup === c.id) {
@@ -855,19 +894,21 @@ function sceneOf(plan) {
     }
     /**
      * Something near the lens that the camera comes out from behind: indoors the frame of a door (casing, stop, a strike plate, chipped paint), in a street
-     * the corner of a wall, elsewhere outdoors the trunk of a tree; a place says otherwise with jamb: 'door' | 'wall' | 'trunk'. A dark mass in four tones, its worn edge the only thing that catches light.
+     * the corner of a wall, elsewhere outdoors the trunk of a tree. Nothing in a place that has no doorway (rig 'hall'). A place says otherwise with jamb: 'door' | 'wall' | 'trunk' | 'column' | false.
+     * A dark mass in three tones without an edge of light, narrow and soon gone: it is not what one looks at.
      */
     function jamb(/** @type {any} */ r, /** @type {any} */ shot) {
-      const m = shot.shot.move; if (!m) return;
-      const w = 212, d = m.dir, gone = Math.abs(shot.camX - shot.shot.x0) * Math.max(2, Math.ceil(w / Math.max(1, m.total))), at = d > 0 ? -12 - gone : W - w + 12 + gone;
+      const m = shot.shot.move, b0 = plan.placeAt(shot.camX + W / 2); if (!m || shot.localT >= 0.42) return;
+      const way = (b0.opts.rig ?? b0.def.rig) !== 'hall' && Object.entries(marks).some(([id, q]) => q.empty && /door|gate|hatch/i.test(id) && plan.placeAt(q.x) === b0), kind = b0.opts.jamb ?? b0.def.jamb ?? (b0.def.outdoor ? (plan.rig === 'street' ? 'wall' : 'trunk') : way ? 'door' : ''); if (!kind) return;
+      // (15 % of the picture at most, and out of it within 0.4 s)
+      const w = 72, d = m.dir, gone = Math.round(((w + 12) * shot.localT) / 0.4), at = d > 0 ? -12 - gone : W - w + 12 + gone;
       if (at + w < 0 || at > W) return;
       const x = shot.camX + at, y = shot.camY, e = d > 0 ? x + w : x, b = r.batch.style({ z: 0.05, occ: 0, emis: 26 }), T = [0x141a26, 0x1f2838, 0x2e3a50, 0x465873, 0x8299b8];
       /** from the worn edge inward: u px from it, n wide */
       const bar = (/** @type {number} */ u, /** @type {number} */ n, /** @type {number} */ c, v = 0, h = H) => b.rect(d > 0 ? e - u - n : e + u, y + v, n, h, T[c]), R = (/** @type {number} */ a, /** @type {number} */ q) => { let k = Math.imul(a + 1, 0x9E3779B1) ^ Math.imul(q + seed, 0x85EBCA6B); k = Math.imul(k ^ (k >>> 15), 0xC2B2AE35); return ((k ^ (k >>> 13)) >>> 0) / 4294967296; };
-      const kind = places[0].opts.jamb ?? places[0].def.jamb ?? (!places[0].def.outdoor ? 'door' : plan.rig === 'street' ? 'wall' : 'trunk');
       if (kind === 'trunk') {                                                               // a tree: an edge that swells and leans, plates of bark in crooked rows
         const edge = (/** @type {number} */ v) => Math.round(9 + 4 * Math.sin(v / 41 + seed) + 2.4 * Math.sin(v / 15 + seed * 2) - 14 * Math.max(0, (v - 196) / 74) ** 2 * (v > 196 ? 1 : 0));
-        for (let v = 0; v < H; v += 2) { const q = Math.max(0, edge(v)); bar(q, w - q, 0, v, 2); if (R(v >> 2, 31) > 0.3) bar(q, R(v, 32) > 0.7 ? 2 : 1, R(v >> 4, 33) > 0.7 ? 4 : R(v >> 3, 36) > 0.4 ? 3 : 2, v, 2); bar(q + 2, 5 + Math.floor(R(v >> 2, 34) * 5), R(v >> 2, 35) > 0.5 ? 2 : 1, v, 2); }
+        for (let v = 0; v < H; v += 2) { const q = Math.max(0, edge(v)); bar(q, w - q, 0, v, 2); if (R(v >> 2, 31) > 0.3) bar(q, R(v, 32) > 0.7 ? 2 : 1, 2, v, 2); bar(q + 2, 5 + Math.floor(R(v >> 2, 34) * 5), R(v >> 2, 35) > 0.5 ? 2 : 1, v, 2); }
         for (let c = 0, u = 17; u < w - 8; c++) {
           const wide = 7 + Math.floor(R(c, 41) * 9);
           for (let v = -Math.floor(R(c, 42) * 30), k = 0; v < H; k++) { const h = 12 + Math.floor(R(c * 64 + k, 43) * 34), lean = Math.round(3 * Math.sin(v / 29 + c * 0.6)), t = R(c * 64 + k, 44); if (t > 0.16) { bar(u + lean, wide - 2, 1, v, h - 3); if (t > 0.6) bar(u + lean, 1 + (t > 0.85 ? 1 : 0), 2, v + 2, Math.max(2, h - 9)); } v += h; }
@@ -876,16 +917,18 @@ function sceneOf(plan) {
         return;
       }
       bar(0, w, 0);
-      if (kind === 'wall') {                                                          // courses of a wall, every second header on the corner
+      if (kind === 'column') {                                                         // a pillar, a pipe, a tank: round, plain, with two rings
+        bar(0, 3, 0); bar(3, 9, 1); bar(12, 16, 2); bar(28, 14, 1); for (const v of [38, 196]) { bar(0, w, 1, v, 7); bar(3, 30, 2, v, 2); }
+      } else if (kind === 'wall') {                                                          // courses of a wall, every second header on the corner
         for (let v = -3, k = 0; v < H; v += 17, k++) {
           for (let u = k % 2 ? 21 : 39, q = 0; u < w; u += 42, q++) { const t = R(k, q); bar(u + 2, 40, t < 0.3 ? 0 : t < 0.86 ? 1 : 2, v + 2, 15); if (t > 0.72) bar(u + 6, 7 + Math.floor(t * 9), 2, v + 2, 1); }
-          bar(3, (k % 2 ? 21 : 39) - 2, R(k, 90) < 0.5 ? 2 : 1, v + 2, 15); bar(1, 2, 2, v + 2, 14); if (R(k, 91) > 0.24) bar(0, 1, R(k, 92) > 0.6 ? 4 : 3, v + 3 + Math.floor(R(k, 93) * 3), 12 - Math.floor(R(k, 94) * 5));
+          bar(3, (k % 2 ? 21 : 39) - 2, R(k, 90) < 0.5 ? 2 : 1, v + 2, 15); bar(1, 2, 2, v + 2, 14); if (R(k, 91) > 0.24) bar(0, 1, 2, v + 3 + Math.floor(R(k, 93) * 3), 12 - Math.floor(R(k, 94) * 5));
         }
         bar(64, 7, 1); bar(66, 2, 2); for (let v = 31; v < H; v += 96) bar(61, 13, 2, v, 5);       // (a downpipe and its straps)
       } else {
         bar(0, 30, 1); bar(5, 2, 2); bar(12, 1, 0); bar(13, 9, 2); bar(22, 1, 0); bar(23, 6, 1); bar(30, 3, 0); bar(33, 1, 2);   // (stop, casing, its moulding, the gap to the plaster)
         for (let k = 0; k < 34; k++) { const t = R(k, 1); bar(38 + Math.floor(R(k, 2) * (w - 60)), 3 + Math.floor(t * 9), t > 0.7 ? 0 : 1, Math.floor(R(k, 3) * H), 2 + Math.floor(R(k, 4) * 3)); }
-        for (let v = 0, k = 0; v < H; k++) { const h = 9 + Math.floor(R(k, 5) * 38); bar(0, 1, R(k, 6) > 0.55 ? 4 : 3, v, h); v += h + (R(k, 7) > 0.6 ? 3 : 0); }
+        for (let v = 0, k = 0; v < H; k++) { const h = 9 + Math.floor(R(k, 5) * 38); bar(0, 1, R(k, 6) > 0.55 ? 2 : 1, v, h); v += h + (R(k, 7) > 0.6 ? 3 : 0); }
         for (let k = 0; k < 9; k++) bar(13 + Math.floor(R(k, 8) * 6), 2 + Math.floor(R(k, 9) * 3), 0, Math.floor(R(k, 10) * H), 2 + Math.floor(R(k, 11) * 7));
         bar(2, 3, 3, 148, 22); bar(3, 1, 0, 152, 5); bar(3, 1, 0, 161, 5);                          // (the strike plate)
       }

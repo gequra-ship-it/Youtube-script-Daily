@@ -48,9 +48,15 @@ def drone(n, rng):
     return _sine(n, 49) + 0.8 * _sine(n, 52) + 0.4 * _sine(n, 98.5) * _lfo(n, 19) + 0.6 * _noise(rng, n, 30, 200)
 
 
+def _voice(n, rng, x):
+    """one tone at 150 to 400 Hz, 8 dB under the bass x that it is laid on: a phone plays nothing of the rest"""
+    y = sum(a * _sine(n, f) * (.35 + .65 * _lfo(n, p, q)) for f, a, p, q in ((174.6, 1, 23, 0), (207.7, .6, 31, .4), (261.6, .4, 37, .7))) + .3 * _noise(rng, n, 180, 380) * _lfo(n, 17)
+    return x + y * 10 ** (-8 / 20) * np.sqrt(np.mean(x ** 2) / (np.mean(y ** 2) + 1e-12))
+
+
 def heartbeat(n, rng):
-    x = 0.5 * _sine(n, 46) + 0.4 * _noise(rng, n, 30, 150)
-    beat = _ping(52, 0.5, 0.09)
+    x = _voice(n, rng, 0.5 * _sine(n, 46) + 0.4 * _noise(rng, n, 30, 150))
+    beat = _ping(52, 0.5, 0.09) + 0.3 * _ping(235, 0.5, 0.05)
     for at in np.arange(0, LOOP, 1.6):
         _add(x, at, 1.6 * beat)
         _add(x, at + 0.34, 1.0 * beat)
@@ -104,7 +110,7 @@ def choir(n, rng):
 
 
 def clock(n, rng):
-    x = 0.8 * _sine(n, 55) + 0.5 * _sine(n, 58.3) * _lfo(n, 27) + 0.3 * _noise(rng, n, 40, 250)
+    x = _voice(n, rng, 0.8 * _sine(n, 55) + 0.5 * _sine(n, 58.3) * _lfo(n, 27) + 0.3 * _noise(rng, n, 40, 250))
     tick = _noise(rng, int(0.03 * SR), 1500, 4500) * np.exp(-_t(int(0.03 * SR)) / 0.006)
     for i in range(LOOP):
         _add(x, i, (0.7 if i % 2 else 0.5) * tick)
@@ -112,7 +118,7 @@ def clock(n, rng):
 
 
 def deep(n, rng):
-    x = 0.7 * _noise(rng, n, 25, 120) + 0.4 * _sine(n, 37)
+    x = _voice(n, rng, 0.7 * _noise(rng, n, 25, 120) + 0.4 * _sine(n, 37))
     at = 4.0
     while at < LOOP:
         t = _t(int(7 * SR))

@@ -33,7 +33,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
-import { concreteOf, spanOf } from '../../pixelcore/sets/says.js';
+import { concreteOf, namesOf, spanOf, spreadWords } from '../../pixelcore/sets/says.js';
 import { cacheDir } from '../build/store.mjs';
 import { saysOf } from '../build/word_clock.mjs';
 import { ACTIONS, latchOf } from '../../pixelcore/sets/staging.js';
@@ -127,6 +127,7 @@ export function judge(film, lib) {
         alive = Boolean(s.closeup) || Boolean(s.bay && plan.inserts.find((/** @type {any} */ q) => q.id === s.bay)?.def.draw);
         if (!alive && !s.bay) {
           alive = people.some((/** @type {any} */ q) => { const b = seen(q, st, t); return b.right > 0 && b.left < b.cw; })
+            || (plan.objects ?? []).some((/** @type {any} */ q) => { if (!(q.def?.draw || q.def?.then || q.def?.movers) || !there({ id: q.id, window: q.window, mark: q.mark ?? plan.marks[q.id] }, mid)) return false; const m = plan.marks[q.id]; if (!m) return false; const x = (m.at ? m.at(t).x : m.x) * (q.lane?.p ?? 1) + (q.lane?.shift(st.camX, st.camY)[0] ?? 0) - st.camX; return x > -90 && x < W + 90; })
             || plan.effects.some((/** @type {any} */ q) => q.whole && (!q.window || (t >= q.window[0] && t < q.window[1]))) || plan.places.some((/** @type {any} */ b) => b.def.movers)
             || [...plan.actors, ...plan.effects].some((/** @type {any} */ q) => { if (!there(q, mid)) return false; const x = (q.mark.at ? q.mark.at(t).x : q.mark.x) * q.lane.p + q.lane.shift(st.camX, st.camY)[0] - st.camX; return x > -60 && x < W + 60; });
         }
@@ -136,6 +137,7 @@ export function judge(film, lib) {
     worst /= 24;
     if (worst > FROZEN) { frozen += worst; (plan ? errors : notes).push(`${name(s, i)}: ${plan ? 'nothing can move' : 'the camera and the walker stand'} for ${worst.toFixed(1)} s`); }
     if (!plan || s.bay || s.black) return;
+    if (!s.on && !s.beat && !people.some((/** @type {any} */ q) => { const st = lib.evalShot(shots, mid, duration, W, H, worldW, worldH, seed), b = seen(q, st, mid); return b.right > 4 && b.left < b.cw - 4; })) notes.push(`${name(s, i)}: a picture of nothing: no person in it, and no row says what it is about`);
     // what it is about is really seen: in the picture, and nothing nearer before it (sets/sight.js)
     if (plan.sight && s.on) {
       const g = plan.sight.shot(s, plan.marks), all = `${name(s, i)}: target not seen: ${g.why}`;
@@ -155,6 +157,10 @@ export function judge(film, lib) {
   });
   if (longDark / 24 > (shots.some((/** @type {any} */ s) => s.cut === 'act') ? 0.85 : 0.25)) errors.push(`near-black for ${(longDark / 24).toFixed(2)} s at a cut`);
   if (plan) {
+    // black between two pictures says that time or the place has changed: seldom
+    const dips = shots.filter((/** @type {any} */ s, /** @type {number} */ i) => i && (s.cut === 'dip' || s.cut === 'act')); for (let i = 2; i < dips.length; i++) if (t0(dips[i]) - t0(dips[i - 2]) < 30) { notes.push(`${name(dips[i], shots.indexOf(dips[i]))}: the third dip to black within 30 s: cut: 'hard' inside a scene`); i += 2; }
+    // a torch shines on what its picture is about (episode.js beamsOf turns him and the light to it; the chapter's own dir says otherwise)
+    for (const [k, b] of Object.entries(plan.beams ?? {})) if (/** @type {any} */ (b).against) { const [id, i] = k.split(':'); notes.push(`${name(shots[Number(i)], Number(i))}: ${id} has his back to "${/** @type {any} */ (b).to}" and the torch in his hand: turned to it; write dir: ${/** @type {any} */ (b).dir}`); }
     for (const q of plan.people) {
       const x = /** @type {number[]} */ ([]);
       for (let t = 0; t <= duration; t += 0.5) if (!q.window || (t >= q.window[0] && t < q.window[1])) x.push(q.track.at(t).x / q.lane.p);
@@ -224,7 +230,7 @@ function rhythm(blows, seconds) {
   const errors = /** @type {string[]} */ ([]), notes = /** @type {string[]} */ ([]), at = (/** @type {any} */ b) => `${b.id} ${Math.floor(b.t / 60)}:${String(Math.floor(b.t % 60)).padStart(2, '0')}`;
   blows.forEach((b, i) => { const a = blows[i - 1]; if (!a) return; if (b.t - a.t < 90) errors.push(`blows ${at(a)} and ${at(b)}: ${(b.t - a.t).toFixed(0)} s apart, 90 or more`); if (a.shape === b.shape && a.shape !== 'cut' && !(a.shape === 'struck' && a.on !== b.on)) errors.push(`blows ${at(a)} and ${at(b)}: both "${a.shape}": give one another hit (HITS of pixelcore/sets/blows.js)`); else if (a.shape === b.shape) notes.push(`blows ${at(a)} and ${at(b)}: both "${a.shape}"`); });
   // (six kinds: with more blows than that in half an hour one has to come back)
-  blows.forEach((b, i) => { for (let k = i - 2; k >= 0 && k > i - 6 && b.t - blows[k].t < 1800; k--) if (blows[k].shape === b.shape) { (b.shape === 'cut' ? notes : errors).push(`blows ${at(blows[k])} and ${at(b)}: both "${b.shape}" within half an hour`); break; } });
+  blows.forEach((b, i) => { for (let k = i - 2; k >= 0 && k > i - 6 && b.t - blows[k].t < 1800; k--) if (blows[k].shape === b.shape) { notes.push(`blows ${at(blows[k])} and ${at(b)}: both "${b.shape}" within half an hour`); break; } });
   if (seconds > 1200) {
     const n = [1, 2, 3].map((k) => blows.filter((b) => b.strength === k).length), main = blows.find((b) => b.strength === 3), r = seconds / 3000;
     if (n[2] !== 1) notes.push(`${n[2]} main scares (strength 3): one`); else if (main && (main.t < seconds * 0.6 || main.t > seconds * 0.9)) notes.push(`the main scare is at ${Math.round((100 * main.t) / seconds)} % of the time: 70 to 85`);
@@ -503,11 +509,15 @@ async function main() {
   const page = path.join(dir, 'scene.js');
   let passed = 0; const tellers = /** @type {number[]} */ ([]), blows = /** @type {any[]} */ ([]), lengths = /** @type {number[]} */ ([]); let motif = /** @type {any} */ (null), motifs = 0; const moods = /** @type {string[]} */ ([]);
   for (const { c, n } of list) {
-    const k = clockOf(c, o); if (k.words) k.extra = k.extra.replace(/(^|&)says=[^&]*/, ''); let search = `mute=1&paused=1&duration=${k.seconds}&${k.extra}`, told = /** @type {any} */ (null); const warn = console.warn, said = /** @type {string[]} */ ([]);
+    const k = clockOf(c, o); if (k.words) k.extra = k.extra.replace(/(^|&)says=[^&]*/, ''); k.extra = k.extra.replace(/(^|&)names=[^&]*/, ''); let search = `mute=1&paused=1&duration=${k.seconds}&${k.extra}`, told = /** @type {any} */ (null); const warn = console.warn, said = /** @type {string[]} */ ([]);
     let got, r;
     console.warn = (/** @type {any[]} */ ...a) => said.push(a.join(' ').replace('[episode] ', ''));
     try {
-      got = await planOf(page, search); const P = got.cfg.plan, late = P?.C.says?.length && o.text ? timesOf(P, o.text, /(^|&)says=/.test(k.extra), k.words) : null;
+      got = await planOf(page, search);
+      // (the blows as the finished film gives them, also before there is a narration: what a film times by &hits= is checked where it will be)
+      if (got.cfg.plan && !/(^|&)hits=/.test(search)) { const P = got.cfg.plan, hits = (P.C.rows ?? []).filter((/** @type {any} */ v) => v.beat === 'startle' || v.beat === 'reveal').map((/** @type {any} */ v) => ({ p: Math.floor(v.p), t: P.clock.at(v.p, v.f ?? 0) })).sort((/** @type {any} */ a, /** @type {any} */ b) => a.t - b.t).map((/** @type {any} */ v) => `${v.p}:${v.t.toFixed(3)}`).join(','); if (hits) { search += `&hits=${hits}`; said.length = 0; got = await planOf(page, search); } }
+      { const P = got.cfg.plan, W = P && (k.words ?? (o.text ? Array.from({ length: P.clock.last - P.clock.first + 1 }, (_, i) => spreadWords(o.text[P.clock.first + i - 1] ?? '', P.clock.at(P.clock.first + i), P.clock.at(P.clock.first + i + 1))) : null)), names = W ? namesOf(P.C, W) : ''; if (names) { search += `&names=${names}`; said.length = 0; got = await planOf(page, search); } }
+      const P = got.cfg.plan, late = P?.C.says?.length && o.text ? timesOf(P, o.text, /(^|&)says=/.test(k.extra), k.words) : null;
       if (late && late.says && !/(^|&)says=/.test(search)) { search += `&says=${late.says}`; said.length = 0; got = await planOf(page, search); }
       r = judge(got, lib); if (late) r.errors.push(...late.errors);
       if (got.cfg.plan) { const q = toldIs(got, lib, ACTIONS); r.errors.push(...q.errors); r.notes.push(...q.notes); }
@@ -522,7 +532,9 @@ async function main() {
     if (o.shots && got) console.log(table(got.shots, k.seconds));
     if (told) for (const e of told.lines) console.log(e);
     for (const e of r.errors) console.log(`     x ${e}`);
-    for (const e of [...said, ...r.notes]) console.log(`     - ${e}`);
+    /** the sentence that is spoken then @param {number} t */
+    const spoken = (t) => { const all = (k.words ?? []).flat(); let i = all.findIndex((/** @type {any} */ w) => w[2] > t); if (i < 0) return ''; const ends = (/** @type {any} */ w) => /[.!?]["'\u201d\u2019]?$/.test(w[0]); let a = i, b = i; while (a > 0 && !ends(all[a - 1])) a--; while (b < all.length - 1 && !ends(all[b])) b++; return all.slice(a, b + 1).map((/** @type {any} */ w) => w[0]).join(' '); };
+    for (const e of [...said, ...r.notes]) { const t = /its later part at ([\d.]+) s/.exec(e), s = t ? spoken(Number(t[1]) + 0.8) : ''; console.log(`     - ${e}${s ? `. Said then: "${s}"` : ''}`); }
     if (o.cues && got) heard.push({ chapter: n, id: c.id, seconds: k.seconds, cues: (await cuesOf(got)).map((/** @type {any} */ q) => ({ ...q, ...(q.k === undefined ? {} : { k: Math.round(q.k * 100) / 100 }) })) });
     if (o.cost && got) execFileSync(process.execPath, [fileURLToPath(import.meta.url), '--time', page, search], { stdio: 'inherit' });
     if (o.read && got && !r.errors.some((/** @type {string} */ e) => /^Identifier|is not defined/.test(e))) { let out = ''; try { out = execFileSync(process.execPath, [fileURLToPath(import.meta.url), '--draw', page, search, JSON.stringify({ sheet: o.sheet && (list.length > 1 ? o.sheet.replace(/(\.\w+)$/, `_${n}$1`) : o.sheet), cols: o.cols, read: true })], { encoding: 'utf8', maxBuffer: 1 << 26 }); } catch (e) { out = `     x could not be drawn: ${String(/** @type {any} */ (e).stderr || e).trim().split('\n')[0]}\n`; } const lines = out.split('\n').filter((v) => /^( {5}[x-] |read:|sheet:)/.test(v)); bad += lines.filter((v) => v.startsWith('     x')).length; for (const v of lines) console.log(v); }

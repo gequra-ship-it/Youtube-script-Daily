@@ -1,65 +1,97 @@
 # paragraph | words | action   (tools/soundscape.py says what there is)
 # No `room` lines: every place of scene.js brings its own bed and floor. The startles and reveals strike with `sound:` of their rows in scene.js.
+# pause and hole stand where a picture is looked at for the first time: they belong to the picture, not to the sentence after them.
 
 # ---- 1
 1 | knocks a hole in an old wall | crack @0.6
-5 | Three knocks | knock_stone x3
-8 | the generator coughed and quit | breaker_down
+5 | way down in the bedrock | knock_stone x3 !
+8 | the generator coughed and quit | breaker_down !
+8 | A hand came down on my shoulder | cloth
 9 | three soft notes | chime
 
 # ---- 2
 15 | Reyes grabbed the back of my jacket | rumble
 16 | out of the brass horn | radio_squelch @0.5
 20 | Nobody touch the latch | latch @0.7
-21 | slid back on their own | bolt_slide
+21 | slid back on their own | bolt_slide !
 
 # ---- 3
+22 | The air out there | bed vents
+22 | It went down in steps | pause 4.5
 23 | I heard a hiss behind me | breath_behind
 25 | those three airport notes | chime @0.6
 25 | Click. | click
+27 | Its skin was like candle wax | pause 4
 28 | whispering the same number out of step | whisper_mass
-29 | The whispering stopped | hole 0.8
+29 | Are they counting us | whisper_mass @0.6
+29 | looking from one to the next | whisper_mass @0.8
+29 | I should have grabbed him | whisper_mass
+29 | Two. | whisper_mass @1.2
+29 | All of it, in the middle of a word | hole 1.5
 30 | Reyes put his hand over Ellis's mouth | breath_hold
 30 | the whispering started up again | whisper_mass @0.7
 
 # ---- 4
+32 | In the next square | bed cave
+34 | Then the same families at the fountain | pause 4
+36 | You could see the light through them | pause 5
 37 | change their number together | hum_voice @0.7
 
 # ---- 5
+38 | It was on a ledge | bed deep
 44 | I fell over the grate | body_fall
 
 # ---- 6
 45 | started to scream | scream_far
-46 | a jet of water hit the wall | splash
-48 | slid out of the wall | door_steel
+46 | a jet of water hit the wall | splash !
+48 | slid out of the wall | door_steel !
 48 | it locked while Ellis | key_lock
 48 | it was breathing | breath_behind @0.7
 50 | something screamed in the pipe | scream_far
-53 | I heard the rifle go through the spokes | metal
+51 | Ellis went in headfirst | pause 4
+53 | I heard the rifle go through the spokes | metal !
 
 # ---- 7
+54 | being dragged along the floor | bed drone
 54 | being dragged along the floor | drag
 54 | changed their number together | hum_voice @0.7
+57 | It was standing still around my legs | hole 3.5
+57 | The gate came down | door_slam @0.6
+57 | The gate came down | sub_drop @0.7
 58 | I got down in the water | splash
 58 | it rolled back to me | drag @0.6
 
 # ---- 8
-62 | one long low note | organ
+61 | They call it the Valve Parliament | bed choir
+61 | In the middle there's a tower of bronze | pause 4.5
+62 | one long low note | organ !
 65 | The mercury jumped | glitch_burst @0.6
 65 | The organ stopped | suck_out
 66 | The whole floor jumped | deep_thud
+66 | They weren't going to the cable car | pause 4
 
 # ---- 9
-68 | the ceiling went bang | thud_above
-68 | I could hear rifles popping | gunshot @0.3
+68 | the ceiling went bang | bed metal
+68 | the ceiling went bang | deep_thud !
+68 | I could hear rifles popping | gunshot
 69 | it put one finger on its lips | breath_hold
-72 | it was three knocks | knock_stone x3 @0.4
-74 | The third time, it broke | chain_snap
+71 | Along the wall hung a row of bronze hammers | pause 4.5
+72 | The one in the middle swung back | knock_stone x3 !
+72 | At forty seconds I got the answer | hole 4
+72 | At forty seconds I got the answer | knock_stone x3 @0.4
+73 | It means, are your doors still shut | pause 4.5
+74 | The third time, it broke | chain_snap !
 75 | something in my left ear went pop | ears L
-76 | they blew up the shaft | boom
+76 | Near the top, two men in masks | pause 4
+76 | They nodded, and then they blew up the shaft | hole 0.5
+76 | they blew up the shaft | boom !
 
 # ---- 10
+77 | Three days later | bed choir
 77 | It was a bagel. | paper_slide
 77 | So I signed it | pencil
-80 | You get the ice machine first | rumble @0.3
-80 | Three knocks | knock_stone x3 @0.6
+78 | I've got the address | pause 4
+80 | You get the ice machine first | rumble @0.8
+80 | Three knocks | knock_stone x3 ! @0.7
+80 | They've moved on to the next number | pause 4
+80 | It's fourteen thousand | hole 3

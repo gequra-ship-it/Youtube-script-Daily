@@ -504,14 +504,16 @@ export function compileShots(rows, o) {
   const doing = (/** @type {string} */ on, /** @type {number} */ a, /** @type {number} */ b) => moments.some((q) => q.who === on && q.t0 > a - 0.6 && q.t0 < b - 1.2), touched = (/** @type {string} */ on, /** @type {number} */ a) => moments.some((q) => q.to === on && q.kind !== 'walk' && a >= q.t0 + 0.8 && a < q.t1 + 3.5);
   /** how near a door is shown: it fills about two thirds of the height */
   const wayZ = (/** @type {any} */ m) => (m.h ? ['full', 'medium', 'close', 'insert'].sort((a, b) => Math.abs(m.h * SIZES[/** @type {'wide'} */ (a)] - H * 0.62) - Math.abs(m.h * SIZES[/** @type {'wide'} */ (b)] - H * 0.62))[0] : 'full');
-  const auto = (/** @type {number} */ t0, /** @type {number} */ t1, /** @type {any} */ prev, /** @type {any} */ near, /** @type {any} */ next = null, /** @type {string | null} */ own = null) => {
-    // (the story is where its lead is, or without one where the last picture was: nothing is shown of another place meanwhile)
-    const last = [...S].reverse().find((s) => !s.bay && marks[s.on]), lead = o.main && marks[o.main]?.at ? placeOf(/** @type {any} */ (marks[o.main]).at((t0 + t1) / 2).x) : last ? placeOf(marks[last.on].x) : -1, here = (/** @type {any} */ c) => lead < 0 || Boolean(marks[c.on].bay) || placeOf(marks[c.on].at ? /** @type {any} */ (marks[c.on]).at((t0 + t1) / 2).x : marks[c.on].x) === lead;
-    const open = pool.filter((c) => !blind.has(c.on) && here(c)), fit = open.filter((c) => visible(marks[c.on], t0, t1)), there2 = pool.filter((c) => here(c) && visible(marks[c.on], t0, t1)), use = fit.length ? fit : there2.length ? there2 : open.length ? open : pool, dur = t1 - t0;
-    if (!use.length && !ways.length) return { type: 'truck', x: (o.playW - W) / 2, size: 'wide', auto: true };
+  const auto = (/** @type {number} */ t0, /** @type {number} */ t1, /** @type {any} */ prev, /** @type {any} */ near, /** @type {any} */ next = null, /** @type {string | null} */ own = null, /** @type {number} */ far = 1) => {
+    // (the story is where its lead is, or whoever has his part now under another id, or without one where the last picture was: nothing is shown of another place meanwhile)
+    const last = [...S].reverse().find((s) => !s.bay && marks[s.on]), seenNow = (/** @type {string} */ id) => Boolean(marks[id]?.at) && visible(marks[id], t0, t1), me = o.main && seenNow(o.main) ? o.main : Object.keys(marks).find((id) => marks[id].person && !marks[id].bay && !marks[id].depth && !marks[id].narrates && !marks[id].shadow && seenNow(id)), lead = me ? placeOf(/** @type {any} */ (marks[me]).at((t0 + t1) / 2).x) : last ? placeOf(marks[last.on].x) : -1, here = (/** @type {any} */ c) => lead < 0 || Boolean(marks[c.on].bay) || placeOf(marks[c.on].at ? /** @type {any} */ (marks[c.on]).at((t0 + t1) / 2).x : marks[c.on].x) === lead;
+    const open = pool.filter((c) => !blind.has(c.on) && here(c)), fit = open.filter((c) => visible(marks[c.on], t0, t1)), there2 = pool.filter((c) => here(c) && visible(marks[c.on], t0, t1)), rest = fit.length || there2.length ? [] : Object.keys(marks).filter((k) => !marks[k].bay && !marks[k].found && !marks[k].shadow && !marks[k].narrates && !blind.has(k) && visible(marks[k], t0, t1)).map((on) => ({ on })).filter(here), ways2 = ways.filter((c) => here(c) && visible(marks[c.on], t0, t1)), dur = t1 - t0;
+    // (what the chapter lets be shown, then anything that stands there now. Never a thing whose paragraphs are over)
+    const use = fit.length ? fit : there2.length ? there2 : rest;
+    if (!use.length && !ways2.length) return { type: 'truck', x: last ? last.x0 : (o.playW - W) / 2, size: 'wide', auto: true };
     const sum = Object.values(spent).reduce((a, b) => a + b, 0) + dur, was = prev ? kindOf(prev) : null, want = Object.keys(shares).map((k) => ({ k, d: (t0 < 8 ? { wide: 0.2, figure: 0.6, detail: -0.6, empty: -0.6 }[k] ?? 0 : 0) + /** @type {any} */ (shares)[k] - spent[k] / sum - (k === was ? (S.length > 1 && !S[S.length - 2].black && kindOf(S[S.length - 2]) === was ? 1 : 0.5) : 0) + (k === 'face' && sinceFace > FACE_EVERY - dur ? 1 : 0) })).sort((a, b) => b.d - a.d);
     // the least seen first; not the one just seen; near the last one while that is open; what the row is about before the rest
-    const cost = (/** @type {any} */ c) => (seen[c.on] ?? 0) * 3 + (prev?.on === c.on ? 100 : 0) + (next && (next.on ?? next.who) === c.on ? 50 : 0) + (own === c.on ? -8 : 0) - (doing(c.on, t0, t1) ? 9 : 0) - (touched(c.on, t0) ? 9 : 0) + (near && Math.abs(marks[c.on].x - near) > W ? 1 : 0);
+    const cost = (/** @type {any} */ c) => (seen[c.on] ?? 0) * 3 + (prev?.on === c.on ? 100 : 0) + (next && (next.on ?? next.who) === c.on ? 50 : 0) + (own === c.on ? -8 : 0) - (doing(c.on, t0, t1) ? 9 : 0) - (touched(c.on, t0) ? 9 : 0) + (near && Math.abs((marks[c.on].at ? /** @type {any} */ (marks[c.on]).at((t0 + t1) / 2).x : marks[c.on].x) - near) > W ? far : 0);
     turn++; clockNow = t0;
     for (const { k } of want) {
       if (k === 'empty') {
@@ -528,7 +530,7 @@ export function compileShots(rows, o) {
       if (size === 'bay') return { type: 'insert', ...c, auto: true };
       return { type: k === 'wide' ? (dur > 6 && turn % 3 === 0 ? 'push' : 'truck') : k === 'figure' ? (dur <= STILL_MAX && turn % 3 === 0 ? 'hand' : 'drift') : dur <= STILL_MAX ? 'hand' : 'drift', at: k === 'detail' && !marks[c.on].person ? ['center', 'left3', 'right3'][(seen[c.on] ?? 0) % 3] : at, ...c, size, auto: true };
     }
-    const c = [...(use.length ? use : ways)].sort((a, b) => cost(a) - cost(b))[0];
+    const c = [...(use.length ? use : ways2)].sort((a, b) => cost(a) - cost(b))[0];
     return marks[c.on].bay ? { type: 'insert', ...c, auto: true } : { type: 'drift', at: 'left3', ...c, size: c.size ?? (prev?.size === 'wide' ? 'medium' : 'wide'), auto: true };
   };
 
@@ -585,12 +587,18 @@ export function compileShots(rows, o) {
     const prev = S[S.length - 1], got = had ?? choose(t0, t1, r), s = got.s;
     if (!got.ok && !r.auto && !r.beat) warn(`shot p${r.p} on "${r.on ?? r.who}": ${got.why}${got.lost ? '' : ' (shown all the same)'}`);
     if (r.type === 'whip' && prev) whip(s, prev);
-    if (prev) s.cut = r.cut ?? (!prev.bay && !s.bay && prev.place !== s.place ? 'dip' : 'hard');
+    if (prev) s.cut = r.cut ?? (!prev.bay && !s.bay && prev.place !== s.place && !together(prev, s) ? 'dip' : 'hard');
     if (s.on) { seen[s.on] = (seen[s.on] ?? 0) + 1; shownAt[`${s.on}:${s.bay ? 'bay' : s.size}`] = t1; }
     s.way = Boolean(r.way); if (!s.black) { const k = kindOf(s); spent[k] += t1 - t0; sinceFace = k === 'face' ? 0 : sinceFace + t1 - t0; }
     S.push(s);
     return s;
   };
+  /** two places of one running scene: black between them only where the story goes somewhere else. Not inside a paragraph, not to and fro within 20 s, not between places that are one (biomes: joins) @param {any} a @param {any} b */
+  function together(a, b) {
+    const J = (/** @type {number} */ i) => o.places?.[i]?.joins; if (J(a.place) !== undefined && J(a.place) === J(b.place)) return true;
+    const par = (/** @type {number} */ t) => { let p = clock.first; for (let q = clock.first; q <= clock.last; q++) if (clock.at(q) <= t + 1e-3) p = q; return p; };
+    return par(a.t0) === par(b.t0 + 0.3) && par(a.t1 - 0.3) === par(b.t0 + 0.3) || S.some((q) => !q.bay && !q.black && q.place === b.place && q.t1 > b.t0 - 20);
+  }
   /** nearly the same picture: a jolt, not a cut */
   const alike = (/** @type {any} */ a, /** @type {any} */ b) => {
     const za = a.ladder?.at(-1) ?? a, zb = b.ladder?.[0] ?? b;
@@ -654,14 +662,14 @@ export function compileShots(rows, o) {
       s.ladder = r.steps ? r.steps.map((/** @type {'wide'} */ k) => aim(SIZES[k])) : bay ? [1, 1.5].map((k) => aim(snapZoom(a.zoom * k))) : LADDER.slice(from, from + 5).filter((_, i) => i % 2 === 0).slice(0, n).map((k) => aim(SIZES[/** @type {'wide'} */ (k)]));
       if (r.stepsAt) s.ladderAt = r.stepsAt;
       for (const q of s.ladder) { delete q.camX; delete q.camY; }
-      if (s.ladder.length < 2) { delete s.ladder; s.type = 'hand'; }
+      if (s.ladder.length < 2) { delete s.ladder; s.type = dur > STILL_MAX ? 'drift' : 'hand'; }
     }
     s.beat = r.beat ?? null; s.part = r.part ?? null;
     if (r.shake) { s.shake = r.shake; if (s.zoom < 1.25) Object.assign(s, (({ camX, camY, ...q }) => ({ ...q, x0: camX, y0: camY }))(aim(1.25))); }              // (the shake moves the crop: it needs a margin)
     if (r.crash) { s.crash = r.crash.map((/** @type {'wide'} */ q) => { const { camX, camY, ...z } = aim(SIZES[q]); return z; }); s.crashF = r.crashF; }
     if (r.black) s.black = true; if (r.tear) s.tear = r.tear;
     // C7: a paper, and from its middle on the one thing on it that counts
-    if (s.type === 'insert' && bay && bay.kind !== 'closeup' && !r.size && !r.zoom && !r.keep && dur >= 4 && m) { mx = m.x; my = m.y; const { camX, camY, ...z } = aim(1.5); s.ladder = [{ zoom: 1, focusX: 0.5, focusY: 0.5 }, z]; s.ladderAt = [0.6]; }
+    if (s.type === 'insert' && bay && bay.kind !== 'closeup' && !r.size && !r.zoom && !r.keep && dur >= 4 && m && (bay.nearest ?? 1.5) > 1) { mx = m.x; my = m.y; const { camX, camY, ...z } = aim(snapZoom(bay.nearest ?? 1.5)); s.ladder = [{ zoom: 1, focusX: 0.5, focusY: 0.5 }, z]; s.ladderAt = [0.6]; }
     if (r.dim) s.dim = r.dim;
     if (r.blow) s.blow = r.blow; if (r.eyes) s.eyes = r.eyes;
     if (r.out) { const far = r.toward && marks[r.toward]; s.out = { ...r.out, side: r.out.side || Math.sign((far ? (far.at ? /** @type {any} */ (far).at(t0).x : far.x) : mx + 1) - mx) || 1 }; }
@@ -749,12 +757,12 @@ export function compileShots(rows, o) {
   };
   const signIn = (/** @type {number} */ a, /** @type {number} */ b) => (o.signs ?? []).find((q) => q.t0 > a - 0.05 && Math.min(b, q.t1) - q.t0 > 0.6 * (q.t1 - q.t0) && visible(marks[q.who], a, b));
   /** a picture the chapter did not ask for: of what can be seen @param {number} a @param {number} b @param {any} prev @param {any} near @param {any} next @param {string | null} own @param {any} [p] */
-  const cover = (a, b, prev, near, next, own, p, not = /** @type {string | null} */ (null)) => {
+  const cover = (a, b, prev, near, next, own, p, not = /** @type {string | null} */ (null), far = 1) => {
     /** @type {any} */ let best = null; blind.clear(); if (not) blind.add(not);
     // (whoever goes out in the next picture is not in this one: two of one figure of the same size are a jolt)
     for (const q of moments) if (q.kind === 'leave' && q.t0 >= b - 2.5 && q.t0 < b + 3 && a < q.t0 - 1) blind.add(q.who);
     for (let k = 0; k < 14; k++) {
-      const r = auto(a, b, prev, near, next, own); if (p !== undefined) r.p = p;
+      const r = auto(a, b, prev, near, next, own, far); if (p !== undefined) r.p = p;
       const g = choose(a, b, r), on = r.on; if (next && !g.s.bay && on && (next.on ?? next.who) === on && !apart(g.s.size, next.size ?? 'wide')) {
         const z = ['medium', 'close', 'full', 'wide'].find((v) => apart(v, next.size ?? 'wide') && (prev?.on !== on || apart(v, prev.size)) && !(marks[on].bare || marks[on].shadow)), g2 = z ? choose(a, b, { ...r, size: z, type: r.type === 'truck' ? 'drift' : r.type }) : null;
         if (g2?.ok && apart(g2.s.size, next.size ?? 'wide')) { best = { g: g2, r }; break; }
@@ -763,6 +771,22 @@ export function compileShots(rows, o) {
       if (!best || g.q > best.g.q || g.ok) best = { g, r }; if (g.ok || !on || blind.has(on)) break; blind.add(on);
     }
     blind.clear(); return put(a, b, best.r, best.g);
+  };
+  /**
+   * The later part of a long row, and a time no row speaks of: what the sentence of that moment names (o.named, from the words of the script), else what the row is about, at another size
+   * or side. Nothing of the kind to be seen: false @param {number} a @param {number} b @param {any} r @param {any} prev @param {any} next
+   */
+  const stays = (a, b, r, prev, next) => {
+    const at = (/** @type {any} */ m, t = (a + b) / 2) => placeOf(m.at ? m.at(t).x : m.x), last = [...S].reverse().find((s) => !s.bay), id = r ? r.on ?? r.who : null, home = id && marks[id] && !marks[id].bay ? at(marks[id]) : last ? last.place : null, nextOn = next ? next.on ?? next.who : null;
+    const now = (o.named ?? []).filter((/** @type {any} */ q) => q.t > a - 1.2 && q.t < b - 0.8).sort((/** @type {any} */ x, /** @type {any} */ y) => Math.abs(x.t - a - 0.6) - Math.abs(y.t - a - 0.6)).flatMap((/** @type {any} */ q) => q.ids.filter((/** @type {string} */ k) => marks[k] && !marks[k].narrates && !marks[k].shadow && visible(marks[k], a, b) && (marks[k].bay || home === null || at(marks[k]) === home)).map((/** @type {string} */ k) => ({ k, d: marks[k].bay ? 0 : Math.abs((marks[k].at ? marks[k].at(a).x : marks[k].x) - (last ? last.x0 + W / 2 : 0)) })).sort((/** @type {any} */ x, /** @type {any} */ y) => x.d - y.d).slice(0, 1).map((/** @type {any} */ x) => x.k));
+    const subjects = [...new Set([...now, ...(id && marks[id] && !r.beat && !marks[id].narrates && !marks[id].shadow && visible(marks[id], a, b) ? [id] : [])])];
+    for (const on of subjects) {
+      const m = marks[on], same = prev?.on === on; if (m.bay) { if (prev?.bay === m.bay.id) continue; const g = choose(a, b, { type: 'insert', on, p: r?.p, auto: true }); if (g.ok) { put(a, b, g.s.row, g); return true; } continue; }
+      const sizes = (m.bare ? ['wide'] : m.person ? ['medium', 'full', 'close', 'wide'] : ['close', 'medium', 'full', 'insert', 'wide']).filter((z) => (!same || apart(z, prev.size)) && !(nextOn === on && !apart(z, next.size ?? 'wide'))).sort((x, y) => (shownAt[`${on}:${x}`] ?? -1) - (shownAt[`${on}:${y}`] ?? -1)); let best = null;
+      for (const size of sizes) { const g = choose(a, b, { type: b - a > STILL_MAX ? 'drift' : ['close', 'insert'].includes(size) ? 'hand' : 'hold', on, size, at: ['left3', 'right3', 'center'][(seen[on] ?? 0) % 3], p: r?.p, auto: true }); if (g.s.on !== on || g.lost || (same && !apart(g.s.size, prev.size))) continue; if (g.ok) { best = g; break; } if (!/same/.test(g.why) && g.q > (best?.q ?? 0.3)) best = g; }
+      if (best) { put(a, b, best.s.row, best); return true; }
+    }
+    return false;
   };
   spans.forEach((q, qi) => {
     let { t0 } = q, r = q.r;
@@ -803,7 +827,11 @@ export function compileShots(rows, o) {
       // a long row: what it shows, another way, in turn with what stands round it
       const last = i === cuts.length - 1, own = r && i % 2 === 1 && (r.on ?? r.who) && !marks[r.on ?? r.who].bay ? r.on ?? r.who : null;
       const sign = signIn(a, b), out = moments.find((v) => v.kind === 'leave' && v.t0 < Math.min(b - 1.2, a + 4) && v.t0 > a - 2.5) ?? moments.find((v) => v.kind === 'enter' && v.t0 <= a + 0.05 && v.t1 > a + 1), strays = (/** @type {string} */ who) => { const x = marks[who].at ? [0, 1, 2, 3, 4].map((k) => /** @type {any} */ (marks[who]).at(a + ((b - a) * k) / 4).x) : [0]; return Math.max(...x) - Math.min(...x); }, fixed = sign ? { type: 'hold', on: sign.who, size: strays(sign.who) > 60 && !(prev?.on === sign.who && !apart(prev.size, 'full')) ? 'full' : 'medium', small: true, at: marks[sign.who].x < o.playW / 2 ? 'left3' : 'right3', auto: true } : out && !S.some((v) => v.going && v.on === out.who) ? { type: 'hold', on: out.who, size: 'wide', auto: true } : null;
-      const held = fixed ? choose(a, b, r ? { ...fixed, p: r.p } : fixed) : null; if (held && (held.ok || sign || !(held.lost || /same framing/.test(held.why)))) put(a, b, held.s.row, held); else cover(a, b, prev, prev && !prev.bay ? prev.x0 + W / 2 : null, last ? after : signIn(...cuts[i + 1]) ? { who: signIn(...cuts[i + 1])?.who } : null, own, r?.p);
+      const warnOf = (/** @type {string} */ m) => { if (r) warn(`shot p${r.p} on "${r.on ?? r.who}", its later part at ${a.toFixed(1)} s: ${m}`); };
+      const held = fixed ? choose(a, b, r ? { ...fixed, p: r.p } : fixed) : null; if (held && (held.ok || sign || !(held.lost || /same framing/.test(held.why)))) put(a, b, held.s.row, held);
+      else if (stays(a, b, r, prev, last ? after : null)) return;
+      else { if (r && (r.on ?? r.who) && !marks[r.on ?? r.who].bay) warnOf('neither what the row shows nor what is said then can be seen another way: a filler'); const mid = r ? marks[r.on ?? r.who] : null, by = mid && !mid.bay ? (mid.at ? /** @type {any} */ (mid).at((a + b) / 2).x : mid.x) : null;      // (then whoever stands beside it, before anything at the other end of the place)
+        cover(a, b, prev, by ?? (prev && !prev.bay ? prev.x0 + W / 2 : null), last ? after : signIn(...cuts[i + 1]) ? { who: signIn(...cuts[i + 1])?.who } : null, own, r?.p, null, by === null ? 1 : 12); }
     });
   });
   // a sign over a head that no picture shows small and whole: later, when one does, or not at all

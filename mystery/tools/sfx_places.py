@@ -69,9 +69,20 @@ def medical(r):
 
 
 @place
-def sewer(r):
-    flow = air(r, 41, 200, 1200, .6, .4)
+def sewer(r):  # a big pipe: the water lies under the voice, 150 to 600 Hz
+    flow = air(r, 41, 150, 600, .6, .4)
     return [(flow, .9), (air(r, 53, 40, 180), .7)], lambda: R(lay((0, c.drop(r)), (c.u(r, 200, 900), .6 * c.drop(r))), r, 2.6, .8, 2600), (3, 11), 6
+
+
+@place
+def duct(r):  # one crawls in it: near walls, dry, next to no water
+    return [(air(r, 41, 70, 260, .8, .2), 1), (air(r, 53, 260, 520, .3, .15), .2)], lambda: lay((0, .8 * lp(c.drop(r), 1400)), (c.u(r, 90, 240), .3 * M(120, ((410, 1, 30), (620, .5, 18))))), (9, 19), 3
+
+
+@place
+def shaft(r):  # a tall tunnel: water falls somewhere at the far end, and it goes up a long way
+    fall = air(r, 47, 180, 650, .75, .5) * slow(r, 47000, .07, .45, 1)
+    return [(fall, .8), (air(r, 53, 35, 140), .9)], lambda: R(lay((0, c.drop(r)), (c.u(r, 500, 1400), .5 * c.drop(r))), r, 4.2, 1, 1800), (6, 14), 5
 
 
 @place
@@ -166,6 +177,11 @@ def render(name, r, n):
         out[1, i:i + len(y)] += side * y
         t += c.u(r, *every)
     return lp(out, 6000)[:, :n].astype(np.float32)
+
+
+def size_of(bed, high):
+    """the bed of a place that is built in several sizes: high: metres (the place's own `high` in scene.js)"""
+    return bed if bed != "sewer" or not high else "duct" if high < 2.3 else "shaft" if high > 3.8 else bed
 
 
 # kinds of pixelcore/sets/places (and a few words of a script) -> (bed, what one walks on when the place does not say)

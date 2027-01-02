@@ -17,7 +17,7 @@
 |---|---|
 | `check/script_check.py [--strict] <script>` | length, hook map, beats, style |
 | `check/kinds.mjs [table ...] [--find word]` | every name that `scene.js` may use |
-| `check/film_check.mjs videos/<slug>` | cuts, who is seen, what is said and not shown, scares, moods. `--chapter N --sheet x.png` draws the shots without the graphics card (`--cuts`, `--at`, `--flash`, `--cues`) |
+| `check/film_check.mjs videos/<slug>` | cuts, dips to black, fillers (with the sentence), torches turned away, who is seen, what is said and not shown, scares, moods. `--chapter N --sheet x.png` draws the shots without the graphics card (`--cuts`, `--at`, `--flash`, `--cues`) |
 | `check/contact_sheet.mjs videos/<slug> --out x.jpg` | the real pictures (graphics card); `--qa film.mp4` looks at a finished film |
 | `check/episode_check.py <slug> [--draft]` | is everything there and right, before hours of work |
 | `check/sound_check.py`, `soundscape.py videos/<slug>` | names of sounds; the lines of `sound.txt` |

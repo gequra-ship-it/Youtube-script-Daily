@@ -15,6 +15,7 @@ What is heard comes from two lists:
   21 | | bed deep                                  other music from this paragraph on
 Names: tools/sfx.py (SHOTS, ROOMS), tools/bgm.py. Lines 전환 반전/위험/상실 and 비트 in part 5 of the script shape pauses and music.
 usage: soundscape.py videos/<slug> [--find]        check sound.txt / list places that may want a sound
+The voice itself is not level either: how_said() gives every sentence its place (whispered, after a blow, before one), at most 6 dB down.
 Rule numbers R1 to R29 are those of qa/study/SOUND.md."""
 import os
 import re
@@ -25,6 +26,7 @@ from scipy.ndimage import minimum_filter1d, uniform_filter1d
 from scipy.signal import butter, fftconvolve, sosfilt, sosfiltfilt
 
 import bgm
+import say
 import script_txt
 import sfx
 import sfx_catalog
@@ -35,7 +37,11 @@ TURN_PAUSE, CHAPTER_PAUSE, RISK_PAUSE = 2.8, 0.85, 0.45  # (a reversal: hole 0.4
 VOCAL_MODES = ("radio", "tape", "intercom", "pa", "phone")
 HOLE = {1: 0.35, 2: 0.6, 3: 1.2}  # s of nothing before a hit, as in director.js (R2)
 BACK = {1: 0.9, 2: 2.1, 3: 3.6}  # s after the hit until the voice is back (3.1, 3.2; 2 and 3 wait for the black after the blow, director.js)
-MUSIC, ROOM, SLEEP = -12, -18, -4  # music and place against V50; what everything loses in the sleep half (part 4)
+LOUD = {1: 2.0, 2: 4.0, 3: 6.0}  # LU by which the loudest 400 ms of a blow stand over the voice (its upper quarter): -15, -13, -11 LUFS in a film at -18
+LASTS = {1: .25, 2: .5, 3: .9}  # s that a blow stays above V50
+TAIL = 4.6  # s of silence after the sentence of a dread: its last hits fall in there
+AFTER_INTRO = 1.2  # s between the fixed intro and the first word
+MUSIC, ROOM, SLEEP = -12, -18, -4  # music and place against V50; what everything loses in the last chapter (part 4)
 EAR = {"scare", "act", "jolt", "screech", "rise", "drone", "beat"}  # kinds that are never dulled for the voice
 
 # what a film may say besides the name of a sound (episode.js, cuesOf)
@@ -198,6 +204,9 @@ def pauses(video, script, paras, split):
     for p, words, k, kind in beats:  # the voice stops for the hole and the blow, and comes back with the sentence of the hit
         if p <= len(paras) and words in paras[p - 1]:
             add(p, _sentence(p, words, split(paras[p - 1])), before=HOLE[k] + BACK[k] if kind == "startle" else 1.6)
+    for b in script_txt.beats(script):
+        if b["beat"] == "dread" and b["p"] <= len(paras) and b["words"] in paras[b["p"] - 1]:
+            add(b["p"], _sentence(b["p"], b["words"], split(paras[b["p"] - 1])), after=TAIL)
     for i, (par, words, act) in enumerate(load(video)):
         q = read(act)
         if q["do"] == "open":
@@ -362,6 +371,61 @@ def know(q):
         raise KeyError(f"no sound '{kind}' (sfx.SHOTS)")
 
 
+def how_said(paras, split, script):
+    """[[dB of each sentence] of each paragraph]: a teller who drops to a whisper and is startled himself. 0 = plain; 2.5 up at most, 6 down."""
+    kinds, beats, out = turns(script), script_txt.beats(script), []
+    hushed, loud = r"whisper(?:ed|s|ing)?|murmur(?:ed|s)|mutter(?:ed|s)|breathed|under (?:his|her|my|their) breath|in an? (?:\w+ )?(?:small|low|tiny|quiet|little) voice|quietly|softly", r"shout(?:ed|s|ing)?|yell(?:ed|s|ing)?|scream(?:ed|s|ing)?|hollered|roared"
+    for p, text in enumerate(paras, 1):
+        row, sents = [], split(text)
+        mine = {_sentence(p, b["words"], sents): b["beat"] for b in beats if b["p"] == p and b["words"] in text and any(b["words"][:60] in s for s in sents)}
+        for i, s in enumerate(sents):
+            said, words = bool(re.search(r"[\"\u201c]", s)), len(s.split())
+            x = (1.4 - 2.8 * i / (len(sents) - 1) if len(sents) > 2 else 0.) + .5 * said  # a paragraph begins fresh and runs down
+            x += 1.2 * bool(re.search(r"\b(?:ran|running|grabbed|pulled|hit|slammed|snapped|smashed|broke|fell|jumped|exploded|bang)\b", s, re.I))
+            if re.search(rf"\b(?:{hushed})\b", s, re.I):
+                x = -5 if said else min(x, 0) - 2
+            elif re.search(rf"\b(?:{loud})\b", s, re.I) or s.rstrip("\"\u201d'").endswith("!"):
+                x = 2.5 if said else max(x, 1)
+            elif i == len(sents) - 1 and len(sents) > 2 or words <= 5:
+                x -= 1.5  # the last sentence falls, and a short one is said dryly
+            beat = mine.get(i)
+            x += {"dread": -3, "relief": -1, "reveal": -1.5}.get(beat, 0) - 2 * (kinds.get(p) == "상실")
+            if beat == "startle":
+                x = 2.5
+            elif any(b == "startle" and 0 < j - i < 4 for j, b in mine.items()):
+                x = min(x, -2) - 1  # lower and lower towards the blow
+            elif any(b == "dread" and 0 < i - j < 4 for j, b in mine.items()):
+                x = min(x - 2, -3)
+            row.append(float(np.clip(x, -6, 2.5)))
+        out.append(row)
+    return out
+
+
+def dynamics(voice, paras, spans, cues, script, split):
+    """the narration with how_said() on it -> (voice, [(second, dB)] where each sentence begins). 30 ms from one to the next, in the pause between them."""
+    points, now = [(0., 0.)], 0
+    bare = lambda s: len(re.sub(r"\s", "", s))  # noqa: E731
+    for (lo, hi), sents, row in zip(spans, [split(p) for p in paras], how_said(paras, split, script)):
+        mine, j = [c for c in cues if lo - .01 <= c[0] < hi - .01], 0
+        for s, x in zip(sents, row):
+            if j >= len(mine):
+                break
+            points.append((mine[j][0], x))
+            left = bare(s)
+            while j < len(mine) and left > 0:
+                left -= bare(mine[j][2])
+                j += 1
+    t, v = [], []
+    for a, x in points:
+        t += [a - .04, a - .01]
+        v += [now, x]
+        now = x
+    for i in range(0, len(voice), SR * 60):
+        k = np.arange(i, min(len(voice), i + SR * 60))
+        voice[k] *= db(np.interp(k / SR, t, v)).astype(np.float32)
+    return voice, points
+
+
 class Board:
     """The mix while it is put together. Curves (music, room) live at 100 Hz; a hole stops all that began before it, and ends on the hit."""
     HZ = 100
@@ -369,6 +433,10 @@ class Board:
     def __init__(self, n, voice):
         self.n, self.end, self.out = n, n / SR, np.zeros((n, 2), np.float32)
         self.v50, self.v90 = voice_levels(voice)
+        lufs = sfx.momentary(voice, .1)
+        lufs = lufs[lufs > np.percentile(lufs, 95) - 10]
+        self.vm, self.vk = float(np.percentile(lufs, 50)), float(np.percentile(lufs, 75))  # LUFS momentary of the voice: its middle, its upper quarter
+        self.said = [(0., 0.)]
         m = n * self.HZ // SR + 2
         self.t = np.arange(m) / self.HZ
         self.music, self.room = np.ones(m, np.float32), np.ones(m, np.float32)
@@ -405,6 +473,8 @@ class Board:
         if at >= self.sleep:
             lev += SLEEP
         under = self.spoken(at, at + min(1.0, len(x) / SR)) > .3 if under is None else under
+        if under:  # (a whispered line is not covered either)
+            lev += min(0., next((x for t, x in reversed(self.said) if t <= at + .2), 0.)) * .7
         if under and kind not in EAR:  # speech keeps its own band (R16): 4 dB less between 800 and 2500 Hz
             x = x - .37 * sosfilt(butter(1, [800, 2500], "band", fs=SR, output="sos"), x, axis=0)
         x = _stereo(x, float(np.clip(side, -.6, .6))) * db(self.v90 + lev)
@@ -417,6 +487,46 @@ class Board:
         self.out[i:i + len(x)] += x.astype(np.float32)
         self.log.append({"t": round(at, 3), "name": name, "kind": kind, "lev": round(float(lev), 1), "under": bool(under), **({"note": note} if note else {})})
 
+    def quiet_before(self, t, seconds=1.5, down=-8):
+        """the music and the place draw back before something that counts: what is loud is loud against what was there"""
+        for c in (self.music, self.room):
+            self.curve(c, [(t - seconds - 1.2, 1), (t - seconds, db(down)), (t + .5, db(down)), (t + 3.5, 1)])
+
+    def silence(self, t):
+        """s without a word before second t"""
+        i = min(int((t - .03) * self.HZ), len(self.speaks) - 1)
+        j = i
+        while j > 0 and not self.speaks[j]:
+            j -= 1
+        return (i - j) / self.HZ
+
+    def blow(self, x, at, over, name="", kind="scare", note=""):
+        """a hit by what the ear makes of it: its loudest 400 ms stand `over` LU above the voice, its true peak at -3 dBTP or lower, and it is out of the way before the voice is back (BACK).
+        x: (sound, body): as much of the body as it takes to last LASTS above the middle of the voice"""
+        x, body = x
+        k = next((k for k, v in LOUD.items() if v == over and note == "hit"), 1)
+        lasts = LASTS[k]
+        for more in (1, 1.4, 2, 2.8, 4, 5.6) if body is not None else (0,):
+            y = self._pressed(_gone(x + more * body if more else x, {1: .8, 2: 1.2, 3: 1.9}[k]), over)
+            if (sfx.steps_db(y[:int(1.6 * SR)]) > self.v50).sum() * sfx.STEP / SR >= lasts:
+                break
+        lev = float(sfx.loudest(y)) - self.v90
+        self.put((y / db(lev + self.v90)).astype(np.float32), at, lev, 0, name, kind, False, note)
+        if self.log and self.log[-1]["t"] == round(at, 3):
+            self.log[-1]["over"] = over
+
+    def _pressed(self, x, over):
+        top = self.v90 - sfx.V90 - 3.2
+        for _ in range(24):
+            x = x * db(self.vk + over - sfx.momentary(x[:int(1.5 * SR)]).max())
+            peak = sfx.true_peak(x)
+            if peak <= top + .05:
+                break
+            most = np.abs(x).max() * db(-min(peak - top, 3))
+            knee, big = .5 * most, np.abs(x) > .5 * most
+            x = np.where(big, np.sign(x) * (knee + (most - knee) * np.tanh((np.abs(x) - knee) / (most - knee))), x)
+        return x
+
     def add(self, name, at, seed, side=0.0, more=0.0, **how):
         """a one-shot at its own level; while the voice speaks it stays 3 dB under it, in the minute after a scare it is small (part 4, point 6)"""
         lev = sfx.LEVEL[name] + more
@@ -428,19 +538,33 @@ class Board:
         self.put(sfx.one(name, seed, **how), at, lev, side, name, sfx.KIND[name], speaks)
 
 
-def _hit(name, k, seed):
-    """the blow: a hit by itself, or the real sound with a hit under it on the same sample (3.1) -> (sound, dB against V90, class)"""
+def _gone(x, by=.8):
+    """what rings on after a blow is 12 dB down `by` seconds later: after that the next word begins"""
+    lv, n = sfx.momentary(x, .1), round(by * 10)
+    late = float(lv[n]) - float(lv.max()) if len(lv) > n else -99
+    if late > -12:
+        t = np.arange(len(x)) / SR
+        x = x * db(np.interp(t, [by - .4, by], [0, -12 - late]))
+    return x
+
+
+def _hit(name, k, seed, base=None):
+    """the blow: a hit by itself, or the real sound with a hit under it on the same sample (3.1), and for 2 and 3 a body of 110 to 300 Hz that lasts -> ((sound, body or None), class)"""
     big = k > .5
-    base = name if name in HITS else "sting_hit" if big else "jolt"
-    lev = sfx.LEVEL[base] + (0 if k > .9 or base != "sting_hit" else -1)
-    if name == base:
-        return sfx.one(name, seed), lev, sfx.KIND[base]
-    a, b = sfx.one(base, seed), sfx.one(name, seed + 1)
-    b = b.mean(1) if b.ndim > 1 else b
-    x = np.zeros(max(len(a), len(b)))
-    x[:len(a)] += a
-    x[:len(b)] += b * db(-1)
-    return sfx.fit(x, sfx.PEAK[sfx.KIND[base]] - sfx.V90 - lev).astype(np.float32), lev, sfx.KIND[base]
+    base = base or (name if name in HITS else "sting_hit" if big else "jolt")
+    x = np.asarray(sfx.one(base, seed), np.float64)
+    parts = [x.mean(1) if x.ndim > 1 else x]
+    if name != base:
+        y = np.asarray(sfx.one(name, seed + 1), np.float64)
+        parts.append((y.mean(1) if y.ndim > 1 else y) * db(-1))
+    body = None
+    if big:
+        r, ms, tau = np.random.default_rng(seed), 2600, 900 if k > .9 else 480
+        body = .9 * np.sqrt(2) * sum(a * sfx_catalog.S(ms, f * 1.9, f, 110) * sfx_catalog.E(ms, 2, 1400) * np.exp(-np.maximum(0, sfx_catalog.t_of(ms) * 1000 - tau * q) / 170) for f, a, q in ((r.uniform(112, 124), .9, 1), (r.uniform(160, 176), .55, .8), (r.uniform(236, 262), .35, .6)))
+    out = np.zeros(max(map(len, [*parts, *([body] if big else [])])))
+    for p in parts:
+        out[:len(p)] += p
+    return (out, np.pad(body, (0, len(out) - len(body))) if big else None), sfx.KIND[base]
 
 
 def _long(x, kind, lev):
@@ -455,6 +579,63 @@ def _heart(b, at, seconds, period, pair, seed):
         b.curve(b.music, [(at, 1), (at + min(4, seconds / 3), db(-4)), (at + seconds, db(-4)), (at + seconds + 4, 1)])
 
 
+# how one dread differs from the next: (beat of 2.8 s, dB against V90) of its hits, and what hits. One beat is always left out; the last falls after a hole of 1.2 s
+DREADS = [("stalk_hit", [(0, -8), (1, -6), (1.5, -4), (2, -2), (3, 0)]), ("react_low", [(0, -8), (1, -5), (2, -3), (3, 0)]), ("knock_stone", [(0, -8), (.5, -6), (1, -4), (2, -2), (3, 0)])]
+
+
+def _last(b, t, step):
+    """when the last hit of a dread falls: on its beat, or a little later, when the sentence runs on, 1.25 s after its last word -> (second, is it silent before it)"""
+    for at in np.arange(t + 3 * step, t + 3.9 * step, .05):
+        if b.spoken(at - 1.25, at + .3) < .05:
+            return float(at), True
+    return t + 3 * step, False
+
+
+def _dread(b, t, step, seed, n):
+    """four or five hits, each 2 dB nearer; the pictures come closer on the same beats"""
+    name, hits = DREADS[n % len(DREADS)]
+    end, free = _last(b, t, step)
+    for j, (at, lev) in enumerate(hits):
+        last = at == 3
+        base = "slow_boom" if last else name
+        b.put(sfx.one(base, seed + j, **({"step": j} if base == "stalk_hit" else {})), end if last else t + at * step, lev if free or not last else -3, 0, base, "act", False, "dread")
+
+
+def _great(b, reveals):
+    """the two reveals of a film that get the whole form: those of strength 3, else the first between a quarter and a half of the film. The others are small, each in its own way."""
+    big = [q["t"] for q in reveals if q.get("k", .67) > .9][:2]
+    if len(big) < 2:
+        big += [q["t"] for q in reveals if q.get("k", .67) > .5 and q["t"] not in big and .25 * b.end < q["t"] < .55 * b.end][:2 - len(big)] if len(reveals) > 2 else []
+    return big if len(reveals) > 2 else [q["t"] for q in reveals]
+
+
+def _walk(b, steps, place, scary, seed):
+    """footsteps: the lead, and one other 6 dB under him; 2.5 a second and 8 s at most, then they are gone under the voice; none in the 10 s before something happens"""
+    who = [q.get("who") for q in steps]
+    lead = next((x for x in ("lead", "me") if x in who), max(set(who), key=who.count) if who else None)
+    taken = []  # (from, to) of the others
+    for i, q in enumerate(steps):
+        t, s, first = q["t"], seed + 7 * i, q.get("who") == lead
+        end, side = t + min(q.get("dur", 0), 11), float(np.clip(q.get("pan") or 0, -1, 1)) * .6
+        if not first:
+            if any(a < end and t < e for a, e in taken):
+                continue
+            taken.append((t, end))
+        alone = not any(p.get("who") == lead and p["t"] < end and t < p["t"] + p.get("dur", 0) for p in steps)
+        floor = q.get("floor") or next((sfx_places.OF_PLACE[p][1] for a, p in reversed(list(place)) if a <= t + .01 and p in sfx_places.OF_PLACE), "concrete")
+        what, asked, r, at = "step_" + sfx_places.FLOORS[floor], float(q.get("rate") or 1.8), np.random.default_rng(s), t
+        rate, run, j = float(np.clip(asked, .8, 2.5)), asked > 2.5, 0
+        more = float(np.clip(20 * np.log10(max(q.get("k", .67), .05) / .5), -8, 3)) + (0 if first else -3 if alone else -6)
+        while at < end - .1:
+            gone = max(0., at - t - 8) / 3
+            if not any(h - 10 < at < h + .3 for h in scary) and gone < 1:
+                lev = more + 4 * run + r.uniform(-2, 1) - (j % 2)
+                b.add(what, at, s + 1000 + j, side + .06 * (-1) ** j, lev + gone * (-24 - sfx.LEVEL[what] - lev))
+                if run and j % 4 == 3:
+                    b.add("breath_pant", at + .05, s + j, side, -2, n=1)
+            at, j = at + r.uniform(.85, 1.15) / rate, j + 1
+
+
 def film_events(b, events, seed, place=()):
     """what the pictures make heard, onto the board. place: [(second, kind of the place)] for floors that are not said"""
     events = sorted((dict(q) for q in events), key=lambda q: q["t"])
@@ -463,6 +644,23 @@ def film_events(b, events, seed, place=()):
     hits = [q for q in events if q["kind"] in ("hit", "reveal")]
     b.scares += [q["t"] for q in hits if q["kind"] == "hit" and q.get("k", .67) > .9 and not q.get("soft")]
     alerts, plain, stalk, last = 0, 0, 0, -99.0
+    reveals = [q for q in hits if q["kind"] == "reveal"]
+    great = _great(b, reveals)
+    dreads = [(q["t"], q.get("dur", 11.2) / 4) for q in events if q["kind"] == "drone" and q.get("beat") == "dread" and q.get("dur", 0) > 8]
+    scary = [q["t"] for q in hits] + [t for t, _ in dreads]
+    for q in hits:
+        if q["kind"] == "hit" and not q.get("soft") or q["t"] in great:
+            b.quiet_before(q["t"], 2 if q.get("k", .67) > .9 else 1.5)
+        if q["kind"] == "hit" and q.get("k", .67) > .9:  # nearly nothing of the place in the minute before the greatest
+            b.curve(b.room, [(q["t"] - 64, 1), (q["t"] - 52, db(-12)), (q["t"] + .5, db(-12)), (q["t"] + 5, 1)])
+    for t, step in dreads:
+        end, free = _last(b, t, step)
+        if free:
+            b.hole(end - 1.2, end, 1)
+    for i, q in enumerate(reveals):  # a reveal has its own length of silence, as far as the voice leaves it one
+        gap = min((.7, .45, .9, .55, .8, .4)[i % 6], b.silence(q["t"]) - .06)
+        if gap > .22 and q["t"] not in great:
+            b.hole(q["t"] - gap, q["t"], 1)
     for q in events:  # holes first: whatever began before them is cut by them
         t, k, dur = q["t"], q.get("k", .67), q.get("dur", 0)
         strength = 3 if k > .9 else 2 if k > .5 else 1
@@ -479,9 +677,28 @@ def film_events(b, events, seed, place=()):
             continue
         if kind == "hit" and q.get("soft") and name:  # a small scare is its own sound and nothing under it
             b.add(name, t, s, side * .5)
+        elif kind == "reveal" and t not in great:  # the real thing, dry; a low tone under it, or nothing at all
+            n = [h["t"] for h in reveals].index(t)
+            if t >= b.sleep:
+                b.put(sfx.one("react_low", s), t, -6 - SLEEP, 0, "react_low", "act", False, "reveal")
+                continue
+            own = name and name not in HITS and sfx.KIND[name] != "rise"
+            if not own or sfx.KIND[name] not in ("small", "move"):
+                low = ("react_low", "slow_boom")[n % 2]
+                b.put(_gone(sfx.one(low, s)), t, -3, 0, low, "act", False, "reveal")
+            if own:
+                b.put(sfx.one(name, s + 1), t, -6, side * .5, name, sfx.KIND[name], False, "reveal")
+            elif name and sfx.KIND[name] == "rise":  # something that rises ends where it is seen
+                x = sfx.one(name, s + 1)
+                x = x[-int(min(len(x) / SR, max(.3, b.silence(t) - .1)) * SR):]
+                b.put(x * np.linspace(0, 1, len(x)).reshape(-1, *([1] * (x.ndim - 1))) ** 2, t - len(x) / SR + .01, -8, 0, name, "rise", False, "reveal")
         elif kind in ("hit", "reveal"):
-            x, lev, cls = _hit(name or ("sting_hit" if kind == "hit" else "slow_boom"), k if kind == "hit" else .67, s) if kind == "hit" or name in HITS else _hit(name or "slow_boom", .67, s)
-            b.put(x, t, lev, 0, name or kind, cls, False, kind)
+            if kind == "reveal":
+                x, cls = _hit(name or "slow_boom", .67, s, "slow_boom")
+                b.blow(x, t, 3.0 if k < .9 else 4.0, name or kind, cls, kind)
+            else:
+                x, cls = _hit(name or "sting_hit", k, s)
+                b.blow(x, t, LOUD[3 if k > .9 else 2 if k > .5 else 1], name or kind, cls, kind)
             if kind == "hit" and k > .9:
                 b.put(sfx.one("ring_out", s), next((h for h in b.blind if t < h < t + 6), t + 1.2), sfx.LEVEL["ring_out"], 0, "ring_out", "drone", False)
         elif kind == "react":
@@ -490,12 +707,16 @@ def film_events(b, events, seed, place=()):
             b.add("gasp", t, s, side * .5, 0, **({"who": q["voice"]} if q.get("voice") else {}))
         elif kind == "drone":
             b.put(_long(sfx_catalog.cluster_drone(np.random.default_rng(s), 1000 * max(2, dur)), "drone", -14), t, -14, 0, "cluster_drone", "drone", True)
+        elif kind == "stalk" and any(a - .1 < t < a + 4 * c for a, c in dreads):
+            continue  # (_dread has them)
         elif kind == "stalk":
             stalk = stalk + 1 if t - last < 5 else 0
             last = t
             b.put(sfx.one("stalk_hit", s, step=stalk), t, sfx.LEVEL["stalk_hit"] - 3 + min(stalk, 5), 0, "stalk_hit", "act")
         elif kind == "heartbeat":
             _heart(b, t, dur or 60, q.get("period", (1.8, 1.3)), q.get("pair", .5), s)
+        elif kind == "swell" and not any(abs(h - t - dur) < .05 for h in great):
+            continue
         elif kind == "swell":  # the coming hit backwards, joined to it
             to = next((h.get("name") or "slow_boom" for h in hits if abs(h["t"] - t - dur) < .05), "slow_boom")
             x = sfx.one("rev_swell", s, of=to if to in HITS and to != "rev_swell" else "slow_boom", ms=1000 * max(.4, dur))
@@ -512,16 +733,12 @@ def film_events(b, events, seed, place=()):
             if sound:
                 b.add(sound, t, s, side * .5)
         elif kind == "steps":
-            floor = q.get("floor") or next((sfx_places.OF_PLACE[p][1] for a, p in reversed(list(place)) if a <= t + .01 and p in sfx_places.OF_PLACE), "concrete")
-            what, rate, r, at = "step_" + sfx_places.FLOORS[floor], float(np.clip(q.get("rate") or 1.8, .8, 3.4)), np.random.default_rng(s), t
-            run, j, more = rate > 2.5, 0, float(np.clip(20 * np.log10(max(k, .05) / .5), -8, 3))
-            while at < t + dur - .1:
-                b.add(what, at, s + 1000 + j, side + .06 * (-1) ** j, more + 4 * run + r.uniform(-2, 1) - (j % 2))
-                if run and j % 4 == 3:
-                    b.add("breath_pant", at + .05, s + j, side, -2, n=1)
-                at, j = at + r.uniform(.93, 1.07) / rate, j + 1
+            continue
         else:
             b.add(kind, t, s, side, float(np.clip(20 * np.log10(max(k, .05) / .67), -6, 3)))
+    for n, (t, step) in enumerate(dreads):
+        _dread(b, t, step, seed + 977 * (n + 1), n)
+    _walk(b, [q for q in events if q["kind"] == "steps"], place, scary, seed + 31)
 
 
 def mix(video, script, paras, voice, spans, cues, base, events=None, report=None):
@@ -534,15 +751,16 @@ def mix(video, script, paras, voice, spans, cues, base, events=None, report=None
     starts = [a for a, _ in spans]
     last = [max([c[1] for c in cues if a - 0.01 <= c[0] < b] or [b]) for a, b in spans]
     kinds, chap = turns(script), [p for p, _ in script_txt.chapters(script)] or [1]
-    b = Board(n, voice)
+    b = Board(n, voice)  # (its levels are those of the plain voice)
+    voice, b.said = dynamics(voice, paras, spans, cues, script, say.sentences)
     film_hits = [q["t"] for q in events if q["kind"] in ("hit", "reveal")]
 
     def near(t, d=6):
         return any(abs(t - h) < d for h in film_hits)
 
-    # the sleep half: after the last great scare, or after minute 35 (part 4, point 5)
+    # the last chapter lets go of the listener (part 4, point 5); until then a blow is a blow
     great = [q["t"] for q in events if q["kind"] == "hit" and q.get("k", 0) > .9]
-    b.sleep = max(great) + 60 if great else 35 * 60
+    b.sleep = starts[chap[-1] - 1] if len(chap) > 1 and chap[-1] <= len(starts) else max(great) + 60 if great else 35 * 60
     b.curve(b.music, [(0, 1), (max(0, min(b.sleep, end)), 1), (min(b.sleep + 30, end + 31), db(-2))])
 
     # turns of the story: a hole and the two hits (first, middle and last reversal), a low tone at the others (R6, R7)
@@ -627,8 +845,11 @@ def mix(video, script, paras, voice, spans, cues, base, events=None, report=None
             b.put(sfx.one(q["name"], s), at, min(sfx.LEVEL[q["name"]], 1), 0, q["name"], sfx.KIND[q["name"]], False, "open")
         elif q["do"] == "scare":
             k = q["strength"] / 3
-            x, lev, cls = _hit(q["name"], k, s)
-            b.put(x, at, lev, 0, q["name"], cls, False, "turn" if q.get("act") else "hit")
+            if q.get("act"):
+                b.put(sfx.one(q["name"], s), at, sfx.LEVEL[q["name"]], 0, q["name"], sfx.KIND[q["name"]], False, "turn")
+            else:
+                x, cls = _hit(q["name"], k, s)
+                b.blow(x, at, LOUD[q["strength"]], q["name"], cls, "hit")
             if not q.get("act"):
                 b.put(sfx.one("react_low", s), at + 1.1, sfx.LEVEL["react_low"] - 2, 0, "react_low", "act", False) if k > .5 else b.add("gasp", at + .15, s)
         else:
@@ -650,11 +871,11 @@ def mix(video, script, paras, voice, spans, cues, base, events=None, report=None
     def slide(curve, x, y):
         return np.interp(np.arange(x, y) / SR, b.t, curve).astype(np.float32)[:, None]
 
-    # music: 12 dB under the middle of the voice, 3 dB less while it speaks (150 ms down, 700 ms up), a little room for it at 1 to 3 kHz
+    # music: 12 dB under the middle of the voice, 2 dB less while it speaks (150 ms down, 2 s up: a pause stays a pause), a little room for it at 1 to 3 kHz
     duck, g = np.empty(len(b.t), np.float32), 1.0
     for i, on in enumerate(b.speaks):
-        want = .708 if on else 1.0
-        g += (want - g) * (.0645 if want < g else .0142)
+        want = .708 if on else .87
+        g += (want - g) * (.0645 if want < g else .005)
         duck[i] = g
     b.music *= duck * 1.19
     beds = {p: q["name"] for p, _, _, q in rows if q["do"] == "bed"}
@@ -663,7 +884,7 @@ def mix(video, script, paras, voice, spans, cues, base, events=None, report=None
         rng.shuffle(rest)
         beds = {p: base if i in (0, len(chap) - 1) or i % 3 == 0 or not rest else rest.pop() for i, p in enumerate(chap)}
     beds.setdefault(1, base)
-    order, dip = sorted(beds), butter(1, [1000, 3000], "band", fs=SR, output="sos")
+    order, dip, speech = sorted(beds), butter(1, [1000, 3000], "band", fs=SR, output="sos"), butter(1, [800, 3000], "band", fs=SR, output="sos")
     for i, p in enumerate(order):
         a = 0 if p == 1 else starts[p - 1] - 2.5
         e = end if i == len(order) - 1 else starts[order[i + 1] - 1] + 2.5
@@ -676,16 +897,21 @@ def mix(video, script, paras, voice, spans, cues, base, events=None, report=None
         b.out[x:y] += np.stack([loop[:y - x], loop[7 * SR:]], 1) * fade[:, None] * slide(b.music, x, y)
 
     # the place: 18 dB under the middle of the voice, always there (R20, R22)
-    loops = [(q["t"], q["t"] + (q.get("dur") or end), room_of(q["name"]), bool(q.get("who"))) for q in events if q["kind"] == "loop"]
+    loops = [(q["t"], q["t"] + (q.get("dur") or end), sfx_places.size_of(room_of(q["name"]), q.get("high")), bool(q.get("who"))) for q in events if q["kind"] == "loop"]
     if not room_at:
         room_at = [(t, name) for t, _, name, thing in loops if not thing]
     room_at = [x for i, x in enumerate(sorted(room_at)) if i == 0 or x[1] != sorted(room_at)[i - 1][1]]
     parts = [(t, room_at[i + 1][0] if i + 1 < len(room_at) else end, name, 0) for i, (t, name) in enumerate(room_at)] + [(t, e, name, -2) for t, e, name, thing in loops if thing]
+    talk = uniform_filter1d(b.speaks.astype(np.float32), 31)
     for i, (t, e, name, more) in enumerate(parts):
         x, y = int(max(0, t - 1) * SR), min(n, int((e + 1) * SR))
         if name == "none" or y - x < SR:
             continue
-        loop = sfx.bed(name, y - x, seed + i) * db(b.v50 + ROOM + more)
+        loop = sfx.bed(name, y - x, seed + i)
+        # (by what the ear makes of it, not by its power: a pipe full of water is louder than a hum; no bass heavy bed is lifted more than 3 dB for that)
+        heard = float(np.median(sfx.momentary(loop[:60 * SR], .5)[:-2])) if len(loop) > 3 * SR else -.7
+        loop = loop * db(min(b.vm + ROOM - heard, b.v50 + ROOM + 3) + more - 4 * (name in ("sewer", "duct", "shaft")))
+        loop -= .44 * sosfilt(speech, loop, axis=0) * slide(talk, x, y)  # 5 dB out of its way at 800 to 3000 Hz while somebody speaks
         fade = np.minimum(1, np.minimum(np.arange(y - x), np.arange(y - x)[::-1]) / (2 * SR)).astype(np.float32)
         b.out[x:y] += loop * fade[:, None] * slide(b.room, x, y)
 
@@ -714,6 +940,13 @@ def _ceiling(x, top):
         x[i:j] *= np.interp(np.arange(i, j) / k - .5, np.arange(m), need).astype(np.float32)[:, None]
 
 
+def room_tail(events, seconds, lev=-36):
+    """the place of the last picture goes on by itself for some seconds, lev dBFS: it runs on under the join to the outro"""
+    loops = [q for q in events or [] if q["kind"] == "loop" and not q.get("who") and q.get("name") in sfx_places.OF_PLACE]
+    name = sfx_places.size_of(room_of(loops[-1]["name"]), loops[-1].get("high")) if loops else "corridor"
+    return sfx.bed("corridor" if name == "none" else name, int(seconds * SR), 5) * db(lev)
+
+
 def gate(b):
     """What the finished mix breaks of the mixing table (part 4, point 8). Writes step, jump and peak of every hit into the log."""
     bad, last = [], -1e9
@@ -726,6 +959,13 @@ def gate(b):
             continue
         q["step"], q["peak"] = round(float(sfx.loudest(now)) - b.v90, 1), round(float(sfx.true_peak(now)) - b.v90 + sfx.V90, 1)
         q["jump"] = round(float(sfx.loudest(now)) - float(sfx.steps_db(before).mean()), 1)
+        if q.get("over") is not None and q["t"] < b.sleep:  # what the ear makes of it, and for how long
+            heard, k = sfx.momentary(b.out[i:i + int(1.5 * SR)]).max() - b.vk, next((n for n, x in LOUD.items() if x == q["over"]), 1)
+            q["lufs"], q["above"] = round(float(heard), 1), round(float((sfx.steps_db(b.out[i:i + int(1.6 * SR)]) > b.v50).sum() * sfx.STEP / SR), 2)
+            if heard < q["over"] - 1:
+                bad.append(f"{q['t']:.1f} s: {q['name']} stands {heard:.1f} LU over the voice, {q['over']} wanted")
+            if q["note"] == "hit" and q["above"] < LASTS[k] - .04:
+                bad.append(f"{q['t']:.1f} s: {q['name']} is over after {q['above']} s, {LASTS[k]} wanted")
         if q["kind"] == "scare" and q["jump"] < 24 and q["note"] == "hit":
             bad.append(f"{q['t']:.1f} s: {q['name']} jumps {q['jump']} dB, a scare needs 24" + (" (the voice speaks into it: no pause there)" if b.spoken(q["t"] - .3, q["t"] + .3) > .1 else ""))
         if q["peak"] > -2:
@@ -769,7 +1009,6 @@ if __name__ == "__main__":
         print("chapters", script_txt.chapters(text), "\nturns", " ".join(f"{p}{k}" for p, k in turns(text).items() if k in ("반전", "위험", "상실")))
         candidates(ps)
     else:
-        import say
         check(sys.argv[1], ps)
         pauses(sys.argv[1], text, ps, say.sentences)
         print("OK", len(load(sys.argv[1])), "cues")

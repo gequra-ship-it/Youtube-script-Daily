@@ -286,7 +286,7 @@ export function createFigure(name, role, H, o = {}) {
     /** the highest row of the head, as it was last drawn */ top: () => top, lamp: () => lampAt,
     /** dots of the last pose: [x, y, n, colour letter …] facing right */ runs: () => runs,
     /**
-     * @param {any} K bones @param {{ hands?: string[], say?: string, head?: 's' | 'q' | 'f' | 'b', way?: number, holds?: boolean, trail?: number, tuck?: boolean }} [v] trail: px the hem is behind · head: its view · way -1: it looks behind · holds: the near hand comes once more over what it holds
+     * @param {any} K bones @param {{ hands?: string[], say?: string, head?: 's' | 'q' | 'f' | 'b', way?: number, holds?: boolean, over?: boolean, trail?: number, tuck?: boolean }} [v] trail: px the hem is behind · head: its view · way -1: it looks behind · over: the head lies before the arms (cower, cover) · holds: the near hand comes once more over what it holds
      */
     paint(K, v = {}) {
       S.clear(); const hands = v.hands ?? ['relaxed', 'relaxed'], turn = Math.abs(Math.cos(K.yaw ?? 0)), fr = turn < 0.45 ? 1 : 0, half = !fr && turn < 0.92 ? 0.45 : 0, back = (fr || half) > 0 && Math.sin(K.yaw ?? 0) < 0, view = v.head ?? (back ? 'b' : fr ? 'f' : half ? 'q' : 's'), way = v.way ?? 1;
@@ -297,7 +297,8 @@ export function createFigure(name, role, H, o = {}) {
         if (has('pack') || has('air')) { const a = K.chest, W2 = w(7), H2 = w(has('air') ? 20 : 15), x = R(a[0] - 5 * k * B) - W2 + 1, y = R(K.neck[1] + 2 * k); S.box(has('air') ? 'l' : 'b', x, y, W2, H2).box(has('air') ? 'j' : 'B', x, y, w(3), H2).box(has('air') ? 'L' : 'g', x + w(3), y, W2 - w(3), 1).box(has('air') ? 'J' : 'B', x, y + H2 - 1, W2, 1).box(has('air') ? 'J' : 'B', x, y + R(H2 * 0.45), W2, 1); }
         leg(K, 1); leg(K, 0); torso(K, half, back, v); neck(K, half, back); headOf(K, view, way, v.say ?? 'calm');
         if (has('shawl')) { const n = K.neck, c = K.chest, e = K.elbow[0]; S.poly('c', [R(n[0] - 4 * k), R(n[1] - k), R(n[0] + 3 * k), R(n[1]), R(c[0] + 7 * k), R(c[1] + 3 * k), R(c[0] + 2 * k), R(c[1] + 9 * k), R(Math.min(e[0], c[0]) - 5 * k), R(c[1] + 8 * k), R(c[0] - 7 * k), R(c[1])]); }
-        if (before) arm(K, 1, { hands, upper: false }); arm(K, 0, { hands });
+        if (before) arm(K, 1, { hands, upper: false }); arm(K, 0, { hands: v.over ? ['', ''] : hands });
+        if (v.over) { headOf(K, view, way, v.say ?? 'calm'); const p = [K.head[0] - 3 * k, K.head[1] - 4 * k, 0]; hand({ ...K, hand: [p, p], wrist: [[p[0] - 2 * k, p[1] + 1, 0], p], palm: [-0.25, NaN] }, 0, 'flat'); }   // both arms over it, and still a head, not a sack with hands
         if (v.tuck) { const g = mid(K.shoulder[0], K.elbow[0], 0.72); S.box('s', R(g[0]) - w(1), R(g[1]), w(3), w(2)); S.box('d', R(g[0]) - w(1), R(g[1]) + w(2), w(2), 1); }   // the far hand, laid on the near arm
         if (has('stripes')) { const g = mid(K.wrist[0], K.elbow[0], 0.12), g2 = mid(K.wrist[0], K.elbow[0], 0.34); for (const p of [g, g2]) S.box('g', R(p[0]) - w(1), R(p[1]), w(3), 1); }
       }

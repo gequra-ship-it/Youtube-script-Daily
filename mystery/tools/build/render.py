@@ -179,15 +179,21 @@ def begins(p, spans, cues, blows):
     return start
 
 
-def intro_cut(video, spans, cues=(), blows=()):
-    """(second where the fixed intro goes in, its length, the paragraph before it): the pause after `intro_after` of video.json,
-    else after `after_paragraph` of intro.json, else after the first"""
-    about = clip(INTRO)
+def intro_after(video):
+    """the paragraph that the fixed intro follows: `intro_after` of video.json, else `after_paragraph` of intro.json, else the first"""
     with open(os.path.join(video, "video.json"), encoding="utf-8") as f:
-        after = int(json.load(f).get("intro_after") or about.get("after_paragraph", 1))
+        return int(json.load(f).get("intro_after") or clip(INTRO).get("after_paragraph", 1))
+
+
+def intro_cut(video, spans, cues=(), blows=()):
+    """(second where the fixed intro goes in, its length, the paragraph before it): in the pause after intro_after(). The story is back
+    soundscape.AFTER_INTRO s before its first word (main() gives the narration that pause)"""
+    about, after = clip(INTRO), intro_after(video)
     if not 1 <= after < len(spans):
         raise SystemExit(f"the intro is to follow paragraph {after}, the script has {len(spans)}")
-    return round(min(spans[after - 1][1] - PAUSE / 2, begins(after + 1, spans, cues, blows)) * FPS) / FPS, about["seconds"], after
+    start, said = begins(after + 1, spans, cues, blows), max([c[1] for c in cues if c[0] < spans[after - 1][1] - 0.01] or [spans[after - 1][1]])
+    at = start - soundscape.AFTER_INTRO if start - said > soundscape.AFTER_INTRO + 0.35 else min(spans[after - 1][1] - PAUSE / 2, start)
+    return round(at * FPS) / FPS, about["seconds"], after
 
 
 def _register_nvidia_dlls():
@@ -367,6 +373,12 @@ def same_moment(blows, events, fps=FPS):
     return wrong + [f"{q['t']:.2f} s: scene.js has a {q['kind']} that the script does not know (no 비트 line): the voice speaks into it" for q in struck]
 
 
+def along(n, points):
+    """a curve through (second, value), one value a sample, for both ears"""
+    t, v = zip(*points)
+    return np.interp(np.arange(n) / MIX_SR, t, v).astype(np.float32)[:, None]
+
+
 def sound_track(wav, video, script, paras, voice, spans, cues, bed, events, cache_dir, seconds, cut, intro_len):
     """The mix of the whole film in a file, intro and outro included (cut: where the intro goes in, None: without both). -> (seconds, captions of the film)"""
     report = []
@@ -375,10 +387,22 @@ def sound_track(wav, video, script, paras, voice, spans, cues, bed, events, cach
     final_cues = cues
     if cut is not None:
         at, dip = round(cut * MIX_SR), MIX_SR // 20
-        sound = np.concatenate([sound[:at], fixed(INTRO, bed), sound[at:], fixed(OUTRO, bed)])
-        back, hole = at + round(intro_len * MIX_SR), MIX_SR // 5
-        sound[at - hole:at] *= np.linspace(1, 0, hole, dtype=np.float32)[:, None]  # the story falls silent, then the intro hits
-        sound[back:back + dip] *= np.linspace(0, 1, dip, dtype=np.float32)[:, None]
+        opening, closing = fixed(INTRO, bed), fixed(OUTRO, bed)
+        # the intro lies 0.8 dB over the story as it is made, its first hit 3 dB over what one has just heard
+        opening = opening * soundscape.db(along(len(opening), [(0.85, -3), (1.1, -0.8)]))
+        # the outro comes up: no click of a recorder at full level into the quiet of the last sentence
+        closing = closing * soundscape.db(along(len(closing), [(0, -24), (0.3, -12), (1.2, -10), (1.5, 0)]))
+        last = len(sound)
+        sound = np.concatenate([sound[:at], opening, sound[at:], closing])
+        # the place of the last picture runs on under the join
+        tail = soundscape.room_tail(events, 4)
+        tail *= along(len(tail), [(0, 0), (1.2, 1), (2, 1), (4, 0)])
+        a = last + len(opening) - 2 * MIX_SR
+        sound[a:a + len(tail)] += tail[:len(sound) - a]
+        back, hole, rise = at + round(intro_len * MIX_SR), MIX_SR // 2, MIX_SR
+        sound[at - hole:at] *= np.linspace(1, 0, hole, dtype=np.float32)[:, None] ** 1.5  # the story falls silent, then the intro hits
+        rise = min(rise, max(dip, int((min([c[0] for c in cues if c[0] >= cut] or [cut + 1]) - cut - 0.05) * MIX_SR)))  # (never into the first word)
+        sound[back:back + rise] *= np.linspace(0, 1, rise, dtype=np.float32)[:, None] ** 1.5
         if not clip(INTRO).get("music"):
             sound[at:at + dip] *= np.linspace(0, 1, dip, dtype=np.float32)[:, None]
             sound[back - dip:back] *= np.linspace(1, 0, dip, dtype=np.float32)[:, None]
@@ -477,7 +501,7 @@ def spoken_words(paras, voice, spans, cues, models, cache_dir):
 
 
 def bind_says(video, chapters, words, timing):
-    """The seconds of the words that each chapter's `says` shows: &says=<n>:<from>:<to>,... (word_clock.mjs). timing.json gets every word, for film_check and contact_sheet."""
+    """The seconds of the words that each chapter's `says` shows: &says=<n>:<from>:<to>,..., and when it names what stands there: &names=<second>:<word>,... (word_clock.mjs). timing.json gets every word, for film_check and contact_sheet."""
     for c in chapters:
         first, last = c["paras"]
         c["words"] = [[[w, round(a - c["start"], 2), round(b - c["start"], 2)] for w, a, b in words[p - 1]] for p in range(first, last + 1)]
@@ -491,6 +515,8 @@ def bind_says(video, chapters, words, timing):
     for i, c in enumerate(chapters, 1):
         if got[str(i)]["says"]:
             c["extra"] += f"&says={got[str(i)]['says']}"
+        if got[str(i)].get("names"):
+            c["extra"] += f"&names={got[str(i)]['names']}"
     timing(chapters)
 
 
@@ -650,7 +676,11 @@ def main():
     store.use_tmp()
     for left in glob.glob(os.path.join(glob.escape(cache_dir), "tmp_*")) + glob.glob(os.path.join(glob.escape(cache_dir), "*.part.*")):
         shutil.rmtree(left, ignore_errors=True) if os.path.isdir(left) else os.remove(left)  # of a run that was cut off
+    use_intro = not a.no_intro_outro and "script" not in vmeta
     holds = soundscape.pauses(video, script, paras, say.sentences)
+    if use_intro:  # after the intro the story is there again for a moment before anybody speaks
+        first = (intro_after(video) + 1, 0)
+        holds[first] = (holds.get(first, (0, 0))[0] + soundscape.AFTER_INTRO, holds.get(first, (0, 0))[1])
     moods = moods_of(script)
     voice_path = a.voice or os.path.join(cache_dir, f"voice_{voice_key(paras, holds, moods)}.npz")
     if os.path.exists(voice_path) and not (a.force and not a.voice):
@@ -669,8 +699,6 @@ def main():
     total = len(voice) / SR
     stage("voice")
 
-    is_sample = "script" in vmeta
-    use_intro = not a.no_intro_outro and not is_sample
     if use_intro:
         gone = [f for f in (INTRO + ".mp4", INTRO + ".wav", INTRO + ".json", OUTRO + ".mp4", OUTRO + ".wav") if not os.path.exists(f)]
         if gone:

@@ -339,7 +339,27 @@ const ARMS = {
   /** slowly away from what he looks at: the weight back, one hand feels for what is behind him, the other stays between him and it. With x going back he walks backwards */
   backAway:  { near: [-0.74, 0.04, -0.5], far: [0.5, -0.06, -0.16], bow: -0.1, nod: 0.05, wag: [0.07, 0, 0.06], hz: 0.55 },
   carryLead: { near: [-0.3, -0.06, -0.84], far: [-0.26, -0.1, -0.84], bow: 0.12 },
+  /** a rifle at the shoulder, both arms level, the barrel the way he looks (state.aimAt [x, y]: at that) */
+  aimRifle:  { near: [0.3, -0.3, -0.1], far: [0.72, -0.34, -0.06], nod: 0.06 },
+  /** one hand on the ear: who hears a voice in it, or a blow that was too loud */
+  earHand:   { near: [0.1, 0.02, 0.5], bow: 0.06, nod: 0.12, headYaw: 0.2 },
 };
+/**
+ * WHAT IS IN THE HAND WHILE THE HANDS DO SOMETHING ELSE. A case before the face, a torch at the brow: a gesture that lifts the near hand passes what it held on.
+ * far: into the far hand, where it hangs as it did in the near one · both: both arms keep what they carry, the gesture is done with back and head · sling: on its strap before the chest.
+ * from: how high the near hand may come (up, in arm lengths from the shoulder) before that happens
+ * @type {Record<string, { to: 'far' | 'both' | 'sling', from: number }>}
+ */
+const PASSED = { case: { to: 'far', from: -0.7 }, lantern: { to: 'far', from: -0.7 }, shopping: { to: 'far', from: -0.7 }, torch: { to: 'far', from: -0.3 }, rifle: { to: 'sling', from: -0.7 }, crate: { to: 'both', from: -0.7 }, box: { to: 'both', from: -0.7 }, canister: { to: 'both', from: -0.7 }, bundle: { to: 'both', from: -0.7 } };
+/** gestures that are about the thing itself */
+const WITH_IT = new Set(['hold', 'none', 'give', 'drop', 'pickUp', 'putDown', 'aimRifle', 'torch', 'carryEnd', 'carryLead', 'drag', 'photo', 'openDoor', 'backAway']);
+/** how high the near hand comes in a gesture @type {Map<string, number>} */ const TOPS = new Map();
+function topOf(/** @type {string} */ name) {
+  let v = TOPS.get(name); if (v !== undefined) return v; v = -1; const R = RECORDED[name];
+  if (R && !FRIGHTS[R.play[0]] && name !== 'start') { const m = MEND[name]?.hands?.[0]; for (const c of R.play) { const C = clip(c); for (let k = 0; k < C.frames; k++) v = Math.max(v, C.picture(k).hands[2]); } if (m) v = Math.max(v, m[1] > 0.5 ? 0 : -0.6); }
+  else if (name === 'start' || FRIGHTS[name]) v = 0.4; else if (ARMS[name]) v = ARMS[name].aim ? 0 : ARMS[name].near?.[2] ?? -1; else if (ACTS[name]) for (const [, k] of ACTS[name].keys ?? []) if (k.near) v = Math.max(v, k.near[2]);
+  TOPS.set(name, v); return v;
+}
 /**
  * STANDING: what somebody does who does nothing. Each has its arms, its hands (portraits/hands.js; '' is not seen) and where the feet are. Role and mood choose, every eight seconds or so; state.idle
  * names one. What is missing hangs, and breathes (sets/motion.js). @type {Record<string, any>}
@@ -465,6 +485,8 @@ const STANCE = {
   narrate: { feet: [0.3, 0.235], seat: 0.27, bow: 0.1, legs: 'sit', arms: { near: [0.62, -0.1, -0.5], far: [0.56, -0.16, -0.52] } },
   /** at a table, which comes with him and his chair (state.table false: the place has its own), the forearms on it */
   table:  { feet: [0.3, 0.235], seat: 0.27, bow: 0.14, nod: 0.08, legs: 'sit', arms: { near: [0.66, -0.12, -0.46], far: [0.6, -0.3, -0.48] } },
+  /** on the bare floor, the knees drawn up, the hands round them: pose 'sit' with bed: false and no seat */
+  floor:  { feet: [0.3, 0.25], seat: 0.07, bow: 0.2, legs: 'sit', arms: { near: [0.66, -0.16, -0.36], far: [0.62, -0.2, -0.42] } },
   sit:    { feet: [0.27, 0.235], seat: 0.27, bow: 0.05, legs: 'sit', arms: { near: [0.46, -0.06, -0.72], far: [0.48, -0.08, -0.7] } },
   drive:  { feet: [0.4, 0.34], seat: 0.27, bow: -0.06, legs: 'sit', arms: { near: [0.8, -0.1, -0.26], far: [0.78, -0.1, -0.24], wag: [0, 0, 0.04], hz: 0.35 } },
   row:    { feet: [0.43, 0.4], seat: 0.17, legs: 'sit' },
@@ -510,7 +532,7 @@ function recorded(play, u, again) { if (FRIGHTS[play[0]]) return fright(play[0],
 function strikeOf(/** @type {string} */ name) { let v = STRIKES.get(name); if (v === undefined) { const C = clip(name); let best = -9; v = 0; for (let k = 0; k < C.frames; k++) { const P = C.picture(k), e = P.feet[0] - (P.feet[2] > 0.03 ? 0.2 : 0); if (e > best) { best = e; v = k / C.frames; } } STRIKES.set(name, v); } return v; }
 /** how the hands lie in a gesture, [near, far]: portraits/hands.js; '' : in a pocket, not seen @type {Record<string, [string, string]>} */
 const HANDS = {
-  hold: ['grip', 'relaxed'], torch: ['grip', 'relaxed'], fold: ['flat', 'flat'], hips: ['fist', 'fist'], pockets: ['', ''], think: ['pinch', 'relaxed'], watch: ['fist', 'relaxed'], read: ['grip', 'grip'], wipe: ['flat', 'relaxed'], shade: ['flat', 'relaxed'],
+  hold: ['grip', 'relaxed'], aimRifle: ['grip', 'grip'], earHand: ['flat', 'relaxed'], torch: ['grip', 'relaxed'], fold: ['flat', 'flat'], hips: ['fist', 'fist'], pockets: ['', ''], think: ['pinch', 'relaxed'], watch: ['fist', 'relaxed'], read: ['grip', 'grip'], wipe: ['flat', 'relaxed'], shade: ['flat', 'relaxed'],
   listen: ['flat', 'relaxed'], pray: ['clasp', ''], hug: ['flat', 'flat'], wave: ['spread', 'relaxed'], up: ['spread', 'spread'], salute: ['flat', 'relaxed'], give: ['flat', 'relaxed'], reach: ['spread', 'relaxed'], shrug: ['spread', 'spread'], cover: ['flat', 'flat'],
   talk: ['relaxed', 'relaxed'], call: ['grip', 'relaxed'], point: ['point', 'relaxed'], start: ['spread', 'spread'], freeze: ['spread', 'spread'], drop: ['spread', 'spread'], handsUp: ['spread', 'spread'], gasp: ['flat', 'flat'], stagger: ['spread', 'spread'],
   shield: ['spread', 'flat'], stiff: ['spread', 'spread'], cower: ['flat', 'flat'], recoil: ['spread', 'spread'], smoke: ['pinch', 'relaxed'], drink: ['grip', 'relaxed'], sweep: ['grip', 'grip'], count: ['pinch', 'pinch'], text: ['grip', 'relaxed'], tieShoe: ['pinch', 'pinch'], waveBig: ['spread', 'relaxed'],
@@ -588,9 +610,10 @@ export function createPerson(o = {}) {
   /** the clip that is on, and the one that was */ const CLIP = { on: /** @type {any} */ (null), off: /** @type {any} */ (null) };
   let S = fresh(); /** @type {any} */ const WORD = {};
 
+  /** how high the hips are in this stance @param {any} A @param {string} pose */ const q0 = (A, pose) => (A.seat ? A.seat * H : A.hip ? A.hip * b : d.hipV);
   /** what the state asks for now, as plain numbers @param {any} st */
   const ask = (st) => {
-    const t = st.t ?? 0, pose = st.pose === 'walk' || st.pose === 'run' ? 'stand' : st.pose ?? 'stand', A0 = STANCE[pose]; let A = A0;
+    const t = st.t ?? 0, pose = st.pose === 'walk' || st.pose === 'run' ? 'stand' : st.pose === 'sit' && st.bed === false && st.seatY === undefined ? 'floor' : st.pose ?? 'stand', A0 = STANCE[pose]; let A = A0;
     if (!A) throw new Error(`people: no pose "${st.pose}" (have: ${POSES.join(', ')})`);
     const g = st.gesture ? (typeof st.gesture === 'string' ? { name: st.gesture } : st.gesture) : null;
     /** @type {any} */ let arms = A.arms ?? null, word = null;
@@ -602,12 +625,14 @@ export function createPerson(o = {}) {
       if (st.idle && !IDLES[st.idle]) throw new Error(`people: no idle "${st.idle}" (have: ${Object.keys(IDLES).join(', ')})`);
       idle = IDLES[st.idle ?? list[Math.floor(hash1(n, seed + 9) * list.length)]] ?? IDLES.hang; A = { ...A, feet: g ? OPEN : idle.feet, heel: g ? undefined : idle.heel, bow: g ? 0 : idle.bow ?? 0 }; if (!free) idle = null; else if (idle.near || idle.nod) arms = idle;
     }
-    let held = st.hold !== undefined ? st.hold : g && ACTS[g.name]?.hold ? ACTS[g.name].hold : st.torch ? 'torch' : A.hold !== undefined ? A.hold : o.hold !== undefined ? o.hold : pose === 'point' || g?.name === 'point' ? null : role.hold;
+    let held = st.hold !== undefined ? st.hold : g && ACTS[g.name]?.hold ? ACTS[g.name].hold : g?.name === 'aimRifle' ? 'rifle' : st.torch ? 'torch' : A.hold !== undefined ? A.hold : o.hold !== undefined ? o.hold : pose === 'point' || g?.name === 'point' ? null : role.hold;
     if (held && S.lost === held) held = null;
     // (what it carries asks for an arm of its own)
     const carry = held && THINGS[held]?.arm;
-    if (carry && !(arms && arms.near) && pose !== 'climb' && pose !== 'row') arms = { ...(arms ?? {}), ...carry };
-    const q = { t, pose, A, arms, held, word, rate: word?.rate ?? 7.5, back: word?.back ?? null, still: word?.still ?? 0, shake: word?.shake ?? 0, name: g?.name ?? '', idle, hz: arms?.hz ?? 0.8, bow: (A.bow ?? 0) + (word?.bow ?? 0) + (role.bow ?? 0) + (pose === 'stand' ? 0.045 : 0), nod: (A.nod ?? 0) + (arms?.nod ?? 0), headYaw: arms?.headYaw ?? arms?.yaw ?? 0, hip: d.hipV, near: null, far: null, aim: null };
+    if (carry && (!(arms && arms.near) || (g?.name === 'hold' && held !== 'torch') || (held === 'rifle' && pose === 'floor')) && pose !== 'climb' && pose !== 'row') arms = { ...(arms ?? {}), ...carry };
+    const on = held && g && PASSED[held] && !WITH_IT.has(g.name) && !(g.hold ?? ACTS[g.name]?.hold) && pose !== 'climb' && pose !== 'row' ? PASSED[held] : null, pass = on ? (topOf(g.name) > on.from ? on.to : held === 'rifle' ? 'both' : null) : null;
+    if (g?.name === 'aimRifle' && st.aimAt) { const u = clamp(Math.atan2(S.y - (q0(A, pose) + d.shV - d.hipV) - st.aimAt[1], Math.max(6, (st.aimAt[0] - S.x) * S.dir)), -0.7, 0.7), c = Math.cos(u), n = Math.sin(u), turn = (/** @type {number[]} */ v) => [v[0] * c - v[2] * n, v[1], v[2] * c + v[0] * n]; arms = { ...arms, near: turn(ARMS.aimRifle.near), far: turn(ARMS.aimRifle.far) }; }
+    const q = { pass, t, pose, A, arms, held, word, rate: word?.rate ?? 7.5, back: word?.back ?? null, still: word?.still ?? 0, shake: word?.shake ?? 0, name: g?.name ?? '', idle, hz: arms?.hz ?? 0.8, bow: (A.bow ?? 0) + (word?.bow ?? 0) + (role.bow ?? 0) + (pose === 'stand' ? 0.045 : 0), nod: (A.nod ?? 0) + (arms?.nod ?? 0), headYaw: arms?.headYaw ?? arms?.yaw ?? 0, hip: d.hipV, near: null, far: null, aim: null };
     if (A.hip) q.hip = A.hip * b; if (word?.drop) q.hip -= word.drop * b;
     if (A.seat) q.hip = st.seatY !== undefined ? (st.groundY ?? 0) - st.seatY : A.seat * H;
     if (pose === 'row') {                                                       // catch, pull, lift, and forward again
@@ -651,7 +676,7 @@ export function createPerson(o = {}) {
   /** a hand goes to a place, the elbow after it @param {any} K @param {number} i @param {number} x @param {number} y */
   const handTo = (K, i, x, y) => {
     const s = K.shoulder[i], h = K.hand[i], D = Math.hypot(x - s[0], y - s[1]) || 1, r = Math.min(1, ((d.la + LF) * 0.99) / D), hx = s[0] + (x - s[0]) * r, hy = s[1] + (y - s[1]) * r, [ex, ey, ez] = elbowOf(s[0], -s[1], s[2], hx, -hy, h[2], d.la, LF), e = [ex, -ey, ez], b2 = Math.min(0.5, (0.045 * H) / (Math.hypot(hx - e[0], hy - e[1]) || 1));
-    K.elbow[i] = e; K.hand[i] = [hx, hy, h[2]]; K.wrist[i] = [hx - (hx - e[0]) * b2, hy - (hy - e[1]) * b2, h[2]]; K.palm[i] = NaN;
+    K.elbow[i] = e; K.hand[i] = [hx, hy, h[2]]; K.wrist[i] = [hx - (hx - e[0]) * b2, hy - (hy - e[1]) * b2, h[2]]; if (K.palm) K.palm[i] = NaN;
   };
   const UPPER = ['chest', 'neck', 'head'], ARM = ['shoulder', 'elbow', 'wrist', 'hand'], LEG = ['hip', 'knee', 'ankle', 'heel', 'ball', 'toe', 'flat2'];
   /** one push: pictures it takes, and how far it brings him, share of H */ const PUSH = 9, FAR = 0.17;
@@ -861,19 +886,23 @@ export function createPerson(o = {}) {
     const pics = (/** @type {number} */ from) => Math.floor((t - from) * 12 + 1e-6), C = CLIP.on, O = CLIP.off; let back = O && pics(O.until) < 2 && yaw === 0 ? played(O, O.until) : null;
     if (back) K = mixBones(K, back.K, 0.66 - 0.4 * pics(/** @type {any} */ (O).until));
     if (C?.upper && C.mend && yaw === 0) { const m = { K, P: {}, hands: ['fist', 'fist'] }; mended(m, { ...C.mend, whole: 0, hips: undefined, feet: undefined }, Math.floor(Math.max(0, t - C.t0) * 12 + 1e-6)); K = m.K; hP = m.hands; }
-    else if (C?.upper && yaw === 0) { const m = played(C, t), n = pics(C.since), g = n < 2 ? 0.4 + 0.35 * n : 1, first = bonesOfPose(FRIGHTS[C.play[0]] ? clip('idle').picture(0) : clip(C.play[0]).picture(0), d, solveFigure); wear(m.K, g, [q.held ? 0 : g, g], first); hP = m.hands; lookH = m.P.headYaw + S.look; }
+    else if (C?.upper && yaw === 0) { const m = played(C, t), n = pics(C.since), g = n < 2 ? 0.4 + 0.35 * n : 1, first = bonesOfPose(FRIGHTS[C.play[0]] ? clip('idle').picture(0) : clip(C.play[0]).picture(0), d, solveFigure); wear(m.K, g, [q.held && !q.pass ? 0 : g, g], first); hP = m.hands; lookH = m.P.headYaw + S.look; }
     else if (C && yaw === 0) { const m = played(C, t), n = pics(C.since); K = n < 2 ? mixBones(K, m.K, 0.4 + 0.35 * n) : m.K; hP = m.hands; lookH = m.P.headYaw + (Math.abs(S.look) > 0.5 && !q.word ? S.look : 0); if (Math.abs(m.P.yaw) > 1.05 && Math.abs(m.P.yaw) < 2.1) K.yaw = m.P.yaw;
       if (C.aim) reachFor(C.aim, C.play[0], Math.max(0, t - C.t0) * 12); }
     // filmed from the side two feet stand in one line: the far one goes a little ahead, or they read as one long shoe
     if (C && !C.upper && C.x0 === undefined && C.mend?.floor === undefined && yaw === 0) { const low = Math.max(-K.heel[0][1], -K.toe[0][1], -K.heel[1][1], -K.toe[1][1]), dx = K.ankle[1][0] - K.ankle[0][0], a = (0.085 * H - dx) * clamp((dx + 0.06 * H) / (0.04 * H), 0, 1) * clamp((0.07 * H - low) / (0.05 * H), 0, 1); if (a > 0) { K.knee[1] = [K.knee[1][0] + a * 0.55, K.knee[1][1], K.knee[1][2]]; for (const n of ['ankle', 'heel', 'ball', 'toe', 'flat2']) K[n][1] = [K[n][1][0] + a, K[n][1][1], K[n][1][2]]; } }
+    // what the near hand had is in the far one now, or both arms stay at it
+    // (down on the floor the far hand has no room to hang: then it stands beside him)
+    if (q.pass === 'far' && q.held !== 'torch' && -K.shoulder[1][1] < (d.la + LF) * 0.97 + (LOWS[q.held] ?? 0) * H / 62 + 0.09 * H) { q.pass = 'down'; }
+    if (q.pass === 'far' || q.pass === 'both') { K = { ...K, elbow: [...K.elbow], wrist: [...K.wrist], hand: [...K.hand], ...(K.palm ? { palm: [...K.palm] } : {}) }; const T = THINGS[q.held].arm, L2 = d.la + LF, low = q.held === 'torch' ? 0 : (LOWS[q.held] ?? 0) * H / 62, go2 = (/** @type {number} */ i, /** @type {number[]} */ v) => handTo(K, i, K.shoulder[i][0] + v[0] * L2, Math.min(-low, K.shoulder[i][1] - v[2] * L2)); if (q.pass === 'far') go2(1, T.near); else { go2(0, T.near); go2(1, T.far ?? T.near); } hP = null; }
     const say = sayOf(q, st), rest2 = q.pose === 'lean' ? IDLES.fold : q.idle, h = HANDS[q.name] ?? HANDS[`pose ${q.pose}`] ?? (S.go < 0.3 ? rest2?.hands : undefined), own = st.hands ? (typeof st.hands === 'string' ? [st.hands, st.hands] : st.hands) : null;
-    const hands = own ?? (hP && !q.held ? hP : null) ?? [q.held ? 'grip' : h ? h[0] : S.run > 0.4 ? 'fist' : 'relaxed', q.held && THINGS[q.held]?.arm?.far ? 'grip'   : hP ? hP[1] : h ? h[1] : S.run > 0.4 ? 'fist' : 'relaxed'], turnH = lookH;
+    const hands = own ?? (hP && (!q.held || q.pass === 'sling' || q.pass === 'down') ? hP : null) ?? [q.held && !['far', 'sling', 'down'].includes(q.pass) ? 'grip' : h ? h[0] : S.run > 0.4 ? 'fist' : 'relaxed', q.held && (q.pass === 'far' || (!['sling', 'down'].includes(q.pass) && THINGS[q.held]?.arm?.far)) ? 'grip'   : hP ? hP[1] : h ? h[1] : S.run > 0.4 ? 'fist' : 'relaxed'], turnH = lookH;
     const face = S.turn >= 1 && S.go < 0.3 ? Math.round(S.face / (Math.PI / 4)) * (Math.PI / 4) : 0; if (face) { K = turned(K, face, d); const M = C?.mend; if (M?.face) { const e = (/** @type {number} */ i) => M.hands[i]; for (const i of [0, 1]) { handTo(K, i, e(i)[0] * H, -e(i)[1] * H); if (M.elbows) { const l = [M.elbows[i][0] * H, -M.elbows[i][1] * H, K.elbow[i][2]], h3 = [e(i)[0] * H, -e(i)[1] * H, K.hand[i][2]]; K.elbow[i] = l; K.hand[i] = h3; K.wrist[i] = [h3[0] + (l[0] - h3[0]) * 0.25, h3[1] + (l[1] - h3[1]) * 0.25, h3[2]]; } } K.head[0] += M.headTo[0] * H; K.neck[0] += M.headTo[0] * H * 0.4; } }
     const own3 = C?.mend?.head && !C.upper && Math.floor(Math.max(0, t - C.t0) * 12 + 1e-6) >= (C.mend.after ?? 0) * 12 + 2 && (!C.mend.face || face) ? { head: C.mend.head } : null;
     // the cloth comes one or two pictures after the body
     const sway = (/** @type {any} */ c) => { if (!c || c.upper || c.x0 !== undefined) return 0; const at = (/** @type {number} */ v) => recorded(c.play, Math.max(0, v - c.t0) * c.rate + c.from, c.again).hipU; return (at(t) - at(t - 1 / 6)) * d.hipV; }, trail = clamp(((was[1] ?? S.x) - (was[3] ?? S.x)) * side * 0.35 + sway(C), -4 * H / 62, 4 * H / 62);
     if (q.pose === 'stand' && S.go < 0.1) K.out = [1, 0.72];
-    figure.paint(K, { trail, hands, say, tuck: Boolean(rest2?.tuck) && S.go < 0.3 && !C && S.arm[0][3] > 0.6, holds: Boolean(q.held) && S.turn >= 1, ...own3, ...(!own3 && yaw === 0 && !face && turnH > 0.62 ? (turnH > 1.75 ? { head: 's', way: -1 } : { head: 'f' }) : {}) });
+    figure.paint(K, { trail, hands, say, tuck: Boolean(rest2?.tuck) && S.go < 0.3 && !C && S.arm[0][3] > 0.6, holds: Boolean(q.held) && S.turn >= 1 && !['far', 'sling', 'down'].includes(q.pass), over: q.name === 'cower' || q.name === 'cover', ...own3, ...(!own3 && yaw === 0 && !face && turnH > 0.62 ? (turnH > 1.75 ? { head: 's', way: -1 } : { head: 'f' }) : {}) });
   }
   /** the near hand goes to a place of the set for as long as the clip has it there, elbow after it @param {number[]} at world px @param {string} name @param {number} n picture */
   function reachFor(at, name, n) {
@@ -942,7 +971,7 @@ export function createPerson(o = {}) {
       head[0] = x + side * Math.round(K.head[0]); head[1] = y + Math.round(K.head[1]);
       const k = H / 62; if (o.bag && S.turn >= 1) THINGS[o.bag].draw(dye ? dyedRenderer(r, dye) : r, { x, y: y - Math.round(0.5 * H), fx: x, fy: y, d: S.dir, z, k, root: x, ground: y, t: st.t ?? 0, st, seed, pose: 'stand', go: S.go, o });
       if (S.fall) lying2(r, z, k);
-      if (a.held && S.turn >= 1) { const T = THINGS[a.held]; if (!T) throw new Error(`people: nothing called "${a.held}" to hold (have: ${Object.keys(THINGS).join(', ')})`); drawThing(T, dye ? dyedRenderer(r, dye) : r, { what: a.held, x: hand[0][0], y: hand[0][1], fx: hand[1][0], fy: hand[1][1], d: S.dir, z, k, root: x, ground: y, t: a.t, st, seed, pose: a.pose, go: S.go, act: S.act, u: a.t - S.actT, mouth: [head[0] + S.dir * 0.075 * H, head[1] + 0.035 * H], top: head[1] - 0.1 * H, o }); }
+      if (a.held && S.turn >= 1) { const T = THINGS[a.held]; if (!T) throw new Error(`people: nothing called "${a.held}" to hold (have: ${Object.keys(THINGS).join(', ')})`); const f = a.pass === 'far' ? 1 : 0, down = a.pass === 'down' ? [x - side * Math.round(0.27 * H), y - Math.round((LOWS[a.held] ?? 2) * k)] : hand[f]; drawThing(T, dye ? dyedRenderer(r, dye) : r, { what: a.held, x: down[0], y: down[1], fx: hand[1 - f][0], fy: hand[1 - f][1], pass: a.pass, d: S.dir, z: f ? z + 0.008 : z, k, neck: [x + side * K.neck[0], y + K.neck[1]], hips: [x + side * K.pelvis[0], y + K.pelvis[1]], root: x, ground: y, t: a.t, st, seed, pose: a.pose, go: S.go, act: S.act, u: a.t - S.actT, mouth: [head[0] + S.dir * 0.075 * H, head[1] + 0.035 * H], top: head[1] - 0.1 * H, o }); }
       for (const g of gear) if (g.lamp && !st.dark && !dye) { const at3 = figure.lamp() ?? [7 * k, K.head[1] - 4 * k], lx = Math.round(x + side * at3[0]), ly = Math.round(y + at3[1]); r.batch.style({ z: z - 0.006, occ: 0, emis: 200 }).rect(lx - 1, ly, 2, 2, W.cream[4]); r.addLight({ name: `cap_lamp_${seed}`, x: lx + S.dir * 2, y: ly + 1, color: LIGHT_COLORS.head, intensity: 1.5, radius: 170, kind: 'spot', dir: S.dir > 0 ? 0.1 + p.nod * 0.6 : Math.PI - 0.1 - p.nod * 0.6, angle: 24, edge: 12, width: 3, scatter: 0.5, front: 8 }); }
       return api;
     },
@@ -979,7 +1008,8 @@ Object.assign(THINGS, {
   phone: { draw(r, h) { const b = r.batch.style({ z: h.z - 0.004, occ: 0, emis: 0 }); bar(b, h.x + h.d, h.y - 4, h.x + h.d * 3, h.y + 3, 2, W.black[1]); b.rect(h.x, h.y - 5, 2, 2, W.black[3]); } },
   cup: { arm: { near: [0.5, -0.1, -0.3] }, draw(r, h) { const b = r.batch.style({ z: h.z - 0.004, occ: 0, emis: 0 }); b.rect(h.x + (h.d > 0 ? 0 : -3), h.y - 4, 4, 5, W.cream[3]).rect(h.x + (h.d > 0 ? 0 : -3), h.y - 4, 4, 1, W.brown[1]).rect(h.x + (h.d > 0 ? 3 : -3), h.y - 3, 1, 3, W.cream[2]); } },
   torch: { arm: ARMS.torch, draw(r, h) {
-    const st = h.st, a0 = st.aimAt ? Math.atan2(st.aimAt[1] - h.y, st.aimAt[0] - h.x) : (h.d > 0 ? 0.08 + Math.sin(h.t * 0.9) * 0.1 : Math.PI - 0.08 - Math.sin(h.t * 0.9) * 0.1), cx = Math.cos(a0), cy = Math.sin(a0);
+    const st = h.st, to = st.aimAt ?? (st.lookAt && (st.lookAt[0] - h.x) * h.d > 6 ? st.lookAt : null), ahead = to ? Math.max(4, (to[0] - h.x) * h.d) : 0;      // (never through his own back: what lies behind him he turns to)
+    const a0 = to ? Math.atan2(to[1] - h.y, ahead * h.d) : (h.d > 0 ? 0.08 + Math.sin(h.t * 0.9) * 0.1 : Math.PI - 0.08 - Math.sin(h.t * 0.9) * 0.1) - (h.ground - h.y < 9 * h.k ? 0.2 * h.d : 0), cx = Math.cos(a0), cy = Math.sin(a0);
     const b = r.batch.style({ z: h.z - 0.004, occ: 0, emis: 0 }); bar(b, h.x - cx * 2, h.y - cy * 2, h.x + cx * 5, h.y + cy * 5, 2, W.grey[1]); r.batch.style({ z: h.z - 0.006, occ: 0, emis: 190 }).rect(Math.round(h.x + cx * 6) - 1, Math.round(h.y + cy * 6) - 1, 2, 2, W.cream[4]);
     if (st.torchOff) return;
     r.addLight({ name: st.torchName ?? `torch_${h.seed}`, x: h.x + cx * 8, y: h.y + cy * 8, color: LIGHT_COLORS.head, intensity: st.torchIntensity ?? 2.2, radius: st.torchRadius ?? 250, kind: 'spot', dir: a0, angle: 22, edge: 10, width: 4, scatter: 0.66, front: 8, important: true });
@@ -994,7 +1024,17 @@ Object.assign(THINGS, {
   hammer: { arm: LOW, draw(r, h) { const b = r.batch.style({ z: h.z - 0.004, occ: 0, emis: 0 }), up = h.pose === 'work' ? 1 : -1; const [ax, ay] = at(h, 2, -2 * up), [bx, by] = at(h, 7, 8 * up); bar(b, ax, ay, bx, by, 2, W.brown[3]); b.rect(Math.round(bx) - 3, Math.round(by) - 2, 7, 4, W.grey[2]).rect(Math.round(bx) - 3, Math.round(by) - 2, 7, 1, W.grey[4]); } },
   wrench: { arm: LOW, draw(r, h) { const b = r.batch.style({ z: h.z - 0.004, occ: 0, emis: 0 }), up = h.pose === 'work' ? 1 : -1, [ax, ay] = at(h, -1, -2 * up), [bx, by] = at(h, 4, 9 * up); bar(b, ax, ay, bx, by, 2, W.grey[3]); b.rect(Math.round(bx) - 2, Math.round(by) - 2, 2, 4, W.grey[4]).rect(Math.round(bx) + 1, Math.round(by) - 2, 2, 4, W.grey[3]); } },
   cane: { arm: { near: [0.36, 0, -0.78] }, draw(r, h) { const b = r.batch.style({ z: h.z - 0.004, occ: 0, emis: 0 }); bar(b, h.x + h.d, h.y, h.x + h.d * (4 + Math.round(h.go * 3 * Math.sin(h.t * 3))), h.ground - 1, 1, W.brown[3]); b.rect(h.x - (h.d > 0 ? 1 : 2), h.y - 2, 4, 2, W.brown[3]); } },
-  rifle: { arm: { near: [0.34, -0.3, -0.6], far: [0.6, -0.4, -0.3] }, draw(r, h) { const b = r.batch.style({ z: h.z - 0.004, occ: 0, emis: 0 }), dx = h.fx - h.x, dy = h.fy - h.y, n = Math.hypot(dx, dy) || 1, ux = dx / n, uy = dy / n; bar(b, h.x - ux * 9, h.y - uy * 9 + 2, h.x, h.y, 4, W.brown[2]); bar(b, h.x, h.y, h.fx + ux * 2, h.fy + uy * 2, 3, W.brown[3]); bar(b, h.x + ux * 4, h.y + uy * 4 - 1, h.fx + ux * 15, h.fy + uy * 15 - 1, 1, W.grey[2]); } },
+  /** stock at the hip, the far hand in front and lower, the barrel down and ahead; gesture aimRifle: at the shoulder; a hand that does something else: it hangs on its strap, muzzle down */
+  rifle: { fine: true, arm: { near: [0.16, -0.3, -0.56], far: [0.56, -0.4, -0.76] }, draw(r, h) {
+    const b = r.batch.style({ z: h.z - 0.004, occ: 0, emis: 0 }), k = h.k, slung = h.pass === 'sling' || h.lost, aims = h.act === 'aimRifle', dx = h.fx - h.x, dy = h.fy - h.y, n = Math.hypot(dx, dy) || 1, good = !slung && dx * h.d > 3 * k, a = slung ? (h.lost ? 0 : 1.15) : good ? Math.atan2(dy, dx * h.d) : aims ? 0 : 0.52;
+    const ux = Math.cos(a) * h.d, uy = Math.sin(a), vx = -Math.sin(a) * h.d, vy = Math.cos(a), o = slung && !h.lost ? [h.neck[0] + h.d * 5 * k, h.neck[1] + 13 * k] : [h.x, h.y]; void n;
+    /** a bar of it: along the barrel from the grip, and down from its line @param {number} u @param {number} u2 @param {number} v @param {number} w @param {number} c */
+    const P = (u, u2, v, w, c) => bar(b, o[0] + (ux * u + vx * v) * k, o[1] + (uy * u + vy * v) * k, o[0] + (ux * u2 + vx * v) * k, o[1] + (uy * u2 + vy * v) * k, Math.max(1, Math.round(w * k)), c);
+    if (slung && !h.lost) { bar(b, h.neck[0] - h.d * 3 * k, h.neck[1] + 2 * k, o[0] - ux * 9 * k, o[1] - uy * 9 * k, 1, W.khaki[1]); bar(b, h.neck[0] - h.d * 3 * k, h.neck[1] + 2 * k, o[0] + ux * 12 * k, o[1] + uy * 12 * k, 1, W.khaki[1]); }
+    else if (!h.lost) { const m = [o[0] + (ux * 1 + vx * 8) * k, o[1] + (uy * 1 + vy * 8) * k]; bar(b, o[0] - ux * 9 * k, o[1] - uy * 9 * k, m[0], m[1], 1, W.khaki[1]); bar(b, m[0], m[1], o[0] + ux * 13 * k, o[1] + uy * 13 * k, 1, W.khaki[1]); }
+    P(-12, -5, 1.4, 3, W.brown[1]); P(-12, -5, 0.2, 1, W.brown[2]); P(4, 5, 3.4, 3, W.black[1]);      // stock, its upper edge, magazine
+    P(9, 23, 0, 2, W.black[2]); P(-4, 9, 0, 3, W.black[2]); P(-4, 15, -1, 1, W.black[4]); P(22, 22, -1.4, 1, W.black[3]);
+  } },
   rod: { arm: { near: [0.5, -0.1, -0.5], far: [0.68, -0.1, -0.36] }, draw(r, h) {
     const b = r.batch.style({ z: h.z - 0.004, occ: 0, emis: 0 }), nod = Math.round(Math.sin(h.t * 1.1 + h.seed)), [ax, ay] = at(h, -5, -4), [bx, by] = at(h, 22, 17), [cx, cy] = at(h, 41, 25 + nod); bar(b, ax, ay, bx, by, 2, W.brown[3]); bar(b, bx, by, cx, cy, 1, W.brown[4]);
     const ly = h.st.lineY ?? h.ground + 18; bar(b, cx, cy, cx + h.d * 2, ly, 1, W.grey[3]); b.rect(Math.round(cx + h.d * 2) - 1, Math.round(ly) + nod, 3, 2, W.red[3]);

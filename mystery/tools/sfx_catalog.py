@@ -169,9 +169,10 @@ db = lambda x: 10 ** (x / 20)  # noqa: E731
 @add(5, "scare", 21, (.7, 3.6), (400, 3000))
 def sting_hit(r):
     k, air = semi(r, 3), u(r, .4, .55)
-    x = lay((0, 1.5 * N(r, 120, 1500, 9000) * E(120, 1, 12)), (0, air * N(r, 900, 2500, 7500) * E(900, 6, 110)),
-            (0, .8 * S(2600, 95, 42, 90) * E(2600, 3, 450)),
-            *[(0, .16 * S(2200, f * k, f * k * .98, 50) * E(2200, 4, u(r, 290, 370))) for f in (174, 185, 262, 277, 392, 415)])
+    # (a blow is a push of 300 ms, not a tick: bright for 45 ms, a body that a phone can play)
+    x = lay((0, 1.5 * N(r, 320, 1200, 8000) * E(320, 1, 45)), (0, 1.4 * S(1400, 300 * k, 110 * k, 120) * E(1400, 2, 180)), (0, air * N(r, 900, 2500, 7500) * E(900, 6, 110)),
+            (0, 1.1 * S(2600, 95, 42, 90) * E(2600, 3, 500)),
+            *[(0, .18 * S(2200, f * k, f * k * .98, 50) * E(2200, 4, u(r, 290, 370))) for f in (174, 185, 262, 277, 392, 415)])
     return R(T(x, 1.3), r, u(r, 1.4, 1.9), .35, 4500)
 
 
@@ -279,6 +280,11 @@ def beat(r, k=1.0, f=46):
     return S(500, 70 * k, (52 if f == 46 else f) * k, 30) * E(500, 12, 90) + .05 * N(r, 500, 120, 400) * E(500, 4, 20) + .2 * S(500, 104 * k) * E(500, 12, 70)
 
 
+def knuckle(r, k=1.0):
+    """the part of a heartbeat that a phone plays: 160 to 320 Hz, there at once"""
+    return S(260, 310 * k, 165 * k, 45) * E(260, 5, 55) + .25 * N(r, 260, 160, 420) * E(260, 5, 25)
+
+
 @add(-6, "beat", 560, (.1, .85), (40, 90))
 def heartbeat(r, gap=None, louder=1.0):  # one pair; heart_bed() makes the minutes of it
     k = semi(r, .5)
@@ -308,7 +314,7 @@ def ring_out(r):  # the mixer muffles the music for it
 @add(-2, "act", 42, (1.2, 4.0), (70, 200))
 def react_low(r):
     k = semi(r, 2)
-    return R(S(2800, 130 * k, 98 * k, 80) * (E(2800, 4, 850) + 1.1 * E(2800, 3, 40)) + .1 * N(r, 2800, 60, 300) * E(2800, 6, 500), r, 3, .25, 700)
+    return R(S(2800, 130 * k, 98 * k, 80) * (E(2800, 4, 850) + 2 * E(2800, 3, 60)) + .1 * N(r, 2800, 60, 300) * E(2800, 6, 500), r, 3, .25, 700)
 
 
 @add(-8, "story", 560, (.05, .9), (700, 2600))
@@ -1227,7 +1233,10 @@ def heart_bed(r, seconds, period=(1.8, 1.3), pair=.5):
     t, parts = .05, []
     while t < seconds - .9:
         q = t / seconds
-        parts.append((t * 1000, heartbeat(r, (pair or u(r, .45, .55)) * 1000 * u(r, .96, 1.04)) * db(u(r, -1, 1))))
+        two = (pair or u(r, .45, .55)) * 1000 * u(r, .96, 1.04)
+        y, more = heartbeat(r, two) * db(u(r, -1, 1)), db(-10 + 4 * q) * np.sqrt(2)  # (10 dB under the low one, 4 dB nearer by the end)
+        y = lay((0, y), (0, more * knuckle(r)), (two, .75 * more * knuckle(r, .92)))
+        parts.append((t * 1000, y))
         t += (period[0] + (period[1] - period[0]) * q) * u(r, .97, 1.03)
     x = lay(*parts) if parts else np.zeros(n_of(seconds * 1000))
     x = np.pad(x, (0, max(0, n_of(seconds * 1000) - len(x))))[:n_of(seconds * 1000)]

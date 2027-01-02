@@ -117,7 +117,7 @@ Plain numbers, 0 = near side, 1 = far side, body facing right, lengths in legs o
 | startSmall | 13 |  | pop 2 |
 | freeze | 33, loop from 21 |  | pop 2 |
 | recoil | 24, loop from 12 |  | pop 2 |
-| cower | 22, loop from 10 |  | pop 2 |
+| cower | 22, loop from 10; the arms over the head, the head drawn before them so that it stays readable |  | pop 2 |
 | coverEars | 31, loop from 7 |  |  |
 | gasp | 27, loop from 14 |  | pop 2 |
 | handsUp | 19, loop from 7 |  |  |

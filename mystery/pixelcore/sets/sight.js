@@ -133,7 +133,8 @@ export function createSight(o) {
         const kind = WINDOW.test(id) ? 'window' : 'door', w = ways.filter((q) => q.kind === kind && Math.abs(q.x - m.x) < 260).sort((a, b) => Math.abs(a.x - m.x) - Math.abs(b.x - m.x)).find((q) => openFrom(q) >= 0.6);
         if (w) { if (Math.abs(w.x - m.x) > 12 || Math.abs(w.depth - (m.depth ?? 0)) > 0.5) say(`mark "${id}" stands at the ${kind} of the place: x ${Math.round(w.x)} depth ${w.depth.toFixed(1)} (asked: ${Math.round(m.x)})`); Object.assign(m, { x: w.x, y: w.y, w: w.w, h: w.h, depth: w.depth, par: w.par, empty: true }); continue; }
       }
-      const q = thingAt(m); if (q) { m.w = Math.max(14, q.w); m.h = Math.max(14, q.h); } else if (m.place0 !== undefined) delete marks[id]; else { m.bare = true; m.w = 20; m.h = 20; say(`nothing stands at mark "${id}" (${Math.round(m.x)}, ${Math.round(m.y)}): give it an object, or the picture is of a bare wall`); }
+      const q = thingAt(m); if (q) { m.w = Math.max(14, q.w); m.h = Math.max(14, q.h); } else if (m.place0 !== undefined) { if (WAY.test(id)) delete marks[id]; else { m.bare = true; m.empty = false; m.w = 60; m.h = 60; } } else {       // (what a place names by itself and nothing stands at, a city far off: a wide picture of it, when the chapter asks)
+        m.bare = true; m.w = 20; m.h = 20; say(`nothing stands at mark "${id}" (${Math.round(m.x)}, ${Math.round(m.y)}): give it an object, or the picture is of a bare wall`); }
     }
     const n = /** @type {Record<string, number>} */ ({}), has = (/** @type {any} */ q) => Object.values(marks).some((m) => !m.bay && !m.person && !m.bare && Math.abs(m.x - q.x) < 30 && m.empty);
     for (const q of [...ways].sort((a, b) => a.depth - b.depth || a.x - b.x)) {

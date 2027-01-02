@@ -106,5 +106,5 @@ export const once = (/** @type {string} */ key, /** @type {() => any} */ make) =
 /** a thing of this film: drawn live in its lane. look(k, state) → picture; or draw it itself. at: where it stands on the picture */
 export function thing(/** @type {number[]} */ size, /** @type {(r: any, t: number, o: any, at: { x: number, y: number, k: number, z: number }) => void} */ draw, /** @type {any} */ more = {}) {
   return { size, ramps: (more.ramps ?? ['BRONZE', 'IRON', 'INK', 'GLOW', 'PLASTER', 'CLOTH']).map((/** @type {any} */ n) => (typeof n === 'string' ? R[n] : n)), paint() {}, ...more, ramps2: 0,
-    draw(/** @type {any} */ r, /** @type {number} */ t, /** @type {any} */ o) { draw(r, t, o, { x: Math.round(o.x * o.lane.p), y: o.y, k: (o.lane.size / 62) * (o.scale ?? 1), z: o.lane.z }); } };
+    draw(/** @type {any} */ r, /** @type {number} */ t, /** @type {any} */ o) { if (Array.isArray(o.there) && !keyed(o.there, t)) return; if (o.during && (t < secs(o.during[0], o.during[1]) || t >= secs(o.during[2], o.during[3]))) return; draw(r, t, o, { x: Math.round(o.x * o.lane.p), y: o.y, k: (o.lane.size / 62) * (o.scale ?? 1), z: o.lane.z }); } };
 }

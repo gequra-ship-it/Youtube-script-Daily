@@ -44,13 +44,14 @@ await runEpisode(EPISODE);
 | `marks` | `{ name: [x, y] }` for what has no id. Everything with an id is a mark |
 | `says`, `rows`, `emotes` | below |
 | `mood`, `grade`, `lead`, `angles: false` | for this chapter only |
-| `cover: ['lead', 'ed', ...]` | what the director may show where no row says anything. Without it he takes any object of the place, also one whose paragraph is over: an empty bench, a bare wall |
+| `cover: ['lead', 'ed', ...]` | what the director may show where no row says anything. Without it he takes what stands in the place at that moment; an object whose `p` is over is never shown |
 | `cold: '<mark>'` | what the first picture of the film shows; `false`: none |
 
 - Time: `p` = paragraph of the whole script, `f` = share of it (0 to 1). `depth` = metres from the lane of the lead: + behind, - nearer.
+- Places of one chapter: black between two of them only where the story goes somewhere else. Two that are one place (a street and the alley beside it): the same `joins: 'street'` on both, then always a hard cut. More than two dips in 30 s: a note of `film_check`.
 - `EPISODE.objects`, `.effects`, `.actors`, `.biomes`: kinds of this film only. `EPISODE.motif: 'id'` = the thing that comes back (shown three times).
 
-- `torch: true` on a person, or on a step of his path: a lit flashlight in the near hand, the beam goes where he looks (`aimAt: [x, y]` elsewhere). It gives a dark place its reading and its warm or cold counter light; a lamp more does not. A gesture that needs the near hand puts it out of the way: no gesture on the steps where the beam must be seen. `gesture: 'torch'` is the pose only, without light.
+- `torch: true` on a person, or on a step of his path: a lit flashlight in the near hand, the beam goes to what the picture is about when it is before him (never steeper than about 17 degrees), else where he looks (`aimAt: [x, y]` or an id: there, until he walks on or turns round). With his back to the subject `film_check` notes it: turn him with `dir`. It gives a dark place its reading and its warm or cold counter light; a lamp more does not. A gesture that needs the near hand puts it out of the way: no gesture on the steps where the beam must be seen. `gesture: 'torch'` is the pose only, without light.
 
 ## Things and places of this film only
 Put them in files of their own beside `scene.js` (example: `videos/what-knocked-beneath-seventh-street/`: `kit.js` helpers, `above.js`, `below.js`, `roles.js`).
@@ -64,11 +65,14 @@ Put them in files of their own beside `scene.js` (example: `videos/what-knocked-
 `{ p, f?, type, on, size?, at?, dur?, angle?, pov? }`. Paragraphs without a row get their pictures from the runtime, so write only what matters.
 - `type`: hold, drift, truck, push, hand, follow, pan, vertical, reveal, rack, insert, whip. `size`: wide, full, medium, close, insert, closeup. `at`: where it stands in the picture (`left3`, `right3`, ...).
 - `angle`: low, high, door, level (shoulder is switched off). `pov: true`: seen by somebody who is not shown.
+- A row longer than one shot stays with its subject or goes to what the sentence of that moment names (ids, kinds and roles of this chapter; other words for a thing: `called: ['bowl', 'dish']` on it). When neither can be seen another way, `film_check` prints "a filler" with the sentence: give that moment a row, or the thing an id.
+- `reveal` begins behind a strip of dark at one edge, 72 px and gone in 0.4 s: a door frame where the place has a doorway, a wall's corner or a trunk outdoors, nothing in a hall. A place says it itself with `jamb: 'door' | 'wall' | 'trunk' | 'column' | false`.
+- Insert `report_stamped`: `stamp: false` = no stamp, the lines are written by hand while one looks.
 - Lengths, repeats of a framing, movement in a still and the share of near pictures are kept by the director and checked.
 
 ## Says: the picture shows what is said
 `{ p, words, f, f1, who?, act?, on?, thing?, size? }`. From just before the words to their end, all that is named is in one picture and the person does it. `words` exactly as in the script. Without `who`, `act`, `on` and `thing`, they are read from the words; what is written wins; `act: false` = nothing is done.
-- Acts that need something find it or fail: door (earDoor latch holdDoor backDoor), wall (earWall sitWall sitHug), table (lookUnder), a person (tend pullBack carryEnd drag; the other needs `pose: 'lie', bed: false`).
+- Acts that need something find it or fail: door (earDoor latch holdDoor backDoor), wall (earWall sitWall sitHug), table (lookUnder), a person (tend pullBack carryEnd drag; the other needs `pose: 'lie', bed: false`). `pose: 'sit', bed: false` = on the floor.
 - `f`, `f1` = from where to where in the paragraph (`new_episode.py` writes them). Once the voice is made, the true seconds of `words` win. With neither, the picture is held for the whole paragraph.
 
 ## Beats
@@ -91,7 +95,7 @@ A row with `beat`, at the paragraph of the script's 비트 line; its moment come
 |---|---|
 | `startle` | quiet, camera dead, `who` and `threat` in one picture, `who` does not know → a hole in the sound → the hit → black → the reaction, small and whole, with its sign → at 3 the same place, empty → release |
 | `dread` | the dark comes nearer. `wrong:` what only the viewer finds. `mode: 'rise'`: the camera stands, the threat approaches with stops |
-| `reveal` | who sees it, then the thing out of the dark from behind a jamb |
+| `reveal` | who sees it, then the thing out of the dark from behind a jamb. Two in a film get the whole form with a blow (strength 3, else the first between a quarter and half of the film); the others are small: the real sound, dry, after a silence |
 | `relief` | wide, light comes back, a breath |
 | `narrator` | a person `role: 'shadow', pose: 'narrate'`: somebody tells, black, far off; 12 s at most, 8 minutes apart, rarely |
 
@@ -102,7 +106,8 @@ A row with `beat`, at the paragraph of the script's 비트 line; its moment come
 - A door that was struck stays ajar; in the next chapter write `state: 'ajar', open: 0.42` on it.
 
 ## People
-- The lead comes in, does things and goes (`sets/staging.js`). Nobody walks without a goal. `enter`, `exit`: left, right, false. Path steps `{ p, f, act, to, dur, pace: 'slow' }`.
+- The lead comes in, does things and goes (`sets/staging.js`). Nobody walks without a goal. `enter`, `exit`: left, right, false. Path steps `{ p, f, act, to, dur, pace }`, `pace`: crawl 14 (on hands and knees until the next step), slow 24, walk 48, fast 50, run 72 px/s; `speed` wins over it; another word stops the chapter.
+- What he holds goes to the other hand, both hands, the strap (rifle) or the floor while a gesture needs the hand at his face. Gestures `aimRifle` (at the shoulder, turned to `aimAt`), `earHand` (the free hand at the ear).
 - One look for a role and id in the whole film. Clothes and hold from `scripts/cast.json`. Without a role a person gets the lead's.
 - Signs over heads: `emote` in a beat or path, or `emotes: [{ who, kind, p, f? }]`. One balloon at a time, a minute apart, not in near pictures.
 - `role: 'shadow'`: a black figure, far off, wide pictures only, never named.

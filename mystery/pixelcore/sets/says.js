@@ -126,6 +126,22 @@ export function partsOf(facts, id, marks) {
     if (i === 0) return [{ ...q, on: other, set, ...(A.mate ? { way: q.act === 'drag' ? back : way } : {}) }]; if (id === other && A.mate) return [{ ...q, act: A.mate, mate: q.act, set: {}, way: q.act === 'drag' ? back : way }]; return i > 0 && !A.mate ? [q] : [];
   });
 }
+const stem = (/** @type {string} */ w) => w.replace(/'s$/, '').replace(/(?<=[^s])s$/, '');
+/** parts of ids that name nothing one can point at */
+const NOT_A_NAME = new Set(['lead', 'far', 'near', 'big', 'small', 'old', 'new', 'left', 'right', 'back', 'front', 'one', 'two', 'three', 'mid', 'end', 'low', 'high', 'open', 'closed', 'own', 'the', 'hero', 'inner', 'outer', 'top', 'set', 'who', 'man', 'men', 'woman', 'line', 'light', 'hand', 'figure', 'wall', 'floor']);
+/** The words a thing or a person of a chapter goes by: its id, its kind or role (the last part of each, without numbers) and `called: ['bowl', 'copper']` @param {any} q a record of people, objects, actors or inserts */
+export const termsOf = (q) => [...new Set([...['id', 'kind'].flatMap((k) => { const v = String(q[k] ?? '').toLowerCase().replace(/[\d:]+/g, ''); return [v.split('_').filter(Boolean).pop() ?? '', v]; }), ...[q.called ?? []].flat().map((/** @type {string} */ v) => v.toLowerCase())].map(stem).filter((v) => v.length > 2 && !v.includes('_') && !NOT_A_NAME.has(v)))];
+/** When the narrator names something that is there: '<second>:<word>,...' for &names=, so that the picture of that moment can be of it (director.js) @param {any} C the chapter @param {[string, number, number][][]} words its paragraphs, each word with its seconds */
+export function namesOf(C, words) {
+  const all = new Set(['people', 'objects', 'actors', 'inserts'].flatMap((k) => (C[k] ?? []).flatMap(termsOf))), out = /** @type {string[]} */ ([]), at = /** @type {Record<string, number>} */ ({});
+  for (const p of words) for (const [w0, t] of p) { const w = norm(w0).replace(/'s$/, ''), k = [w, stem(w), ALSO[w], ALSO[stem(w)]].map((v) => v && stem(v)).find((v) => v && all.has(v)); if (!k || t - (at[k] ?? -9) < 2.5) continue; at[k] = t; out.push(`${Math.round(t * 10) / 10}:${k}`); }
+  return out.join(',');
+}
+/** The words of a paragraph with seconds, when nobody has listened to them yet: shared out by their length @param {string} text @param {number} from @param {number} to @returns {[string, number, number][]} */
+export function spreadWords(text, from, to) {
+  const all = text.split(/\s+/).filter(Boolean), long = all.map((w) => w.length + 1.5 + (/[.!?]["'\u201d\u2019]?$/.test(w) ? 7 : /[,;:\u2014]["'\u201d\u2019]?$/.test(w) ? 3 : 0)), sum = long.reduce((a, b) => a + b, 0) || 1; let t = from;
+  return all.map((w, i) => { const a = t; t += (long[i] / sum) * (to - from); return [w, a, t]; });
+}
 /** What can be seen of a paragraph. @param {string} text @param {Set<string>} kinds names of things and animals, each word of them @param {string[]} ids marks of the chapter @returns {{ things: string[], acts: { verb: string, act: string, words: string, thing: boolean }[] }} */
 export function concreteOf(text, kinds, ids) {
   const has = (/** @type {string} */ s) => { const found = new Set(); for (const w0 of s.split(/\s+/)) { const w = norm(w0).replace(/'s$/, ''), one = w.replace(/(?<=[^s])s$/, ''), k = ALSO[w] ?? ALSO[one] ?? (kinds.has(w) ? w : kinds.has(one) ? one : ids.includes(w) ? w : ids.includes(one) ? one : ''); if (k) found.add(k); } return [...found]; };

@@ -12,7 +12,7 @@
 //
 // KINDS (left: what it shows · its own options beside those above; every one has defaults)
 //   letter_written    lines kept ink tool size lead stains      a pen writes the last lines under those that are `kept`
-//   report_stamped    org sub title lines('#' = blacked out) more stamp ink     a rubber stamp comes down
+//   report_stamped    org sub title lines('#' = blacked out) more stamp ink     a rubber stamp comes down · stamp: false: a form, and a pen fills in its lines by hand (kept tool as in a letter)
 //   ledger_struck     title rows[[date, entry, sum]] strike ink        an entry is struck out twice
 //   map_marked        places[[name, u, v]] sheet mark[u, v] ring cross note    a ring, a cross, a few words
 //   typewriter_line   kept line speed maker     letter by letter, type bars and all
@@ -811,33 +811,41 @@ CLOSEUPS.letter_written = {
 /** '#' in a typed line: gone over with a broad pen, in one pull @param {Cel} C @param {Plane} P @param {string} text @param {number} u @param {number} v @param {number} s */
 function blot(C, P, text, u, v, s) { for (const m of text.matchAll(/#+/g)) { const a = u + widthOf(text.slice(0, m.index)) - 1, b = a + widthOf(m[0]) + 1; for (let i = a; i < b; i++) for (let j = -1; j < 10; j++) { if ((j < 0 || j > 8) && valueNoise(i / 4, j, s) > 0.5) continue; const [x, y] = P.at(i, v + j); C.tint(x, y, 0x17161a); C.mark(x, y); } } }
 
-// 2. A TYPED REPORT, AND THE STAMP THAT CLOSES IT. org, title, lines ('#' letters: blacked out), stamp, ink of the stamp
+// 2. A TYPED REPORT, AND THE STAMP THAT CLOSES IT. org, title (large, under it), lines ('#' letters: blacked out; three are in the picture), stamp, ink of the stamp.
+// stamp: false: no stamp, the lines are handwriting and a pen writes them. All of it lies in the window of the bay: what is above or under it is never seen
 CLOSEUPS.report_stamped = {
   paint(ctx, o) {
-    const s = seedOf(o), C = new Cel(), P = plane({ x: 118, y: 18, w: 268, h: 330, slope: 0.045, lean: -0.06 });
+    const s = seedOf(o), C = new Cel(), P = plane({ x: 118, y: 6, w: 268, h: 330, slope: 0.045, lean: -0.06 });
     table(C, { mat: 'green', kind: 'plain', y: 0, base: 3, seed: s, far: 240 });
-    const F = plane({ x: 92, y: 6, w: 318, h: 330, slope: 0.02, lean: -0.03 }); sheet(C, F, { ramp: STOCK.manila, base: 4.6, seed: s + 4, wear: 1.2, tone: 1.4, shadow: [7, 9, 0.55] });
-    sheet(C, plane({ x: 126, y: 10, w: 268, h: 330, slope: 0.075, lean: -0.09 }), { base: 5.2, seed: s + 2, shadow: [3, 4, 0.4] });
+    const F = plane({ x: 92, y: -6, w: 318, h: 330, slope: 0.02, lean: -0.03 }); sheet(C, F, { ramp: STOCK.manila, base: 4.6, seed: s + 4, wear: 1.2, tone: 1.4, shadow: [7, 9, 0.55] });
+    sheet(C, plane({ x: 126, y: -2, w: 268, h: 330, slope: 0.075, lean: -0.09 }), { base: 5.2, seed: s + 2, shadow: [3, 4, 0.4] });
     sheet(C, P, { ramp: STOCK.white, base: 6.2, seed: s, folds: { v: [168] }, tone: 0.7, fox: 0, wear: 0.9 });
-    press(C, big(P, o.org ?? 'FAIRMOUNT HOSPITAL', 134, 22, 13, { style: 'carved', align: 'center', worn: 0 }), INK.black);
-    print(C, P, [o.sub ?? 'OFFICE OF RECORDS'], 134, 42, { face: 'ui', align: 'center' }); const ru = (/** @type {number} */ v) => { for (let u = 18; u < 250; u++) { const [x, y] = P.at(u, v); if (hash2(u >> 2, v, s) > 0.1) C.tint(x, y, 0x4a4844); } }; ru(54); ru(56);
+    press(C, big(P, o.org ?? 'FAIRMOUNT HOSPITAL', 134, 14, 13, { style: 'carved', align: 'center', worn: 0 }), INK.black);
+    print(C, P, [o.sub ?? 'OFFICE OF RECORDS'], 134, 31, { face: 'ui', align: 'center' }); const ru = (/** @type {number} */ v) => { for (let u = 18; u < 250; u++) { const [x, y] = P.at(u, v); if (hash2(u >> 2, v, s) > 0.1) C.tint(x, y, 0x4a4844); } }; ru(42); ru(44);
+    const byHand = o.stamp === false, v0 = o.title ? 71 : 52; if (o.title) { let h = 14; const wide = (/** @type {number} */ q) => { const px = big(P, o.title, 134, 50, q, { style: 'carved', align: 'center', worn: 0 }); return Math.max(...px.map((v) => v[0])) - Math.min(...px.map((v) => v[0])); }; while (h > 9 && wide(h) > 196) h--; press(C, big(P, o.title, 134, 50, h, { style: 'carved', align: 'center', worn: 0 }), INK.black); }
     const lines = o.lines ?? ['REPORT No. 114   NOV 9, 1961', '', 'The patient in bed 6 was seen', 'by three nurses at 02:10.', 'Bed 6 has been empty since', '########, when #### died.'];
-    lines.forEach((/** @type {string} */ l, /** @type {number} */ i) => { print(C, P, [l.replace(/#/g, ' ')], 24, 70 + i * 15, { machine: true, worn: 0, seed: s }); blot(C, P, l, 24, 70 + i * 15, s); });
-    print(C, P, [o.more ?? 'No further action required.'], 24, 74 + lines.length * 15 + 8, { machine: true, worn: 0, seed: s });
+    if (!byHand) { lines.forEach((/** @type {string} */ l, /** @type {number} */ i) => { print(C, P, [l.replace(/#/g, ' ')], 24, v0 + i * 14, { machine: true, worn: 0, seed: s }); blot(C, P, l, 24, v0 + i * 14, s); });
+      if (o.more) print(C, P, [o.more], 24, v0 + lines.length * 14 + 3, { machine: true, worn: 0, seed: s }); }
+    if (byHand) {
+      const kept = o.kept ?? 0, size = o.size ?? 1.5, lead = 21, ink = inkOf(o.ink, 'blue'), S0 = script(P, lines.slice(0, kept), 26, v0 + 4, { size, lead, seed: s }), S = script(P, lines.slice(kept), 26, v0 + 4 + kept * lead, { size, lead, seed: s + kept });
+      for (let i = 0; i < 4; i++) for (let u = 18; u < 250; u++) { const [x, y] = P.at(u, v0 + 15 + i * lead); if (hash2(u >> 2, i, s) > 0.3) C.tint(x, y, 0x9a968c); }
+      press(C, S0.px, ink); C.soften(focus(4, 10)); layAll(ctx, o, C, near([[0, 270], [0, 190], [40, 206], [74, 270]], 0x14100e, 8));
+      KEPT.set(keyOf(o), { clock: ctx.clock, S, ink: inked(S, C, ink), hand: handOf('write', { ...o, tool: o.tool ?? 'pen', k: 0.94 }) }); return;
+    }
     // a clip, and what it has left on the sheet
     const clip = (/** @type {number} */ dx, /** @type {number} */ dy, /** @type {number} */ c) => { for (const q of [[[150, 8], [150, 46], [160, 46], [160, 2], [146, 2], [146, 38]]]) for (let i = 0; i + 1 < q.length; i++) C.line(q[i][0] + dx, q[i][1] + dy, q[i + 1][0] + dx, q[i + 1][1] + dy, c, 2); }; clip(-15, 3, 0x4a4438); clip(-18, 0, 0xa4aeb6);
-    C.soften(focus(46, 10));     const mark = big(plane({ x: 232, y: 214, w: 150, h: 40, slope: -0.16, lean: -0.1 }), o.stamp ?? 'CLOSED', 62, 7, 24, { style: 'block', align: 'center', worn: 0, seed: s }), Bx = plane({ x: 232, y: 214, w: 124, h: 38, slope: -0.16, lean: -0.1 });
-    for (let u = 0; u < 124; u++) for (let v = 0; v < 38; v++) if ((u < 3 || v < 3 || u > 120 || v > 34) && valueNoise(u / 3, v / 3, s + 6) > 0.36) { const [x, y] = Bx.at(u, v); mark.push([Math.round(x), Math.round(y), 1, 0]); }
+    C.soften(focus(4, 10)); const mark = big(plane({ x: 226, y: 116, w: 150, h: 30, slope: -0.14, lean: -0.1 }), o.stamp ?? 'CLOSED', 62, 5, 19, { style: 'block', align: 'center', worn: 0, seed: s }), Bx = plane({ x: 226, y: 116, w: 124, h: 30, slope: -0.14, lean: -0.1 });
+    for (let u = 0; u < 124; u++) for (let v = 0; v < 30; v++) if ((u < 2 || v < 2 || u > 121 || v > 27) && valueNoise(u / 3, v / 3, s + 6) > 0.36) { const [x, y] = Bx.at(u, v); mark.push([Math.round(x), Math.round(y), 1, 0]); }
     layAll(ctx, o, C, near([[0, 270], [0, 190], [40, 206], [74, 270]], 0x14100e, 8));
     const ink = inkOf(o.ink, 'red'), seen = new Set(), px = mark.filter(([x, y]) => { const k = y * 480 + x; if (seen.has(k)) return false; seen.add(k); return C.at(x, y) >= 0; });
     KEPT.set(keyOf(o), { clock: ctx.clock, mark: inked({ px: px.map((q) => [q[0], q[1], q[2] * 0.9, 0]), way: [], n: 1 }, C, ink), hand: stampHand(o) });
   },
   lights: (/** @type {any} */ o) => [lampAt(o, 90, 20, { color: o.light ?? 'head', k: 1.9 }), cool(o, 430, 220, 0.5)],
   draw(r, t, o, shot) {
-    const M = KEPT.get(keyOf(o)); if (!M) return; const k = stage(M, o, held(t), shot, 1.6, 2), b = r.batch;
+    const M = KEPT.get(keyOf(o)); if (!M) return; if (M.S) { writes(r, t, o, shot, M, 6, { delay: 1 }); return; } const k = stage(M, o, held(t), shot, 1.6, 2), b = r.batch;
     if (k >= 0.42) { b.style(S_INK); for (const q of M.mark) b.rect(o.x + q[0], q[1], q[2], 1, q[3]); }
     // waits over the sheet, comes down in three poses, rests, is pulled off
-    if (k < 1) { const up = k < 0.3 ? 46 - Math.round(ease(k / 0.3) * -8) : k < 0.42 ? Math.round(54 * (1 - (k - 0.3) / 0.12)) : k < 0.62 ? 0 : Math.round(150 * ease((k - 0.62) / 0.38)), sway = k <= 0 ? Math.round(Math.sin(held(t) * 1.6) * 1.4) : 0; if (up < 150) { cast(r, M.hand, 294 + up * 0.4, 232 + up * 0.25, o.x, 0.36); stamp(b.style(S_HAND), M.hand, 292 + sway, 228 - up + sway, o.x); } }
+    if (k < 1) { const up = k < 0.3 ? 46 - Math.round(ease(k / 0.3) * -8) : k < 0.42 ? Math.round(54 * (1 - (k - 0.3) / 0.12)) : k < 0.62 ? 0 : Math.round(150 * ease((k - 0.62) / 0.38)), sway = k <= 0 ? Math.round(Math.sin(held(t) * 1.6) * 1.4) : 0; if (up < 150) { cast(r, M.hand, 288 + up * 0.4, 128 + up * 0.25, o.x, 0.36); stamp(b.style(S_HAND), M.hand, 286 + sway, 124 - up + sway, o.x); } }
     motes(r, t, o.x, seedOf(o));
   },
 };
@@ -1495,17 +1503,19 @@ CLOSEUPS.plan_room = {
 
 // Where a tighter shot of a bay looks (px of the bay): the thing that changes
 const MARKS = /** @type {Record<string, number[]>} */ ({
-  letter_written: [165, 160], report_stamped: [270, 180], ledger_struck: [150, 170], map_marked: [270, 150], typewriter_line: [195, 150], photo_held: [225, 125], photo_changes: [235, 125], newspaper_ringed: [285, 190], badge_turns: [196, 135], telegram_pasted: [165, 150],
+  letter_written: [165, 160], report_stamped: [242, 82], ledger_struck: [150, 170], map_marked: [270, 150], typewriter_line: [195, 150], photo_held: [225, 125], photo_changes: [235, 125], newspaper_ringed: [285, 190], badge_turns: [196, 135], telegram_pasted: [165, 150],
   calendar_torn: [228, 150], notebook_pencil: [165, 130], child_drawing: [320, 165], door_sign: [214, 130], chalkboard_line: [145, 110], ticket_clipped: [270, 135], book_underlined: [185, 150], envelope_opened: [230, 110], punch_card: [248, 140], xray_box: [205, 140],
   wanted_poster: [225, 150], evidence_tag: [215, 140], darkroom_print: [245, 140], checklist_ticked: [195, 150], plan_room: [320, 150],
 });
 for (const [kind, def] of Object.entries(CLOSEUPS)) def.mark = (/** @type {any} */ o) => [o.x + MARKS[kind][0], MARKS[kind][1]];
+// How near the second step of an insert goes (1.5 if not said, 1: there is none): a form is read whole, its head, its lines and the stamp
+CLOSEUPS.report_stamped.nearest = 1;
 // Colours that are drawn live and lie on no baked layer: the hand, its sleeve and cuff (for the palette of the chapter)
 for (const def of Object.values(CLOSEUPS)) def.ramps = (/** @type {any} */ o) => { const w = wear(o); return [w.skin, w.sleeve, w.cuff]; };
 
 /** where the window of a bay stands that is shown two to one */
 const WINDOW = /** @type {Record<string, number[]>} */ ({
-  letter_written: [64, 66], report_stamped: [122, 113], ledger_struck: [70, 96], map_marked: [168, 92], typewriter_line: [104, 46], newspaper_ringed: [150, 124], telegram_pasted: [76, 82],
+  letter_written: [64, 66], report_stamped: [122, 12], ledger_struck: [70, 96], map_marked: [168, 92], typewriter_line: [104, 46], newspaper_ringed: [150, 124], telegram_pasted: [76, 82],
   notebook_pencil: [86, 62], book_underlined: [122, 88], punch_card: [150, 36], evidence_tag: [58, 58], checklist_ticked: [118, 62], plan_room: [186, 104],
 });
 // Every bay by its own drawn lamp: what it bakes and what it draws live take the same four steps, and the engine's light leaves it alone

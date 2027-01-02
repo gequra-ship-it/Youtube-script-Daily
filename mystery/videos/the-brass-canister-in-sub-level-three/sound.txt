@@ -1,30 +1,113 @@
-# paragraph | words | action   (tools/soundscape.py — restrained cinematic mix)
-1 | | room hall
-5 | | room machine
-7 | A hollow metallic clatter slid down the shaft | metal ! @0.8
-11 | I smoothed it flat under the task lamp | paper @0.7
-17 | The key was never the thing being collected | pause 1.2
-26 | tightened every single bolt back into place | lock @0.75
-34 | footsteps echoed down the hall | steps L @0.7
-38 | a sharp drop in air pressure | boom ! @0.7
-46 | hope their own names will drop into the basket | pause 1.3
-47 | | room rain
-54 | clattered an unscheduled canister into the basket | metal ! @0.85
-57 | | room hall
-60 | they slid past him onto the cinderblock wall | ears R @0.65
-63 | the blind spot lifted all at once | pause 1.3
-67 | | room machine
-76 | When I knocked, his voice answered right away | knock @0.75
-77 | before the door clicked shut | click @0.7
-84 | an empty room with all the furniture removed | pause 1.4
-87 | its heavy thud made the chipped olive enamel vibrate | metal ! @0.85
-90 | it did not care which side of the logbook you sat on | pause 1.3
-104 | A second brass canister clattered into the basket | metal ! @0.8
-110 | I heard his key ring jingle | keys L @0.7
-113 | the wall clock gave a faint click | click ! @0.75
-123 | the minute hand clicked upright | click @0.75
-124 | My boots made steady taps up the concrete stairwell | steps @0.7
-125 | | room hall
-126 | | room night
-126 | the latch gave a soft click | lock @0.7
-127 | walked down the empty access road without looking back | gravel @0.75
+# paragraph | words | action   (tools/soundscape.py says what there is)
+# No `room` lines: every place of scene.js brings its own bed and floor. The blows strike with `sound:` of their rows in scene.js.
+# This film's own sound is small: one bad wheel (door_creak, far off), the can in the basket, typing behind metal.
+
+# ---- 1
+1 | Somebody was screaming | scream_far @0.6
+1 | the forks jumped | pound x3 @0.5
+2 | At twelve past eight it stopped | hole 0.8
+2 | A trolley with a bad wheel | door_creak R @0.5
+4 | and whoosh | suck_out @0.5
+4 | knocked on it | metal @0.5
+4 | opened his newspaper | paper
+6 | writing in the ledger | pencil
+6 | still rocking | drip @0.4
+
+# ---- 2
+7 | I got the cap off | latch @0.6
+8 | getting the binder down | page_flip
+10 | They were knocking it down | boom @0.3
+10 | took their wrenches to the cover | metal @0.5
+10 | They loosened four bolts | hole 0.8
+11 | welded the pipe shut | static @0.3
+
+# ---- 3
+13 | I heard a wheel squeak | door_creak R @0.6
+14 | laid a key on my desk | keys @0.7
+15 | and pulled the lever | machine_dial @0.7
+15 | It went up the pipe with a hiss | whoosh_fast @0.6
+17 | he stirred his coffee | glass @0.3
+
+# ---- 4
+19 | bang | slam @0.6
+19 | I tried the radio room | radio_tune @0.5
+19 | He's on the pass | radio
+21 | the pipe shook from top to bottom | rumble
+21 | a can dropped into the basket | object_drop
+22 | Graham drove through our gate | engine @0.4
+22 | yelled right in his face | howl @0.3
+23 | She's got a pen out | pen_tick
+
+# ---- 5
+24 | threw it in the trash | paper_drop
+26 | slit envelopes | paper @0.6
+27 | I could hear a wheel squeaking | door_creak L @0.5
+27 | Then it stopped coming | hole 0.8
+28 | on my stomach | drag
+28 | So I cut it | chain_snap @0.5
+28 | I sat there and breathed | breath_pant @0.6
+28 | string slid away | paper_slide @0.5
+29 | and I ran | step_run
+30 | with the doors locked | lock
+
+# ---- 6
+31 | in a gray cabinet | drawer_open_steel
+32 | Twenty-eight things | pen_tick @0.6
+33 | pour us both a coffee | splash @0.15
+34 | ran the cold tap | drip x3
+36 | who froze | hole 0.8
+
+# ---- 7
+38 | nothing came | hole 1
+38 | I tapped the pipe | metal @0.5
+38 | It was typing | typewriter
+40 | in the zip pocket of a bag | cloth
+42 | got the cap off so fast | latch
+43 | gave the machine a wipe | cloth @0.6
+
+# ---- 8
+44 | At midnight it came down cold | object_drop
+44 | counting after the lightning | thunder @0.5
+45 | He taps on my window | knock_one x2
+45 | dialed Dennis | phone_ringback @0.5
+45 | Hello? Anybody there? | phone
+45 | and hung up | phone_dead @0.5
+46 | my shoes were sticking | step_bare_wet
+46 | a wheel squeaked | door_creak R @0.5
+47 | the wheel squeaked again | door_creak L @0.6
+47 | pulled the chair in after me | chair_scrape
+47 | It stopped right outside | heart 60
+48 | went away, one step at a time | step x3
+48 | breathing on my ear | breath_behind
+50 | Something cold and papery | paper_slide
+50 | the phone was ringing | phone_bell @0.6
+
+# ---- 9
+52 | He pulled out my chair | chair_scrape @0.6
+53 | A forklift came at me | engine @0.6
+53 | a stack of boxes headfirst | shelf_crash @0.5
+53 | shut a steel door on my foot | door_steel
+56 | I heard a wheel | door_creak L @0.6
+
+# ---- 10
+58 | He was sharpening a pencil | pencil @0.6
+59 | It rolled into the basket | object_drop @0.4
+60 | pulled the lever | machine_dial @0.7
+60 | We heard it go through the weld | whoosh_fast @0.5
+60 | and it came back down | object_drop
+60 | Bang, in the basket | slam @0.5
+61 | and he pulled the lever | machine_dial @0.7
+62 | then we didn't hear a thing | hole 1
+62 | the clock clicked | click
+62 | the wall went green | knock_stone x3 @0.4
+63 | laid two fingers on his wrist | heart 30
+
+# ---- 11
+65 | my basement key on the blotter | keys @0.6
+66 | on the tile, one wheel squeaked | door_creak R @0.7
+68 | snipped off the band | click @0.7
+68 | She leaned on the bar | door_steel @0.5
+69 | I got two buses | engine @0.5
+70 | she screamed | scream !
+70 | threw the coffee all over me | splash @0.5
+71 | a plate of eggs was going cold | glass @0.25
