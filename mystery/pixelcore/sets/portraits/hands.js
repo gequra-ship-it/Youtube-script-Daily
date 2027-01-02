@@ -5,6 +5,8 @@
 //   handSprite('grip', size, angle) → { rows, x, y, fx, fy }   size: px the figure stands tall · angle: of the forearm, radians, screen (y down), 0 = ahead
 //   drawBigHand(S, x, y, { angle, size, curl: [thumb, index, middle, ring, little], spread, thumb })   five fingers with their joints, for inserts
 
+import { sheet } from './dots.js';
+
 /** @typedef {{ e: [string, number, number], s: [string, number, number], d: [string, number, number] }} Three */
 /** figure of 50 to 92 px: four, five dots @type {Record<string, Three>} */
 export const SMALL = {
@@ -50,39 +52,41 @@ export const CURLS = {
   pinch: { curl: [0.45, 0.48, 0.62, 0.74, 0.84], spread: 0.03, thumb: 0.35 }, knock: { curl: [0.7, 0.86, 0.9, 0.94, 0.97], spread: 0, thumb: 0.2 }, clasp: { curl: [0.5, 0.66, 0.68, 0.7, 0.74], spread: 0, thumb: 0.3 },
 };
 /**
- * A HAND BEFORE THE LENS, 24 dots and more from wrist to fingertip: a palm and five fingers of three joints each, flat in two tones, a dark line between the fingers, a lit nail. Joints bend
+ * A HAND BEFORE THE LENS, 24 dots and more from wrist to fingertip: a palm and five fingers of three joints each, flat: n the dark round it and between the fingers, d, s and no more; no nails, no knuckles, every dot two dots wide and high (dot). Joints bend
  * one way only. S: a sheet of dots.js · x, y: the wrist · angle: where the hand points · size: dots from the wrist to the tip of the middle finger · side 1: the thumb above (seen from the
  * back) | -1 below · sleeve: letters of a cuff [mass, light]
- * @param {any} S @param {number} x @param {number} y @param {{ angle?: number, size?: number, name?: string, curl?: number[], spread?: number, thumb?: number, side?: number, sleeve?: string[] | null }} [o]
+ * @param {any} S @param {number} x @param {number} y @param {{ angle?: number, size?: number, name?: string, curl?: number[], spread?: number, thumb?: number, side?: number, sleeve?: string[] | null, dot?: number }} [o]
  */
 export function drawBigHand(S, x, y, o = {}) {
+  const e = o.dot ?? 2; if (e > 1) {                                              // drawn small, laid down in big dots
+    const n = Math.ceil(((o.size ?? 44) / e) * 1.7) + 4, T = sheet(2 * n, 2 * n, -n, -n), X = Math.round(x / e) * e, Y = Math.round(y / e) * e; drawBigHand(T, 0, 0, { ...o, size: (o.size ?? 44) / e, dot: 1 });
+    const A = T.runs(); for (let i = 0; i < A.length; i += 4) S.box(String.fromCharCode(A[i + 3]), X + A[i] * e, Y + A[i + 1] * e, A[i + 2] * e, e); return S;
+  }
   const N = CURLS[o.name ?? 'relaxed'] ?? CURLS.relaxed, curl = o.curl ?? N.curl, spread = o.spread ?? N.spread, thumb = o.thumb ?? N.thumb, n = o.size ?? 44, k = o.side ?? 1, a = o.angle ?? 0, c = Math.cos(a), s = Math.sin(a), R = Math.round;
   /** hand space: u towards the fingers, v towards the thumb, in shares of the hand */ const P = (/** @type {number} */ u, /** @type {number} */ v) => [R(x + (u * c + v * k * s) * n), R(y + (u * s - v * k * c) * n)];
   const poly = (/** @type {string} */ col, /** @type {number[][]} */ q) => S.poly(col, q.flatMap(([u, v]) => P(u, v)));
   if (o.sleeve) { poly(o.sleeve[0], [[-0.5, 0.25], [-0.04, 0.21], [-0.04, -0.21], [-0.5, -0.26]]); poly(o.sleeve[1], [[-0.1, 0.22], [-0.04, 0.22], [-0.04, -0.22], [-0.1, -0.22]]); }
-  const fore = curl[1] > 0.6, L = [0, 0.5, 0.54, 0.5, 0.4], W = [0, 0.1, 0.105, 0.1, 0.085], root = [0, [0.5, 0.155], [0.52, 0.05], [0.5, -0.055], [0.46, -0.15]];
+  const fore = curl[1] > 0.6, G = Math.max(0.018, 0.9 / n), L = [0, 0.5, 0.54, 0.5, 0.4], W = [0, 0.1, 0.105, 0.1, 0.085], root = [0, [0.5, 0.155], [0.52, 0.05], [0.5, -0.055], [0.46, -0.15]];
   /** one finger: three bones that fold towards the palm; seen from the back a closed bone is a short one */
   const finger = (/** @type {number} */ i) => {
     const [u0, v0] = /** @type {number[]} */ (root[i]), dir = (2.3 - i) * spread, q = curl[i], len = L[i], w = W[i] / 2, b = [0.46, 0.3, 0.24].map((e, j) => e * len * Math.cos(Math.min(1.5, q * [1.15, 1.75, 1.25][j])));
     let u = u0, v = v0; const pts = [[u, v]]; for (let j = 0; j < 3; j++) { const d = Math.max(b[j], q > 0.55 && j ? -0.06 : 0.02); u += Math.cos(dir) * d; v += Math.sin(dir) * d; pts.push([u, v]); }
     const far = pts.reduce((m, p) => (p[0] > m[0] ? p : m), pts[0]), sx = -Math.sin(dir), cx = Math.cos(dir), edge = (/** @type {number[]} */ p, /** @type {number} */ e, /** @type {number} */ out = 0) => [p[0] + sx * e + cx * out, p[1] + cx * e];
-    poly('n', [edge(pts[0], w + 0.018, -0.1), edge(far, w + 0.018), edge(far, w * 0.5, 0.045), edge(far, -w * 0.5, 0.045), edge(far, -w - 0.018), edge(pts[0], -w - 0.018, -0.1)]);
+    poly('n', [edge(pts[0], w + G, -0.1), edge(far, w + G), edge(far, w * 0.5, 0.045), edge(far, -w * 0.5, 0.045), edge(far, -w - G), edge(pts[0], -w - G, -0.1)]);
     poly('d', [edge(pts[0], w, -0.1), edge(far, w), edge(far, w * 0.5, 0.03), edge(far, -w * 0.5, 0.03), edge(far, -w), edge(pts[0], -w, -0.1)]);
     poly('s', [edge(pts[0], w, -0.02), edge(far, w, -0.01), edge(far, w * 0.4, 0.015), edge(far, 0, 0.01), edge(pts[0], w * 0.1, -0.02)]);
-    if (q < 0.55) { for (const j of [1, 2]) { const [x0, y0] = P(...edge(pts[j], w * 0.9)), [x1, y1] = P(...edge(pts[j], -w * 0.2)); S.line('d', [x0, y0, x1, y1], 's'); } const t = pts[3]; poly('e', [edge(t, w * 0.45, -0.05), edge(t, w * 0.45, -0.005), edge(t, -w * 0.3, -0.005), edge(t, -w * 0.3, -0.05)]); }
-    else { const t = pts[1]; poly('s', [edge(t, w, -0.03), edge(t, w, 0.02), edge(t, -w * 0.5, 0.02), edge(t, -w * 0.5, -0.03)]); }
+    if (q >= 0.55) { const t = pts[1]; poly('s', [edge(t, w, -0.03), edge(t, w, 0.02), edge(t, -w * 0.5, 0.02), edge(t, -w * 0.5, -0.03)]); }
   };
   const palm = () => {
     poly('n', [[-0.05, 0.135], [0.2, 0.19], [0.44, 0.24], [0.56, 0.2], [0.58, 0.02], [0.52, -0.2], [0.42, -0.23], [0.1, -0.18], [-0.05, -0.135]]);
     poly('d', [[-0.05, 0.12], [0.2, 0.17], [0.44, 0.22], [0.54, 0.185], [0.56, 0.02], [0.5, -0.185], [0.42, -0.21], [0.1, -0.16], [-0.05, -0.12]]);
     poly('s', [[-0.05, 0.12], [0.2, 0.17], [0.44, 0.22], [0.54, 0.185], [0.555, 0.04], [0.4, 0.02], [0.16, 0.04], [-0.05, 0.02]]);
-    for (const [u0, v0] of /** @type {number[][]} */ (root.slice(1))) { const a0 = P(u0 - 0.16, v0 * 0.8), b0 = P(u0 - 0.03, v0); S.line('d', [...a0, ...b0], 's'); }
   };
   for (const i of [4, 3, 2, 1]) if (!fore) finger(i); palm(); if (fore) for (const i of [4, 3, 2, 1]) finger(i);
   // the thumb: two bones from the heel of the hand, over the palm when it closes
   const q = curl[0], t0 = [0.14, 0.15], d0 = thumb * 0.95 + 0.12 - q * 0.3, t1 = [t0[0] + 0.24 * Math.cos(d0), t0[1] + 0.24 * Math.sin(d0)], d1 = d0 - q * 1.25, t2 = [t1[0] + 0.21 * Math.cos(d1), t1[1] + 0.21 * Math.sin(d1)], w = 0.06;
   const side = (/** @type {number[]} */ p, /** @type {number} */ d, /** @type {number} */ e, /** @type {number} */ out = 0) => [p[0] - Math.sin(d) * e + Math.cos(d) * out, p[1] + Math.cos(d) * e + Math.sin(d) * out];
-  for (const [col, g] of /** @type {[string, number][]} */ ([['n', 0.018], ['d', 0]])) poly(col, [side(t0, d0, w * 1.2 + g, -0.06), side(t1, (d0 + d1) / 2, w + g), side(t2, d1, w * 0.85 + g), side(t2, d1, w * 0.4, 0.035 + g), side(t2, d1, -w * 0.5, 0.03 + g), side(t2, d1, -w * 0.9 - g), side(t1, (d0 + d1) / 2, -w - g), side(t0, d0, -w * 1.1, -0.02)]);
-  poly('s', [side(t0, d0, w * 1.1, -0.04), side(t1, (d0 + d1) / 2, w), side(t2, d1, w * 0.8), side(t2, d1, 0, 0.01), side(t1, (d0 + d1) / 2, 0), side(t0, d0, 0.01)]); poly('e', [side(t2, d1, w * 0.45, -0.045), side(t2, d1, w * 0.45, 0), side(t2, d1, -w * 0.35, 0), side(t2, d1, -w * 0.35, -0.045)]);
+  for (const [col, g] of /** @type {[string, number][]} */ ([['n', G], ['d', 0]])) poly(col, [side(t0, d0, w * 1.2 + g, -0.06), side(t1, (d0 + d1) / 2, w + g), side(t2, d1, w * 0.85 + g), side(t2, d1, w * 0.4, 0.035 + g), side(t2, d1, -w * 0.5, 0.03 + g), side(t2, d1, -w * 0.9 - g), side(t1, (d0 + d1) / 2, -w - g), side(t0, d0, -w * 1.1, -0.02)]);
+  poly('s', [side(t0, d0, w * 1.1, -0.04), side(t1, (d0 + d1) / 2, w), side(t2, d1, w * 0.8), side(t2, d1, 0, 0.01), side(t1, (d0 + d1) / 2, 0), side(t0, d0, 0.01)]);
   return S;
 }

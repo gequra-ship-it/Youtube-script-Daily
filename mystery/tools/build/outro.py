@@ -2,7 +2,7 @@
 """The fixed outro, 21 s: brand/outro/outro.{mp4, wav, json, png}. render.py puts it after every film.
 usage: outro.py [--voice | --mix | --frames DIR n ...]      (see pixel_intro_outro.py)
 Spec: qa/study/INTRO_OUTRO.md 8. The room of the intro from the front: Miya behind the lit window, a black outline. They say good night, draw the curtain
-and put out the light; nobody sees them go (owner, 2027-01-02: hidden, telling). The two windows and the clock are
+and put out the light; nobody sees them go (owner, 2027-01-02: hidden, telling). The two shelves of tapes and the clock are
 the places of YouTube's end screen elements (SLOTS, dots; outro.json has them in per cent); nothing that matters lies under them."""
 import math
 import random
@@ -67,30 +67,28 @@ def clock(d, hand):
     E(2, "#15110f")
 
 
-def night(d, slot, which):
-    """a window of the room: outside, low buildings of the site against the night; a mast with one red lamp on the left, one lit window far off on the right"""
+def shelf(d, slot, seed):
+    """tapes on three boards, dark and even: nothing looks out of this room, nobody knows where it is"""
     x0, y0, x1, y1 = slot
-    P.pane(d, x0, y0, x1, y1)
-    far, near = "#12222f", "#0c151f"
-    sky = ((0, 62, 30, 50), (30, 62, 74, 58), (74, 62, 104, 44), (104, 62, 156, 56)) if which == 0 else ((0, 62, 42, 54), (42, 62, 66, 40), (66, 62, 120, 57), (120, 62, 156, 46))
-    for a, _, b, t in sky:
-        P.box(d, x0 + a, y0 + t, min(x1, x0 + b), y1, far)
-    P.box(d, x0, y0 + 68, x1, y1, near)
-    for a in range(0, 156, 12):
-        P.box(d, x0 + a, y0 + 61, x0 + a, y0 + 68, near)                          # a fence
-    P.box(d, x0, y0 + 63, x1, y0 + 63, near)
-    if which == 0:
-        m = x0 + 118
-        for j in range(44):
-            w = 1 + j // 12
-            d.point((m - w, y0 + 14 + j), fill=near); d.point((m + w, y0 + 14 + j), fill=near)
-            if j % 8 == 0:
-                d.line((m - w, y0 + 14 + j, m + w, y0 + 14 + j), fill=near)
-        d.line((m, y0 + 6, m, y0 + 14), fill=near)
-    else:
-        P.box(d, x0 + 50, y0 + 47, x0 + 54, y0 + 51, P.LIT[1]); P.box(d, x0 + 52, y0 + 47, x0 + 52, y0 + 51, far)
-    P.box(d, (x0 + x1) // 2 - 1, y0, (x0 + x1) // 2 + 1, y1, "#1c222b")
-    P.box(d, x0 - 1, y1 + 1, x1 + 1, y1 + 3, "#39434f"); P.box(d, x0 - 8, y1 + 7, x1 + 8, y1 + 9, "#4b5866"); P.box(d, x0 - 8, y1 + 10, x1 + 8, y1 + 10, "#07090e")
+    P.box(d, x0 - 5, y0 - 5, x1 + 5, y1 + 5, "#07090e"); P.box(d, x0 - 4, y0 - 4, x1 + 4, y1 + 4, P.WOOD[1]); P.box(d, x0 - 4, y0 - 4, x1 + 4, y0 - 4, P.WOOD[2])
+    P.box(d, x0, y0, x1, y1, "#0b0d13")
+    rng = random.Random(seed)
+    for y in (y0 + 27, y0 + 57, y1):
+        x = x0 + 3
+        while x < x1 - 8:
+            if rng.random() < .10:                                               # a gap; the next box leans into it
+                n, h = rng.choice((9, 14)), 21
+                d.polygon((x + n - 7, y - h, x + n - 2, y - h - 1, x + n + 4, y - 1, x + n - 1, y - 1), fill="#1c2432")
+                x += n + 6
+                continue
+            w, h = rng.choice((6, 7, 7, 8)), rng.choice((21, 22, 22, 24))
+            a, b = rng.choice((("#1a2436", "#24324a"), ("#1a2436", "#24324a"), ("#2a1d16", "#3a281c"), ("#172a26", "#21392f")))
+            w = min(w, x1 - 2 - x)
+            P.box(d, x, y - h, x + w - 1, y - 1, a); P.box(d, x, y - h, x, y - 1, b); P.box(d, x + 2, y - h + 5, x + w - 2, y - h + 10, "#54503f")
+            x += w + 1
+        P.box(d, x0, y, x1, y + 2, P.WOOD[1]); P.box(d, x0, y, x1, y, P.WOOD[2])
+    P.box(d, x0, y1 + 1, x1, y1 + 4, P.WOOD[1])
+    P.box(d, (x0 + x1) // 2 - 1, y0, (x0 + x1) // 2 + 1, y1, P.WOOD[1])
 
 
 def room_front(light):
@@ -103,8 +101,8 @@ def room_front(light):
     d = ImageDraw.Draw(wall)
     P.box(d, 0, FLOOR - 7, P.W, FLOOR - 1, "#0b0f19"); P.box(d, 0, FLOOR - 7, P.W, FLOOR - 7, "#222d44")
     P.box(d, 0, FLOOR, P.W, FLOOR, "#0a0709")
-    for i, n in enumerate(("film_left", "playlist_right")):
-        night(d, SLOTS[n], i)
+    shelf(d, SLOTS["film_left"], 2)
+    shelf(d, SLOTS["playlist_right"], 9)
     for x in (38, 76):
         P.box(d, x - 1, 199, x + 35, 247, "#07090e"); P.box(d, x, 200, x + 34, 246, "#1c2735"); P.box(d, x, 200, x + 34, 201, "#3a4a5c"); P.box(d, x + 32, 202, x + 34, 246, "#33475a")
         for y in (205, 219, 233):
@@ -116,11 +114,14 @@ def scene(plan):
     k, loud = plan["k"], plan["loud"]
     rooms = [room_front(q) for q in (0, .45, .72, 1)]
     desk = P.table(CX + 4, EDGE, 58)
-    booth = P.Booth((P.W, P.H), PANE, CX - 3, 108, 128, .52, 15, (271, 150), hw=17, slope=.44, lamp_=False)
-    seat, d = P.layer(); P.chair(d, 334, 192, .62, ("#07080c", "#0b0d13", "#1a1512"), rim="#8a5428", cold="#16303f")
+    booth = P.Booth((P.W, P.H), PANE, CX - 3, 108, 128, .52, 15, (271, 150), hw=17, slope=.44, lamp_=False, sill=9)
+    seats = []
+    for rim in (None, "#341d12", "#5a3519", "#8a5428"):                           # its edge has no light but that of the window: it goes with it
+        im, d = P.layer()
+        P.chair(d, 334, 192, .62, ("#07080c", "#0b0d13", "#1a1512" if rim else "#0b0d13"), rim=rim)
+        seats.append(im)
+    rooms[0] = P.dim(rooms[0], .72)                                              # and when it is gone, the whole room is a step darker
     black = Image.new("RGBA", (P.W, P.H), (5, 6, 9, 255))
-    rng = random.Random(4)
-    snow = {n: [(rng.random(), rng.random(), rng.uniform(4, 8), rng.uniform(0, 6)) for _ in range(16)] for n in ("film_left", "playlist_right")}
     wide = PANE[2] - PANE[0] + 1
 
     def frame(n):
@@ -132,17 +133,9 @@ def scene(plan):
         light = 0 if not on or w > wide - 8 else 1 if w > wide * .74 else 2 if w > wide * .45 else 3
         im = rooms[light].copy()
         d = ImageDraw.Draw(im)
-        px = im.load()
-        for name, flakes in snow.items():
-            x0, y0, x1, y1 = SLOTS[name]
-            for a, b, v, ph in flakes:
-                x, y = x0 + int((a * 155 + 2.5 * math.sin(t * .6 + ph) + t * 1.5) % 155), y0 + int((b * 87 + t * v) % 87)
-                if abs(x - (x0 + x1) // 2) > 2:
-                    px[x, y] = P.rgb("#8fb4c4") + (255,)
-        m = SLOTS["film_left"][0] + 118
-        if t % 4 < 2.2:                                                          # the red lamp of the mast, slow
-            P.box(d, m - 1, 88 + 4, m + 1, 88 + 6, P.RED[2])
-        clock(d, int(t) + 31)
+        face, q = P.layer()
+        clock(q, int(t) + 31)
+        P.put(im, face if light else P.dim(face, .72))
         talk = -int(loud[n - n % 2] > .34) if n < len(loud) else 0
         look = (-2 if k["turn"] <= n < k["back"] else 0, talk + (2 if k["stop"] - 8 <= n < k["stop"] + 6 else 0))       # toward the film on the left; down to the key
         booth.draw(im, t, on, look, int(math.sin(t * 2 * math.pi / 3.8) > .1), w, someone=on)
@@ -155,7 +148,7 @@ def scene(plan):
         d = ImageDraw.Draw(im)
         P.box(d, 269, 170, 275, 172, "#07090e")
         P.rec(d, 272, 170, n < k["stop"] and n % 24 < 16 or n >= k["creep"])
-        P.put(im, seat)
+        P.put(im, seats[light])
         return P.dim(im, min(1, .28 + .144 * ((n - k["on"]) // 2)))
     return frame
 

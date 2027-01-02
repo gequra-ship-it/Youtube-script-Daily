@@ -10,6 +10,7 @@ Looks at: the script and its place in used/, video.json, music log, film.json, i
 all others, thumbnail, words the voice does not know, intro and outro.
 """
 import argparse
+import collections
 import contextlib
 import io
 import json
@@ -18,6 +19,7 @@ import re
 import struct
 import subprocess
 import sys
+import tempfile
 
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [TOOLS, os.path.join(TOOLS, "check"), os.path.join(TOOLS, "build"), os.path.join(TOOLS, "publish")]
@@ -65,6 +67,10 @@ class Check:
         problems, notes, size = script_check.read(where)
         if self.old:  # (they have no part 5)
             problems = [p for p in problems if "5부" not in p]
+        if self.meta.get("short"):
+            import new_episode
+            problems, notes = [p for p in problems if not new_episode.of_length(p)], []
+            self.note.append("a short piece to try the tools with (video.json short): its length does not count, yt_upload.py refuses it")
         self.bad += problems
         style = script_check.not_ready(notes)
         if self.old:
@@ -89,7 +95,7 @@ class Check:
                     other = new_episode.DEST.match(json.loads(st.read(cfg)).get("dest", ""))
                     if other and int(other[1]) == int(dest[1]):
                         self.bad.append(f"number {dest[1]} belongs to {d} too")
-        extra = set(m) - {"dest", "bgm", "script", "intro_after", "voice_ok"}
+        extra = set(m) - {"dest", "bgm", "script", "intro_after", "voice_ok", "short"}
         if extra:
             self.bad.append(f"fields nobody reads: {', '.join(sorted(extra))}")
         after = m.get("intro_after", 1)
@@ -155,7 +161,14 @@ class Check:
             self.note.append(f"all {len(places)} chapters are in {' and '.join(sorted(set(places)))}: the same picture for the whole film")
         if not film:
             return "not planned (--no-film)"
-        r = subprocess.run(["node", os.path.join(TOOLS, "check", "film_check.mjs"), self.dir], capture_output=True, text=True, encoding="utf-8", timeout=300)
+        self.leads()
+        import store
+        store.use_tmp()
+        heard = os.path.join(tempfile.gettempdir(), f"episode_check_{os.getpid()}.json")
+        r = subprocess.run(["node", os.path.join(TOOLS, "check", "film_check.mjs"), self.dir, "--cues", heard], capture_output=True, text=True, encoding="utf-8", timeout=300)
+        if os.path.exists(heard):
+            self.beds(json.loads(st.read(heard))["chapters"])
+            os.remove(heard)
         said, chapter, shots, beats, wrong, odd = r.stdout.splitlines(), "", 0, src.count("beat: '"), [], []
         for x in said:
             m = re.match(r"(?:FAIL|ok)\s+(\d+) \S+ (.*?, (\d+) shots.*)", x)
@@ -171,10 +184,42 @@ class Check:
         self.bad, self.note = self.bad + short(wrong), self.note + short(odd, 2)
         if r.returncode and not any(x.startswith("     x ") for x in said):
             self.bad.append("film_check.mjs: " + (" ".join(r.stderr.split()) or "failed")[:300])
-        wanted = len(st.beats(self.script))
-        if wanted and beats < wanted:
-            self.bad.append(f"the script has {wanted} beats, scene.js {beats}")
         return f"{shots} shots, {beats} beats"
+
+    def leads(self):
+        """every chapter says whose story it is, and has the beats of the script in their paragraphs"""
+        import new_episode
+        about = new_episode.about(self.dir)
+        if not about:
+            return self.bad.append("no runEpisode({ ..., chapters }) in it: a page of the old kind, or node tools/build/chapter_keys.mjs --about says what is wrong")
+        row, n = new_episode.cast_row(st.title(self.script), st.for_video(self.dir)), new_episode.DEST.match(self.meta.get("dest", ""))
+        keep = new_episode.cast_table()["reserved"]["roles"]
+        mine = sorted({r for c in about.values() for r in [c.get("lead"), *c["roles"]] if r in keep})
+        if mine and not (row and row["role"] in keep):
+            self.bad.append(f"role {', '.join(mine)}: the raincoat outline belongs to film 1 alone (scripts/cast.json, reserved)")
+        if row and not {row["role"], row["role_wanted"]} & {r for c in about.values() for r in c["roles"]}:
+            self.note.append(f"scripts/cast.json chose {row['role_wanted']} as the lead ({row['lead'][:80]}), nobody here has that role")
+        self.note += new_episode.like_next(int(n[1]), self.slug, new_episode.main_mood(about), row, self.home, VIDEOS) if n else []
+        silent = [n for n, c in about.items() if "lead" not in c]
+        if silent:
+            self.bad.append(f"chapter {', '.join(silent)}: no lead. Whose story is it? lead: '<role>', or null for a chapter of places, things and papers (never Miya, who tells it)")
+        blows = ("startle", "reveal")
+        want, have = collections.Counter((b["p"], b["beat"]) for b in st.beats(self.script)), collections.Counter((p, beat) for c in about.values() for p, beat in c["beats"])
+        for (p, beat), k in sorted((want - have).items()):
+            self.bad.append(f"paragraph {p}: the script has a {beat} here (비트), scene.js has none")
+        for (p, beat), k in sorted((have - want).items()):
+            if want or beat in blows:
+                (self.bad if beat in blows else self.note).append(f"paragraph {p}: a {beat} that the script does not know (no 비트 line)" + (": the voice would speak into it" if beat in blows else ""))
+
+    def beds(self, chapters):
+        """every place brings what is heard in it: its bed comes with the cues of the film"""
+        import sfx_places
+        for c in chapters:
+            loops = [q for q in c["cues"] if q["kind"] == "loop" and not q.get("who")]
+            for name in sorted({q["name"] for q in loops} - set(sfx_places.OF_PLACE)):
+                self.bad.append(f"chapter {c['chapter']}: the place {name} has no bed and no floor in tools/sfx_places.py (OF_PLACE)")
+            if sum(q["dur"] for q in loops) < c["seconds"] - 0.5:
+                self.bad.append(f"chapter {c['chapter']}: no bed of its place for {c['seconds'] - sum(q['dur'] for q in loops):.0f} of {c['seconds']:.0f} s (a loop among the cues, film_check.mjs --cues)")
 
     def sound(self):
         import say
@@ -199,9 +244,10 @@ class Check:
         hits = [r for r in rows if r[2].split()[0] not in ("room", "bed")]
         loud = [r for r in hits if "!" in r[2]]
         first = [n for n, _ in st.chapters(self.script)]
-        silent = [n for n in first if not any(p == n and k.startswith("room") for p, _, k in rows)]
-        if silent:
-            self.note.append(f"no room sound at the start of the chapters that begin at paragraph {silent}: the one before goes on")
+        rooms = [p for p, _, k in rows if k.startswith("room")]
+        if rooms:
+            self.note.append(f"room lines at paragraph {', '.join(map(str, rooms))}: with one of them the places of scene.js are silent in the whole film, and only these rooms are heard"
+                             + (f"; the chapters that begin at {', '.join(str(n) for n in first if n not in rooms)} keep the one before" if set(first) - set(rooms) else ""))
         if len(hits) < minutes / 3:
             self.todo.append(f"{len(hits)} sounds in {minutes:.0f} minutes: the offers in sound.txt are still comments")
         if len(loud) > 12:

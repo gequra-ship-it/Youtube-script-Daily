@@ -39,7 +39,7 @@ SAYS = {  # name or phrase: respelling. Checked against the espeak phonemes of t
     "Jens": "Yens", "Jiwol": "Jeewall", "Joao": "Joe Wow", "Jonsdottir": "Yoansdotteer", "Joos": "Yoass", "Jordi": "Jordy", "Josefa": "Hosefa", "Josep": "Joozep", "Judit": "Yoodit",
     "Justo": "Hoosto", "Kabeya": "Kabbaya", "Kaldeyri": "Kaldayree", "Kalymnos": "Kalimnoss", "Kang": "Kahng", "Karamo": "Karrammo", "Karel": "Karrel", "Kasai": "Kassigh",
     "Kearney": "Karney", "Kelimba": "Kellimba", "Kinu": "Keenoo", "Kitahama": "Kittahahma", "Kjaer": "Care", "Knut": "Kanoot", "Kortrijk": "Kortrike", "Krakow": "Krackoff",
-    "Krasna": "Krazna", "Krogh": "Kroag", "Kuroda": "Kooroda", "Laon": "Lahn", "Latifa": "Lateefa", "Lhakpa": "Lahkpa", "Lhamo": "Lahmo", "Licata": "Leekahta", "Lien": "Leen",
+    "Krasna": "Krazna", "Krogh": "Kroag", "Kuroda": "Kooroda", "Lachlan": "Locklan", "Laon": "Lahn", "Latifa": "Lateefa", "Lhakpa": "Lahkpa", "Lhamo": "Lahmo", "Licata": "Leekahta", "Lien": "Leen",
     "Liesl": "Leezel", "Lisle": "Lyle", "Litsa": "Leetsa", "Llanca": "Yanka", "Lorene": "Loreen", "Lorimer": "Lorrimer", "Lucho": "Loocho", "Luchos": "Loochose", "Lucia": "Looseea",
     "Lucía": "Looseea", "Luis": "Looeess", "Lunghi": "Loonghee", "Lwanyi": "Loo-ahn-yee", "Lyon": "Leeon", "Lyudochka": "Lyoodotchka", "Maes": "Mahss", "Mair": "Mire", "Mal-ja": "Mahljah",
     "Malinina": "Maleeneena", "Maman": "Mammon", "Man-sik": "Mahnshick", "Mansu": "Mahnsoo", "Manuel": "Manwel", "Manuela": "Manwella", "Marchand": "Marshond", "Margriet": "Margreet",
@@ -84,7 +84,7 @@ IPA = {  # exact phonemes (British, espeak symbols, the stress mark stands befor
     "Hosea": "həʊzˈeɪə", "Ibarra": "ɪbˈɑːɹə", "Ilunga": "ɪlˈʊŋɡə", "Imrie": "ˈɪmɹi", "Ines": "ɪnˈɛz", "Isatou": "ˈɪsətuː", "Isbel": "ˈɪzbəl", "Ishii": "ˈiːʃiː", "Itoua": "ɪtwˈɑː",
     "Iturbe": "ɪtˈʊəbeɪ", "Iturbide": "ˌɪtʊəbˈiːdeɪ", "Iva": "ˈiːvə", "Iyengar": "ˈaɪjɛŋɡə", "Jecheon": "dʒˈɛtʃʌn", "Jefa": "hˈɛfə", "Jiwol": "dʒˈiːwɒl", "Joao": "ʒuːˈaʊ",
     "Jonsdottir": "jˈəʊnsdɒtə", "Joos": "jˈəʊs", "Josefa": "həʊsˈɛfə", "Josep": "ʒuːzˈɛp", "Kabeya": "kɐbˈeɪə", "Kaldeyri": "kˈaldeɪɹi", "Kalymnos": "kˈalɪmnɒs", "Karamo": "kˈaɹəməʊ",
-    "Kasai": "kɐsˈaɪ", "Kelimba": "kɛlˈɪmbə", "Kitahama": "kˌɪtəhˈɑːmə", "Kjaer": "kjˈeə", "Knut": "knˈuːt", "Kuroda": "kʊɹˈəʊdə", "Kyoto": "kɪˈəʊtəʊ", "Laon": "lˈɒn", "Lavelle": "ləvˈɛl",
+    "Kasai": "kɐsˈaɪ", "Kelimba": "kɛlˈɪmbə", "Kitahama": "kˌɪtəhˈɑːmə", "Kjaer": "kjˈeə", "Knut": "knˈuːt", "Kuroda": "kʊɹˈəʊdə", "Kyoto": "kɪˈəʊtəʊ", "Lachlan": "lˈɒklən", "Laon": "lˈɒn", "Lavelle": "ləvˈɛl",
     "Latifa": "lɐtˈiːfə", "Licata": "lɪkˈɑːtə", "Lorene": "lɔːɹˈiːn", "Lucia": "lˈuːsiə", "Lucía": "luːsˈiːə", "Luis": "luːˈiːs", "Lunghi": "lˈʊŋɡi", "Lwanyi": "lwˈɑːnji", "Lyon": "lˈiːɒn",
     "Lyudochka": "ljˈuːdətʃkə", "Mair": "mˈaɪə", "Malinina": "mɐlˈiːnɪnə", "Maman": "mɐmˈɒn", "Manuela": "manwˈɛlə", "Marchand": "mˈɑːʃɒn", "Margriet": "mɑːɡɹˈiːt", "Marisol": "mˈaɹɪsˌɒl",
     "Martí": "mɑːtˈiː", "Mateo": "mɐtˈeɪəʊ", "Mavrolithi": "mˌavɹəlˈiːθi", "Michio": "mˈiːtʃɪəʊ", "Milena": "mɪlˈeɪnə", "Minase": "mɪnˈɑːseɪ", "Modou": "mˈɒduː", "Moline": "məʊlˈiːn",
@@ -208,6 +208,7 @@ def kokoro_symbols(ps):
     kokoro-onnx passes the two-symbol forms through; they are in the vocabulary, but the model hardly ever saw them in that role."""
     for a, b in (("eɪ", "A"), ("aɪ", "I"), ("aʊ", "W"), ("ɔɪ", "Y"), ("əʊ", "Q"), ("dʒ", "ʤ"), ("tʃ", "ʧ"), ("eə", "ɛː"), ("iə", "ɪə"), ("ɐ", "ə"), ("æ", "a"), ("ç", "k"), ("x", "k"), ("\u0329", "")):
         ps = ps.replace(a, b)
+    ps = re.sub(r"(?<!\S)I(?=$|[\s,.;:!?])", "ˌI", ps)  # "I" without a stress is swallowed: 10 of 150 sentences lost it, with the mark none (qa/voice/asr/itest.py)
     return re.sub(r"(?<=[^\sˈˌ])əl(?=$|[\s,.;:!?zd])", "ᵊl", ps)
 
 

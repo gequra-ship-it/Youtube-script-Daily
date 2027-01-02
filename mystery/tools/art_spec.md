@@ -1,16 +1,16 @@
-# Art spec — Pixelcore Continuous Film (Miya's Exit Interview)
+# Picture rules
 
-> This channel uses `mystery/pixelcore/` (WebGL2 deferred 2D lighting, multi-plane parallax, procedural materials, living weather/water/figures). Note's `art_spec.md` does not apply here.
+> Last change 2027-01-02. What a picture of this channel must look like. How it is written: `docs/RUNTIME.md`. `film_check.mjs` measures what can be measured (flat, hue2, p95, shares of shot sizes).
 
 | Topic | Rule |
 |---|---|
-| Engine & Resolution | `pixelcore` (`480x270` internal pixels, exact 4x nearest-neighbor integer upscale to `1920x1080` @ 24 fps) |
-| Format | Continuous chapter worlds (`videos/<slug>/film.json` with separate `"page": "index.html"` & `"extra": "ch=N"` + `index.html` containing `<canvas id="view">` + `scene.js`), ~7–10 chapters per episode. Model templates: `videos/what-knocked-beneath-seventh-street/`, `videos/the-brass-canister-in-sub-level-three/` |
-| Shared Library | Reuse `pixelcore/sets/{palette,backdrops,props,film,horror,rig,biomes,anomalies,vehicles,creatures,weather}.js` — `rig.js` (9 roles × 9 poses: stand/walk/run/sit/crouch/work/climb/row/drive, verified zero-moonwalk 2-bone IK + Verlet cloth + `evalDrop2D` + `drawPendulumLamp`), `biomes.js` (10 parametric biomes + 10 curated palettes), `vehicles.js` (truck/bus/boat/drone + wheel/buoyancy physics), `creatures.js` (zero-moonwalk quadrupeds, undulating snake/hair/tentacle, birds), `weather.js` (snow/blizzard, fire/embers, underwater bubbles, space/sunrise), `anomalies.js` (5 modular SCP effects). Run `node tools/check/verify_foundation.mjs` after any set edit |
-| Palette | `#07090d #141a24 #2b3040` (dark slate), `#8a6a3b #c9a46a #e3b566 #e8d9b8` (warm brass light), `#a5322a` (muted red accent), plus 10 biome/era ramps in `sets/biomes.js` (`INST_CREAM`, `HOSP_GREEN`, `CAFE_TILE`, `SEPIA_MEM`, `STERILE`, `PINE_DAWN`, `SNOW_ICE`, `DEEP_SEA`, `AQUA_TANK`, `BRIDGE_HUD`) |
-| Look & Lighting | Unlit albedo + real computed deferred 2D lighting (spotlights, point lamps, volumetric `air` `'rain'|'mist'`, cast shadows, wet reflections, subtle bloom); textured stone/brick/timber/metal with real surface forms (`formBevel`, `formRelief`, `formRound`, `formPlane`); no cute outlines, no mascot, no frog |
-| Depth Planes | 4-plane parallax stack (`bg2` far -> `bg1` mid -> `surface` play -> sparse `fore` corner framing that never occludes hero subjects) |
-| Camera, Walk & Zoom | **NO slow L->R pan, NO stop-and-go walking, NO mid-walk zoom popping.** Use `film.js` multi-shot director (`shots: [...]`): locked `hold`, smooth `pan`/`vertical`, 1st-person `pov`, and `horror` close-ups (~2.8s smooth eased zoom via float nearest-neighbor crop in `capture_pixelcore.mjs`). **Protagonist is optional** — do NOT force a walking protagonist into every episode or chapter; use purely environmental, object-focused, CCTV/observational, or 1st-person POV storytelling whenever it fits the script better. When a walking `follow` shot IS used, keep `zoom: 1.0` locked, single uninterrupted walk, and use `sets/rig.js` (`createArticulatedActor`) so gait direction & ground-lock are mathematically verified |
-| Creatures & Anomalies | **NEVER recycle the same monster silhouette or shot template across different scripts!** Compose bespoke per-episode anomalies from `sets/anomalies.js` (`drawCognitoVoid`, `drawFloatingObjects`, `drawShadowElongation`, `drawSignalGlitch`, `drawBiolumGlow`) and custom script-specific art. Never paste `drawShadowStalker`/`drawWatcherEyes` into a story that has no stalker monster. Atmospheric dread only; no cheap bright jump-scare flashes or cartoon gore |
-| Intro & Outro | Fixed `480x270` -> `1080p` 4x pixel-art `brand/intro/intro.{mp4,wav,json}` (37.71s) and `brand/outro/outro.{mp4,wav}` (10s), rebuilt via `tools/build/pixel_intro_outro.py` |
-| Text & Licensing | English only inside props; draw everything procedurally via `pixelcore`; no wiki images, no SCP logo, no SCP-173 likeness |
+| Grid | 480 x 270 dots, enlarged 4 times to 1920 x 1080, 24 fps. Whole dots only: zoom in quarter steps, movement in whole px, no blur, no smooth ramps, no dither, no grain |
+| Drawn, not rendered | Flat areas with clean edges, two or three tones and one dark per material, light in flat steps. If it looks like a 3D picture with a pixel filter, it is wrong |
+| Depth | The place is a real space: a floor that recedes with the horizon at 55 to 65 % of the height, walls with two faces, something near (dark), the lane of the figure, something behind, haze in steps, sky or a far wall. Far rows move slower than near ones |
+| Light and colour | One clear main light, a dark quiet rest, one accent. One mood for a chapter, the film's moods by its number (`docs/SCENE3D.md`). A dry floor is matt: no mirror of lamps without water |
+| People | The small figure of films 1 and 2: 2D dots, full outline, about a fifth to a third of the height. Each story its own lead with own clothes and outline. Movement from `motion.js`, held 12 pictures a second |
+| Close | Papers, devices, things: yes. No hands in close-ups. Big faces off by default |
+| Cutting | Hard cuts and cuts in size, never a slow pan over a long picture, never a glide of the zoom |
+| Fear | The dark place, the thing that is slightly wrong, the blow that follows calm. No full white flash, no strobe, no gore |
+| Creatures | One look for one story; never the monster of another film |
+| Never | SCP logo, pictures of the wiki, the likeness of SCP-173, real people, mascots, writing that is not English |

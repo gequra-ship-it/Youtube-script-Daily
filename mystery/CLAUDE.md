@@ -1,67 +1,63 @@
-# Miya's Exit Interview 안내 (Claude가 세션 시작 때 읽는 파일)
+# Miya's Exit Interview 안내 (세션 시작 때 읽는 파일)
 
-> **경로 기준:** 이 채널 파일은 모두 `mystery/` 아래에 있다. 문서 속 경로는 `mystery/` 기준이고 명령도 `cd mystery` 뒤에 실행한다. `.github/workflows/mystery-*.yml`만 레포 루트에 있다. Miya's Note(`note/`)의 규칙·코드·그림·소리는 여기에 적용하지 않는다.
+> 경로와 명령은 모두 `mystery/` 기준이다. `.github/workflows/mystery-*.yml`만 레포 루트에 있다. `note/`(Miya's Note)의 규칙, 코드, 그림은 여기에 쓰지 않는다. 최종 수정 2027-01-02.
 
-> 최종 수정: 2026-12-28 · 이 파일은 요약과 길잡이다. 규칙의 원본은 지침서이고, 다르면 지침서가 우선이다.
+SCP 세계관 창작 이야기를 들려주는 영어 미스터리 채널이다. 편당 40분 이상, 도트 그림 영상.
 
-SCP 재단을 그만둔 연구원이 안에서 보고 듣고 읽은 일을 들려주는 영어 미스터리 채널이다. **영상 작업을 하기 전에 지침서 핵심 파일을 끝까지 읽고 따른다.** 폴더 구조와 작업 방식은 Miya's Note와 같고, 다른 점은 핵심 파일 0장 표에 있다.
+## 소유자 규칙 (여기에만 적는다. 다른 문서와 다르면 이것이 우선)
 
-## 먼저 읽을 파일
+| # | 주제 | 규칙 |
+|---|---|---|
+| 1 | 범위 | 이야기 101편을 모두 도트 영상으로 새로 만든다. 1·2편도 다시 만든다. 한 편씩 |
+| 2 | 기준 화면 | 1·2편의 도트 질감과 주인공 그림이 기준이다. 가는 막대 인물(`rig.js`)은 쓰지 않는다 |
+| 3 | 깊이 | 공간감은 https://youtu.be/CQwBBPhVxgs 가 기준이다. 도트 그림 안에서 낸다 |
+| 4 | 준비 먼저 | 구도, 배경, 물건, 물리를 다듬고, 규칙과 레포를 정리해 커밋한 뒤 제작한다 |
+| 5 | 저장 | 작업물과 부산물은 `D:\Mystery-Work`, C드라이브에는 두지 않는다. 완성본은 구글 드라이브 |
+| 6 | 연출 | 깜짝 장면, 머리 위 감정 표시, 다양한 효과음을 넣는다 |
+| 7 | 배우기 | 혼자 지어내면 AI 티가 난다. 인기 영상의 기법·박자·구조를 배우되 그림, 소리, 문장은 가져오지 않는다 |
+| 8 | 대본 | 훅, 이탈 방지, 재미를 계속 올린다 |
+| 9 | 검증 | 계속 확인하고 고친다. 확인하지 않은 것을 끝났다고 쓰지 않는다 |
+| 10 | 목소리 | AI 티와 발음 오류가 없어야 하고 편마다 검사한다. 공식 저장소의 파일과 수익 창출이 되는 라이선스만. 실존 인물 목소리 복제 금지 |
+| 11 | 채널 그림 | 썸네일, 인트로, 아웃트로, 로고, 배너, 표지는 인기 채널에서 배우고 본편과 같은 도트로 그린다 |
+| 12 | 썸네일 | 이전 틀(금색 원, 검은 실루엣, REDACTED 띠) 그대로 도트로. 재생목록 표지도 같은 계열 |
+| 13 | 인트로 | SCP 위키와 Creative Commons를 일부러 말로 밝히고, AI 목소리는 신원을 숨기려는 것이라는 설정으로 덮는다. 둘 다 빼지 않는다 |
+| 14 | 인물 | 2D 도트 그림이다. 3D 두상, 축소한 그림, 부드러운 명암, 노이즈 금지 |
+| 15 | 클로즈업 | 큰 얼굴은 드물게(인물 클로즈업은 기본 꺼짐), 클로즈업에 손은 넣지 않는다 |
+| 16 | 동작 | 관절과 손가락은 상업 이용이 되는 공개 자료로. 설명란에 동작 자료 출처는 넣지 않고(`docs/THIRD_PARTY.md`에만), SCP 위키 표기는 꼭 넣는다 |
+| 17 | 미야 | **숨어서 이야기를 들려주는 사람**이다. 캐거나 조사하지 않는다. 이야기는 듣거나 발견한 것이다. 로고, 배너, 워터마크, 인트로, 아웃트로에 실루엣으로만 나온다 |
+| 18 | 주인공 | 편마다 그 일을 겪은 사람이 주인공이다(`scripts/cast.json`). 1편의 우비 인물은 미야가 아니고 1편에만 나온다 |
+| 19 | 공개 | 구글 드라이브에 쌓아 두고 월~금 하루 1편, 주 5편. 일정표는 소유자 확인을 받은 뒤 적용한다 |
+| 20 | 허락 | 유튜브 업로드·삭제·비공개, 저장소 설정 변경은 소유자가 말했을 때만 |
+| 21 | 비밀값 | `RCLONE_CONF`, `LAB_YT_*`, API 키는 읽거나 출력하지 않는다. 이 레포는 공개다: 이메일, 계정 정보, 채널 작업 기록을 넣지 않는다 |
+| 22 | 말 | 소유자에게는 짧은 한국어로. 드라이브에 올라갔을 때, 질문을 받았을 때, 결정이 필요할 때만 1~3줄 |
 
-| 파일 | 내용 |
+작업 규칙: `pixelcore/engine/**`은 고치지 않는다. GPU 작업은 한 번에 하나(`tools/store.py`의 `gpu()`, 잠금 폴더 `D:\Mystery-Work\qa\gpu.lock`). 사용량 한도로 멈췄으면 한도가 돌아온 뒤 이어서 한다.
+
+지금 어디까지 됐나: 소유자 PC의 `D:\Mystery-Work\HANDOFF.md`. 없으면 `docs/upgrade/`와 `docs/repo-changes.md`.
+
+## 무엇을 어디서 읽나
+
+| 하려는 일 | 읽을 파일 |
 |---|---|
-| `docs/miyas-exit-interview-guideline.md` | 지침서 핵심(항상 읽는다). 맨 아래 표에서 지금 단계에 해당하는 장만 `docs/guideline/`에서 읽는다 |
-| `tools/briefs/episode_build.md` | **에이전트 표준 작업 지시문** (대본→사운드→Pixelcore→`.render` 자동 렌더·Drive 업로드 전체 절차, 기준 템플릿: `videos/what-knocked-beneath-seventh-street/`) |
-| `tools/README.md` | 도구 목록·사용법, `videos/<slug>/` 폴더 구성 (Pixelcore Windows 로컬 GPU 파이프라인) |
-| `tools/art_spec.md` | Pixelcore 연속 픽셀 아트 영상 명세 |
-| `docs/repo-changes.md` | 구조 변경 기록 |
-| `docs/project-instructions.md` | 프로젝트 채팅 설정에 붙이는 짧은 지침의 원본 |
-| `brand/README.md` | 채널 이름·로고·배너·설명란 |
+| **대본으로 영상 한 편 만들기** | `tools/briefs/episode_build.md` (처음부터 끝까지. 필요한 다른 문서는 거기서 가리킨다) |
+| 지침서 차례, 문서 고치는 법, 사실 확인 등급 | `docs/miyas-exit-interview-guideline.md` |
+| 대본 쓰기·고치기 | `docs/guideline/10-script-voice.md`, `14-script-txt.md` |
+| `scene.js` 쓰기 | `docs/RUNTIME.md`, 그림 규칙 `tools/art_spec.md` |
+| 장소 만들기·색 분위기 / 사람 동작 | `docs/SCENE3D.md` / `docs/MOTION.md` |
+| 소리 / 렌더 / 썸네일 / 제목·설명 / 드라이브 / 유튜브 | `docs/guideline/` `09` / `15` / `16` / `17` / `18` / `22` |
+| 도구 찾기 | `tools/README.md` |
+| 로고, 배너, 인트로, 아웃트로, 소개글 | `brand/README.md` |
+| 지난 결정, 구조 변경, 처음 약속 | `docs/guideline/00-header-decisions.md`, `docs/repo-changes.md`, `docs/upgrade/CONTRACT.md` |
 
 ## 폴더
 
 | 폴더 | 내용 |
 |---|---|
-| `generators/` | (자동 실행 꺼짐) 대본 생성(`daily.py`), 참고 영상 소재 노트(`source_notes.py`) |
-| `scripts/daily/` | 아직 안 쓴 대본. `history.txt`(쓴 참고 영상), `premises.txt`(쓴 소재), `used/`(영상에 쓴 대본), `used/already-made/` |
-| `pixelcore/` | `xikhar/pixelcore` WebGL2 픽셀 아트 엔진(`engine/`, `rows/`, `scripts/`) 및 채널 공용 세트 모듈(`sets/`) |
-| `tools/build/` `check/` `writing/` `publish/` | 실행 도구(용도별). `tools/*.py`는 음성·음향·썸네일 공용 라이브러리 |
-| `videos/<slug>/` | 영상별 원본(`video.json`, `film.json`, `index.html`, `scene.js`, `sound.txt`, `thumb.py`, `deliver/`) |
-| `setup_win.ps1`, `setup_runner_win.ps1`, `check_gpu.ps1`, `render_win.ps1` | Windows PC 세팅, Self-Hosted Runner 등록, GPU 점검, 원클릭 렌더·업로드 스크립트 |
-| `render/.render`, `render/.upload` | `.render`: Windows GPU Runner 자동 렌더→Drive→YouTube 트리거 / `.upload`: Drive 완성본만 YouTube 예약 |
-
-- 이 채널은 `main` 브랜치만 쓴다. `render-pipeline`은 Note 전용이다.
-
-## 자동 GPU 렌더 & 업로드 (Windows Self-Hosted Runner)
-
-- **자동 파이프라인(기본)**: `mystery/render/.render`에 `<slug>` 한 줄을 넣고 `main`에 푸시하면 `.github/workflows/mystery-render-win.yml`이 Windows GPU Runner에서 렌더 → **Google Drive 업로드(`RCLONE_CONF`)까지만** 자동 실행한다(YouTube 업로드는 나중에 `render/.upload`로 일괄 진행). 끝나면 `.render` 줄을 지운다.
-- **Windows PC 최초 1회 등록**: `.\setup_runner_win.ps1 -Token <GitHub_Runner_Token> -AsService` → `.\fix_runner_user.ps1` (수동 실행은 `.\render_win.ps1 <slug> -Upload`).
-- 비밀값(`RCLONE_CONF`, API 키, `LAB_YT_*`)은 읽거나 출력하지 않는다.
-
-## 항상 지킬 것
-
-| 주제 | 규칙 | 지침서 |
-|---|---|---|
-| 언어 | 영상에 들리고 보이는 것은 영어만. 대본 파일 맨 앞에 miya가 읽을 한국어 요약 | 0장, 14장 |
-| 작업 순서 | 대본 `used/`로 이동 → 대본 점검 → 소리 설계(`sound.txt`) → 썸네일 1장 → Pixelcore 챕터 월드 작성·4×2 컨택트 시트 검수 → Windows 로컬 GPU 렌더·Drive 업로드 → YouTube 예약 | 12-1 |
-| 대본 | 훅 규칙(첫 두 문장, 2분 안 결과 장면, 5분 안 질문 3개 이하·숫자 4개 이상)과 5분 이후 규칙(전환 450단어 이내, 열린 질문 2개 이상, 큰 반전 두 번, 5부 훅 지도). `tools/check/script_check.py`가 OK | 10장 |
-| 말투 | 재단을 그만둔 사람이 내뱉는 담담한 구어체. 인트로·본문·아웃트로 모두 | 10-1 |
-| 이야기 방식 | 재단에서 들었거나 읽은 이야기로 전한다. 2번째 문단에서 알게 된 경위, 본문에 진행자가 16~22번. 위키 문장을 읽지 않는다 | 10-2D |
-| 인트로·아웃트로 | 합칠 때 자동으로 붙는다(첫 문단 뒤 / 맨 끝). 대본에 쓰지 않는다 | 15-4, 15-5 |
-| 대본 쓰기 | Claude가 직접(API 없음). 자동 생성 워크플로는 꺼 둔다 | 0장 |
-| 참고 영상 | `@monsterlab_k`. 주제와 반전 순서만 쓰고 문장·설정·인물은 새로 쓴다. 채널 이름 금지 | 10-2B |
-| 사용한 대본 | 영상 작업을 **시작할 때** `git mv`로 `scripts/daily/used/<slug>__<원래 파일명>.txt`. 슬러그당 하나. `used_check.py`가 OK가 아니면 렌더가 멈춘다 | 12-1 |
-| 창작 표시 | 모든 설명란에 창작·SCP CC BY-SA 3.0·비공식·합성 음성 표기 + 소재 문서 제목·작가·주소 | 17장 |
-| 음성·효과음 | Kokoro `bm_george` 0.85(분당 약 129단어, 40분+). 효과음 42종·공간음 10종(`tools/sfx.py`) 재사용, 절제된 배치(12~25개, `!` 4~8회). 무전·녹음·확성기·전화 대사는 `static` 덮어쓰기 금지, 반드시 `radio`/`tape`/`intercom`/`phone` 보컬 DSP 사용 | 9장 |
-| 썸네일 | 영상당 1장, `tools/thumb_lib.py` 틀만 쓴다. 확인 없이 올린다 | 16장 |
-| 비주얼 | `pixelcore` 연속 픽셀 아트 챕터 월드(`480x270` -> `1080p` 정수 4배, `film.json` + `scene.js`), 지면 고정 보폭(`58px/cycle`)·단일 연속 보행(`zoom 1.0` 고정)·~2.8초 부드러운 클로즈업 줌, 개구리·마스코트 없음. 템플릿: `videos/what-knocked-beneath-seventh-street/` | `tools/art_spec.md` |
-| 보고 | Drive에 올라갔을 때, 질문받았을 때, 결정이 필요할 때만 1~3줄 | 21-4 |
-| 문서 유지 | 본문에는 지금 유효한 규칙만. 이력은 장 맨 아래 한 줄 | 핵심 파일 |
-
----
-
-### 개정 이력
-- 2026-12-30 (miya): CUDA 13 Kokoro TTS·NVIDIA `h264_nvenc`·숨김 사용자 세션 Runner·Drive 단독 기본 업로드/C: 캐시 자동 정리, 픽셀 아트 인트로/아웃트로(`pixel_intro_outro.py`), 지면 고정 보폭(`58px/cycle`)·단일 연속 보행·부드러운 클로즈업 줌 규칙화, 구형 샘플(`knock-sample`) 및 미사용 워크플로(`win-disk-cleanup.yml`) 정리.
-- 2026-12-28 (miya): Windows PC 원클릭 세팅(`setup_win.ps1`)·Drive 자동 업로드(`render_win.ps1 -Upload`), 절제된 효과음 42종·공간음 10종·TTS 보컬 DSP(`radio`/`tape`/`intercom`/`phone`) 규칙 반영(9장, 15장, 18장).
-- 2026-12-27 (miya): 기존 SVG 정지화면·GitHub Actions CPU 렌더 파이프라인 제거. `xikhar/pixelcore` 기반 Windows 로컬 GPU 연속 픽셀 아트 파이프라인(Plan B)으로 전환(`pixelcore/`, `capture_pixelcore.mjs`, `render_win.ps1`, `videos/knock-sample/` 템플릿).
-- 2026-12-22 (miya): 채널 시작. Miya's Note와 같은 구조로 정리(`scripts/daily/used/`, 장별 지침서, `render/.chunked`).
+| `scripts/daily/` | 아직 안 만든 대본. `used/<slug>__<원래 이름>.txt`는 영상이 된 대본, `used/already-made/`는 쓰지 않는 중복 |
+| `scripts/cast.json` | 101편의 순서, 주인공, 역할, 색, 손에 든 것 |
+| `videos/<slug>/` | 한 편의 원본. `bgm_log.txt`는 편별 배경음 |
+| `pixelcore/` | 그림 엔진(`engine/`)과 채널 공용 그림(`sets/`) |
+| `tools/` | 도구. `build` 만들기, `check` 검사, `publish` 유튜브, `thumbs` 썸네일, `brand_identity` 채널 그림 |
+| `brand/` | 채널 그림, 인트로, 아웃트로 |
+| `render/` | `.render` 렌더 대기열, `.upload` 유튜브 한 줄 |
+| `generators/` | 예전 자동 대본 생성. 쓰지 않는다 |

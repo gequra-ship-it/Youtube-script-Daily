@@ -29,19 +29,27 @@ def load(folder, device):
     return w
 
 
-def doubled(w, tok, heard, frames, words, size=12):
-    """log probability of a second copy of every word, right after the first. Good speech stays under -6, a doubled word is over -4"""
+def doubled(w, tok, heard, frames, words, size=24):
+    """[(place, what, log probability that it is said once more right there)] for every word and every run of 2 to 4 words.
+    Good speech stays under -6, a doubled word is over -4"""
     import ctranslate2
     import numpy as np
     plain = [x.strip(".,;:!?\"") for x in words]
-    rows = [(tok.encode(" " + " ".join(words[:i] + [x])), tok.encode(" " + x)) for i, x in enumerate(plain)]
+    rows = []
+    for i in range(len(words)):
+        head = tok.encode(" " + " ".join(words[:i] + [plain[i]]))
+        for n in range(1, 5):
+            if n <= i + 1:  # of a longer run its first two words are enough
+                rows.append((i, " ".join(plain[i + 1 - n:i + 1]), head, tok.encode(" " + " ".join(plain[i + 1 - n:i + 1][:2]))))
+    if w.model.device != "cuda":  # 12 rows at once overflow the stack of the processor version
+        size = 4
     once = np.array(heard.to_device(ctranslate2.Device.cpu))
     out = []
     for at in range(0, len(rows), size):
         some = rows[at:at + size]
         many = ctranslate2.StorageView.from_array(np.ascontiguousarray(np.repeat(once, len(some), 0)))
-        for r, (head, copy) in zip(w.model.align(many, tok.sot_sequence, [head + copy for head, copy in some], [frames] * len(some)), some):
-            out.append(float(np.log(max(1e-9, min(r.text_token_probs[len(head):len(head) + len(copy)])))))
+        for r, (i, what, head, copy) in zip(w.model.align(many, tok.sot_sequence, [q[2] + q[3] for q in some], [frames] * len(some)), some):
+            out.append((i, what, float(np.log(max(1e-9, min(r.text_token_probs[len(head):len(head) + len(copy)]))))))
     return out
 
 
@@ -75,7 +83,7 @@ def main():
             r = w.model.align(sound, tok.sot_sequence, [ids], [n], median_filter_width=7)[0]
             words, spans = tok.split_to_word_tokens(ids + [tok.eot])
             said = q["text"].split()
-            out["twice"] = [[i, x, round(p, 1)] for i, (x, p) in enumerate(zip(said, doubled(w, tok, sound, n, said))) if p > -9]
+            out["twice"] = [[i, x, round(p, 1)] for i, x, p in doubled(w, tok, sound, n, said) if p > -9]
             at = 0
             for word, t in zip(words, spans):
                 p = r.text_token_probs[at:at + len(t)]

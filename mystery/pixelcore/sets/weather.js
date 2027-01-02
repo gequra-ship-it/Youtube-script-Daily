@@ -179,12 +179,18 @@ const breath = kind((ctx, o, A) => {
 }, { high: 70, ramps: [] });
 
 // ---------------------------------------------------------------------------------------------------------------- what hangs
-/** Banks of mist, each at its depth: the far ones close the view, the near one passes before the feet. */
+/** five flat courses on each other, each begins and ends somewhere else; x, y: the middle */
+function bank(/** @type {any} */ r, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ W, /** @type {number} */ H, /** @type {any} */ c, /** @type {number} */ a, /** @type {number} */ s) {
+  let yy = y + (H >> 1); if (a <= 0) return;
+  for (let m = 0; m < 5; m++) { const h = Math.max(1, Math.round(H * [0.14, 0.22, 0.28, 0.2, 0.16][m])), e0 = Math.round(W * [0.16, 0.04, 0, 0.1, 0.3][m] * (0.5 + hash1(m, s + 7))), e1 = Math.round(W * [0.12, 0.02, 0, 0.14, 0.34][m] * (0.5 + hash1(m, s + 17))); yy -= h; if (W - e0 - e1 > 6) r.fx.rect(Math.round(x - W / 2) + e0, yy, W - e0 - e1, h, c, a); }
+}
+/** Banks of mist, each at its depth: the far ones close the view, the near one passes before the feet. Flat bars with stepped ends and one even tone a bank, as in
+ * places/nature.js mist(): no dots, no soft rim, so that a close picture shows shapes as well. */
 const fog = kind((ctx, o, A) => {
   const k = o.k ?? 1, s = o.seed ?? 1, c = o.color ?? AIR.steam[1], B = [{ par: 0.4, z: Z.WALL - 0.02, y: -46, h: 44, n: 5, v: 0.5, a: 0.85 }, { par: 0.8, z: Z.ACTOR + 0.03, y: -18, h: 26, n: 5, v: 0.8, a: 0.8 }, { par: 1.3, z: 0.26, y: 30, h: 22, n: 4, v: 1.3, a: 0.75 }];
   return { draw(/** @type {any} */ r, /** @type {number} */ t, /** @type {any} */ shot) {
     const g = (o.y ?? ctx.ground ?? 216), cx = Math.round(shot?.camX ?? r.camera?.x ?? 0), W = (ctx.W ?? 480) + 480, soft = gate(o, t, 3);
-    B.forEach((L, j) => { r.fx.style({ blend: 'alpha', lit: true, gain: 1, z: L.z, on: null, air: true }); for (let i = 0; i < L.n; i++) { const x = cx - 240 + Math.round(mod((i + 0.6 * hash1(i, s + j)) * (W / L.n) + (A.sum * 0.55 + (o.drift ?? 5) * t) * L.v - cx * L.par, W)), y = g + L.y + Math.round((hash1(i, s + j + 9) - 0.5) * L.h); r.fx.veil(x, y, 130 + Math.round(60 * hash1(i, s + 20)), L.h + Math.round(12 * hash1(i, s + 21)), c, clamp(L.a * k * soft * (0.8 + 0.2 * Math.sin(t * 0.3 + i * 2)), 0, 1), Math.round(t * 3 * L.v) + i * 77, j * 31); } });
+    B.forEach((L, j) => { r.fx.style({ blend: 'alpha', lit: true, gain: 1, z: L.z, on: null, air: true }); for (let i = 0; i < L.n; i++) { const x = cx - 240 + Math.round(mod((i + 0.6 * hash1(i, s + j)) * (W / L.n) + (A.sum * 0.55 + (o.drift ?? 5) * t) * L.v - cx * L.par, W)), y = g + L.y + Math.round((hash1(i, s + j + 9) - 0.5) * L.h); bank(r, x, y, 260 + Math.round(120 * hash1(i, s + 20)), L.h + Math.round(12 * hash1(i, s + 21)), c, Math.round(clamp(L.a * k * soft * 0.55, 0, 0.6) * 20) / 20, i * 7 + j * 31 + s); } });
   } };
 });
 const plume = (/** @type {any} */ q) => kind((ctx, o, A) => {

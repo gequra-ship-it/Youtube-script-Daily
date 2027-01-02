@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Starts an episode: everything a video folder needs, made from one script.
 usage: new_episode.py <script.txt> [slug] [--bgm NAME] [--number NN] [--dry-run]
+       new_episode.py <script.txt> [slug] --short             a piece of a minute or two to try the tools with: length, number of chapters and hook map are not asked
        new_episode.py <script.txt> [slug] --out <folder>     a trial outside videos/: the script is copied, nothing else is touched
 slug: from the English title when it is not given.
 
@@ -8,9 +9,12 @@ videos/<slug>/ gets
   video.json    Drive folder with the next free number, music bed (the least used one, written to videos/bgm_log.txt too)
   film.json     one film chapter per script chapter, its paragraphs
   index.html    the page
+                The film's row of scripts/cast.json says who leads it: role, colours, what is in the hand, who else there is. Its number says its
+                moods (filmMoods of pixelcore/sets/places/moods.js): films next to each other share neither the main mood nor the outline of the lead
   scene.js      a DRAFT in the EPISODE format (pixelcore/sets/episode.js): a row about every 13 s, cut at the sentences, each with the words
                 spoken over it; places, things and people that the words name and the libraries have; the beats of the script (비트 lines)
-  sound.txt     a room per chapter, the sounds of the beats, and as comments what the words suggest
+                Every chapter names its lead: whoever it happens to (from the beats and the names), or null. Miya, who tells it, is never the lead
+  sound.txt     the sounds of the beats, and as comments what the words suggest. Each place brings its own bed and floor, the blows their own sound
   deliver/<slug>_metadata.txt
 and the script moves to scripts/daily/used/<slug>__<its name>.txt (git sees a rename). Nothing is half done: the folder appears when all of it is ready.
 
@@ -50,6 +54,11 @@ FICTION = "This is a work of fiction based on the SCP Foundation (https://scp-wi
 LICENCE = "This video's script is released under CC BY-SA 3.0. Narration is synthetic (AI voice)."
 
 
+def of_length(problem):
+    """does script_check say this only because the script is a short piece (--short, video.json "short")?"""
+    return bool(re.search(r"^\d+ words, expected|^\d+ chapters, expected|^hook map|^fewer than 4 concrete numbers", problem))
+
+
 def slug_of(title):
     words = re.sub(r"[^a-z0-9]+", "-", re.sub(r"['’.]", "", title.lower())).strip("-").split("-")
     while len("-".join(words)) > 60:
@@ -85,10 +94,10 @@ def library():
     js = """
 const at = (q) => import(new URL(q, process.argv[1]).href);
 (await at('pixelcore/scripts/node-run.mjs')).installDomShim('?');
-const e = await at('pixelcore/sets/episode.js'), keys = (k) => Object.keys(e[k] ?? {}), outside = {};
+const e = await at('pixelcore/sets/episode.js'), who = await at('pixelcore/sets/people.js'), keys = (k) => Object.keys(e[k] ?? {}), outside = {};
 for (const q of ['indoor', 'institution', 'outdoor', 'industry']) for (const k of Object.keys((await at(`pixelcore/sets/things/${q}.js`)).THINGS ?? {})) outside[k] = q === 'outdoor' ? 1 : q === 'industry' ? 0 : -1;
 console.log(JSON.stringify({ biomes: Object.fromEntries(keys('BIOMES').map((k) => [k, Boolean(e.BIOMES[k].outdoor)])), objects: Object.fromEntries(keys('OBJECTS').map((k) => [k, [...(e.OBJECTS[k].size ?? [40, 40]), outside[k] ?? 0]])),
-  inserts: keys('INSERTS'), actors: keys('ACTORS'), effects: keys('EFFECTS'), roles: keys('ROLES') }));
+  inserts: keys('INSERTS'), actors: keys('ACTORS'), effects: keys('EFFECTS'), roles: Object.getOwnPropertyNames(who.ROLES), held: [...who.HELD], wardrobe: Object.keys(who.WARDROBE) }));
 process.exit(0);"""
     try:
         r = subprocess.run(["node", "--input-type=module", "-e", js, pathlib.Path(st.ROOT).as_uri() + "/"], capture_output=True, text=True, encoding="utf-8", timeout=120)
@@ -120,7 +129,7 @@ PLACES = {  # word in the name of a biome: words of a story that mean it
     "space": "orbit spacecraft", "pass": "", "yard": "yard", "railway": "railway rails track", "control": "console operators screens",
 }
 ROLE_WORDS = {  # who the words call somebody
-    "researcher": "researcher", "scientist": "scientist biologist chemist professor physicist geologist", "archivist": "archivist librarian clerk", "guard": "guard warden watchman", "policeman": "policeman constable officer sheriff", "soldier": "soldier corporal lieutenant", "doctor": "doctor physician vet",
+    "scientist": "researcher scientist biologist chemist professor physicist geologist", "archivist": "archivist librarian clerk", "guard": "guard warden watchman", "policeman": "policeman constable officer sheriff", "soldier": "soldier corporal lieutenant", "doctor": "doctor physician vet",
     "nurse": "nurse midwife", "surgeon": "surgeon", "worker": "worker carpenter plumber welder painter lineman cleaner", "miner": "miner", "engineer": "engineer mechanic inspector surveyor", "sailor": "sailor deckhand ferryman whaler", "captain": "captain skipper", "fisherman": "fisherman", "farmer": "farmer rancher goatherd shepherd hunter",
     "priest": "priest pastor vicar", "nun": "nun abbess", "monk": "monk abbot", "baker": "baker cook chef", "blacksmith": "blacksmith smith farrier", "driver": "driver trucker", "operator": "operator announcer telegraphist", "diver": "diver", "astronaut": "astronaut", "patient": "patient",
     "child": "boy", "girl": "girl", "businessman": "salesman manager director businessman",
@@ -181,6 +190,9 @@ INSERT_WORDS = {  # kind: the word in the text that calls for it (the kinds are 
 }
 
 
+HANDS = {"hand_glass", "hand_rail"}     # close-ups that are nothing but a hand: the owner wants none
+
+
 def close_ups(kinds):
     out = []
     for k in kinds:
@@ -222,16 +234,63 @@ def places_for(text, biomes):
     return sorted(biomes, key=lambda k: -score(k))[:4]
 
 
-def mood(text, outdoor):
-    low = text.lower()
-    if outdoor:
-        for name, rx in (("storm", r"\b(?:storm|rain(?:ed|ing)?|thunder)\b"), ("blizzard", r"\bblizzard\b"), ("dawn", r"\b(?:dawn|sunrise)\b"), ("dusk", r"\b(?:dusk|sunset|evening)\b")):
-            if len(re.findall(rx, low)) > 1:
-                return name
-        return "night"
-    years = [int(y) for y in re.findall(r"\b(1[89]\d\d|20\d\d)\b", text)]
-    y = max(set(years), key=years.count) if years else 0
-    return "e1890s" if 0 < y < 1915 else "e1930s" if 0 < y < 1950 else "e1960s" if 0 < y < 1978 else "e1980s" if 0 < y < 2000 else "modern" if y else ""
+@functools.cache
+def cast_table():
+    path = os.path.join(st.SCRIPTS, os.pardir, "cast.json")
+    return json.loads(st.read(path)) if os.path.exists(path) else {"stories": [], "reserved": {"roles": []}}
+
+
+def cast_row(title, script=""):
+    """the row of scripts/cast.json for this story, by its title, else by the name of its file; None"""
+    rows, name = cast_table()["stories"], os.path.basename(script).split("__", 1)[-1]
+    return next((r for r in rows if r["title"] == title), None) or next((r for r in rows if name and r["file"] == name), None)
+
+
+def about(folder):
+    """what scene.js says of its chapters (chapter_keys.mjs --about): {"1": {lead, people, roles, places, mood, beats}}; {} for a page of the old kind"""
+    r = subprocess.run(["node", os.path.join(TOOLS, "build", "chapter_keys.mjs"), "--about", os.path.join(folder, "scene.js")], capture_output=True, text=True, encoding="utf-8")
+    return json.loads(r.stdout or "{}")
+
+
+def main_mood(chapters):
+    """the mood of most chapters, None when there is none"""
+    return next((m for m, _ in collections.Counter(c["mood"] for c in chapters.values() if c.get("mood")).most_common(1)), None)
+
+
+def film_moods(n):
+    """{main, second, relief} of film number n; None when the sets do not load"""
+    js = "const m = await import(new URL('pixelcore/sets/places/moods.js', process.argv[1]).href); console.log(JSON.stringify(m.filmMoods(Number(process.argv[2]))));"
+    r = subprocess.run(["node", "--input-type=module", "-e", js, pathlib.Path(st.ROOT).as_uri() + "/", str(n)], capture_output=True, text=True, encoding="utf-8")
+    return json.loads(r.stdout) if r.returncode == 0 and r.stdout.strip() else None
+
+
+def outline(row):
+    """hat and cut of the lead as he is drawn now"""
+    return row and (row["outline"] if row["role"] == row["role_wanted"] else row["outline_now"])
+
+
+def like_next(n, slug, mood, row, *folders):
+    """the films before and after number n that look like this one: [what a person should read]"""
+    have, out = {k: v for k, v in numbers(*folders).items() if v != slug}, []
+    for k in (max((k for k in have if k < n), default=None), min((k for k in have if k > n), default=None)):
+        home = k and next(d for d in (os.path.join(f, have[k]) for f in folders) if os.path.isdir(d))
+        if not home:
+            continue
+        theirs = main_mood(about(home))
+        if mood and theirs == mood:
+            out.append(f"film {k:02d} ({have[k]}) has the main mood {mood} too: another number, or other moods in scene.js")
+        try:
+            other = cast_row(st.title(st.read(st.for_video(home))), st.for_video(home))
+        except SystemExit:
+            other = None
+        if row and other and outline(row) == outline(other):
+            out.append(f"film {k:02d} ({have[k]}) has a lead with the same outline, {outline(row)} (hat/cut): another order, or another hat or coat")
+    return out
+
+
+def sky(text):
+    """the weather or the hour that the words name more than once"""
+    return next((name for name, rx in (("storm", r"storm|rain(?:ed|ing)?|thunder"), ("blizzard", r"blizzard"), ("dawn", r"dawn|sunrise"), ("dusk", r"dusk|sunset|evening")) if len(re.findall(rf"\b(?:{rx})\b", text.lower())) > 1), None)
 
 
 # ---- the files -------------------------------------------------------------------------------------------------------------------
@@ -333,24 +392,69 @@ PLAIN = [("drift", "medium"), ("truck", None), ("hand", "full"), ("drift", "clos
 PLACE_AT = ["right3", "left3", None, "edgeR", "left3", "right3", "edgeL"]
 
 
-def scene(slug, title, text, chapters, lib, folder):
+TELLER = ("host", "miya", "narrator")  # who tells the film: nobody in it
+
+
+def named_in(names, lead):
+    """the key of the one the table calls the lead: a name of the cast in the first words of its description"""
+    head = re.split(r"[,;(]", lead)[0]
+    return next((k for k, (n, _) in names.items() if re.search(rf"\b{re.escape(n)}\b", head, re.I)), None)
+
+
+def lead_of(beats, people, body=None):
+    """the key of whoever it happens to: most beats, then the name said most often; None: nobody (a chapter of places, things, papers)"""
+    got = collections.Counter(ident(b["who"]) for b in beats if b["who"] and b["beat"] != "relief" and ident(b["who"]) not in TELLER)  # (a relief is often somebody else's)
+    if not got:
+        got = collections.Counter({k: len(re.findall(rf"\b{re.escape(n)}\b", body, re.I)) if body else t for k, n, t in people})
+    best = got.most_common(1)
+    return best[0][0] if best and best[0][1] else None
+
+
+def scene(slug, title, text, chapters, lib, folder, number=1, row=None):
     paras, turns, beats = st.paragraphs(text), st.turns(text), st.beats(text)
     people = cast_of(paras)
     paper = paper_words()
     seed = sum(ord(c) * (i + 7) for i, c in enumerate(slug)) * 31 % 90000 + 1000
-    names = {ident(n): (n, role) for n, _, role in people[:12]}
+    names = {ident(n): (n, role) for n, _, role in people[:12] if ident(n) not in TELLER}
+    roles = {ident(k): k for k in lib["roles"]} if lib else {}
     for b in beats:  # whoever a beat names is in the cast
-        if b["who"] and ident(b["who"]) not in names and b["who"] not in ("hero", "host"):
-            names[ident(b["who"])] = (b["who"], "man")
-    objects, inserts = nouns({k: s for k, s in lib["objects"].items() if s[1] >= 20}) if lib else [], close_ups(lib["inserts"]) if lib else []
+        if b["who"] and ident(b["who"]) not in names and ident(b["who"]) not in TELLER:
+            names[ident(b["who"])] = (b["who"], roles.get(ident(b["who"]), "man"))
+    counted = [(k, n, next((t for q, t, _ in people if ident(q) == k), 0)) for k, (n, _) in names.items()]
+    star = row and named_in(names, row["lead"]) or (lead_of(beats, counted) if not row or any(b["who"] for b in beats) else None)
+    look, colours, lacks = {}, {}, []
+    if row:  # the table has chosen: the figure it wants when the library draws it by now, else the nearest there is
+        star = star or "lead"
+        role = row["role_wanted"] if lib and row["role_wanted"] in lib["roles"] else row["role"]
+        names[star] = (names.get(star, ("the lead",))[0], role)
+        lacks += [f"wanted is {row['role_wanted']}, {role} is the nearest"] if role != row["role_wanted"] else []
+        for part, ramp in row["colours"].items():
+            if lib and ramp not in lib["wardrobe"]:
+                lacks.append(f"no colour {ramp} ({part})")
+            else:
+                colours[part] = Raw(f"W.{ramp}")
+        if row["hold"] and lib and row["hold"] not in lib["held"]:
+            lacks.append(f"nothing is drawn for {row['hold']} in the hand")
+        elif row["hold"]:
+            look["hold"] = row["hold"]
+        if colours:
+            look["row"] = Raw(rec({"colors": Raw(rec(colours))}))
+    elif lib:  # the outline of film 1 is for film 1
+        keep = cast_table()["reserved"]["roles"]
+        names = {k: (n, "scientist" if r in keep else r) for k, (n, r) in names.items()}
+    moods = film_moods(number)
+    objects, inserts = nouns({k: s for k, s in lib["objects"].items() if s[1] >= 20}) if lib else [], close_ups([k for k in lib["inserts"] if k not in HANDS]) if lib else []
     where = os.path.relpath(os.path.join(st.ROOT, "pixelcore", "sets", "episode.js"), folder).replace(os.sep, "/")
     o = [f"// {title}", "// DRAFT of new_episode.py. The words over each row are what is spoken there. Where it says TODO the line is a guess from single words: look at the",
          "// paragraph, decide what the picture tells, change it, take the TODO away. film_check.mjs draws it: node tools/check/film_check.mjs <folder> --chapter 1 --sheet x.png",
-         "", f"import {{ runEpisode }} from '{where}';", "", "// who they are, the same in every chapter. TODO roles (names as the script has them; how often they act or speak)",
-         "const CAST = {", "  hero: { id: 'hero', role: 'researcher' },"]
+         "", f"import {{ runEpisode }} from '{where}';"] + ([f"import {{ WARDROBE as W }} from '{where.replace('episode.js', 'people.js')}';"] if colours else []) + (["",
+         f"// the lead, from scripts/cast.json: {row['lead']}", f"//   look: {row['lead_look']}", *([f"//   TODO {'; '.join(lacks)}"] if lacks else []), f"//   others: {'; '.join(row['others'])}"] if row else []) + ["", "// who they are, the same in every chapter. TODO roles (names as the script has them; how often they act or speak)",
+         "const CAST = {"]
     times = {ident(n): k for n, k, _ in people}
-    o += [f"  {k}: {rec({'id': k, 'role': role})},".ljust(52) + f"// {n}{f', {times[k]}' if k in times else ''}" for k, (n, role) in names.items()]
-    o += ["};", "", "const EPISODE = {", f"  slug: {js(slug)}, seed: {seed},", "  chapters: {"]
+    o += [f"  {k}: {rec({'id': k, 'role': role, **(look if k == star else {})})},".ljust(52) + f"// {n}{f', {times[k]}' if k in times else ''}" for k, (n, role) in names.items()]
+    o += ["};", "", "const EPISODE = {", f"  slug: {js(slug)}, seed: {seed},",
+          f"  lead: {js(names[star][1]) if star else 'null'},".ljust(52) + (f"// {names[star][0]}, from scripts/cast.json; a chapter may name another, or null" if row else f"// TODO whose story it is: {names[star][0] if star else 'nobody is named'} (never Miya, who tells it); a chapter may name another, or null"),
+          *([f"  mood: {rec(moods)},".ljust(70) + f"// film {number}; main for most chapters, violet for one at most. A chapter takes another with mood: 'second' | 'relief' | a name of MOODS"] if moods else []), "  chapters: {"]
     for c, film in enumerate(chapters, 1):
         a, b = film["paras"]
         mine = paras[a - 1:b]
@@ -358,7 +462,6 @@ def scene(slug, title, text, chapters, lib, folder):
         o += ["", f"    // {'=' * 8} {c}. {film['title']}   paragraphs {a}-{b}, about {len(body.split()) / WPS / 60:.1f} min"]
         best = places_for(body, lib["biomes"]) if lib else ["corridor"]
         outdoor = bool(lib and lib["biomes"][best[0]])
-        grade = mood(body, outdoor)
         width = 480 * max(3, min(5, round((b - a + 1) / 3)))
         # things: what is named most, unevenly along the way; no canoe in an office
         fits = [(rx, k) for rx, k in objects if lib["objects"][k][2] * (1 if outdoor else -1) >= 0]
@@ -377,31 +480,42 @@ def scene(slug, title, text, chapters, lib, folder):
                 q["id"] = "close_" + q["kind"]
         here = [k for k, (n, _) in names.items() if re.search(rf"\b{re.escape(n)}\b", body, re.I) or any(q["who"] and ident(q["who"]) == k and a <= q["p"] <= b for q in beats)]
         here = sorted(here, key=lambda k: -len(re.findall(rf"\b{re.escape(names[k][0])}\b", body, re.I)))[:3]
+        if row and star not in here and re.search(r"\bI\b", body):  # (who says "I" is seldom called by name)
+            here = [star, *here[:2]]
         for q in beats:
             k = ident(q["who"] or "")
             if a <= q["p"] <= b and k in names and k not in here:
                 here.append(k)
+        # whoever carries the chapter: of its beats, else the lead of the film when the words have them or an "I", else who is named most, else nobody
+        in_it = [q for q in beats if a <= q["p"] <= b]
+        main = lead_of(in_it, []) or (star if star and (star in here or re.search(r"\bI\b", body)) else None) or lead_of([], [(k, names[k][0], 0) for k in here], body)
+        here = [k for k in here if k != main]
         # from when to when somebody is there: a room in which all of them stand around from the first word to the last says nothing
         span = {}
         for k in here:
             at = [n for n, p in enumerate(mine, a) if re.search(rf"\b{re.escape(names[k][0])}\b", p, re.I)] + [q["p"] for q in beats if q["who"] and ident(q["who"]) == k and a <= q["p"] <= b]
-            span[k] = (min(at), max(at))
+            span[k] = (a, b) if row and k == star else (min(at), max(at))  # (who tells it is there all the time)
         actors = []
         for q in beats:  # what a beat shows, when the library has it: there only for that paragraph
             it = q["threat"]
             if lib and it and a <= q["p"] <= b and it in lib["actors"] + lib["effects"] and not any(v["id"] == ident(it) for _, v in actors):
                 actors.append(("actors" if it in lib["actors"] else "effects", {"id": ident(it), "kind": it, "x": None, "p": (lambda at: at[0] if at[0] == at[-1] else [at[0], at[-1]])([z["p"] for z in beats if z["threat"] == it and a <= z["p"] <= b])}))
         hx = round(width * 0.3) + dice(-40, 40)
-        o += [f"    {c}: {{", f"      biome: {rec({'kind': best[0]})}," + f"   // TODO place; the words also fit: {', '.join(best[1:]) or '-'}"]
+        spot = None
+        if not main and not things and not here and not close:  # (nobody and nothing named: the camera still needs something to look at)
+            spot = "place"
+        o += [f"    {c}: {{", f"      lead: {js(names[main][1]) if main else 'null'},   // TODO who it happens to here: {names[main][0] if main else 'nobody is named, the chapter is places, things, papers'}",
+              f"      biome: {rec({'kind': best[0]})}," + f"   // TODO place; the words also fit: {', '.join(best[1:]) or '-'}"]
         if len(body.split()) / WPS > 300:
             o.append("      // TODO over five minutes in one place: a second one beside it?   biomes: [{ kind, x1: 960 }, { kind, x0: 960 }]  instead of biome, and people who go there (path)")
-        o += [f"      grade: {js(grade)},"] if grade else []
-        o += [f"      worldW: {width}, paras: [{a}, {b}],", "      people: [", f"        {{ ...CAST.hero, x: {hx} }},"]
+        o += [f"      // TODO the words speak of {sky(body)}: air, and a place that shows it"] if outdoor and sky(body) else []
+        o += [f"      worldW: {width}, paras: [{a}, {b}],", "      people: ["] + ([f"        {{ ...CAST.{main}, x: {hx} }},"] if main else [])
         for i, k in enumerate(here):
             px = min(width - 60, hx + dice(74, 100)) if not i else round(width * [0.66, 0.1, 0.86, 0.5][(i - 1) % 4]) + dice(-50, 50)
             p = None if span[k] == (a, b) else span[k][0] if span[k][0] == span[k][1] else list(span[k])
             o.append(f"        {{ ...CAST.{k}, x: {max(50, min(width - 50, px))}, dir: {-1 if px > hx else 1}{f', p: {p}' if p else ''} }},")
         o += ["      ],"]
+        o += [f"      marks: {{ {spot}: [{hx}, 190] }},   // TODO nothing and nobody is named here: what do we look at?"] if spot else []
         for kind in ("actors", "effects"):
             have = [v for k, v in actors if k == kind]
             named = collections.Counter(k for k in (lib or {}).get(kind, []) if k not in ("person", "crowd") for _ in re.findall(rf"\b(?:a|an|the|my|his|her|our|of|in|two|three)\s(?:\w+\s)?{re.escape(k)}s?\b" if "_" not in k and k.islower() else r"(?!)", body, re.I))
@@ -419,6 +533,7 @@ def scene(slug, title, text, chapters, lib, folder):
         o += ["      rows: ["]
         shown = set()
         last, seen, turn, walked, used_close = None, None, dice(0, 5), 0, collections.Counter()
+        late, before = [], ""
         for n, p in enumerate(mine, a):
             kind, what = turns.get(n, ("", ""))
             o.append(f"        // ---- {n}{f' · {kind}: {what}' if kind else ''} ({len(p.split()) / WPS:.0f} s)")
@@ -431,11 +546,11 @@ def scene(slug, title, text, chapters, lib, folder):
                 if cu and turn % 2:
                     row |= {"type": "insert", "on": close[cu[0]]["id"]}
                     used_close[cu[0]] += 1
-                elif i == 0 and kind == "사건" and walked < 2 and n > a and last != "hero":
-                    row |= {"type": "follow", "who": "hero"}
+                elif i == 0 and kind == "사건" and walked < 2 and n > a and main and last != main:
+                    row |= {"type": "follow", "who": main}
                     walked += 1
                 else:
-                    on = (ob + who if turn % 3 else who + ob) or [next((k for k in [*things, *here][turn % 5:] + [*things, *here] if k != last and (k in things or span[k][0] <= n <= span[k][1])), "hero") if last == "hero" else "hero"]
+                    on = (ob + who if turn % 3 else who + ob) or [main if main and last != main else next((k for k in [*things, *here][turn % 5:] + [*things, *here] if k != last and (k in things or span[k][0] <= n <= span[k][1])), None) or next((k for k in things if k != last), None) or main or next(iter([*things, *here, *(r["id"] for r in close.values())]), spot)]
                     t, size = SHOTS[kind][0] if i == 0 and kind in SHOTS else PLAIN[turn % len(PLAIN)]
                     while (size or "wide") == seen:
                         turn += 1
@@ -444,21 +559,32 @@ def scene(slug, title, text, chapters, lib, folder):
                 last, seen = row.get("on") or row.get("who"), None if row["type"] in ("insert", "follow") else row.get("size") or "wide"
                 turn += 1
                 lines.append((f, row, words))
+            # (a beat at the end of the paragraph before plays on into this one: of the rows it covers only the last is left)
+            left = max((len(before.split()) * b[0] - len(before.split()) + 9 * WPS for b in late), default=0)
+            covered = [x for x in lines if x[1] is not None and x[0] * len(p.split()) < left]
+            lines = [x for x in lines if x not in covered[:-1]]
             for q in (q for q in beats if q["p"] == n):
                 i = p.find(q["words"])
                 f = len(p[:i].split()) / len(p.split()) if i >= 0 else 0
-                who, it = ident(q["who"] or "hero"), ident(q["threat"] or "")
-                threat = next((m for m in [*(v["id"] for _, v in actors), *things, *(r["id"] for r in close.values()), *here, "hero"] if it and (ident(m) == it or ident(m).startswith(it))), None)
+                who, it = ident(q["who"] or main or ""), ident(q["threat"] or "")
+                threat = next((m for m in [*(v["id"] for _, v in actors), *things, *(r["id"] for r in close.values()), *here, main] if it and m and (ident(m) == it or ident(m).startswith(it))), None)
                 strength = {"strength": q["strength"]} if q["strength"] else {}
-                row = {"p": n, "f": Raw(f"{f:.3f}".rstrip("0").rstrip(".")) if f else None, "beat": q["beat"], "who": who if who in here else "hero", "threat": threat, **strength, "appear": Raw("true") if threat in {v["id"] for _, v in actors} and q["beat"] in ("startle", "reveal") and threat not in shown else None}
+                row = {"p": n, "f": Raw(f"{f:.3f}".rstrip("0").rstrip(".")) if f else None, "beat": q["beat"], "who": who if who in here else main, "threat": threat, **strength, "appear": Raw("true") if threat in {v["id"] for _, v in actors} and q["beat"] in ("startle", "reveal") and threat not in shown else None}
+                struck = struck_by(q)
+                if struck:
+                    row["sound"] = struck
                 shown.add(threat)  # (appear: unseen from the start of the chapter until this beat, so only the first beat may say it)
                 row["emote"] = q["emote"] if q["beat"] != "dread" or q["emote"] != "!" else None
+                if not row["who"] and (q["beat"] == "relief" or not threat):
+                    lines.append((f, None, f"TODO the beat {q['beat']} happens to nobody here: a lead, or something to see, then: {rec({**row, 'who': q['who'], 'threat': it or None})}"))
+                    continue
                 if q["beat"] in ("startle", "reveal") and threat is None and it:
                     lines.append((f, None, f"TODO the beat {q['beat']} wants to see '{q['threat']}': give it an actor, effect or object with that id, then: {rec({**row, 'threat': it})}"))
                     if q["beat"] == "reveal":
                         continue
                 lines = [x for x in lines if x[1] is None or "beat" in x[1] or abs(x[0] - f) * len(p.split()) > 4 * WPS]
                 lines.append((f, row, f"THE WORD: {q['words']}"))
+            late, before = [x for x in lines if x[1] is not None and "beat" in x[1]], p
             for f, row, words in sorted(lines, key=lambda x: (x[0], x[1] is not None)):
                 o.append(f"        // {words}" if row is None else f"        {rec(row)},".ljust(92) + f" // {words}")
             if kind == "반전" and not any(q["p"] == n for q in beats):
@@ -474,25 +600,34 @@ SOUNDS = [(r"knock(?:ed|ing|s)?", "knock x3"), (r"slam(?:med|s)?", "slam !"), (r
           (r"thunder", "thunder"), (r"(?:the|a|one) shots?|fired", "shot !"), (r"crack(?:ed|ing)", "crack"), (r"rumbl(?:e|ed|ing)|trembled|shook (?!his|her|my|hands)", "rumble"), (r"glass broke|smashed|shattered", "glass"), (r"turned the page|unfolded|tore|envelope", "paper"), (r"wrote|pencil", "pencil"),
           (r"the keys|bunch of keys", "keys"), (r"(?:struck|lit) a match", "match"), (r"heart (?:was|went|beat|pound)\w*|heartbeat", "heart"), (r"breath(?:ed|ing)", "breath"), (r"whisper(?:ed|ing)?", "whisper"), (r"humm(?:ed|ing)", "hum_voice"), (r"growl(?:ed|ing)?", "growl"),
           (r"howl(?:ed|ing)?", "howl"), (r"scream(?:ed|ing)?", "scream !"), (r"crows?", "crow"), (r"engine|started the (?:truck|car)", "engine"), (r"clang(?:ed)?|hit the (?:pipe|rail)", "metal")]
-ROOMS = [(r"forest|farm|field|village|street|yard|road", "night"), (r"snow|mountain|desert", "wind"), (r"ocean|ship|harbour|beach|sea", "sea"), (r"river|lake|water", "river"), (r"tunnel|cave|mine|sewer|shaft", "cave"), (r"factory|boiler|control|lab", "machine"), (r"train|rail", "train"), (r"forge|hearth", "fire")]
+
+
+def struck_by(beat):
+    """the sound a startle or a reveal strikes with: the last name of its 비트 line, when there is such a sound. It goes into the row of the scene (sound:),
+    and the mixer lays a hit under it on the frame of the blow. In sound.txt it would come once more, after the sentence."""
+    import sfx
+    words = re.split(r"\s*,\s*", (beat["sound"] or "").replace("!", "").strip())
+    name = first_word(words[-1]) if words[-1] else ""
+    return name if beat["beat"] in ("startle", "reveal") and name in sfx.SHOTS else None
 
 
 def sound(paras, beats, places, chapters):
     import sfx
+    import sfx_places
     import soundscape
     o = ["# paragraph | words | action   (tools/soundscape.py says what there is). DRAFT of new_episode.py",
-         "# The lines with # are offers, taken from single words: keep those that the picture or the story wants, drop the rest."]
+         "# The lines with # are offers, taken from single words: keep those that the picture or the story wants, drop the rest.",
+         "# No `room` lines: every place of scene.js brings its own bed and floor (tools/sfx_places.py). A single `room` line here would silence them all.",
+         "# The blows are not here either: a startle or reveal strikes with `sound:` of its row in scene.js, on the frame of the picture."]
     for c, place in zip(chapters, places):
         a, b = c["paras"]
-        room = next((r for rx, r in ROOMS if re.search(rx, place) and r in sfx.ROOMS), "hall")
-        o += ["", f"# ---- {c['title']} ({place})", f"{a} | | room {room}"]
+        o += ["", f"# ---- {c['title']} ({place}: bed {', floor '.join(sfx_places.OF_PLACE[place]) if place in sfx_places.OF_PLACE else 'none, TODO tools/sfx_places.py'})"]
         for n in range(a, b + 1):
             p, got = paras[n - 1], 0
-            for q in (q for q in beats if q["p"] == n and q["sound"]):
+            for q in (q for q in beats if q["p"] == n and q["sound"] and not struck_by(q)):
                 act = q["sound"]
                 try:
-                    if first_word(act) not in ("room", "bed", "pause", *soundscape.VOCAL_MODES):
-                        soundscape.effects(act)
+                    soundscape.read(act)
                     o.append(f"{n} | {'' if first_word(act) in ('room', 'bed') else q['words']} | {act}")
                 except SystemExit as e:
                     o.append(f"# TODO {n} | {q['words']} | {act}      ({e})")
@@ -541,13 +676,15 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("script"), ap.add_argument("slug", nargs="?")
-    ap.add_argument("--out", default=VIDEOS), ap.add_argument("--bgm", choices=bgm.NAMES), ap.add_argument("--number", type=int), ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--out", default=VIDEOS), ap.add_argument("--bgm", choices=bgm.NAMES), ap.add_argument("--number", type=int), ap.add_argument("--dry-run", action="store_true"), ap.add_argument("--short", action="store_true")
     a = ap.parse_args()
     sys.path.insert(0, os.path.join(TOOLS, "check"))
     import script_check
     text, out = st.read(a.script), os.path.abspath(a.out)
     trial = out != os.path.abspath(VIDEOS)
     problems, notes, size = script_check.read(a.script)
+    if a.short:
+        problems = [x for x in problems if not of_length(x)]
     if problems:
         sys.exit("script_check: " + "\n  ".join(["the script is not ready", *problems]))
     title = st.title(text)
@@ -567,6 +704,11 @@ def main():
     paras = st.paragraphs(text)
     chapters, lib, beats = film_json(st.chapters(text), len(paras)), library(), st.beats(text)
     places = [places_for(" ".join(paras[c["paras"][0] - 1:c["paras"][1]]), lib["biomes"])[0] if lib else "corridor" for c in chapters]
+    row = cast_row(title, a.script)
+    if not row:
+        print("scripts/cast.json has no row for this story: the lead in scene.js is a guess")
+    elif row["order"] != nn:
+        print(f"scripts/cast.json has it as film {row['order']}: in that order no two neighbours look alike (--number {row['order']} keeps to it)")
     print(f"{slug}: number {nn:02d}, {size}, {len(chapters)} chapters, {len(beats)} beats")
     if a.dry_run:
         return print("dry run: nothing was written")
@@ -583,13 +725,15 @@ def main():
                 f.write(f"{slug} {a.bgm}\n")
         bed = a.bgm or bgm.pick(slug, log)
         meta = {"dest": f"{CHANNEL}/{nn:02d}_{slug}", "bgm": bed}
+        if a.short:
+            meta["short"] = True
         if trial:
             meta["script"] = os.path.basename(a.script)
             shutil.copy(a.script, os.path.join(part, meta["script"]))
         write(os.path.join(part, "video.json"), json.dumps(meta, indent=1, ensure_ascii=False) + "\n")
         write(os.path.join(part, "film.json"), film_text(chapters))
         write(os.path.join(part, "index.html"), page(title))
-        write(os.path.join(part, "scene.js"), scene(slug, title, text, chapters, lib, folder))
+        write(os.path.join(part, "scene.js"), scene(slug, title, text, chapters, lib, folder, nn, row))
         write(os.path.join(part, "sound.txt"), sound(paras, beats, places, chapters))
         write(os.path.join(part, "deliver", f"{slug}_metadata.txt"), metadata(title, st.section(text, st.P4)))
         os.chmod(part, 0o755)
@@ -602,6 +746,8 @@ def main():
     if not trial:
         settle(a.script, os.path.join(st.SCRIPTS, "used", f"{slug}__{os.path.basename(a.script)}"))
 
+    for x in like_next(nn, slug, main_mood(about(folder)), row, out, VIDEOS):
+        print("WARNING " + x)
     new = unknown_words(paras)
     print(f"made {folder} (music: {bed})")
     print(f"names and words the voice has not been checked for ({len(new)}): {', '.join(new) or '-'}" + ("\n  -> python tools/tts_text.py --scan <script>, then tools/say.py" if new else ""))

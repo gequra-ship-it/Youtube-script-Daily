@@ -5,12 +5,15 @@
 //
 // Every place here takes: layout (a name or a number) · seed · damage 0..1 (wear, ruin) · lit 0..1 (share of lamps that burn) · weather
 // ('clear' 'rain' 'snow' 'fog' 'storm') · era (a year) · odd: false (without the one thing that does not belong). The hour comes from the grade
-// of the chapter (a grade of the day brings the sun in); time: 'day' | 'night' overrules it. A place is measured against its world: 1440 px and up.
+// of the chapter (a grade of the day brings the sun in); time: 'day' | 'night' overrules it. mood: a name of moods.js (or its grade) turns dark and light
+// to that family; floors are dry without flood, wet or leak (or rain under the open sky). A place is measured against its world: 1440 px and up.
 
-import { font, PixelBuf } from '../../engine/pixelcore.js';
+import { font, hexToOklab, oklabToHex, PixelBuf } from '../../engine/pixelcore.js';
 import { hash2, valueNoise } from '../../engine/core/rng.js';
 import { RAMPS, gradeOf } from '../palette.js';
 import { KIT } from '../scene3d.js';
+import { moodOf } from './moods.js';
+import { moodAir } from './nature.js';
 
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), mod = (a, n) => ((a % n) + n) % n;
@@ -26,7 +29,8 @@ const IRON = P('IRON', 2.2), IRONHI = P('IRON', 3.6), DARK = P('INK', 1), STEEL 
 function begin(/** @type {any} */ c, /** @type {any} */ o, /** @type {string[]} */ layouts, gain = 1.8) {
   // (the lamps of a place are set against each other; gain lifts them all)
   const sp = Object.create(c.space); sp.lamp = (/** @type {any} */ q) => { if (q.kind === 'pane' && !q.dir) { /* a flat light let into a ceiling */ q = { ...q, dir: [0, -1, 0] }; c.space.face([q.x - 0.65, q.y, q.z - 0.3], [1, 0, 0], [0, 0, 1], 1.3, 0.6, { mat: P('SALT', 2.6), glow: q.k > 0.3 ? 2 : 0, both: true, n: [0, -1, 0], shadow: false }); } c.space.lamp(q.kind === 'sun' ? q : { ...q, k: (q.k ?? 1) * gain, r: (q.r ?? 9) * 1.3 }); return sp; };
-  sp.sky = (/** @type {any} */ q = {}) => { c.space.sky({ ...q, clouds: Math.min(0.28, q.clouds ?? 0.28) }); return sp; };
+  const air = moodAir(o, c.grade ?? sp.grade);
+  sp.sky = (/** @type {any} */ q = {}) => { c.space.sky({ ...q, ...(air ? { ramp: air.sky } : {}), clouds: Math.min(0.28, q.clouds ?? 0.28) }); return sp; };
   const seed = (o.seed ?? c.seed ?? 1) | 0, W = sp.worldW / sp.ppm, L = sp.lane;
   let i = 0;
   const r = () => hash2(++i, seed * 7 + 3, seed), mood = gradeOf(c.grade ?? sp.grade), day = o.time ? o.time === 'day' : !!mood.day;
@@ -1011,9 +1015,9 @@ const starWall = (/** @type {any} */ S, z, y0 = -30, y1 = 40) => { const { sp, W
 const spaceRack = (/** @type {any} */ S, x, z, i, h = 2.1) => { const { sp } = S; sp.box({ x, z: z + 0.1, w: 1.04, d: 0.2, h, y: 0.12, mat: P('SALT', 2.3 + 0.5 * hash2(i, 1, 1)) }); pic(sp, { x, y: 0.16, z: z - 0.015, w: 0.98, h: h - 0.08, paint(pb, w, H) { pb.rect(0, 0, w, H, RAMPS.SALT[2]); let y = 1, n = 0; while (y < H - 3) { const hh = Math.round(H * (0.1 + 0.16 * hash2(i, n, 4))), u = hash2(i, n, 5), R = u > 0.8 ? 'NAVY' : u > 0.62 ? 'STEEL' : 'SALT'; pb.rect(1, y, w - 2, hh - 1, RAMPS[R][R === 'SALT' ? 3 : 2]); pb.rect(1, y, w - 2, 1, RAMPS[R][4] ?? RAMPS[R][3]); if (u > 0.8) { pb.rect(3, y + 2, Math.round(w * 0.5), Math.max(1, hh - 5), RAMPS.CRT[1]); for (let k = y + 3; k < y + hh - 4; k += 2) pb.rect(4, k, Math.round(w * 0.4 * hash2(k, i, 2)), 1, RAMPS.CRT[3] ?? RAMPS.CRT[2]); } else if (u > 0.4) { pb.rect(Math.round(w * 0.3), y + (hh >> 1), Math.round(w * 0.4), 1, RAMPS.STEEL[1]); } else { for (let k = 0; k < 4; k++) pb.rect(3 + k * 4, y + 2, 2, 2, RAMPS[['GLOW', 'NAVY', 'RED', 'PINE'][k]][2]); } for (const X of [2, w - 3]) { pb.put(X, y + 1, RAMPS.STEEL[1]); pb.put(X, y + hh - 3, RAMPS.STEEL[1]); } y += hh; n++; } } }); };
 const PAINT_STATION = {
   module(S) {
-    const { sp, L, W, at, rr } = S, H = 2.72, zb = 1.34 * L, pale = M({ k: 'grid', ramp: 'SALT', tone: 2.7, cw: 1.1, ch: 1.1, vary: 0.4, joint: 1, marks: 0.02 }); sp.floor({ x0: -1, x1: W + 1, z0: 0.22 * L, z1: zb, mat: M({ k: 'grid', ramp: 'SLATE', tone: 2.3, cw: 1.1, ch: 0.8, vary: 0.6, joint: 1 }) }); sp.ceiling({ x0: -1, x1: W + 1, z0: 0.22 * L, z1: zb - 0.5, y: H, mat: pale }); sp.slope({ a: [-1, H - 0.42, zb], b: [W + 1, H - 0.42, zb], c: [W + 1, H, zb - 0.5], d: [-1, H, zb - 0.5], mat: pale }); const holes = [0.235, 0.56, 0.83].map((k) => ({ x: at(k), r: 0.62 })); starWall(S, zb + 9, -16, 20); planet(S, at(0.42), -3, zb + 8.8, 15); planet(S, at(0.98), 7, zb + 8.7, 2.4, { ramp: 'STONE', land: 'SLATE', s: 14 });
+    const { sp, L, W, at, rr } = S, H = 3.6, zb = 1.34 * L, pale = M({ k: 'grid', ramp: 'SALT', tone: 2.7, cw: 1.1, ch: 1.1, vary: 0.4, joint: 1, marks: 0.02 }); sp.floor({ x0: -1, x1: W + 1, z0: 0.22 * L, z1: zb, mat: M({ k: 'grid', ramp: 'SLATE', tone: 2.3, cw: 1.1, ch: 0.8, vary: 0.6, joint: 1 }) }); sp.ceiling({ x0: -1, x1: W + 1, z0: 0.22 * L, z1: zb - 0.5, y: H, mat: pale }); sp.slope({ a: [-1, H - 0.42, zb], b: [W + 1, H - 0.42, zb], c: [W + 1, H, zb - 0.5], d: [-1, H, zb - 0.5], mat: pale }); const holes = [0.235, 0.56, 0.83].map((k) => ({ x: at(k), r: 0.62 })); starWall(S, zb + 9, -16, 20); planet(S, at(0.42), -3, zb + 8.8, 15); planet(S, at(0.98), 7, zb + 8.7, 2.4, { ramp: 'STONE', land: 'SLATE', s: 14 });
     sp.face([-1, 0, zb], [1, 0, 0], [0, 1, 0], W + 2, H - 0.42, { mat: pale, n: [0, 0, -1], cut: (u, v) => !holes.some((h) => Math.hypot(u - 1 - h.x, v - 1.5) < h.r) }); for (const h of holes) { sp.face([h.x - 0.86, 0.64, zb - 0.04], [1, 0, 0], [0, 1, 0], 1.72, 1.72, { mat: P('STEEL', 3), n: [0, 0, -1], shadow: false, cut: (u, v) => { const e = Math.hypot(u - 0.86, v - 0.86), a = mod(Math.atan2(v - 0.86, u - 0.86), TAU / 12); return e < 0.86 && e > 0.62 && !(e > 0.7 && e < 0.79 && a < 0.14); } }); sp.lamp({ x: h.x, y: 1.5, z: zb - 0.8, color: 'cold', k: 0.9, r: 5, fixture: false }); }
-    let i = 0; for (let x = 0.8; x < W - 0.5; x += 1.16, i++) { if (holes.some((h) => Math.abs(h.x - x) < 1.45) || [0.335, 0.69].some((k) => Math.abs(at(k) - x) < 1)) continue; spaceRack(S, x, zb - 0.24, i, 2); } for (const k of [0.335, 0.69]) { const x = at(k); for (const w of [0, 0.5]) sp.box({ x: x + w - 0.25, z: (1.06 * L + zb) / 2, w: 0.18, d: zb - 1.06 * L, h: H, mat: P('STEEL', 2.8) }); sp.box({ x, y: 2.14, z: 0.8 * L, w: 0.8, d: zb - 0.25 * L, h: H - 2.14, mat: P('STEEL', 2.6) }); for (let n = 0; n < 5; n++) sp.box({ x, z: 1.06 * L - 0.04, y: 0.2 + n * 0.46, w: 0.84, d: 0.06, h: 0.16, mat: P(n % 2 ? 'GLOW' : 'INK', 2.2), shadow: false }); }
+    let i = 0; for (let x = 0.8; x < W - 0.5; x += 1.16, i++) { if (holes.some((h) => Math.abs(h.x - x) < 1.45) || [0.25, 0.73].some((k) => Math.abs(at(k) - x) < 1)) continue; spaceRack(S, x, zb - 0.24, i, 2); } for (const k of [0.25, 0.73]) { const x = at(k); for (const w of [0, 0.5]) sp.box({ x: x + w - 0.25, z: (1.06 * L + zb) / 2, w: 0.18, d: zb - 1.06 * L, h: H, mat: P('STEEL', 2.8) }); sp.box({ x, y: 2.14, z: (1.06 * L + zb) / 2, w: 0.8, d: zb - 1.06 * L, h: H - 2.14, mat: P('STEEL', 2.6) }); for (let n = 0; n < 5; n++) sp.box({ x, z: 1.06 * L - 0.04, y: 0.2 + n * 0.46, w: 0.84, d: 0.06, h: 0.16, mat: P(n % 2 ? 'GLOW' : 'INK', 2.2), shadow: false }); }
     for (const [y, R] of [[2.2, 'NAVY'], [0.2, 'NAVY']]) for (let x = 0.5; x < W; x += rr(2, 3.6)) sp.box({ x, z: zb - 0.36, y, w: 1.05, d: 0.05, h: 0.05, mat: P(R, 4), shadow: false }); for (let n = 0; n < 24; n++) { const a = S.r() * W, b = a + rr(0.8, 3.2), y = rr(0.5, 2.35); sp.wire({ from: [a, y, zb - 0.42], to: [b, y + rr(-0.5, 0.5), zb - 0.42], sag: rr(0.15, 0.5), mat: P(['GLOW', 'NAVY', 'SALT', 'OXBLOOD', 'INK'][n % 5], 2.8), t: 0.03 }); } for (const [k, y, R] of [[0.08, 1.35, 'SALT'], [0.44, 1.5, 'SALT'], [0.77, 1.4, 'SALT'], [0.93, 1.2, 'SALT']]) { const x = at(k); sp.box({ x, z: zb - 0.66, y, w: 0.5, d: 0.04, h: 0.34, mat: P('CRT', 2), glow: 1.1 * S.lit }); sp.box({ x, z: zb - 0.74, y: y - 0.05, w: 0.5, d: 0.26, h: 0.04, mat: P('INK', 2) }); beam(sp, [x, y - 0.5, zb - 0.45], [x, y - 0.05, zb - 0.45], 0.05, STEEL); sp.lamp({ x, y: y + 0.1, z: zb - 1.2, color: 'crt', k: 0.6 * S.lit, r: 3.2, fixture: false }); void R; } for (const [k, R] of [[0.16, 'CLOTH'], [0.5, 'SAND'], [0.88, 'CLOTH']]) { const x = at(k); sp.sprite({ x, z: zb - 0.5, y: 0.25, w: 0.9, h: 1.1, paint(pb, w, H1) { const Q = RAMPS[R]; for (let y = 0; y < H1; y++) for (let q = 0; q < w; q++) { const e = Math.abs(q / w * 2 - 1) ** 3 + Math.abs(y / H1 * 2 - 1) ** 3; if (e < 1) pb.put(q, y, Q[clamp(Math.round(3 - q / w * 1.6 + (valueNoise(q * 0.3, y * 0.24, 3) - 0.5) * 2.4), 0, Q.length - 1)]); } for (const v of [0.3, 0.68]) pb.rect(2, Math.round(H1 * v), w - 4, 2, RAMPS.NAVY[2]); } }); }
     if (S.odd) { const x = at(0.62); sp.box({ x, z: zb - 0.35, y: 1.3, w: 0.42, d: 0.03, h: 0.52, mat: P('BRONZE', 3) }); sp.box({ x, z: zb - 0.38, y: 1.35, w: 0.32, d: 0.02, h: 0.42, mat: P('SEPIA', 5) }); sp.box({ x: at(0.615), z: 1.1 * L, w: 0.5, d: 0.34, h: 0.42, mat: 'plank' }); } for (const [n, x] of inRow(1.2, W - 1.2, Math.round(W / 3.3)).entries()) sp.lamp({ x, y: H - 0.06, z: 1 * L, kind: 'tube', len: 1.2, color: n % 4 === 2 ? 'cold' : 'fluor', k: (hash2(n, 3, S.seed) < S.damage * 0.5 ? 0.05 : 1.15) * S.lit, r: 4.8, people: true, flicker: n === 4 ? 'tube' : undefined }); bounce(S, 'cold', 0.14, { y: 1.5, r: 8 }); for (const k of [0.07, 0.29, 0.52, 0.76]) { sp.box({ x: at(k), z: 0.56 * L, w: 1, d: 0.4, h: 0.62, mat: P('SALT', 1.5) }); sp.box({ x: at(k) - 0.2, z: 0.54 * L, y: 0.62, w: 0.46, d: 0.04, h: 0.32, mat: P('INK', 1.5) }); } for (const k of [0.4, 0.9]) sp.box({ x: at(k), z: 0.5 * L, w: 0.2, d: 0.2, h: H, mat: P('STEEL', 1.6) }); },
   observatory(S) {
@@ -1049,11 +1053,11 @@ const VOID = ['hangar', 'pieces', 'mirror', 'white'];
 function loneDoor(/** @type {any} */ S, x, y, z, q = {}) { const { sp } = S, k = q.k ?? 1, w = 0.95 * k, h = 2.1 * k, R = q.ramp ?? 'OXBLOOD', m = P(R, q.tone ?? 3); for (const e of [-1, 1]) sp.box({ x: x + e * (w / 2 + 0.07 * k), z, y, w: 0.14 * k, d: 0.24 * k, h: h + 0.12 * k, mat: P('CREAM', 3) }); sp.box({ x, z, y: y + h, w: w + 0.3 * k, d: 0.26 * k, h: 0.14 * k, mat: P('CREAM', 3.3) }); if (q.ajar) { sp.face([x - w / 2, y, z], [1, 0, 0], [0, 1, 0], w, h, { mat: P(q.inside ?? 'GLOW', 2.8), glow: q.glow ?? 1.4, n: [0, 0, -1], shadow: false }); const a = q.ajar; sp.face([x - w / 2, y, z - 0.03], [Math.cos(a), 0, -Math.sin(a)], [0, 1, 0], w, h, { mat: m, both: true, n: [-Math.sin(a), 0, -Math.cos(a)] }); } else { sp.box({ x, z, y, w, d: 0.1 * k, h, mat: m }); for (const [u, v, ww, hh] of [[-0.22, 0.25, 0.3, 0.6], [0.22, 0.25, 0.3, 0.6], [-0.22, 1.1, 0.3, 0.75], [0.22, 1.1, 0.3, 0.75]]) sp.box({ x: x + u * k, z: z - 0.05 * k, y: y + v * k, w: ww * k, d: 0.03, h: hh * k, mat: P(R, (q.tone ?? 3) - 0.8), shadow: false }); sp.box({ x: x + 0.38 * k, z: z - 0.1 * k, y: y + 1 * k, w: 0.07 * k, d: 0.07, h: 0.07 * k, mat: BRASS, shadow: false }); } }
 const PAINT_VOID = {
   hangar(S) {
-    const { sp, L, W, at, rr } = S, H = 26, zb = 9 * L, con = M({ k: 'grid', ramp: 'SLATE', tone: 1.9, cw: 3.4, ch: 2.6, vary: 0.6, joint: 0.9, marks: 0.05 }); sp.floor({ x0: -70, x1: W + 70, z0: 0.22 * L, z1: zb, mat: con, wet: 0.45 }); sp.wall({ from: [-70, zb], to: [W + 70, zb], y1: H, mat: con, back: false }); for (let i = 0; i < 9; i++) { const z = (1.9 + i * 0.85) * L; for (const e of [-1, 1]) { const x = at(0.5) + e * (17 + 3 * (i % 2 ? 0.2 : 0)); sp.box({ x, z, w: 1.5, d: 1.2, h: H, mat: 'concrete' }); } sp.box({ x: at(0.5), z, y: 15, w: 36, d: 0.9, h: 1.3, mat: 'concrete', shadow: false }); } // one door that nothing holds, and a pool of light it stands in; small lights in rows that say how large the hall is
+    const { sp, L, W, at, rr } = S, H = 26, zb = 9 * L, con = M({ k: 'grid', ramp: 'SLATE', tone: 1.9, cw: 3.4, ch: 2.6, vary: 0.6, joint: 0.9, marks: 0.05 }); sp.floor({ x0: -70, x1: W + 70, z0: 0.22 * L, z1: zb, mat: con, wet: 0.45 }); sp.wall({ from: [-70, zb], to: [W + 70, zb], y1: H, mat: { ...con, joint: 0.3 }, back: false }); for (let i = 0; i < 9; i++) { const z = (1.9 + i * 0.85) * L; for (const e of [-1, 1]) { const x = at(0.5) + e * (17 + 3 * (i % 2 ? 0.2 : 0)); sp.box({ x, z, w: 1.5, d: 1.2, h: H, mat: 'concrete' }); } sp.box({ x: at(0.5), z, y: 15, w: 36, d: 0.9, h: 1.3, mat: 'concrete', shadow: false }); } // one door that nothing holds, and a pool of light it stands in; small lights in rows that say how large the hall is
     const dx = at(0.52), dz = 1.75 * L; loneDoor(S, dx, 0, dz, { ajar: 0.5, k: 1.15, glow: 1.5 }); sp.lamp({ x: dx, y: 1.3, z: dz - 1.3, color: 'lamp', k: 2.2 * S.lit, r: 9, fixture: false, people: true }); sp.lamp({ x: dx, y: 12, z: dz, kind: 'down', color: 'fluor', k: 5 * S.lit, r: 18, angle: 17, beam: true, air: 0.5, people: true, cord: 3 }); for (let i = 0; i < 6; i++) for (const e of [-1, 1]) { if (hash2(i, e + 2, S.seed) < S.damage * 0.4) continue; sp.lamp({ x: at(0.5) + e * 15.9, y: 3.1, z: (1.9 + i * 1.3) * L - 0.9, color: i % 3 === 2 ? 'red' : 'sodium', k: 2 * S.lit, r: 9, people: false }); } for (let i = 0; i < 26; i++) sp.box({ x: at(0.5) + (i % 2 ? 1 : -1) * rr(6, 15), z: rr(1.3, 6) * L, w: rr(0.6, 2), d: rr(0.5, 1.2), h: rr(0.06, 0.2), yaw: rr(0, 2), mat: 'concrete' }); // painted lines and numbers on the floor; a desk with a lamp and a book where someone counted; a rope barrier
     for (const k of [0.12, 0.31, 0.72, 0.9]) { sp.floor({ x0: at(k) - 0.08, x1: at(k) + 0.08, z0: 0.3 * L, z1: 8 * L, y: 0.01, mat: P('GLOW', 1.6) }); letters(sp, { x: at(k) + 1, z: 1.12 * L, text: String(Math.round(k * 10) + 1), h: 1.2, turn: 'down', mat: P('GLOW', 1.9) }); } KIT.desk(sp, { x: at(0.3), z: 1.4 * L }); sp.box({ x: at(0.3) + 0.3, z: 1.38 * L, y: 0.78, w: 0.3, d: 0.22, h: 0.04, mat: P('PAPER', 4) }); sp.lamp({ x: at(0.3) - 0.3, y: 1.3, z: 1.37 * L, color: 'lamp', k: 1.9 * S.lit, r: 7, people: true }); for (let i = 0; i < 6; i++) { const a = (i + 0.5) / 6 * Math.PI, x = dx + Math.cos(a) * 3.6, z = dz - 0.4 - Math.sin(a) * 2.6; sp.post({ x, z, r: 0.05, h: 0.95, sides: 6, mat: BRASS }); sp.post({ x, z, r: 0.2, h: 0.05, sides: 8, mat: BRASS }); if (i) { const b = (i - 0.5) / 6 * Math.PI; if (i !== 3) sp.wire({ from: [dx + Math.cos(b) * 3.6, 0.9, dz - 0.4 - Math.sin(b) * 2.6], to: [x, 0.9, z], sag: 0.24, mat: P('OXBLOOD', 3), t: 0.05 }); } } for (const k of [0.66, 0.69]) { sp.box({ x: at(k), z: 1.3 * L, w: 0.05, d: 0.05, h: 1.4, mat: IRON }); sp.box({ x: at(k), z: 1.3 * L, y: 1.35, w: 0.5, d: 0.5, h: 0.3, mat: P('INK', 2) }); } heap(S, at(0.1), 1.5 * L, 3, ['crate', 'drum'], { n: 5 }); heap(S, at(0.87), 1.7 * L, 3, ['crate'], { n: 5 }); drop(S, at(0.1), 1.3 * L, { y: 5, k: 2, r: 10, people: true, cord: 10 }); drop(S, at(0.88), 1.35 * L, { y: 5, k: 1.8, r: 10, people: true, cord: 10 }); bounce(S, 'cold', 0.2, { y: 6, r: 24 }); sp.box({ x: at(0.21), z: 0.56 * L, w: 0.9, d: 0.7, h: 20, mat: 'concrete' }); KIT.crate(sp, { x: at(0.77), z: 0.6 * L, s: 1, mat: 'plankDark' }); },
   pieces(S) {
-    const { sp, L, W, at, rr } = S; sp.face([-90, -60, 30 * L], [1, 0, 0], [0, 1, 0], W + 180, 140, { mat: P('NAVY', 0.5), n: [0, 0, -1], shadow: false }); // a street of pieces: floors torn off at the edge, hung in the dark one behind another; the walk goes from piece to piece over planks
+    const { sp, L, W, at, rr } = S; const far = sp.span(30 * L, 4); sp.face([far[0], -60, 30 * L], [1, 0, 0], [0, 1, 0], far[1] - far[0], 140, { mat: P('NAVY', 0.5), n: [0, 0, -1], shadow: false }); // a street of pieces: floors torn off at the edge, hung in the dark one behind another; the walk goes from piece to piece over planks
     const isle = (x0, x1, z0, z1, y, mat, deep) => { sp.floor({ x0, x1, z0, z1, y, mat }); const w = x1 - x0; sp.face([x0, y - deep, z0], [1, 0, 0], [0, 1, 0], w, deep, { mat: 'rock', n: [0, 0, -1], cut: (u, v) => v > deep * (0.25 + 0.75 * Math.abs(u / w * 2 - 1) ** 1.4) - deep * 0.5 * (valueNoise(u * 0.9, 3, Math.round(x0)) - 0.2) }); for (const [X, e] of [[x0, -1], [x1, 1]]) sp.face([X, y - deep * 0.6, z0], [0, 0, 1], [0, 1, 0], z1 - z0, deep * 0.6, { mat: 'rock', n: [e, 0, 0], both: true, cut: (u, v) => v > deep * 0.3 * valueNoise(u * 1.1, 1, 3) }); }; const mats = ['plank', 'tileFloor', 'grass', 'cobble', 'lino'], cuts = [-1, 0.19, 0.4, 0.6, 0.8, 1.02]; for (let i = 0; i < 5; i++) { const a = i ? at(cuts[i]) + 0.55 : -2, b = at(cuts[i + 1]) - 0.55; isle(a, b, 0.72 * L, (1.5 + 0.25 * hash2(i, 1, S.seed)) * L, 0, mats[i], 3.4); if (i < 4) { sp.box({ x: b + 0.55, z: 1 * L, y: -0.07, w: 2.1, d: 0.9, h: 0.08, mat: 'plank' }); } }
     // what each piece was: a bedroom corner, a bathroom, a garden with its lamp post, a street with its phone, a classroom
     const wall = (x, w, z, m, holes) => sp.face([x - w / 2, 0, z], [1, 0, 0], [0, 1, 0], w, 3, { mat: m, n: [0, 0, -1], both: true, cut: (u, v) => v < 2.9 - 1.5 * valueNoise(u * 0.7, 2, Math.round(x)) * (Math.abs(u / w - 0.5) + 0.4) && !(holes ?? []).some((h) => u > h[0] && u < h[0] + h[1] && v > h[2] && v < h[2] + h[3]) }); wall(at(0.095), 7, 1.42 * L, 'sepia', [[1.2, 1.3, 1, 1.2]]); KIT.bed(sp, { x: at(0.07), z: 1.3 * L }); sp.box({ x: at(0.14), z: 1.33 * L, w: 0.5, d: 0.45, h: 0.6, mat: WOOD }); sp.lamp({ x: at(0.14), y: 1.1, z: 1.3 * L, color: 'lamp', k: 2.2 * S.lit, r: 7, people: true }); wall(at(0.3), 6.4, 1.5 * L, 'tile'); sp.box({ x: at(0.285), z: 1.36 * L, w: 1.8, d: 0.8, h: 0.6, mat: P('SALT', 3.4) }); sp.box({ x: at(0.345), z: 1.44 * L, y: 0.8, w: 0.6, d: 0.4, h: 0.16, mat: P('SALT', 3.4) }); sp.face([at(0.345) - 0.3, 1.25, 1.5 * L - 0.04], [1, 0, 0], [0, 1, 0], 0.6, 0.8, { mat: P('AQUA', 3), glow: 0.5, n: [0, 0, -1], shadow: false }); sp.lamp({ x: at(0.3), y: 2.5, z: 1.4 * L, color: 'fluor', k: 1.8 * S.lit, r: 7, kind: 'tube', len: 1, flicker: 'tube' }); KIT.tree(sp, { x: at(0.47), z: 1.4 * L, h: 6, seed: 3 }); KIT.lampPost(sp, { x: at(0.55), z: 1.35 * L, color: 'lamp', h: 4 }); KIT.bench?.(sp, { x: at(0.515), z: 1.32 * L }); sp.fence({ from: [at(0.42), 1.5 * L], to: [at(0.58), 1.5 * L], h: 0.95, kind: 'picket', every: 0.28, mat: P('CREAM', 3) }); wall(at(0.66), 5, 1.5 * L, 'brick', [[1, 1.1, 1, 1.3], [3, 1.1, 1, 1.3]]); const px = at(0.755); sp.box({ x: px, z: 1.35 * L, w: 0.85, d: 0.85, h: 2.3, mat: P('OXBLOOD', 3) }); sp.face([px - 0.32, 0.6, 1.35 * L - 0.44], [1, 0, 0], [0, 1, 0], 0.64, 1.35, { mat: P('SALT', 2.6), glow: 1 * S.lit, n: [0, 0, -1], shadow: false, cut: (u, v) => u % 0.22 > 0.03 && v % 0.34 > 0.03 }); sp.lamp({ x: px, y: 1.8, z: 1.25 * L, color: 'fluor', k: 1.3 * S.lit, r: 6, fixture: false }); sp.face([at(0.905) - 2, 1, 1.5 * L], [1, 0, 0], [0, 1, 0], 4, 1.5, { mat: P('PINE', 1.6), n: [0, 0, -1], both: true }); letters(sp, { x: at(0.905), y: 1.9, z: 1.5 * L - 0.04, text: S.odd ? 'YOU ARE LATE' : 'LESSON 9', h: 0.3, mat: P('SALT', 3) }); for (let i = 0; i < 4; i++) { const x = at(0.845) + (i % 2) * 1.6 + i * 0.3, z = (1.15 + 0.14 * Math.floor(i / 2)) * L; sp.box({ x, z, y: 0.68, w: 0.7, d: 0.45, h: 0.05, mat: 'plank' }); for (const e of [-0.3, 0.3]) sp.box({ x: x + e, z, w: 0.04, d: 0.4, h: 0.68, mat: IRON }); } sp.lamp({ x: at(0.9), y: 2.7, z: 1.3 * L, color: 'lamp', k: 1.9 * S.lit, r: 8, people: true, cord: 5 });
@@ -1082,25 +1086,229 @@ function sp0(/** @type {any} */ c) { c.space.sky({ clouds: 0, stars: 0, moon: fa
 // ======================================================================================================================= the finish
 // The last step of every place (VISUAL.md D1 D2 D5 D6, SCENE3D.md v3): what was built and lit above is brought to the look of a drawn picture.
 // · the dark is flat: one even light by the way a face looks (front, top, side), no lamp may leave rings or stains on a wall
-// · a lamp is a shape: an ellipse on the floor and a cut cone on the wall behind, two flat steps with a hard edge, in the colours of the surface itself
+// · each place has light of its own kind (rays: roof light, windows, fire, head lamps, one bulb), one main light to a view, two flat steps with a hard edge, in the colours of the surface itself
+// · one big thing says at first sight where we are (big)
 // · one family of hue for the building, a little of their own colour for the goods; lamps have one hue, red stays red
-// · wet ground carries the streaks of the lamps, pools only where a layout asks for them
+// · floors are dry: water only with flood, wet, leak, or rain under the open sky
+// · a mood of moods.js (by name, or by the grade of the chapter) turns the dark and the light; fire and signals stay
 /**
- * @typedef {{ hue: string, pull?: number, near?: boolean, even?: boolean, plain?: boolean, lamp?: number, fill?: number, sun?: number, main?: number, wet?: number, wall?: number[][], spot?: number[][], pool?: number, tone?: number, side?: number, keep?: string[], lamps?: number, cold?: string, dir?: number[], warm?: string }} Look
- *   hue: family of the dark (HUES) · pull: how far everything goes over to it · warm: colour all lamps take (LAMPS) · fill: light without lamps · main: share of the world where
- *   the main light hangs (default: the strongest lamp) · lamps: how bright the others are beside it · wet: 0 dry, 1 as built · tone: steps the building is darker · keep: ramps left alone
+ * @typedef {{ hue: string, pull?: number, near?: boolean, even?: boolean, plain?: boolean, fill?: number, sun?: number, tone?: number, keep?: string[], lamps?: number, dir?: number[], warm?: string, rays?: any[], big?: any[] }} Look
+ *   hue: family of the dark (HUES) · pull: how far everything goes over to it · warm: colour of the light (LAMPS) · fill: light without lamps · lamps: how bright the hung lamps are for things near them
+ *   tone: steps the building is darker · keep: ramps left alone · rays: [{ t, x: share of the world, z: in lanes, … }] see rayOf · big: [[share, lanes, name of GIANT, options]]
  */
 /** relative weight of r, g, b of a family */
 const HUES = { slate: [0.8, 1, 1.28], teal: [0.72, 1.06, 1.14], iron: [0.9, 1, 1.12], rust: [1.5, 0.9, 0.62], umber: [1.3, 0.97, 0.7], olive: [1.02, 1.05, 0.72], green: [0.78, 1.1, 0.9], violet: [0.98, 0.95, 1.25], bone: [1.1, 1, 0.84] };
-const LAMPS = { amber: [1, 0.56, 0.2], lamp: [1, 0.68, 0.3], head: [1, 0.86, 0.62], cold: [0.72, 0.9, 1], moon: [0.5, 0.72, 1], green: [0.45, 1, 0.66], pale: [0.8, 1, 0.72], fire: [1, 0.44, 0.12] };
+const LAMPS = { amber: [1, 0.56, 0.2], lamp: [1, 0.68, 0.3], head: [1, 0.86, 0.62], cold: [0.72, 0.9, 1], moon: [0.5, 0.72, 1], green: [0.45, 1, 0.66], pale: [0.8, 1, 0.72], fire: [1, 0.44, 0.12], red: [1, 0.16, 0.1] };
 /** @type {Map<string, number[]>} */ const PULLED = new Map();
-const pullHex = (/** @type {number} */ c, /** @type {number[]} */ H, /** @type {number} */ k) => { const r = c >> 16, g = (c >> 8) & 255, b = c & 255, y = 0.3 * r + 0.59 * g + 0.11 * b, f = (/** @type {number} */ v, /** @type {number} */ h) => clamp(Math.round(v * (1 - k) + y * h * k), 0, 255); return (f(r, H[0]) << 16) | (f(g, H[1]) << 8) | f(b, H[2]); };
-const pullRamp = (/** @type {ArrayLike<number>} */ R, /** @type {number[]} */ H, /** @type {number} */ k) => { const id = `${Array.from(R).join()}|${H.join()}|${k}`; let p = PULLED.get(id); if (!p) PULLED.set(id, p = Array.from(R, (c) => pullHex(c, H, k))); return p; };
+/** towards a family: three weights, or (for a mood) a hue as in moods.js: { deg, c: how much, acc: hues that keep their colour } */
+const pullHex = (/** @type {number} */ c, /** @type {any} */ H, /** @type {number} */ k) => {
+  if (H.deg !== undefined) { const [L, a, b] = hexToOklab(c), C = Math.hypot(a, b), h = Math.atan2(b, a) * 180 / Math.PI, own = C > 0.085 && H.acc.some((/** @type {number} */ d) => Math.abs((((h - d) % 360) + 900) % 360 - 180) < 26), q = own ? k * 0.12 : k, w = Math.min(Math.max(C * 0.8, H.c * clamp(L * 2, 0.35, 1)), 0.075) * q, t = H.deg * Math.PI / 180; return oklabToHex(L, a * (1 - q) + Math.cos(t) * w, b * (1 - q) + Math.sin(t) * w); }
+  const r = c >> 16, g = (c >> 8) & 255, b = c & 255, y = 0.3 * r + 0.59 * g + 0.11 * b, f = (/** @type {number} */ v, /** @type {number} */ h) => clamp(Math.round(v * (1 - k) + y * h * k), 0, 255); return (f(r, H[0]) << 16) | (f(g, H[1]) << 8) | f(b, H[2]); };
+const pullRamp = (/** @type {ArrayLike<number>} */ R, /** @type {any} */ H, /** @type {number} */ k) => { const id = `${Array.from(R).join()}|${H.deg !== undefined ? `${H.deg},${H.c}` : H.join()}|${k}`; let p = PULLED.get(id); if (!p) PULLED.set(id, p = Array.from(R, (c) => pullHex(c, H, k))); return p; };
 const LIT = new Set([RAMPS.GLOW, RAMPS.SALT, RAMPS.RED, RAMPS.TAB_GLOW, RAMPS.FLAME, RAMPS.CRT]);
 
+// ======================================================================================================================= the one big thing
+// What names a place at first glance: one mass, large in the frame, drawn in flat tones with a dark edge. Each is built round its middle foot, its front at z = 0.
+/** a pen for big things: everything in metres from the foot, k: how much all of it is scaled */
+function pen(/** @type {any} */ sp, /** @type {number} */ X, /** @type {number} */ Z, /** @type {number} */ k) {
+  const poly = (/** @type {number[][]} */ p, /** @type {number} */ z, /** @type {any} */ mat, /** @type {any} */ q = {}) => {
+    const x0 = Math.min(...p.map((a) => a[0])), x1 = Math.max(...p.map((a) => a[0])), y0 = Math.min(...p.map((a) => a[1])), y1 = Math.max(...p.map((a) => a[1]));
+    sp.face([X + x0 * k, y0 * k, Z + z * k], [1, 0, 0], [0, 1, 0], (x1 - x0) * k, (y1 - y0) * k, { mat, n: [0, 0, -1], shadow: false, poly: p.map(([a, b]) => [(a - x0) * k, (b - y0) * k]), ...q, glow: q.glow });
+  };
+  const g = {
+    k, poly,
+    rect: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {number} */ z, /** @type {any} */ mat, /** @type {any} */ q = {}) => poly([[x - w / 2, y], [x + w / 2, y], [x + w / 2, y + h], [x - w / 2, y + h]], z, mat, q),
+    disc: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ r, /** @type {number} */ z, /** @type {any} */ mat, /** @type {any} */ q = {}) => poly(Array.from({ length: 24 }, (_, i) => [x + r * Math.cos(i / 24 * TAU), y + r * Math.sin(i / 24 * TAU)]), z, mat, q),
+    /** an opening with a round head */
+    arch: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {number} */ z, /** @type {any} */ mat, /** @type {any} */ q = {}) => poly([[x - w / 2, y], [x + w / 2, y], ...Array.from({ length: 11 }, (_, i) => [x + w / 2 * Math.cos(i / 10 * Math.PI), y + h - w / 2 + w / 2 * Math.sin(i / 10 * Math.PI)])], z, mat, q),
+    box: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {number} */ z, /** @type {number} */ d, /** @type {any} */ mat, /** @type {any} */ q = {}) => sp.box({ x: X + x * k, y: y * k, z: Z + (z + d / 2) * k, w: w * k, h: h * k, d: d * k, mat, ...q }),
+    bar: (/** @type {number[]} */ a, /** @type {number[]} */ b, /** @type {number} */ t, /** @type {number} */ z, /** @type {any} */ mat, /** @type {any} */ q = {}) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, n = [-dy / l * t / 2, dx / l * t / 2]; poly([[a[0] - n[0], a[1] - n[1]], [b[0] - n[0], b[1] - n[1]], [b[0] + n[0], b[1] + n[1]], [a[0] + n[0], a[1] + n[1]]], z, mat, q); },
+    bolts: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ r, /** @type {number} */ n, /** @type {number} */ s, /** @type {number} */ z, /** @type {any} */ mat) => { for (let i = 0; i < n; i++) g.rect(x + r * Math.cos((i + 0.5) / n * TAU), y + r * Math.sin((i + 0.5) / n * TAU) - s / 2, s, s, z, mat); },
+    text: (/** @type {string} */ s, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ h, /** @type {number} */ z, /** @type {any} */ mat, glow = 0) => letters(sp, { x: X + x * k, y: y * k, z: Z + z * k, text: s, h: h * k, mat, glow }),
+  };
+  return g;
+}
+const HOT = P('FLAME', 3), HOTTER = P('FLAME', 4), EDGE = P('INK', 0.6), SHINE = P('SALT', 3);
+/** name: [height, width, depth, draw(g, q)] */
+const GIANT = /** @type {Record<string, [number, number, number, (g: any, q: any) => void]>} */ ({
+  // a forging press: two pillars, a crown, the ram over the glowing billet
+  press: [6, 5, 2.4, (g, q) => {
+    const A = P('GREEN', 2.4), B = P('GREEN', 3.4), C = P('GREEN', 1.4);
+    g.box(0, 0, 5, 0.9, 0, 2.2, 'concrete'); g.box(-1.9, 0.9, 1.1, 3.6, 0.2, 1.6, A); g.box(1.9, 0.9, 1.1, 3.6, 0.2, 1.6, A); g.box(0, 4.3, 5.2, 1.5, 0, 2, B); g.box(0, 5.8, 2.2, 0.3, 0.4, 1, IRON);
+    g.rect(0, 0.9, 2.7, 3.4, 1.7, EDGE); g.box(0, 2.5, 2.2, 1.8, 0.3, 1.3, P('IRON', 3)); g.box(0, 2.2, 1.5, 0.3, 0.4, 1.1, IRONHI); g.box(0, 0.9, 2, 0.45, 0.3, 1.3, P('IRON', 2.6));
+    g.rect(0, 1.37, 1.3, 0.55, 0.28, HOTTER, { glow: 2.2 }); g.rect(0, 1.37, 1.7, 0.2, 0.27, HOT, { glow: 1.6 });
+    for (const x of [-1.9, 1.9]) { g.rect(x, 1, 0.3, 3.3, 0.18, B); g.rect(x - 0.4, 1, 0.1, 3.3, 0.18, C); } for (let i = 0; i < 6; i++) g.rect(-2.2 + i * 0.88, 4.5, 0.16, 0.16, -0.02, C);
+    g.text(q.text ?? 'NO 7', 0, 4.75, 0.62, -0.04, P('CREAM', 3.4)); g.bar([2.6, 1.2], [3.1, 2.4], 0.1, 0.2, P('RED', 3)); g.disc(3.1, 2.45, 0.16, 0.15, P('RED', 3.4));
+  }],
+  // the flywheel of the steam engine that drives every shaft
+  flywheel: [5.6, 6.6, 1.4, (g, q) => {
+    const A = P(q.ramp ?? 'OXBLOOD', 3.6), B = P(q.ramp ?? 'OXBLOOD', 2.4);
+    g.box(0, 0, 6, 0.5, 0.2, 1.6, 'brickDark'); for (const x of [-0.55, 0.55]) g.box(x, 0.5, 0.35, 2.1, 0.55, 0.6, IRON);
+    g.disc(0, 2.9, 2.6, 0.5, EDGE); g.disc(0, 2.9, 2.5, 0.46, A); g.disc(0, 2.9, 2.12, 0.44, B); g.disc(0, 2.9, 2, 0.42, P('INK', 1.2));
+    for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + 0.26; g.bar([0, 2.9], [2.08 * Math.cos(a), 2.9 + 2.08 * Math.sin(a)], 0.28, 0.38, A); } g.disc(0, 2.9, 0.62, 0.34, B); g.disc(0, 2.9, 0.4, 0.3, BRASS);
+    g.bar([0.2, 2.5], [3, 1.05], 0.26, 0.2, P('STEEL', 3.6)); g.box(3.2, 0.5, 1.5, 1.2, 0, 1.2, P('GREEN', 2.6)); g.rect(3.2, 1.3, 1.5, 0.12, -0.02, BRASS); g.rect(3.2, 0.72, 1.5, 0.12, -0.02, BRASS);
+  }],
+  // a round steel door with a wheel: retort, blast door, airlock. open: how it glows within
+  hatch: [5, 5, 1.6, (g, q) => {
+    const R = q.ramp ?? 'STEEL', A = P(R, 3), B = P(R, 2), C = P(R, 1.2), r = 2.3, y = 2.5;
+    g.box(0, 0, 5, 0.3, 0.1, 1.5, IRON); g.disc(0, y, r + 0.18, 0.3, EDGE); g.disc(0, y, r, 0.26, B); g.bolts(0, y, r - 0.2, 18, 0.17, 0.2, P(R, 4)); g.disc(0, y, r - 0.42, 0.18, C); g.disc(0, y, r - 0.5, 0.16, A);
+    for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI; g.bar([-1.25 * Math.cos(a), y - 1.25 * Math.sin(a)], [1.25 * Math.cos(a), y + 1.25 * Math.sin(a)], 0.16, 0.1, P(q.wheel ?? 'RED', 3)); }
+    g.disc(0, y, 0.34, 0.06, P(q.wheel ?? 'RED', 2)); g.box(r + 0.1, y - 0.7, 0.4, 0.5, 0, 0.5, IRON); g.box(r + 0.1, y + 0.3, 0.4, 0.5, 0, 0.5, IRON);
+    if (q.text) g.text(q.text, 0, y + r + 0.3, 0.5, 0.2, P('CREAM', 3.4));
+  }],
+  // the same round opening without a door: a pipe as high as a house
+  pipe: [5.2, 5.4, 1, (g, q) => {
+    const A = P(q.ramp ?? 'STONE', 3), y = 2.5, r = 2.35, G = q.glow ?? 0; g.disc(0, y, r + 0.3, 0.02, EDGE); g.disc(0, y, r + 0.2, 0, A); g.disc(0, y, r, -0.02, P(q.ramp ?? 'STONE', 1.8)); g.disc(0, y, r - 0.25, -0.04, P('INK', 0.8));
+    if (G) { g.disc(0.1, y - 0.1, r * 0.52, -0.05, P('NAVY', 3), { glow: G * 0.5 }); g.disc(0.15, y - 0.15, r * 0.34, -0.06, SHINE, { glow: G }); }
+    if (q.bars) for (let i = -3; i <= 3; i++) { const x = i * 0.56, h = Math.sqrt(Math.max(0, (r - 0.1) ** 2 - x * x)); g.rect(x, y - h, 0.11, 2 * h, -0.12, P('RUST', 2.4)); }
+    g.rect(0.2, 0, 1.3, 0.34, -0.1, P('AQUA', 2.6));
+  }],
+  // a furnace front of brick with its mouths; one burns
+  furnace: [5.4, 7.4, 2, (g, q) => {
+    g.box(0, 0, 7.2, 4.6, 0, 2, 'brick', { side: 'brickDark' }); g.box(0, 4.6, 7.6, 0.4, -0.1, 2.2, IRON); for (const x of [-3.5, -1.2, 1.2, 3.5]) g.rect(x, 0, 0.24, 4.6, -0.03, P('IRON', 2.6)); g.rect(0, 2.8, 7.2, 0.2, -0.05, P('IRON', 2.8));
+    for (const x of [-2.35, 2.35]) { g.arch(x, 0.6, 1.6, 1.7, -0.04, EDGE); g.arch(x, 0.68, 1.4, 1.5, -0.06, P('IRON', 2.2)); g.rect(x + 0.35, 1.2, 0.34, 0.1, -0.08, BRASS); g.disc(x, 3.6, 0.42, -0.04, EDGE); g.disc(x, 3.6, 0.34, -0.06, P('CREAM', 3.4)); g.bar([x, 3.6], [x + 0.2, 3.78], 0.06, -0.08, EDGE); }
+    g.arch(0, 0.4, 2, 2.2, -0.04, EDGE); g.arch(0, 0.5, 1.8, 2, -0.06, HOT, { glow: 1.5 }); g.arch(0, 0.5, 1.2, 1.4, -0.07, HOTTER, { glow: 2.3 }); g.box(-1.45, 0.5, 0.8, 1.9, -0.55, 0.14, P('IRON', 2)); g.text(q.text ?? 'NO 3', 0, 3.3, 0.7, -0.06, P('CREAM', 3.4));
+  }],
+  // the hearth of a smith: a hood that goes up into the roof, coals under it
+  hearth: [5.2, 5, 1.8, (g) => {
+    g.box(0, 0, 4.4, 1, 0, 1.8, 'brick'); g.rect(0, 1, 3.8, 1.5, 1, EDGE); g.poly([[-2.2, 2.4], [2.2, 2.4], [0.9, 5.2], [-0.9, 5.2]], 0.1, 'brickDark'); g.rect(0, 2.25, 4.6, 0.25, 0, P('TIMBER', 3.2)); for (const x of [-2, 2]) g.box(x, 1, 0.36, 1.4, 0.1, 0.5, 'brick');
+    g.poly([[-1.3, 1], [1.3, 1], [0.8, 1.42], [-0.6, 1.5]], 0.6, HOT, { glow: 1.7 }); g.poly([[-0.8, 1], [0.8, 1], [0.35, 2], [0.05, 1.5], [-0.3, 1.8]], 0.55, HOTTER, { glow: 2.3 }); g.disc(0, 3.3, 0.4, 0.05, P('IRON', 3)); g.disc(0, 3.24, 0.24, 0.03, 'brickDark');
+  }],
+  // a canoe on trestles, seen from the side
+  canoe: [2.5, 8, 0.9, (g) => {
+    for (const x of [-2.1, 2.1]) { g.bar([x - 0.55, 0], [x, 1.1], 0.16, 0.1, WOOD); g.bar([x + 0.55, 0], [x, 1.1], 0.16, 0.12, WOOD); g.rect(x, 1, 0.9, 0.14, 0.05, WOODHI); }
+    const top = (/** @type {number} */ u) => 1.75 + 0.62 * Math.abs(u) ** 5, lo = (/** @type {number} */ u) => 1.06 + 0.3 * Math.abs(u) ** 6; for (let i = 0; i < 16; i++) { const a = -1 + i / 8, b = a + 1 / 8, f = (/** @type {number} */ u) => u * 3.9; g.poly([[f(a), lo(a)], [f(b), lo(b)], [f(b), top(b)], [f(a), top(a)]], 0, P('OXBLOOD', 3)); g.poly([[f(a), top(a) - 0.12], [f(b), top(b) - 0.12], [f(b), top(b)], [f(a), top(a)]], -0.03, P('SAND', 3.6)); if (i > 0 && i < 15 && i % 2) g.rect(f(a), lo(a), 0.07, top(a) - lo(a), -0.02, P('OXBLOOD', 2)); }
+  }],
+  // the bow of a ship at the quay, through the gate
+  hull: [7, 7, 0.5, (g, q) => {
+    const A = P('NAVY', 2.4); g.poly([[-3.4, 6.6], [3.6, 6.2], [1.1, 0.4], [-1.4, 0.4]], 0, EDGE); g.poly([[-3.25, 6.5], [0, 6.35], [-0.1, 0.5], [-1.3, 0.5]], -0.02, A); g.poly([[0, 6.35], [3.45, 6.1], [1, 0.5], [-0.1, 0.5]], -0.02, P('NAVY', 3.3)); g.poly([[-1.72, 1.7], [1.5, 1.7], [1, 0.5], [-1.3, 0.5]], -0.04, P('OXBLOOD', 2.8)); g.poly([[-3.4, 6.6], [3.6, 6.2], [3.6, 6.5], [-3.4, 6.95]], -0.04, P('CREAM', 3));
+    for (const x of [-1.7, 1.9]) { g.disc(x, 4.3, 0.3, -0.05, EDGE); g.rect(x, 3.5, 0.16, 0.8, -0.06, P('IRON', 4)); g.rect(x, 3.5, 0.7, 0.16, -0.06, P('IRON', 4)); } g.text(q.text ?? 'HARROW', 0, 2.55, 0.62, -0.08, P('CREAM', 3.2));
+  }],
+  // a goods lift or the cage of a mine: a tower of iron with the cage at the bottom, lit from within
+  cage: [6.5, 4, 2.2, (g, q) => {
+    const A = P('IRON', 2.8), H = 6.4, N = P('RUST', 2.8); g.rect(0, 0, 3.2, H, 2, EDGE); for (const x of [-1.75, 1.75]) { g.box(x, 0, 0.3, H, 0, 0.3, N); g.box(x, 0, 0.24, H, 1.7, 0.24, P('RUST', 1.8)); } for (let y = 3.3; y < H; y += 1.5) { g.rect(0, y, 3.4, 0.16, 0.05, N); g.bar([-1.6, y], [1.6, Math.min(H, y + 1.5)], 0.1, 0.1, P('RUST', 2)); g.bar([1.6, y], [-1.6, Math.min(H, y + 1.5)], 0.1, 0.12, P('RUST', 2)); }
+    g.rect(0, 0.12, 2.9, 2.9, 1.5, P('SAND', 3), { glow: 1.1 }); g.box(0, 0, 3, 0.14, 0.2, 1.4, A); g.box(0, 2.95, 3.1, 0.22, 0.15, 1.5, A); for (let i = -4; i <= 4; i++) g.rect(i * 0.34, 0.14, 0.07, 2.8, 0.2, A); g.rect(0, 1.3, 3, 0.12, 0.18, A); for (const x of [-0.1, 0.1]) g.rect(x, 3.1, 0.06, H - 3.1, 0.6, IRONHI);
+    g.disc(0, H - 0.4, 0.75, 0.02, EDGE); g.disc(0, H - 0.4, 0.66, 0, N); g.disc(0, H - 0.4, 0.44, -0.02, EDGE); g.disc(0, H - 0.4, 0.16, -0.03, N); if (q.text) g.text(q.text, 0, 3.35, 0.5, -0.04, P('CREAM', 3.4));
+  }],
+  // a lorry or a bus that looks at us with its lamps on
+  lorry: [3.6, 3.2, 3, (g, q) => {
+    const R = q.ramp ?? 'OXBLOOD', A = P(R, 3), B = P(R, 2); g.box(0, 0.75, 3, 2.7, 0, 6, A, { side: B }); g.rect(0, 0.45, 2.9, 0.4, -0.02, IRON); g.rect(0, 1.95, 2.7, 1.15, -0.03, EDGE); for (const x of [-0.68, 0.68]) { g.rect(x, 2.02, 1.24, 1, -0.05, P('NAVY', 3)); g.poly([[x - 0.5, 2.02], [x - 0.1, 2.02], [x + 0.3, 3.02], [x - 0.1, 3.02]], -0.06, P('NAVY', 4)); }
+    g.rect(0, 0.95, 1.5, 0.7, -0.03, EDGE); for (let i = 0; i < 4; i++) g.rect(0, 1.02 + i * 0.16, 1.4, 0.07, -0.05, IRONHI); for (const x of [-1.13, 1.13]) { g.disc(x, 1.25, 0.3, -0.03, EDGE); g.disc(x, 1.25, 0.24, -0.05, q.dead ? IRONHI : SHINE, { glow: q.dead ? 0 : 2.4 }); g.box(x, 0, 0.5, 0.7, 0.3, 0.9, EDGE); }
+    if (q.text) { g.rect(0, 3.14, 2.2, 0.36, -0.04, EDGE); g.text(q.text, 0, 3.18, 0.28, -0.07, P('GLOW', 4), 1.5); }
+  }],
+  // a fork lift between the racks
+  forklift: [3.9, 3, 2.4, (g) => {
+    const Y = P('GLOW', 2.4), D = P('GLOW', 1.4); for (const x of [-0.85, 0.85]) { g.box(x, 0, 0.2, 3.8, 0, 0.2, IRONHI); g.box(x, 0.02, 0.5, 0.76, 1.1, 0.9, EDGE); } for (const y of [1.2, 2.5, 3.7]) g.rect(0, y, 1.9, 0.16, 0.05, IRONHI);
+    g.box(0, 0.35, 1.9, 1, 0.9, 1.8, Y, { side: D }); for (const x of [-0.9, 0.9]) { g.bar([x, 1.3], [x, 2.7], 0.12, 1, Y); g.disc(x * 1.16, 1.75, 0.22, 0.2, EDGE); g.disc(x * 1.16, 1.75, 0.17, 0.16, SHINE, { glow: 2.4 }); } g.box(0, 2.66, 2.1, 0.14, 0.9, 1.5, Y); g.box(0, 0.55, 1.6, 0.14, -1.2, 1.1, 'plankDark'); g.box(-0.1, 0.69, 1.3, 0.72, -1.1, 0.9, 'plank'); g.rect(0, 1.45, 0.66, 0.9, 1.5, EDGE); for (const x of [-0.5, 0.5]) g.box(x, 0.45, 0.2, 0.08, -1.2, 1.3, IRONHI);
+  }],
+  // a boiler shell on rollers, one seam of it under the torch
+  tank: [4.4, 7.6, 3, (g, q) => {
+    const A = P('IRON', 3.2), B = P('IRON', 2.4), C = P('IRON', 1.5); for (const x of [-2.5, 2.5]) g.box(x, 0, 0.9, 0.7, 0.4, 1.6, P('RUST', 2.4)); for (const [y0, y1, m] of /** @type {any[]} */ ([[0.55, 1.5, C], [1.5, 2.9, B], [2.9, 3.7, A], [3.7, 4.1, P('IRON', 4)]])) g.rect(0, y0, 7.2, y1 - y0, 0.2 + (m === B ? 0 : 0.05), m);
+    for (const x of [-3.6, -1.2, 1.2, 3.6]) { g.rect(x, 0.5, 0.14, 3.65, 0.12, C); for (let i = 0; i < 9; i++) g.rect(x + 0.2, 0.75 + i * 0.38, 0.1, 0.1, 0.1, A); } g.disc(-2.4, 2.4, 0.62, 0.12, EDGE); g.disc(-2.4, 2.4, 0.5, 0.1, C); g.bolts(-2.4, 2.4, 0.72, 10, 0.12, 0.09, A);
+    if (q.torch !== false) { g.rect(1.2, 1.05, 0.1, 1, 0.06, HOT, { glow: 1.5 }); g.disc(1.2, 1.1, 0.34, 0.04, P('SNOW', 4), { glow: 1.8 }); g.disc(1.2, 1.1, 0.18, 0.02, SHINE, { glow: 2.6 }); } if (q.text) g.text(q.text, -0.1, 2.9, 0.62, 0.08, P('CREAM', 3.2));
+  }],
+  // a block of ice as high as two men, something dark frozen into it
+  ice: [4.8, 4.4, 2, (g) => {
+    const I = (/** @type {number} */ t) => M({ k: 'plain', ramp: ICER, tone: t }); g.box(0, 0, 4, 4.4, 0, 2, I(4), { side: I(2.6), top: I(5.4) }); g.poly([[-2, 0], [-0.9, 0], [-1.5, 4.4], [-2, 4.4]], -0.02, I(4.8)); g.poly([[0.9, 0], [2, 0], [2, 4.4], [1.7, 4.4]], -0.02, I(3)); g.poly([[-0.4, 4.4], [0.1, 4.4], [-0.7, 1.6], [-0.9, 1.5]], -0.03, I(5.4));
+    g.disc(0.35, 2.95, 0.3, -0.04, I(1.4)); g.poly([[-0.1, 0.9], [0.8, 0.9], [0.95, 2.3], [0.7, 2.7], [0, 2.7], [-0.25, 2.3]], -0.04, I(1.4)); g.rect(0.1, 0.35, 0.28, 0.6, -0.04, I(1.4)); g.rect(0.6, 0.35, 0.28, 0.6, -0.04, I(1.4)); g.bar([0.9, 2.3], [1.45, 3.2], 0.2, -0.04, I(1.6));
+  }],
+  // the door of a cold room, open a hand wide
+  colddoor: [4.6, 4.6, 0.8, (g, q) => {
+    const A = P('STEEL', 3.2), B = P('STEEL', 2.2); g.rect(0, 0, 4.4, 4.5, 0.3, B); g.rect(0, 0, 3.4, 4, 0.28, EDGE); g.rect(1.2, 0, 1, 4, 0.26, SHINE, { glow: q.glow ?? 1.9 }); g.box(-0.75, 0.05, 2.9, 3.9, -0.2, 0.34, A); g.rect(-0.75, 0.35, 2.3, 3.3, -0.22, P('STEEL', 3.8)); g.rect(0.35, 1.7, 0.2, 0.9, -0.3, IRON); g.bar([0.35, 2.1], [-0.7, 2.1], 0.14, -0.32, IRONHI); for (const y of [0.7, 3]) g.rect(-2.1, y, 0.7, 0.24, -0.26, IRON); g.text(q.text ?? 'KEEP SHUT', -0.85, 2.9, 0.27, -0.26, P('RED', 3));
+  }],
+  // a fan in the wall, daylight or a lamp behind its blades
+  fan: [5, 5, 0.8, (g, q) => {
+    const y = 2.5; g.box(0, 0, 5, 5, 0.1, 0.6, P(q.ramp ?? 'IRON', 2.4)); g.disc(0, y, 2.25, 0.06, EDGE); g.disc(0, y, 2.1, 0.04, SHINE, { glow: q.glow ?? 1.5 }); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + 0.3, c = (/** @type {number} */ r, /** @type {number} */ b) => [r * Math.cos(a + b), y + r * Math.sin(a + b)]; g.poly([c(0.3, 0), c(1.2, -0.3), c(2.04, -0.34), c(2.08, 0.1), c(2, 0.42), c(1.1, 0.24)].reverse(), 0.02, EDGE); } g.disc(0, y, 0.5, 0, IRONHI); g.disc(0, y, 0.3, -0.02, IRON); g.bolts(0, y, 2.35, 12, 0.14, 0.05, IRONHI);
+  }],
+  // the casing of a turbine set, its shaft and its number
+  turbine: [5.4, 7, 3.4, (g, q) => {
+    const R = q.ramp ?? 'AQUA', A = P(R, 3.2), B = P(R, 2.2), C = P(R, 1.4); g.box(0, 0, 6.8, 0.7, 0.2, 3, 'concrete'); g.disc(0, 2.7, 2.62, 0.4, EDGE); g.disc(0, 2.7, 2.5, 0.36, B); g.poly([[-2.5, 2.7], [2.5, 2.7], ...Array.from({ length: 13 }, (_, i) => [2.5 * Math.cos(i / 12 * Math.PI), 2.7 + 2.5 * Math.sin(i / 12 * Math.PI)]).slice(1, -1)], 0.34, A); g.rect(0, 2.62, 5.6, 0.2, 0.3, C); g.bolts(0, 2.7, 2.28, 20, 0.15, 0.28, P(R, 4.2));
+    g.disc(0, 2.7, 1.5, 0.26, EDGE); g.disc(0, 2.7, 1.4, 0.24, P('STEEL', 3)); g.disc(0, 2.7, 1.05, 0.22, P('STEEL', 2)); g.disc(0, 2.7, 0.5, 0.18, BRASS); for (const x of [-2.9, 2.9]) { g.box(x, 0.7, 0.9, 1.9, 0.5, 1.4, B); g.disc(x, 2, 0.28, 0.44, EDGE); g.disc(x, 2, 0.22, 0.42, P('CREAM', 3.6)); } g.text(q.text ?? '2', 0, 3.75, 0.9, 0.2, P('CREAM', 3.8));
+  }],
+  // a steam engine from the front, lamp lit
+  engine: [4.6, 3.6, 4, (g, q) => {
+    const A = P('INK', 2.2), B = P('IRON', 2.4); g.box(0, 0.9, 3, 0.5, 0, 6, B); g.rect(0, 0.35, 3.1, 0.55, -0.1, P('RED', 2.8)); for (const x of [-1.1, 1.1]) { g.disc(x, 0.62, 0.3, -0.16, EDGE); g.disc(x, 0.62, 0.22, -0.2, IRONHI); g.disc(x, 1.75, 0.2, 0.1, EDGE); } g.disc(0, 2.4, 1.52, 0.2, EDGE); g.disc(0, 2.4, 1.42, 0.16, B); g.disc(0, 2.4, 1.14, 0.12, A); g.bolts(0, 2.4, 1.28, 16, 0.1, 0.1, IRONHI); g.bar([-0.9, 2.4], [0.9, 2.4], 0.1, 0.06, IRONHI); g.rect(0, 3.75, 0.66, 0.85, 0.4, A); g.rect(0, 4.5, 0.86, 0.16, 0.36, IRONHI);
+    g.box(-1.75, 1.4, 0.3, 2.3, 2, 2.4, A); g.box(1.75, 1.4, 0.3, 2.3, 2, 2.4, A); g.disc(0, 3.05, 0.44, 0.02, BRASS); g.disc(0, 3.05, 0.34, 0, SHINE, { glow: 2.6 }); g.rect(0, 1.52, 1.3, 0.4, 0.04, P('OXBLOOD', 2.6)); g.text(q.text ?? '6131', 0, 1.58, 0.28, 0, P('CREAM', 4)); g.poly([[-1.3, 0.05], [1.3, 0.05], [0.9, 0.42], [-0.9, 0.42]], -0.14, B);
+  }],
+  // a board as wide as a wall with the plan of the net, drawn in light
+  plan: [4.4, 9, 0.6, (g, q) => {
+    const C = P('CRT', 2.6); g.box(0, 0.7, 8.8, 3.5, 0, 0.5, P('GREEN', 1.6)); g.rect(0, 0.95, 8.3, 3, -0.02, EDGE); const l = (/** @type {number[]} */ a, /** @type {number[]} */ b, /** @type {any} */ m = C, e = 1.3) => g.bar(a, b, 0.09, -0.05, m, { glow: e }); l([-3.8, 2.4], [3.8, 2.4]); l([-3.8, 3.2], [1, 3.2]); l([1, 3.2], [1, 2.4]); l([-2.4, 2.4], [-2.4, 1.3]); l([-2.4, 1.3], [0.2, 1.3]); l([2.6, 2.4], [2.6, 1.4]); l([0.2, 1.3], [0.2, 2.4]); l([2.6, 1.4], [3.8, 1.4], P('RED', 3.6), 1.8);
+    for (const [x, y, m] of /** @type {any[]} */ ([[-3.8, 2.4, C], [-3.8, 3.2, C], [-2.4, 2.4, C], [1, 3.2, C], [0.2, 1.3, C], [2.6, 2.4, C], [3.8, 1.4, P('RED', 3.6)]])) g.rect(x, y - 0.16, 0.34, 0.32, -0.07, m, { glow: 2 }); g.text(q.text ?? 'GRID 7', 2.5, 3.3, 0.42, -0.06, C, 1.4);
+  }],
+  // a clock as high as the landing
+  clock: [5, 2, 0.8, (g) => { g.box(0, 0, 1.9, 4.6, 0, 0.7, P('OXBLOOD', 2)); g.box(0, 4.6, 2.2, 0.3, -0.1, 0.9, P('OXBLOOD', 3)); g.disc(0, 3.6, 0.78, -0.02, BRASS); g.disc(0, 3.6, 0.68, -0.04, P('CREAM', 4), { glow: 0.5 }); g.bar([0, 3.6], [0.05, 4.1], 0.08, -0.06, EDGE); g.bar([0, 3.6], [-0.34, 3.45], 0.08, -0.06, EDGE); g.rect(0, 0.6, 1.1, 2, -0.02, EDGE); g.rect(0, 1.1, 0.07, 1.4, -0.04, BRASS); g.disc(0, 1.05, 0.28, -0.05, P('BRONZE', 4)); }],
+  // a board by the road with its own lamps under it
+  billboard: [6.4, 8.6, 0.6, (g, q) => { for (const x of [-3, 0, 3]) g.box(x, 0, 0.3, 2.6, 0.2, 0.3, 'plankDark'); g.box(0, 2.4, 8.4, 3.8, 0, 0.16, P('CREAM', 3.4), { glow: 0.95 }); g.rect(0, 2.4, 8.4, 0.5, -0.02, P('OXBLOOD', 3)); const big = (/** @type {string} */ t) => Math.min(0.9, 7.6 / (t.length * 0.92)), T1 = q.text ?? 'YOU ARE', T2 = q.text2 ?? 'ALMOST HOME'; g.text(T1, 0, 4.9, big(T1), -0.04, P('OXBLOOD', 3)); g.text(T2, 0, 3.4, big(T2), -0.04, P('OXBLOOD', 3)); for (const x of [-3, 0, 3]) { g.rect(x, 2, 0.5, 0.16, -0.6, IRON); g.rect(x, 2.16, 0.4, 0.07, -0.58, SHINE, { glow: 2 }); } }],
+  // a pillar with nothing to hold: the wreck of a tower
+  barn: [6.4, 8, 3, (g, q) => { const A = P(q.ramp ?? 'OXBLOOD', 2.6), B = P(q.ramp ?? 'OXBLOOD', 3.4); g.box(0, 0, 7.6, 3.6, 0, 5, A); g.poly([[-4, 3.5], [4, 3.5], [2.7, 5.4], [0, 6.4], [-2.7, 5.4]], -0.05, EDGE); g.poly([[-3.7, 3.5], [3.7, 3.5], [2.5, 5.2], [0, 6.1], [-2.5, 5.2]], -0.08, A); for (const x of [-3.7, 3.7]) g.rect(x, 0, 0.22, 3.6, -0.1, P('CREAM', 3)); g.rect(0, 0, 3.4, 3.1, -0.06, P('CREAM', 3)); g.rect(0, 0, 3, 2.9, -0.08, P('SAND', 3.4), { glow: q.glow ?? 1.4 }); g.box(-2.3, 0, 1.6, 2.9, -0.3, 0.16, B); g.bar([-3, 0.1], [-1.6, 2.8], 0.16, -0.34, P('CREAM', 3)); g.rect(0, 4.1, 1, 1, -0.1, P('SAND', 3), { glow: (q.glow ?? 1.4) * 0.8 }); }],
+  // the bell of a temple in its frame
+  bell: [5.2, 5, 2, (g) => { const T = P('OXBLOOD', 2.8); for (const x of [-2.1, 2.1]) g.box(x, 0, 0.36, 4.2, 0, 0.4, T); g.box(0, 3.9, 5.4, 0.4, 0, 0.5, T); g.poly([[-3.1, 4.2], [3.1, 4.2], [2.1, 5.1], [-2.1, 5.1]], -0.1, P('SLATE', 2.6)); g.rect(0, 4.2, 6.2, 0.14, -0.12, P('SLATE', 3.6)); g.rect(0, 3.5, 0.3, 0.5, 0.2, IRON); g.poly([[-1.15, 0.9], [1.15, 0.9], [1, 2.6], [0.75, 3.3], [0.3, 3.6], [-0.3, 3.6], [-0.75, 3.3], [-1, 2.6]], 0.1, P('BRONZE', 2.8)); g.poly([[-1.15, 0.9], [-0.55, 0.9], [-0.5, 2.6], [-0.55, 3.3], [-0.75, 3.3], [-1, 2.6]], 0.08, P('BRONZE', 3.8)); g.rect(0, 1.3, 2.2, 0.14, 0.06, P('BRONZE', 1.6)); g.rect(0, 2.5, 2, 0.12, 0.06, P('BRONZE', 1.6)); g.disc(0.2, 1.85, 0.26, 0.05, P('BRONZE', 4)); }],
+  // a round window as wide as a room, the planet in it
+  port: [4.6, 5, 0.6, (g, q) => { const y = 2.35, A = P('STEEL', 2.6); g.disc(0, y, 2.3, 0.1, EDGE); g.disc(0, y, 2.2, 0.06, A); g.bolts(0, y, 2.06, 20, 0.12, 0.03, P('STEEL', 4)); g.disc(0, y, 1.9, 0.04, EDGE); const S = P(q.ramp ?? 'SEA', 3.4), N = 16, r = 1.85, pts = Array.from({ length: N + 1 }, (_, i) => { const a = -0.25 + (i / N) * (Math.PI + 0.5) + Math.PI * 0.95; return [r * Math.cos(a), y + r * Math.sin(a)]; }); g.poly(pts, 0.02, S, { glow: 1.3 }); g.poly(pts.map(([a, b]) => [a * 0.8 - 0.1, y + (b - y) * 0.8 - 0.2]), 0, P(q.ramp ?? 'SEA', 4.4), { glow: 1.6 }); g.rect(0, y - 1.9, 0.12, 3.8, -0.04, A); g.rect(0, y - 0.06, 3.8, 0.12, -0.04, A); }],
+  // a door for giants in the dark, a hand open
+  gate: [9, 7, 0.6, (g, q) => { const A = P(q.ramp ?? 'SLATE', 2.4), B = P(q.ramp ?? 'SLATE', 3.2); g.rect(0, 0, 7, 9, 0.2, B); g.rect(0, 0, 6, 8.5, 0.18, EDGE); if (q.glow !== 0) g.rect(0.5, 0, 1, 8.5, 0.1, SHINE, { glow: q.glow ?? 2 }); for (const [x, w] of [[-1.5, 3], [2, 2]]) { g.box(x, 0, w, 8.5, 0, 0.14, A); for (let i = 0; i < 4; i++) g.rect(x, 0.5 + i * 2, w * 0.72, 1.5, -0.02, B); } }],
+});
+/** how high the roof is over a spot */
+const roofAt = (/** @type {any} */ sp, /** @type {number} */ x, /** @type {number} */ z) => { let y = 99; for (const s of sp.surfs) if (s.n[1] < -0.3 && s.p0[1] > 1.6 && !s.cut && !s.spr && s.U * s.V > 30 && x > s.p0[0] && x < s.p0[0] + s.U && z > s.p0[2] && z < s.p0[2] + s.V) y = Math.min(y, s.p0[1]); return y; };
+/** sets a giant into a finished place: what stood there goes @param {any} sp @param {string} name @param {number} x @param {number} z metres @param {any} [q] */
+function giant(sp, name, x, z, q = {}) {
+  const [h, w, d, draw] = GIANT[name], roof = roofAt(sp, x, z + 0.5), k = Math.min((q.k ?? 1) * 1.2, q.over ? 99 : (roof - 0.05) / h), x0 = x - w * k / 2, x1 = x + w * k / 2, z0 = z - 1.2, z1 = z + d * k + 0.3, rest = [];
+  for (const s of sp.surfs) {
+    let a = 1e9, b = -1e9, c = 1e9, e = -1e9, t = -1e9; for (const [u, v] of s.poly) { const X = s.p0[0] + s.eu[0] * u + s.ev[0] * v, Y = s.p0[1] + s.eu[1] * u + s.ev[1] * v, Z = s.p0[2] + s.eu[2] * u + s.ev[2] * v; a = Math.min(a, X); b = Math.max(b, X); c = Math.min(c, Z); e = Math.max(e, Z); t = Math.max(t, Y); }
+    // (floors, walls and roofs are longer than any thing)
+    if ((b - a > 9 && t > 2.4) || e - c > 7 || s.far || s.lamp || (s.n[1] > 0.5 && t < 0.03 && (b - a) * (e - c) > 12) || b < x0 || a > x1 || e < z0 - (q.front ?? 2) || c > z1 || e < sp.lane * 1.03 || t > h * k + 1.5 && b - a > 3) { rest.push(s); continue; }
+  }
+  sp.surfs.length = 0; for (const s of rest) sp.surfs.push(s);
+  const g = pen(sp, x, z, k); draw(g, q); return { k, x, z, h: h * k, w: w * k };
+}
+
+// ======================================================================================================================= shapes of light
+const grid = (/** @type {number} */ u, /** @type {number} */ n = 1, /** @type {number} */ bar = 0.1) => { if (n <= 1) return true; const f = (((u * n) % 1) + 1) % 1; return f > bar * 0.5 && f < 1 - bar * 0.5; };
+const tint = (/** @type {any} */ m, /** @type {number[]} */ c) => { const y = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]; return { ...m, ramp: pullRamp(m.R ?? /** @type {any} */ (RAMPS)[m.ramp] ?? m.ramp, c.map((v) => 0.3 + 0.7 * v / y), 0.8) }; };
+/**
+ * step(x, y, z, n): 0 dark, 1 half, 2 full; at: where the lamp for things and people sits
+ * shaft: a roof light, X Z of its middle, w d, lean [x, z] per metre down · panes: a window or a gate in the wall behind (round: as a fan or a port), lean [x, down] per metre
+ * mouth: an open fire or a door, widening on the floor · heads: two lamps of a car · beam: a lamp that shines along the wall · strip: a long tube · bulb: one lamp on a cable
+ */
+function rayOf(/** @type {any} */ r) {
+  const X = r.X, Z = r.Z;
+  if (r.t === 'shaft') { const [sx, sz] = r.lean ?? [0.35, 0.1], T = r.top, m = 0.22; return { at: [X + sx * (T - 2.4), 2.4, Z + sz * (T - 2.4)], step(/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) { const d = T - y; if (d < 0.05) return 0; const u = x - X - sx * d, v = z - Z - sz * d, a = Math.abs(u) - r.w / 2, b = Math.abs(v) - r.d / 2; if (a > m || b > m) return 0; return a < 0 && b < 0 && grid(u / r.w + 0.5, r.bars?.[0], 0.13) && grid(v / r.d + 0.5, r.bars?.[1], 0.13) ? 2 : 1; } }; }
+  if (r.t === 'panes') { const [sx, sy] = r.lean ?? [0.4, 0.55], h = r.h, w = r.w, y0 = r.y ?? 0, t0 = Math.min(Z - 1.5, (y0 + h / 2) / sy / 2); return { at: [X + sx * t0, 1.9, Z - t0], step(/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) { const t = Z - z; if (t < 0.08) return 0; const u = x - X - sx * t, v = y + sy * t - y0, far = t > (r.len ?? 99); if (far || v < 0 || v > h || Math.abs(u) > w / 2) return 0; if (r.round) { const a = u / (w / 2), b = v / (h / 2) - 1, d = Math.hypot(a, b); if (d > 1 || d < (r.hub ?? 0)) return 0; if (r.blades) return grid(Math.atan2(b, a) / TAU + 0.5, r.blades, 0.5) ? 2 : 0; return d < 0.82 ? 2 : 1; } return grid(u / w + 0.5, r.bars?.[0], 0.14) && grid(v / h, r.bars?.[1], 0.14) ? 2 : 1; } }; }
+  if (r.t === 'mouth' || r.t === 'heads') { const len = r.len ?? 5, sp = r.spread ?? 0.35, xs = r.t === 'heads' ? [X - r.gap / 2, X + r.gap / 2] : [X]; return { at: [X, r.h ?? 1.4, Z - 1.2], step(/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) { const t = Z - z; if (t < 0.05 || t > len || y > 2) return 0; let b = 0; for (const c of xs) { const a = Math.abs(x - c - (r.lean ?? 0) * t) / (r.w / 2 + sp * t); if (a < 1) b = Math.max(b, a < 0.66 && t < len * 0.62 && (!r.bars || grid((x - c) / (r.w + 2 * sp * t) + 0.5, r.bars, 0.3)) ? 2 : 1); } return b; } }; }
+  if (r.t === 'beam') { const D = r.dir ?? 1, y0 = r.y ?? 1.4, tan = r.spread ?? 0.16; return { at: [X + D * 3, y0, Z], step(/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) { const t = (x - X) * D; if (t < 0.1 || t > (r.len ?? 14)) return 0; const q = Math.hypot((y - y0 + 0.07 * t) * 1.1, z - Z) / (0.35 + tan * t); return q < 0.6 ? 2 : q < 1 ? 1 : 0; } }; }
+  if (r.t === 'strip') { const y0 = r.y ?? 3.2, tan = r.spread ?? 0.42; return { at: [X, y0 - 0.5, Z], step(/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) { const d = y0 - y; if (d < 0.3) return 0; const a = Math.max(0, Math.abs(x - X) - r.w / 2) / (0.35 * d + 0.1), b = Math.abs(z - Z) / (tan * d + 0.15); return a < 0.6 && b < 0.62 ? 2 : a < 1 && b < 1 ? 1 : 0; } }; }
+  const y0 = r.y ?? 2.7, tan = r.spread ?? 0.95; return { at: [X, y0 - 0.2, Z], step(/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) { const d = y0 - y; if (d < 0) return 0; const a = Math.hypot(x - X, z - Z) / (tan * d + 0.1); return a < 0.62 ? 2 : a < 1 ? 1 : 0; } };
+}
+/** what light a big thing throws by itself (k: its scale) */
+const GIANT_RAY = /** @type {Record<string, (k: number, g: any) => any>} */ ({
+  press: (k) => ({ t: 'mouth', c: 'fire', w: 1.9 * k, len: 5.5, spread: 0.42 }), furnace: (k) => ({ t: 'mouth', c: 'fire', w: 1.6 * k, len: 6.5, spread: 0.4 }), hearth: (k) => ({ t: 'mouth', c: 'fire', w: 2.8 * k, len: 5, spread: 0.35 }),
+  pipe: (k, g) => (g.glow ? { t: 'mouth', w: 2.2 * k, len: 6, spread: 0.15, bars: g.bars ? 5 : 0 } : null), cage: (k) => ({ t: 'mouth', c: 'lamp', w: 2.8 * k, len: 4.6, spread: 0.24, bars: 7 }),
+  lorry: (k, g) => (g.dead ? null : { t: 'heads', c: 'head', w: 0.5 * k, gap: 2.26 * k, len: 7, spread: 0.24 }), forklift: (k) => ({ t: 'heads', c: 'head', w: 0.4 * k, gap: 2 * k, len: 5.5, spread: 0.24 }), engine: (k) => ({ t: 'mouth', c: 'head', w: 0.9 * k, len: 8, spread: 0.3 }),
+  tank: (k, g) => (g.torch === false ? null : { t: 'mouth', c: 'cold', dx: 1.2, w: 0.8 * k, len: 4.6, spread: 0.75 }), colddoor: (k) => ({ t: 'mouth', c: 'cold', dx: 1.2, w: 0.9 * k, len: 6, spread: 0.14, lean: 0.25 }), fan: (k) => ({ t: 'panes', hole: false, round: true, blades: 5, hub: 0.24, y: 0.35 * k, w: 4.3 * k, h: 4.3 * k, lean: [0.25, 0.5] }),
+  port: (k) => ({ t: 'panes', hole: false, round: true, y: 0.45 * k, w: 3.8 * k, h: 3.8 * k, lean: [0.2, 0.7] }), gate: (k) => ({ t: 'mouth', dx: 0.5, w: 0.9 * k, len: 12, spread: 0.05, lean: 0.15 }), barn: (k) => ({ t: 'mouth', c: 'lamp', w: 2.9 * k, len: 6, spread: 0.2 }), plan: (k) => ({ t: 'mouth', w: 7 * k, len: 2.6, spread: 0.1, e: 0.5 }), billboard: () => null,
+});
+
+/**
+ * Two lights stand against each other in every view, a warm one and a cool one (episode 2: cold tubes and one desk lamp). What comes from outside keeps its colour; of lamps in a
+ * row every second one is of the other kind; where a stretch of the place still has one kind only a small lamp of the other kind hangs at its wall (on a cord, a hook or a stand): a lantern against the night, a cold lamp against the sun.
+ * @param {any[]} rays @param {number} W @param {number} L @param {number[]} low @param {number[] | null} lit @param {any} own of the layout: { y, z, spread, e, step, alone: against the walls and not against the windows } or false @param {any} sp @param {{ x: number, w: number }[]} big @param {(X: number) => number} wall @param {boolean} house are its walls warm
+ */
+function against(rays, W, L, low, lit, own, sp, big, wall, house) {
+  if (own === false) return; const q = own ?? {}, hot = (/** @type {number[]} */ v) => v[0] > v[2] * 1.08, warm = hot(low) ? low : LAMPS.lamp, cool = lit && !hot(lit) && lit[2] > lit[0] * 1.3 ? lit : [0.4, 0.66, 1];
+  const row = rays.slice().sort((a, b) => a.X - b.X), near = (/** @type {number} */ X, /** @type {boolean} */ h, /** @type {number} */ d) => rays.some((v) => hot(v.rgb) === h && Math.abs(v.X - X) < d);
+  for (let i = 1; i < row.length; i++) { const r = row[i], h = hot(r.rgb); if (near(r.X, !h, 6) || r.big || r.t === 'panes' || r.t === 'shaft' || ['fire', 'red', 'green'].includes(r.c ?? '') || row[i - 1].turned || Math.abs(row[i - 1].X - r.X) > W * 0.3) continue; r.rgb = h ? cool : warm; r.turned = true; }
+  if (sp.outdoor && !own) return;                                                                    // (roads and roofs have lights of their own)
+  const n = Math.max(2, Math.round(W / (q.step ?? 8))), dist = W / n * 0.62;
+  for (let i = 0; i < n; i++) {
+    let X = (i + 0.5) * W / n; const h = near(X, true, dist), k = near(X, false, dist); if (h && k && !q.alone) continue;
+    const want = q.alone ? !house : h ? false : k ? true : i % 2 === 0;
+    for (const b of big.concat(rays.filter((v) => v.t === 'panes' && v.hole !== false && (v.y ?? 0) < 1.2).map((v) => ({ x: v.X, w: v.w })))) if (Math.abs(X - b.x) < b.w / 2 + 0.7) X = b.x + (X < b.x ? -1 : 1) * (b.w / 2 + 0.9); X = clamp(X, 1.2, W - 1.2);
+    const B = wall(X), Z = q.z ? q.z * L : Math.min(B - 0.5, 1.4 * L), y = Math.min(q.y ?? 2.45, roofAt(sp, X, Z) - 0.3); rays.push({ t: 'bulb', spread: 1, e: 0.8, ...q, X, Z, y, lantern: B - Z < 0.9 ? 'hook' : 'post', rgb: want ? warm : cool });
+  }
+}
 function finish(/** @type {any} */ c, /** @type {any} */ o, /** @type {Look} */ q) {
-  const sp = c.space, L = sp.lane, H = /** @type {any} */ (HUES)[q.hue], k = q.pull ?? 0.7, day = o.time ? o.time === 'day' : !!gradeOf(c.grade ?? sp.grade).day, keep = new Set([...LIT, ...(q.keep ?? []).map((n) => /** @type {any} */ (RAMPS)[n])]), W = sp.worldW / sp.ppm;
-  const C = q.warm ? /** @type {any} */ (LAMPS)[q.warm] : null;
+  const sp = c.space, L = sp.lane, MO = q.mood, H = MO ? { deg: MO.hue[0], c: MO.hue[1], acc: MO.accent } : /** @type {any} */ (HUES)[q.hue], k = MO?.pull ?? q.pull ?? 0.7, weather = o.weather === 'rain' || o.weather === 'storm', wet = Boolean(o.flood || o.wet || o.leak) || weather && sp.outdoor, day = o.time ? o.time === 'day' : !!gradeOf(c.grade ?? sp.grade).day, keep = new Set([...LIT, ...(q.keep ?? []).map((n) => /** @type {any} */ (RAMPS)[n])]), W = sp.worldW / sp.ppm;
+  const rgbOf = (/** @type {number} */ h) => [(h >> 16) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255].map((v) => v ** 1.5), C = MO ? rgbOf(MO.light) : q.warm ? /** @type {any} */ (LAMPS)[q.warm] : null;
   // ---- nothing may stand before the hero: what is nearer than his lane peeks in from below the frame, a near column is a thin post; stains on the floor go
   const S0 = sp.surfs, box = (/** @type {any} */ s) => { const b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (const [u, v] of s.poly) for (let i = 0; i < 3; i++) { const x = s.p0[i] + s.eu[i] * u + s.ev[i] * v; if (x < b[i]) b[i] = x; if (x > b[i + 3]) b[i + 3] = x; } return b; };
   const gone = new Set(), near = /** @type {any[]} */ ([]);
@@ -1119,6 +1327,8 @@ function finish(/** @type {any} */ c, /** @type {any} */ o, /** @type {Look} */ 
     for (const { s } of l) gone.add(s);                                                              // a near post would cross him as he walks
   }
   if (gone.size) { const rest = S0.filter((/** @type {any} */ s) => !gone.has(s)); S0.length = 0; for (const s of rest) S0.push(s); }
+  // (floors are dry: puddles only when the film asks for water)
+  if (!wet) { const rest = S0.filter((/** @type {any} */ s) => !(s.cut && s.wet >= 0.5 && s.n[1] > 0.8 && s.m.k !== 'water' && !s.glow && s.U * s.V < 30)); S0.length = 0; for (const s of rest) S0.push(s); }
   // ---- paint: one family, calm materials
   const n0 = sp.surfs.length, made = new Map();
   const calm = (/** @type {any} */ m) => { let p = made.get(m); if (!p) { const own = keep.has(m.R); p = { ...m, ...(m.k === 'rib' && q.plain ? { k: 'grid', cw: 1.1, ch: 6, joint: 0.8 } : {}), R: own ? m.R : pullRamp(m.R, H, k), vary: m.k === 'check' ? m.vary : m.k === 'rough' ? 0.2 : Math.min(m.vary, m.k === 'rock' ? 1.2 : 0.8), marks: Math.min(m.marks, 0.03), tone: Math.round(m.tone - (q.tone ?? 0)), ...(m.k === 'board' ? { k: 'grid', cw: Math.max(0.5, m.cw * 1.9), ch: 3.1, joint: Math.min(m.joint, 1) } : {}) }; made.set(m, p); if (m.O) p.O = calm(m.O); if (m.D) p.D = calm(m.D); } return p; };
@@ -1130,67 +1340,156 @@ function finish(/** @type {any} */ c, /** @type {any} */ o, /** @type {Look} */ 
     if (!s.glow) { s.m = calm(s.m); if (s.n[1] < -0.3) s.m = over(s.m); else if (s.n[1] > 0.8) s.m = under(s.m); }
     if (s.n[1] > -0.3 && s.p0[1] > 2.9 && !sp.outdoor && !s.glow && !s.far && s.U * s.V < 30) s.tone -= q.even ? 9 : 2;                // (beams, pipes and rails under a roof: dark)
     if (s.decals && !s.glow && s.U < 1.6 && s.p0[2] > 1.7 * L) s.decals = s.decals.filter((/** @type {any} */ d) => d.kind !== 'rect' && d.kind !== 'damp');
-    if (s.wet > 0) s.wet = s.m.k === 'water' ? s.wet : q.wet === 0 ? 0 : Math.max(0.03, s.wet * (q.wet ?? 0.1));
+    if (s.wet > 0 && s.m.k !== 'water') s.wet = wet ? Math.max(0.3, s.wet * (0.6 + 0.4 * (o.flood ?? 0.5))) : 0;
+    else if ((o.flood || o.wet) && s.n[1] > 0.8 && s.p0[1] < 0.1 && !s.cut && !s.glow && s.m.k !== 'water' && s.U * s.V > 12) s.wet = 0.2 + 0.2 * (o.flood ?? 0.4);
     if (s.spr && !s.spr.done) { s.spr.done = true; const A = s.spr.pb.albedo, X = s.spr.pb.aux; for (let j = 0; j < A.length; j += 4) { if (!A[j + 3] || X[j + 1] > 0) continue; if (A[j] > 110 && A[j] > 2.1 * Math.max(A[j + 1], A[j + 2])) continue; const h = pullHex((A[j] << 16) | (A[j + 1] << 8) | A[j + 2], H, k * 0.8); A[j] = h >> 16; A[j + 1] = (h >> 8) & 255; A[j + 2] = h & 255; } }
   }
-  // ---- light
-  // lamps of the finish that hang free. spot: [share of the world, distance in lanes, height, strength]
-  for (const [x, z, y, e = 0.8] of q.spot ?? []) { sp.lamp({ x: x * W, z: z * L, y, kind: 'down', color: 'lamp', k: e, r: 8, angle: 54 }); if (sp.outdoor) { sp.box({ x: x * W, z: z * L + 0.1, w: 0.1, d: 0.1, h: y + 0.1, mat: IRON, shadow: false }); sp.box({ x: x * W, z: z * L + 0.1, w: 0.26, d: 0.2, h: 0.3, mat: IRON, shadow: false }); } sp.lampsList[sp.lampsList.length - 1].wall = e; }
-  // lamps over the wall behind: a cone with a hard edge for the hero to stand out from. wall: [share of the world, strength, height]
-  for (const [x, e = 0.6, y] of q.wall ?? (sp.outdoor ? [] : [[0.12, 0.6], [0.5, 1], [0.86, 0.6]])) {
-    const X = x * W; let zb = Infinity, top = 4; for (let i = 0; i < n0; i++) { const s = sp.surfs[i]; if (s.n[2] > -0.9 || s.cut && s.U * s.V < 12 || s.spr || s.far || s.V < 2 || s.U < 1.2 || s.p0[1] > 1 || s.p0[2] < L * 1.15) continue; const u = X - s.p0[0]; if (u < 0 || u > s.U || s.p0[2] > zb) continue; zb = s.p0[2]; top = s.p0[1] + s.V; }
-    if (zb < Infinity) { sp.lamp({ x: X, z: zb - 0.75, y: Math.min(y ?? 3, top - 0.35), kind: 'down', color: q.warm === 'cold' ? 'cold' : 'lamp', k: e, r: 6, angle: 52 }); sp.lampsList[sp.lampsList.length - 1].wall = e; }
+  // ---- the big thing of the place, and what light it throws
+  const rays = (q.rays ?? []).map((r) => ({ ...r, X: r.x * W, Z: r.z ? r.z * L : 0 })), n1 = sp.surfs.length; let first = n1;
+  for (const [x, z, name, g = {}] of q.big ?? []) {
+    const before = new Set(sp.surfs), b = giant(sp, name, x * W, z * L, g), own = /** @type {any} */ (GIANT_RAY)[name]?.(b.k, g);
+    sp.face([b.x - b.w * 0.53, 0.02, b.z - 0.12], [1, 0, 0], [0, 0, 1], b.w * 1.06, 2, { mat: EDGE, n: [0, 1, 0], shadow: false });
+    for (const s of sp.surfs) if (!before.has(s)) { s.big = true; if (!s.glow && !LIT.has(s.m.R)) s.m = { ...s.m, R: pullRamp(s.m.R, H, k * 0.45), vary: Math.min(s.m.vary, 0.4), marks: 0 }; }
+    if (own && g.light !== false) rays.push({ ...own, X: b.x + (own.dx ?? 0) * b.k, Z: b.z, big: true, ...(g.ray ?? {}) });
   }
-  const list = sp.lampsList, hung = /** @type {any[]} */ ([]);
+  first = sp.surfs.length; const bulk = /** @type {{ x: number, w: number }[]} */ ([]); { const b = new Map(); for (const s of sp.surfs) if (s.big) { const m = box(s), i = Math.round((m[0] + m[3]) / 2); b.set(i, m); } for (const m of b.values()) bulk.push({ x: (m[0] + m[3]) / 2, w: m[3] - m[0] }); }
+  // ---- light: each source throws its own shape, tested point by point in the world, in two flat steps with a hard edge
+  const list = sp.lampsList;
   for (const l of list) {
     if (l.kind === 'sun') { l.k *= q.sun ?? 1; continue; }
     const red = l.rgb[0] > 3 * l.rgb[1]; if (C && !red) l.rgb = C.slice();
-    if (l.fixture === false && l.people === false && l.shadow === false) { l.k = 0; l.r = 0.01; if (C) l.rgb = C.slice(); continue; }
-    l.red = red; if (l.k > 0.05) hung.push(l);
+    if (l.fixture === false && l.people === false && l.shadow === false) { l.k = 0; l.r = 0.01; continue; }
+    // (what hangs there stays a small light among things, it paints nothing on floor or wall)
+    l.k = Math.min(1, l.k) * (q.lamps ?? 0.3); l.r *= 0.6; l.beam = false; l.air = 0;
   }
-  const level = q.lamps ?? 0.65, top = hung.find((/** @type {any} */ l) => l.wall >= 1) ?? hung.reduce((/** @type {any} */ a, l) => (l.red ? a : !a ? l : q.main !== undefined ? (Math.abs(l.x - q.main * W) + Math.abs(l.z - 1.5 * L) * 0.5 < Math.abs(a.x - q.main * W) + Math.abs(a.z - 1.5 * L) * 0.5 ? l : a) : l.k * (l.z < 2.4 * L ? 1 : 0.5) > a.k * (a.z < 2.4 * L ? 1 : 0.5) ? l : a), null);
-  hung.forEach((l, i) => {
-    const e = l === top ? 1 : (l.wall ?? level) * (l.red ? 0.7 : 1), round = l.kind === 'bulb', tan = Math.min(1.5, Math.tan((round ? 46 : l.kind === 'tube' ? 50 : Math.min(l.angle, 52) * 0.86) * Math.PI / 180)) * (q.pool ?? 1);
-    const h = l.kind === 'tube' ? l.len / 2 : 0, hx = l.along === 'z' ? 0 : h, hz = l.along === 'z' ? h : 0;
-    // what is left of it as plain light: enough for the things that stand in it
-    l.k = (l === top ? 0.85 : 0.55) * Math.min(1, l.k); if (l.kind === 'down' && l.beam !== false) { l.beam = true; l.air = l === top ? 0.34 : 0.2; } l.angle = Math.min(l.angle, 50);
-    if (l.kind === 'pane' || l.fixture === false && l.kind === 'bulb' || l.pool === false) { l.r *= 0.7; return; }
-    let f = null; for (let j = 0; j < n0; j++) { const s = sp.surfs[j]; if (s.n[1] < 0.8 || s.cut || s.spr || s.m.k === 'water' || s.U * s.V < 3 || s.p0[1] > l.y - 0.6) continue; const x = l.x - s.p0[0], z = l.z - s.p0[2]; if (Math.abs(s.eu[0]) < 0.99 || x < 0 || z < 0 || x > s.U || z > s.V) continue; if (!f || s.p0[1] > f.p0[1]) f = s; }
-    const y0 = f ? f.p0[1] : 0, drop = l.y - y0, R = Math.min(drop * tan, 3.6); l.r = Math.min(l.r, Math.hypot(drop, R) * 1.5);
-    const warm = (/** @type {any} */ m, /** @type {number} */ up) => { const g = l.rgb, y = 0.3 * g[0] + 0.59 * g[1] + 0.11 * g[2], T = [0.35 + 0.65 * g[0] / y, 0.35 + 0.65 * g[1] / y, 0.35 + 0.65 * g[2] / y]; return { k: m.k, ramp: pullRamp(m.R, T, 0.72), tone: Math.max(m.tone + up, 2 + up), cw: m.cw, ch: m.ch, vary: m.vary, joint: m.joint * 0.8, marks: 0 }; };
-    for (const [z, g, up, lift] of [[1, 0.9, 1, 0], [0.64, 2, 2, 0.006]]) {
-      const r = R * z, glow = g * (0.35 + 0.65 * e);
-      if (f) { const N = 22, poly = []; for (let a = 0; a < N; a++) { const t = -(a / N) * TAU, X = Math.cos(t), Z = Math.sin(t); const x0 = l.x - r - hx, z0 = l.z - r - hz; poly.push([clamp(r + hx + X * r + Math.sign(Math.round(X * 1e6)) * hx, f.p0[0] - x0, f.p0[0] + f.U - x0), clamp(r + hz + Z * r + Math.sign(Math.round(Z * 1e6)) * hz, f.p0[2] - z0, f.p0[2] + f.V - z0)]); }
-        sp.face([l.x - r - hx, y0 + 0.01 + i * 0.0006 + lift, l.z - r - hz], [1, 0, 0], [0, 0, 1], 2 * (r + hx), 2 * (r + hz), { poly: poly.reverse(), mat: warm(f.m, up), n: [0, 1, 0], glow, lamp: l, shadow: false, tu: l.x - r - hx, tv: l.z - r - hz, seed: f.seed }); }
-      for (let j = 0; j < n0; j++) {
-        const s = sp.surfs[j]; if (Math.abs(s.n[1]) > 0.1 || s.cut && s.U * s.V < 12 || s.spr || s.glow || s.far || s.U * s.V < 2.2 || s.V < 0.8 || s.U < 0.4) continue;
-        const d = (l.x - s.p0[0]) * s.n[0] + (l.z - s.p0[2]) * s.n[2]; if (d < 0.06 || d > r) continue;
-        const u = (l.x - s.p0[0]) * s.eu[0] + (l.z - s.p0[2]) * s.eu[2]; if (u < -r - h || u > s.U + r + h) continue;
-        const along = Math.abs(s.eu[0]) > 0.7 ? hx : hz, tanz = r / drop, v0 = l.y - s.p0[1];
-        sp.face([s.p0[0] + s.n[0] * (0.012 + lift), s.p0[1], s.p0[2] + s.n[2] * (0.012 + lift)], s.eu, s.ev, s.U, s.V, { mat: warm(s.m.D && false ? s.m.D : s.m, up), n: s.n, poly: s.poly, glow: glow * (1 - 0.45 * d / r), lamp: l, shadow: false, both: true, tu: s.tu, tv: s.tv, seed: s.seed, cut: (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ p) => { const w = Math.max(0, Math.abs(a - u) - along); return v0 - b > 0 && (!s.cut || s.cut(a, b, p)) && Math.hypot(w, d) < (v0 - b) * tanz; } });
-      }
+  const back = (/** @type {number} */ X) => { let z = Infinity; for (let i = 0; i < first; i++) { const s = sp.surfs[i]; if (s.big || s.n[2] > -0.9 || s.cut && s.U * s.V < 12 || s.spr || s.far || s.V < 2 || s.U < 1.2 || s.p0[1] > 1 || s.p0[2] < L * 1.15) continue; const u = X - s.p0[0]; if (u >= 0 && u <= s.U && s.p0[2] < z) z = s.p0[2]; } return z; };
+  for (const r of rays) r.rgb = MO && !['fire', 'red', 'green'].includes(r.c ?? '') ? rgbOf(r.t === 'panes' || r.t === 'shaft' ? MO.sky : r.t === 'bulb' ? MO.low : MO.light) : r.c ? /** @type {any} */ (LAMPS)[r.c] : C ?? LAMPS.lamp;
+  against(rays, W, L, MO ? rgbOf(MO.low) : LAMPS.lamp, MO ? rgbOf(MO.light) : null, q.lantern, sp, bulk, back, MO ? Math.cos((MO.hue[0] - 55) * Math.PI / 180) > 0.5 : H[0] > H[2] * 1.05);
+  for (const r of rays) {
+    const rgb = r.rgb, e = r.e ?? 1, V = { ...r };
+    if (V.t === 'panes' && !V.Z) { V.Z = back(V.X); if (V.Z === Infinity) V.Z = 2.2 * L; const m = Math.max(1, Math.min(1.9, V.Z / L / 1.7)); if (V.hole !== false) { V.w *= m; V.h *= m; V.y *= 0.5 + 0.5 * m; } const roof = roofAt(sp, V.X, V.Z - 0.3); if (V.y + V.h > roof - 0.3) V.h = Math.max(0.8, roof - 0.3 - V.y); }
+    // (its light lies where people walk)
+    if (V.t === 'panes' && !V.lean) { const d = Math.max(1.5, V.Z - (V.land ?? 1.2) * L); V.lean = [Math.min(0.5, 3 / d), V.y > 0.3 ? (V.y + V.h / 2) / d : V.h / Math.max(3, V.Z - 0.95 * L)]; }
+    if (V.t === 'shaft') { V.top = Math.min(V.y ?? 7, roofAt(sp, V.X, V.Z)); if (V.top > 20) V.top = 7; }
+    const R = rayOf(V), col = { glow: 2 }, M1 = P('SALT', 3);
+    if (V.t === 'panes' && V.hole !== false) { const nx = V.bars?.[0] ?? 1, ny = V.bars?.[1] ?? 1, w = V.w / nx, h = V.h / ny; sp.face([V.X - V.w / 2 - 0.14, V.y - (V.y ? 0.14 : 0), V.Z - 0.03], [1, 0, 0], [0, 1, 0], V.w + 0.28, V.h + (V.y ? 0.28 : 0.14), { mat: EDGE, n: [0, 0, -1], shadow: false }); for (let a = 0; a < nx; a++) for (let b = 0; b < ny; b++) sp.face([V.X - V.w / 2 + a * w + 0.05, V.y + b * h + (V.y ? 0.05 : 0), V.Z - 0.05], [1, 0, 0], [0, 1, 0], w - 0.1, h - 0.1, { mat: tint(M1, rgb), n: [0, 0, -1], shadow: false, ...col, glow: 1.5 * e }); }
+    if (V.t === 'shaft' && V.hole !== false) { sp.face([V.X - V.w / 2, V.top - 0.03, V.Z - V.d / 2], [1, 0, 0], [0, 0, 1], V.w, V.d, { mat: tint(M1, rgb), n: [0, -1, 0], shadow: false, glow: 1.5 * e, cut: (/** @type {number} */ a, /** @type {number} */ b) => grid(a / V.w, V.bars?.[0], 0.06) && grid(b / V.d, V.bars?.[1], 0.06) }); }
+    if (V.t === 'bulb' && V.hole !== false) { const top = Math.min(roofAt(sp, V.X, V.Z), sp.outdoor ? 0 : 9); if (V.lantern && top - V.y > 2) { const post = V.lantern === 'post'; if (post) sp.box({ x: V.X + 0.24, y: 0, z: V.Z, w: 0.08, h: V.y + 0.3, d: 0.08, mat: EDGE, shadow: false }); else sp.face([V.X + 0.2, V.y - 0.1, V.Z + 0.4], [1, 0, 0], [0, 1, 0], 0.08, 0.4, { mat: EDGE, n: [0, 0, -1], shadow: false }); sp.face([V.X - 0.04, V.y + 0.2, V.Z], [1, 0, 0], [0, 1, 0], 0.3, 0.07, { mat: EDGE, n: [0, 0, -1], shadow: false }); } else if (top > V.y) sp.face([V.X - 0.025, V.y, V.Z], [1, 0, 0], [0, 1, 0], 0.05, top - V.y, { mat: EDGE, n: [0, 0, -1], shadow: false }); if (!sp.outdoor || V.lantern) { sp.face([V.X - 0.12, V.y - 0.16, V.Z - 0.02], [1, 0, 0], [0, 1, 0], 0.24, 0.3, { mat: tint(M1, rgb), n: [0, 0, -1], glow: V.lantern ? 2 : 2.6, shadow: false }); if (V.lantern) for (const [a, b, w, h] of [[-0.17, 0.13, 0.34, 0.07], [-0.1, 0.2, 0.2, 0.05], [-0.15, -0.2, 0.3, 0.06], [-0.15, -0.16, 0.04, 0.3], [0.11, -0.16, 0.04, 0.3]]) sp.face([V.X + a, V.y + b, V.Z - 0.05], [1, 0, 0], [0, 1, 0], w, h, { mat: EDGE, n: [0, 0, -1], shadow: false }); } }
+    if (V.t === 'strip' && V.hole !== false) sp.face([V.X - V.w / 2, V.y, V.Z], [1, 0, 0], [0, 1, 0], V.w, 0.14, { mat: tint(M1, rgb), n: [0, 0, -1], glow: 2.4, shadow: false });
+    const A = R.at; sp.lamp({ x: A[0], y: Math.min(1.7, A[1]), z: A[2], kind: 'bulb', color: 'lamp', k: 0.5 * e, r: r.reach ?? 4.4, fixture: false, shadow: false }); const l = list[list.length - 1]; l.rgb = rgb.slice(); l.beam = false;
+    const g0 = rgb, yy = 0.3 * g0[0] + 0.59 * g0[1] + 0.11 * g0[2], T = [0, 1, 2].map((n) => clamp((g0[n] / yy) ** 1.2, 0.2, 1.42)), warm = (/** @type {any} */ m, /** @type {number} */ up) => ({ k: m.k, ramp: pullRamp(m.R, T, 0.82), tone: Math.max(m.tone + up, 2 + up), cw: m.cw, ch: m.ch, vary: 0, joint: m.joint * 0.8, marks: 0 });
+    for (let j = 0; j < first; j++) {
+      const s = sp.surfs[j], flat = s.n[1] > 0.8; if (s.big || s.spr || s.glow || s.far || s.n[1] < -0.1 || s.m.k === 'water' || !flat && Math.abs(s.n[1]) > 0.1 || s.U * s.V < (r.lantern ? 0.9 : flat ? 3 : 2.2) || Math.min(s.U, s.V) < 0.4 || s.cut && s.U * s.V < 12) continue;
+      const at = (/** @type {number} */ u, /** @type {number} */ v) => R.step(s.p0[0] + s.eu[0] * u + s.ev[0] * v, s.p0[1] + s.eu[1] * u + s.ev[1] * v, s.p0[2] + s.eu[2] * u + s.ev[2] * v, s.n);
+      let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9; const du = Math.min(0.24, s.U / 4), dv = Math.min(0.24, s.V / 4);
+      for (let v = dv / 2; v < s.V; v += dv) for (let u = du / 2; u < s.U; u += du) if (at(u, v) > 0) { if (u < u0) u0 = u; if (u > u1) u1 = u; if (v < v0) v0 = v; if (v > v1) v1 = v; }
+      if (u1 < u0) continue; u0 = Math.max(0, u0 - 0.3); v0 = Math.max(0, v0 - 0.3); u1 = Math.min(s.U, u1 + 0.3); v1 = Math.min(s.V, v1 + 0.3);
+      const square = s.poly.length === 4 && s.poly.every((/** @type {number[]} */ p) => (p[0] < 0.01 || p[0] > s.U - 0.01) && (p[1] < 0.01 || p[1] > s.V - 0.01));
+      for (const [n, glow, up] of [[1, 0.9, 1], [2, 1.9, 2]]) sp.face([0, 1, 2].map((i) => s.p0[i] + s.n[i] * (0.006 + 0.005 * n)), s.eu, s.ev, s.U, s.V, { mat: warm(s.m, up), n: s.n, poly: square ? [[u0, v0], [u1, v0], [u1, v1], [u0, v1]] : s.poly, glow: glow * (0.4 + 0.6 * e), lamp: l, shadow: false, both: true, tu: s.tu, tv: s.tv, seed: s.seed, cut: (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ p) => at(a, b) >= n && (!s.cut || s.cut(a, b, p)) });
     }
-  });
+  }
   // the even light: the front of things, their tops and their sides are three flat tones, a ceiling stays dark
-  const F = (q.fill ?? 0.55) * (day ? 1.9 : 1), hue = [0, 1, 2].map((i) => 0.35 + 0.65 * H[i]);
-  for (const [dir, g] of [[q.dir ?? [0.34, -0.62, 0.7], 1], [[-0.9, -0.2, 0.35], 0.4]]) sp.lamp({ kind: 'sun', color: hue, k: F * /** @type {number} */ (g), dir, shadow: false, people: false });
+  const F = (q.fill ?? 0.55) * (day ? (MO ? (sp.outdoor ? 1.2 : 1.55) : 1.9) : sp.outdoor ? 0.85 : 1.12) * (MO?.name === 'ember' ? 1.25 : 1), hx = MO ? oklabToHex(0.62, Math.cos(H.deg * Math.PI / 180) * H.c * 1.2, Math.sin(H.deg * Math.PI / 180) * H.c * 1.2) : 0, hue = MO ? [hx >> 16, (hx >> 8) & 255, hx & 255].map((v) => 0.35 + 0.65 * v / 150) : [0, 1, 2].map((i) => 0.35 + 0.65 * H[i]);
+  for (const [dir, g] of [[q.dir ?? [0.34, -0.62, 0.7], 1], [[-0.9, -0.2, 0.35], 0.4], ...(sp.outdoor || day ? [] : [[[0, 0.9, 0.3], 0.75]])]) sp.lamp({ kind: 'sun', color: hue, k: F * /** @type {number} */ (g), dir, shadow: false, people: false });
 }
+// short hands of the table: a window row, a gate, a roof light, one bulb, a tube, head lamps along the road
+const win = (/** @type {number} */ x, more = {}) => ({ t: 'panes', x, y: 1.7, w: 2.6, h: 2.8, bars: [3, 4], ...more }), gateRay = (/** @type {number} */ x, more = {}) => ({ t: 'panes', x, y: 0, w: 4.6, h: 4, ...more });
+const sky = (/** @type {number} */ x, z = 1.3, more = {}) => ({ t: 'shaft', x, z, w: 3, d: 2.6, bars: [3, 2], lean: [0.3, 0.12], ...more }), one = (/** @type {number} */ x, z = 1.15, more = {}) => ({ t: 'bulb', x, z, y: 2.7, ...more }), tube = (/** @type {number} */ x, z = 1.3, more = {}) => ({ t: 'strip', x, z, w: 5, y: 3.1, ...more }), run = (/** @type {number} */ x, z = 1.35, more = {}) => ({ t: 'beam', x, z, c: 'head', ...more });
 /** @type {Record<string, Record<string, Look>>} */
 const LOOKS = {
-  factory: { mill: { pool: 1.3, lamps: 1, even: true, hue: 'slate', pull: 0.8, warm: 'lamp', fill: 0.7, wall: [[0.13, 0.7], [0.93, 0.6]], spot: [[0.36, 1.25, 3.2, 0.6], [0.56, 1.3, 3.2, 1], [0.72, 1.25, 3.2, 0.6]] }, cannery: { hue: 'teal', warm: 'head', wall: [[0.13, 1], [0.58, 0.6], [0.9, 0.5]] }, heavy: { pool: 1.3, lamps: 1, hue: 'iron', warm: 'amber', wall: [[0.08, 0.6], [0.9, 0.5]] } },
-  warehouse: { racks: { hue: 'slate', pull: 0.9, even: true, warm: 'head' }, dock: { pool: 1.3, lamps: 1, hue: 'slate', pull: 0.85, warm: 'lamp' }, bulbs: { pool: 1.3, lamps: 1, hue: 'umber', warm: 'lamp' }, depot: { pool: 1.3, lamps: 1, even: true, hue: 'teal', warm: 'cold' } },
-  forge_workshop: { smithy: { pool: 1.3, lamps: 1, hue: 'umber', warm: 'fire' }, canoe: { pool: 1.3, lamps: 1, hue: 'bone', warm: 'lamp' }, welding: { pool: 1.3, lamps: 1, even: true, plain: true, hue: 'slate', pull: 0.85, warm: 'cold' } },
-  ice_house: { gallery: { hue: 'teal', warm: 'cold' }, vault: { pool: 1.3, lamps: 1, hue: 'slate', warm: 'lamp' }, store: { hue: 'iron', warm: 'head' } },
-  tunnel_sewer: { brick: { pool: 1.3, lamps: 1, hue: 'slate', pull: 0.7, warm: 'lamp', wall: [[0.08, 0.5], [0.44, 1], [0.8, 0.5]] }, drain: { hue: 'teal', warm: 'cold', wall: [[0.5, 1], [0.8, 0.4]] }, gallery: { hue: 'umber', warm: 'lamp', wall: [[0.44, 1]] }, passage: { hue: 'green', pull: 0.85, warm: 'green', wall: [[0.2, 1], [0.7, 0.6]] } },
-  power_station: { dam: { hue: 'slate', warm: 'head' }, coal: { pool: 1.3, lamps: 1, hue: 'iron', warm: 'amber' }, control: { hue: 'green', pull: 0.85, warm: 'green' }, cavern: { hue: 'teal', warm: 'cold' } },
-  stairs: { endless: { hue: 'slate', warm: 'cold' }, grand: { hue: 'slate', pull: 0.85, warm: 'lamp' }, timber: { pool: 1.3, lamps: 1, hue: 'slate', pull: 0.85, plain: true, warm: 'amber' }, well: { hue: 'teal', warm: 'head' } },
-  highway: { pines: { pool: 1.3, lamps: 1, hue: 'teal', warm: 'amber', spot: [[0.14, 1.5, 4.6, 0.7], [0.6, 1.3, 4.8, 1], [0.9, 1.6, 4.6, 0.6]] }, bridge: { even: true, hue: 'slate', warm: 'amber' }, interstate: { hue: 'iron', warm: 'head' }, desert: { hue: 'violet', warm: 'lamp' } },
-  gas_station: { island: { hue: 'teal', warm: 'cold' }, country: { pool: 1.3, lamps: 1, hue: 'slate', warm: 'lamp' }, truckstop: { hue: 'violet', warm: 'head' }, dead: { even: true, hue: 'iron', warm: 'amber' } },
-  railway: { country: { pool: 1.3, lamps: 1, hue: 'slate', warm: 'lamp' }, line: { pool: 1.3, lamps: 1, hue: 'teal', warm: 'amber', spot: [[0.5, 1.4, 4.6, 0.8], [0.85, 1.5, 4.6, 0.6]] }, yard: { hue: 'iron', warm: 'amber' }, hall: { even: true, hue: 'slate', warm: 'head' } },
-  train_car: { coach: { hue: 'slate', pull: 0.85, wet: 0, warm: 'lamp' }, compartments: { hue: 'umber', pull: 0.85, wet: 0, warm: 'lamp' }, diner: { hue: 'teal', wet: 0, warm: 'head' }, guard: { pool: 1.3, lamps: 1, hue: 'slate', wet: 0, warm: 'amber' } },
-  bus_inside: { country: { hue: 'slate', pull: 0.85, wet: 0, warm: 'lamp' }, school: { hue: 'iron', wet: 0, warm: 'head' }, night: { even: true, hue: 'slate', pull: 0.85, wet: 0, tone: 2, lamps: 0.34, fill: 0.4, warm: 'cold' }, post: { hue: 'slate', pull: 0.85, wet: 0, fill: 0.4, warm: 'lamp' } },
-  rooftop: { city: { hue: 'slate', warm: 'amber' }, farm: { pool: 1.3, lamps: 1, hue: 'teal', warm: 'lamp', spot: [[0.17, 1.05, 2.6, 0.7], [0.52, 1.05, 2.8, 1], [0.84, 1.05, 2.6, 0.6]] }, temple: { pool: 1.3, lamps: 1, hue: 'violet', warm: 'amber', spot: [[0.2, 1.04, 2.6, 0.7], [0.55, 1.04, 2.8, 1], [0.86, 1.04, 2.6, 0.6]] }, tower: { even: true, hue: 'iron', warm: 'cold' } },
-  space_station: { module: { even: true, hue: 'slate', wet: 0, tone: 2, lamps: 0.34, fill: 0.4, warm: 'cold' }, observatory: { hue: 'slate', pull: 0.85, warm: 'cold' }, airlock: { hue: 'slate', tone: 1, lamps: 0.45, fill: 0.45, warm: 'cold' }, ring: { hue: 'teal', warm: 'cold' } },
-  void_space: { hangar: { pool: 1.3, lamps: 1, hue: 'slate', warm: 'cold' }, pieces: { hue: 'violet', warm: 'lamp' }, mirror: { pool: 1.3, lamps: 1, hue: 'slate', warm: 'cold' }, white: { hue: 'bone', warm: 'head' } },
+  factory: {
+    mill: { even: true, hue: 'slate', pull: 0.8, warm: 'moon', fill: 0.7, big: [[0.38, 1.3, 'flywheel'], [0.9, 1.35, 'flywheel', { ramp: 'GREEN', k: 0.8 }]], rays: [win(0.12), win(0.34, { hole: false, w: 3.4 }), win(0.63), win(0.86, { hole: false })] },
+    cannery: { hue: 'teal', warm: 'head', big: [[0.37, 1.35, 'hatch', { text: 'RETORT 2', ramp: 'STEEL' }], [0.87, 1.35, 'hatch', { text: 'RETORT 5', ramp: 'STEEL' }]], rays: [sky(0.1, 1.3, { w: 1.3, d: 6, bars: [1, 5] }), sky(0.33, 1.05, { w: 1.3, d: 5, bars: [1, 5] }), sky(0.6, 1.3, { w: 1.3, d: 6, bars: [1, 5] }), sky(0.82, 1.05, { w: 1.3, d: 5, bars: [1, 5] })] },
+    heavy: { hue: 'iron', warm: 'amber', big: [[0.38, 1.3, 'press', { k: 0.84 }], [0.86, 1.4, 'furnace']], rays: [win(0.12, { c: 'moon', y: 3, h: 2 }), win(0.62, { c: 'moon', y: 3, h: 2 })] },
+  },
+  warehouse: {
+    racks: { hue: 'slate', pull: 0.9, even: true, warm: 'head', big: [[0.38, 1.2, 'forklift', { k: 1.15 }], [0.88, 1.3, 'colddoor', { text: 'COLD STORE', light: false }]], rays: [tube(0.12, 1.5, { w: 0.5, spread: 0.3, y: 4 }), tube(0.63, 1.5, { w: 0.5, spread: 0.3, y: 4 }), { t: 'mouth', x: 0.902, z: 1.3, c: 'cold', w: 0.9, len: 6, spread: 0.14, lean: 0.25 }] },
+    dock: { hue: 'slate', pull: 0.85, warm: 'lamp', big: [[0.38, 1.7, 'hull', { k: 1.15, over: true }], [0.88, 1.25, 'lorry', { text: 'HARROW' }]], rays: [gateRay(0.63, { c: 'moon' }), gateRay(0.13, { c: 'moon', w: 3 })] },
+    bulbs: { fill: 0.66, hue: 'umber', warm: 'lamp', big: [[0.38, 1.3, 'cage', { text: 'GOODS' }]], rays: [one(0.14, 1.15), one(0.64, 1.15), win(0.88, { c: 'moon' })] },
+    depot: { even: true, hue: 'teal', warm: 'cold', big: [[0.38, 1.25, 'lorry', { ramp: 'AQUA', text: '14 DEPOT', k: 1.15 }], [0.86, 1.35, 'lorry', { ramp: 'AQUA', text: '9 DEPOT', k: 1.1, dead: true }]], rays: [gateRay(0.63, { c: 'moon', bars: [4, 1] }), tube(0.12), tube(0.85, 1.15)] },
+  },
+  forge_workshop: {
+    smithy: { fill: 0.74, hue: 'umber', warm: 'fire', big: [[0.38, 1.3, 'hearth', { k: 1.1 }], [0.87, 1.35, 'flywheel', { ramp: 'IRON', k: 0.85 }]], rays: [win(0.13, { c: 'moon', w: 1.8, h: 2, bars: [2, 2] }), win(0.64, { c: 'moon', w: 1.8, h: 2, bars: [2, 2] }), gateRay(0.9, { c: 'moon', w: 3, h: 3 })] },
+    canoe: { fill: 0.76, lantern: { z: 1.15, e: 1 }, hue: 'bone', warm: 'head', big: [[0.39, 1.2, 'canoe', { k: 1.1 }], [0.88, 1.3, 'canoe', { k: 0.95 }]], rays: [sky(0.36, 1.15, { w: 5, d: 2.4, bars: [5, 2] }), gateRay(0.64, { w: 3.6, h: 3.2 }), win(0.12, { w: 2, h: 1.8, bars: [2, 2] }), sky(0.86, 1.2, { w: 4, d: 2, bars: [4, 2] })] },
+    welding: { even: true, plain: true, hue: 'slate', pull: 0.85, warm: 'cold', big: [[0.38, 1.3, 'tank', { text: 'B 14' }], [0.87, 1.3, 'engine', { text: '6131', k: 1.1, light: false }]], rays: [gateRay(0.13, { c: 'moon', w: 3, h: 3 }), win(0.63, { c: 'moon', y: 2.4 }), sky(0.86, 1.1, { c: 'moon', w: 4, d: 2.4 })] },
+  },
+  ice_house: {
+    gallery: { hue: 'teal', warm: 'cold', big: [[0.38, 1.25, 'ice']], rays: [sky(0.35, 1.15, { w: 2, d: 2, bars: [1, 1] }), sky(0.11, 1.15, { w: 2, d: 2, bars: [1, 1] }), gateRay(0.64, { c: 'lamp', w: 1.7, h: 2.3 }), sky(0.87, 1.15, { w: 2, d: 2, bars: [1, 1] })] },
+    vault: { hue: 'slate', warm: 'cold', big: [[0.38, 1.25, 'colddoor'], [0.88, 1.25, 'ice']], rays: [win(0.13, { c: 'moon', w: 1.4, h: 1, y: 2.2, bars: [3, 1] }), one(0.64, 1.1, { c: 'lamp' }), { t: 'mouth', x: 0.88, z: 1.25, w: 4, len: 3.4, spread: 0.12 }] },
+    store: { hue: 'iron', warm: 'head', big: [[0.38, 1.25, 'cage', { text: 'ICE' }], [0.87, 1.25, 'colddoor']], rays: [tube(0.13, 1.1, { c: 'pale', w: 4, y: 3 }), tube(0.64, 1.1, { c: 'pale', w: 4, y: 3 })] },
+  },
+  tunnel_sewer: {
+    brick: { fill: 0.62, hue: 'slate', pull: 0.7, warm: 'moon', big: [[0.38, 1.3, 'pipe', { glow: 2.2 }], [0.88, 1.3, 'pipe', { bars: true, glow: 1.6 }]], rays: [sky(0.13, 1.15, { w: 1.1, d: 1.1, bars: [4, 1], lean: [0.1, 0.05] }), sky(0.64, 1.15, { w: 1.1, d: 1.1, bars: [4, 1], lean: [0.1, 0.05] })] },
+    drain: { hue: 'teal', warm: 'cold', big: [[0.38, 1.3, 'pipe', { bars: true, glow: 1.8, ramp: 'PLASTER' }], [0.88, 1.3, 'fan', { k: 0.8 }]], rays: [sky(0.12, 1.1, { w: 2.4, d: 1, bars: [9, 1], lean: [0.2, 0.05] }), sky(0.64, 1.1, { w: 2.4, d: 1, bars: [9, 1], lean: [0.2, 0.05] })] },
+    gallery: { fill: 0.62, hue: 'umber', warm: 'lamp', big: [[0.38, 1.25, 'cage', { text: 'SHAFT 2' }], [0.88, 1.25, 'engine', { text: '4', k: 0.8 }]], rays: [one(0.13, 1.1), run(0.52, 1.25, { len: 12, c: 'lamp' })] },
+    passage: { hue: 'green', pull: 0.85, warm: 'green', big: [[0.38, 1.25, 'hatch', { wheel: 'RED', ramp: 'GREEN' }], [0.88, 1.3, 'fan', { k: 0.8, ramp: 'GREEN' }]], rays: [tube(0.13, 1.1, { w: 2.4, y: 2.9, hole: false }), tube(0.37, 1.05, { w: 2.4, y: 3, c: 'pale' }), gateRay(0.64, { c: 'fire', w: 1.4, h: 2.3 })] },
+  },
+  power_station: {
+    dam: { fill: 0.48, hue: 'slate', warm: 'head', big: [[0.38, 1.35, 'turbine', { text: '2' }], [0.88, 1.35, 'turbine', { text: '4' }]], rays: [sky(0.12, 1.2, { w: 1.6, d: 5, bars: [1, 4] }), sky(0.34, 1.1, { w: 1.6, d: 5, bars: [1, 4] }), sky(0.62, 1.2, { w: 1.6, d: 5, bars: [1, 4] }), sky(0.85, 1.1, { w: 1.6, d: 5, bars: [1, 4] })] },
+    coal: { hue: 'iron', warm: 'amber', big: [[0.38, 1.35, 'furnace', { text: 'NO 3' }], [0.88, 1.35, 'furnace', { text: 'NO 4' }]], rays: [win(0.12, { c: 'moon', y: 3, h: 2, w: 2 }), win(0.63, { c: 'moon', y: 3, h: 2, w: 2 })] },
+    control: { hue: 'green', pull: 0.85, warm: 'green', big: [[0.38, 1.4, 'plan']], rays: [tube(0.12, 1.2, { c: 'pale', w: 3, hole: false }), tube(0.38, 1.1, { c: 'pale', w: 7 }), win(0.64, { c: 'pale', w: 4.4, h: 1.6, y: 1.3, bars: [3, 1] }), tube(0.88, 1.2, { c: 'pale', w: 3, hole: false })] },
+    cavern: { hue: 'teal', warm: 'cold', big: [[0.38, 1.3, 'turbine', { text: '1', k: 1.1, ramp: 'RUST' }], [0.88, 1.3, 'pipe', { glow: 1.6 }]], rays: [sky(0.34, 1.1, { w: 2.2, d: 2.2, bars: [1, 1], lean: [0.3, 0.05] }), gateRay(0.12, { c: 'lamp', w: 2, h: 2.6 }), run(0.52, 1.2, { c: 'lamp', len: 12, y: 2 })] },
+  },
+  stairs: {
+    endless: { hue: 'slate', warm: 'cold', rays: [win(0.13, { w: 1.2, h: 3, bars: [2, 5] }), win(0.38, { w: 1.2, h: 3, bars: [2, 5] }), win(0.63, { w: 1.2, h: 3, bars: [2, 5] }), win(0.88, { w: 1.2, h: 3, bars: [2, 5] })] },
+    grand: { hue: 'slate', pull: 0.85, warm: 'moon', big: [[0.14, 1.3, 'clock']], rays: [win(0.38, { w: 2.2, h: 3.4, bars: [3, 5] }), win(0.64, { w: 2.2, h: 3.4, bars: [3, 5] }), win(0.9, { w: 2.2, h: 3.4, bars: [3, 5] })] },
+    timber: { fill: 0.45, hue: 'slate', pull: 0.85, plain: true, warm: 'amber', big: [[0.63, 1.3, 'clock']], rays: [win(0.13, { c: 'moon', w: 1.3, h: 1.6, bars: [2, 3] }), one(0.38, 1.1), win(0.56, { c: 'moon', w: 1.3, h: 1.6, bars: [2, 3] }), win(0.88, { c: 'moon', w: 1.3, h: 1.6, bars: [2, 3] })] },
+    well: { fill: 0.42, lantern: { z: 1.12, alone: true }, hue: 'teal', warm: 'head', rays: [sky(0.13, 1.08, { w: 2.4, d: 2.4, bars: [2, 2] }), sky(0.38, 1.08, { w: 2.4, d: 2.4, bars: [2, 2] }), sky(0.63, 1.08, { w: 2.4, d: 2.4, bars: [2, 2] }), sky(0.88, 1.08, { w: 2.4, d: 2.4, bars: [2, 2] })] },
+  },
+  highway: {
+    pines: { hue: 'teal', warm: 'amber', big: [[0.38, 1.35, 'lorry', { ramp: 'OXBLOOD', text: 'HARROW' }], [0.88, 1.3, 'billboard']], rays: [run(0.02, 1.15, { len: 11 }), one(0.64, 1.25, { y: 4.6, spread: 0.6 })] },
+    bridge: { even: true, hue: 'slate', warm: 'amber', big: [[0.38, 1.25, 'lorry', { ramp: 'CREAM' }]], rays: [one(0.64, 1.25, { y: 4.6, spread: 0.6 }), run(0.98, 1.2, { dir: -1, len: 11 })] },
+    interstate: { hue: 'iron', warm: 'head', big: [[0.38, 1.3, 'lorry', { k: 1.15 }], [0.88, 1.7, 'billboard', { text: 'LAST EXIT', text2: '60 MILES' }]], rays: [run(0.02, 1.2, { len: 11 }), run(0.78, 1.2, { dir: -1, len: 11 })] },
+    desert: { hue: 'violet', warm: 'lamp', big: [[0.38, 1.5, 'billboard', { text: 'HAVE YOU', text2: 'SEEN HER' }], [0.88, 1.35, 'lorry', { dead: true, ramp: 'RUST' }]], rays: [{ t: 'mouth', x: 0.38, z: 1.48, w: 8, len: 3, spread: 0.1 }, run(0.52, 1.2, { len: 11 })] },
+  },
+  gas_station: {
+    island: { hue: 'teal', warm: 'cold', rays: [tube(0.38, 1.35, { w: 9, y: 4, hole: false, spread: 0.55 }), gateRay(0.66, { c: 'lamp', w: 3.4, h: 2.2, hole: false, len: 5 }), run(0.99, 1.15, { dir: -1, len: 10 })] },
+    country: { hue: 'slate', warm: 'lamp', big: [[0.38, 1.3, 'lorry', { dead: true, ramp: 'RUST' }], [0.87, 1.6, 'billboard', { text: 'GAS', text2: 'AND SUPPER' }]], rays: [one(0.38, 1.1, { y: 4, spread: 0.7 }), gateRay(0.63, { w: 1.6, h: 2.2, hole: false, len: 5 }), run(0.01, 1.15, { len: 9 })] },
+    truckstop: { hue: 'violet', warm: 'head', big: [[0.38, 1.3, 'lorry', { text: 'NIGHT LINE', k: 1.15 }], [0.87, 1.35, 'lorry', { ramp: 'GREEN', dead: true, k: 1.1 }]], rays: [tube(0.64, 1.35, { w: 6, y: 4, hole: false, spread: 0.55 }), tube(0.86, 1.15, { w: 4, y: 4, hole: false, e: 0.7 })] },
+    dead: { even: true, hue: 'iron', warm: 'moon', big: [[0.38, 1.3, 'lorry', { dead: true, ramp: 'RUST' }], [0.87, 1.6, 'billboard', { text: 'SORRY', text2: 'NO GAS' }]], rays: [run(0.01, 1.15, { len: 11 }), run(0.5, 1.15, { len: 10 })] },
+  },
+  railway: {
+    country: { hue: 'slate', warm: 'lamp', big: [[0.6, 1.4, 'engine', { k: 1.15 }]], rays: [gateRay(0.37, { w: 1.6, h: 2.3, hole: false, len: 5 }), one(0.13, 1.1, { y: 3, spread: 0.8 }), run(0.99, 1.2, { dir: -1, len: 10 })] },
+    line: { hue: 'teal', warm: 'amber', big: [[0.38, 1.35, 'engine', { text: '4001', k: 1.2 }]], rays: [{ t: 'bulb', x: 0.64, z: 1.2, y: 4, spread: 0.5, c: 'red', e: 0.8 }, run(0.99, 1.2, { dir: -1, len: 10 })] },
+    yard: { hue: 'iron', warm: 'amber', big: [[0.38, 1.35, 'engine', { text: '88', k: 1.15 }]], rays: [{ t: 'bulb', x: 0.13, z: 1.2, y: 4, spread: 0.5, c: 'red', e: 0.8 }, { t: 'bulb', x: 0.64, z: 1.2, y: 4, spread: 0.5, c: 'green', e: 0.8 }, run(0.99, 1.2, { dir: -1, len: 10 })] },
+    hall: { lantern: {}, even: true, hue: 'slate', warm: 'head', big: [[0.38, 1.5, 'engine', { k: 1.25 }]], rays: [sky(0.12, 1.2, { w: 2.6, d: 5, bars: [3, 4] }), sky(0.62, 1.2, { w: 2.6, d: 5, bars: [3, 4] }), sky(0.87, 1.2, { w: 2.6, d: 5, bars: [3, 4] })] },
+  },
+  train_car: {
+    coach: { lantern: { z: 1.2, y: 2.1, alone: true }, hue: 'slate', pull: 0.85, warm: 'moon', rays: [0.13, 0.38, 0.63, 0.88].map((x) => gateRay(x, { z: 1.5, y: 0.9, w: 1.6, h: 1.1, hole: false, lean: [0.5, 0.75] })) },
+    compartments: { lantern: { z: 1.2, y: 2.1, alone: true }, hue: 'umber', pull: 0.85, warm: 'lamp', rays: [gateRay(0.14, { w: 1, h: 2, hole: false }), gateRay(0.38, { w: 1, h: 2, hole: false }), gateRay(0.64, { w: 1, h: 2, hole: false }), gateRay(0.88, { w: 1, h: 2, hole: false })] },
+    diner: { lantern: { z: 1.2, y: 2.1, alone: true }, hue: 'teal', warm: 'lamp', rays: [tube(0.13, 1.05, { w: 3, y: 2.5, hole: false }), tube(0.38, 1.05, { w: 5, y: 2.5, hole: false }), tube(0.63, 1.05, { w: 3, y: 2.5, hole: false }), tube(0.88, 1.05, { w: 3, y: 2.5, hole: false })] },
+    guard: { fill: 0.85, lantern: { z: 1.2, y: 2.1, alone: true }, hue: 'slate', warm: 'amber', big: [[0.38, 1.2, 'furnace', { k: 0.52, text: '' }]], rays: [gateRay(0.13, { c: 'moon', w: 1, h: 1, y: 1.1, hole: false }), gateRay(0.63, { c: 'moon', w: 2, h: 2, hole: false }), one(0.88, 1.05, { y: 2.3 })] },
+  },
+  bus_inside: {
+    country: { lantern: { z: 1.2, y: 2, alone: true }, hue: 'slate', pull: 0.85, warm: 'lamp', rays: [0.13, 0.38, 0.63, 0.88].map((x) => gateRay(x, { z: 1.45, c: 'moon', y: 0.9, w: 1.5, h: 1, hole: false, lean: [-0.5, 0.75] })) },
+    school: { lantern: { z: 1.2, y: 2, alone: true }, hue: 'iron', warm: 'head', rays: [0.13, 0.38, 0.63, 0.88].map((x) => gateRay(x, { z: 1.45, y: 0.9, w: 1.3, h: 1.1, hole: false, lean: [0.7, 0.75] })) },
+    night: { lantern: { z: 1.2, y: 2, alone: true }, even: true, hue: 'slate', pull: 0.85, tone: 2, fill: 0.4, warm: 'cold', rays: [tube(0.13, 1.05, { w: 2.4, y: 2.3, hole: false }), tube(0.38, 1.05, { w: 2.4, y: 2.3, c: 'pale', hole: false }), { t: 'panes', x: 0.63, z: 1.45, y: 0.9, w: 1.6, h: 1, hole: false, c: 'fire', lean: [0.5, 0.75] }, tube(0.88, 1.05, { w: 2.4, y: 2.3, hole: false })] },
+    post: { lantern: { z: 1.2, y: 2, alone: true }, hue: 'slate', pull: 0.85, fill: 0.4, warm: 'lamp', rays: [0.13, 0.38, 0.63, 0.88].map((x, i) => (i === 1 ? one(x, 1.05, { y: 2.3 }) : gateRay(x, { z: 1.45, c: 'moon', y: 0.9, w: 1.5, h: 1, hole: false, lean: [-0.5, 0.75] }))) },
+  },
+  rooftop: {
+    city: { hue: 'slate', warm: 'amber', rays: [{ t: 'mouth', x: 0.29, z: 1.5, c: 'lamp', w: 1.2, len: 5, spread: 0.1, e: 0.8 }, { t: 'mouth', x: 0.76, z: 1.5, c: 'red', w: 11, len: 5, spread: 0.1, e: 0.5 }, run(0.02, 1.2, { c: 'moon', y: 2, len: 9 })] },
+    farm: { hue: 'teal', warm: 'lamp', big: [[0.38, 1.5, 'barn', { k: 1, over: true }]], rays: [sky(0.12, 1, { c: 'moon', hole: false, y: 5, w: 4, d: 2, bars: [2, 1] }), sky(0.86, 1, { c: 'moon', hole: false, y: 5, w: 4, d: 2, bars: [2, 1] })] },
+    temple: { lantern: { y: 1.5, z: 1.1, spread: 1.5, alone: true }, hue: 'violet', warm: 'amber', big: [[0.38, 1.3, 'bell', { k: 1, over: true }]], rays: [one(0.33, 1.1, { y: 2.4 }), sky(0.12, 1, { c: 'moon', hole: false, y: 5, w: 3, d: 2, bars: [2, 1] }), sky(0.86, 1, { c: 'moon', hole: false, y: 5, w: 3, d: 2, bars: [2, 1] })] },
+    tower: { even: true, hue: 'iron', warm: 'cold', rays: [{ t: 'bulb', x: 0.13, z: 1.1, c: 'red', y: 1.6, e: 0.8 }, run(0.24, 1.25, { c: 'cold', len: 9, y: 1.8 }), gateRay(0.71, { z: 1.5, c: 'lamp', w: 1.2, h: 2, hole: false, lean: [0.2, 0.5] }), run(0.99, 1.25, { dir: -1, c: 'cold', len: 9, y: 1.8 })] },
+  },
+  space_station: {
+    module: { even: true, hue: 'slate', tone: 2, fill: 0.4, warm: 'cold', big: [[0.38, 1.25, 'port', { k: 0.57 }], [0.88, 1.25, 'hatch', { k: 0.52, text: '' }]], rays: [tube(0.13, 1.05, { w: 2.4, y: 2.4, hole: false }), tube(0.64, 1.05, { c: 'red', w: 2.4, y: 2.4, hole: false, e: 0.7 }), tube(0.88, 1.05, { w: 2.4, y: 2.4, hole: false })] },
+    observatory: { hue: 'slate', pull: 0.85, warm: 'cold', rays: [0.13, 0.38, 0.63, 0.88].map((x) => gateRay(x, { z: 1.7, y: 0.6, w: 2.8, h: 2, hole: false, lean: [0.35, 0.42], bars: [2, 1] })) },
+    airlock: { lantern: { alone: true }, hue: 'slate', tone: 1, fill: 0.58, warm: 'cold', big: [[0.48, 1.45, 'hatch', { text: '', wheel: 'RED', k: 0.9 }]], rays: [{ t: 'bulb', x: 0.48, z: 1.1, c: 'red', hole: false, y: 2.6, e: 0.9 }, tube(0.13, 1.05, { w: 2.4, y: 2.4, hole: false }), tube(0.64, 1.05, { w: 2.4, y: 2.4, hole: false }), tube(0.88, 1.05, { w: 2.4, y: 2.4, hole: false })] },
+    ring: { hue: 'teal', warm: 'cold', rays: [gateRay(0.13, { y: 0.6, w: 2.4, h: 1.8, hole: false }), tube(0.38, 1.05, { w: 5, y: 2.5, hole: false }), gateRay(0.63, { y: 0.6, w: 2.4, h: 1.8, hole: false }), tube(0.88, 1.05, { w: 4, y: 2.5, hole: false })] },
+  },
+  void_space: {
+    hangar: { fill: 0.6, lantern: { step: 10 }, hue: 'slate', warm: 'cold', big: [[0.38, 1.9, 'gate', { k: 1.2 }]], rays: [one(0.88, 1.15, { y: 5, spread: 0.45 })] },
+    pieces: { lantern: { step: 10 }, hue: 'violet', warm: 'lamp', big: [[0.38, 1.35, 'clock', { k: 1.2 }]], rays: [one(0.38, 1.2, { y: 6, spread: 0.45 }), { t: 'mouth', x: 0.64, z: 1.5, w: 1, len: 6, spread: 0.1, lean: 0.2 }, one(0.88, 1.15, { y: 5, spread: 0.45 })] },
+    mirror: { lantern: { step: 10 }, hue: 'slate', warm: 'cold', big: [[0.38, 1.6, 'gate', { k: 0.9, ramp: 'STEEL' }]], rays: [one(0.14, 1.1, { y: 5, spread: 0.4 }), one(0.88, 1.1, { y: 5, spread: 0.4 })] },
+    white: { lantern: { step: 10 }, hue: 'bone', warm: 'head', big: [[0.38, 1.7, 'gate', { k: 0.8, ramp: 'CREAM', light: false, glow: 0 }]] },
+  },
 };
-for (const kind of Object.keys(PLACES)) { const d = PLACES[kind], paint = d.paint; d.paint = (/** @type {any} */ c, /** @type {any} */ o) => { paint(c, o); const q = LOOKS[kind]?.[layoutOf(o, d.layouts, seedOf(c, o))]; if (q) finish(c, o, q); }; }
+for (const kind of Object.keys(PLACES)) {
+  const d = PLACES[kind], paint = d.paint;
+  d.paint = (/** @type {any} */ c, /** @type {any} */ o) => {
+    // (the grade a place has by nature is its own look, not a mood that was asked for)
+    const g = c.grade ?? d.grade, M = moodOf(o, g), on = M.name !== 'navy' && (Boolean(o.mood) || M.sure && g !== d.grade), p = on ? { ...o, time: o.time ?? M.time, ...(M.name === 'rain' && d.outdoor && !o.weather ? { weather: 'rain' } : {}) } : o; paint(c, p);
+    const q = LOOKS[kind]?.[layoutOf(p, d.layouts, seedOf(c, p))]; if (q) finish(c, p, on ? { ...q, mood: M } : q);
+  };
+}

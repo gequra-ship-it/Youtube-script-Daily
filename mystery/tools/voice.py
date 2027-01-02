@@ -1,13 +1,13 @@
 """The narrator: which voice, how fast, how long it waits, how it is mastered. render.py and the intro/outro ask here and nowhere else.
 
-  k = voice.load(models)                 the engine (GPU when there is one)
+  k = voice.load(models)                 the engine, on the GPU when there is one (hold store.gpu() then; MYSTERY_VOICE_ON=cpu keeps it on the processor)
   make = voice.maker(k)                  make(sentence) -> audio at voice.SR; fits voice_check.guard()
   voice.gap(sentences, n, mood)          seconds of silence after sentence n of a paragraph
   voice.master(x)                        the whole narration, last step: cleans the low end, evens the level a little. Same length, no added noise
   voice.key()                            goes into the cache key of the narration
 
 mood: None, or what script_txt calls the beat of the paragraph: 'dread', 'reveal', 'startle', 'relief'. Tense paragraphs are slower and wait longer.
-The same text always gives the same sound: what varies, varies by the words, not by chance. Why this voice: docs/upgrade/VOICE.md, D:/Mystery-Work/qa/voice/samples"""
+The same text always gives the same sound: what varies, varies by the words, not by chance. It is the same voice for a whole film: the blend is a constant."""
 import glob
 import hashlib
 import inspect
@@ -20,8 +20,9 @@ import numpy as np
 import say
 
 SR = 24000
-MIX = {"bm_george": .7, "bm_lewis": .3}  # voices of Kokoro-82M (Apache-2.0), blended
+MIX = {"bm_george": 1.}  # Kokoro-82M (Apache-2.0). More names with weights make a blend; measured 2027-01: with bm_lewis .3 no better, .5 clicks
 SPEED = .85
+NAME = "+".join(f"{v}:{w:g}" for v, w in MIX.items())  # for keys and logs
 TENSE = {"dread": .96, "reveal": .95, "startle": .97}
 MODEL, VOICES = "kokoro-v1.0.onnx", "voices-v1.0.bin"
 
@@ -52,7 +53,7 @@ def load(models, gpu=True):
         raise SystemExit(f"missing {gone[0]} (setup_win.ps1 fetches the voice model)")
     o = ort.SessionOptions()
     o.log_severity_level = 3
-    if gpu:
+    if gpu and os.environ.get("MYSTERY_VOICE_ON") != "cpu":
         _nvidia()
         if hasattr(ort, "preload_dlls"):
             try:

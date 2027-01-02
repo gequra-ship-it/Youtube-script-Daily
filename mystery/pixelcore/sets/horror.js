@@ -10,7 +10,8 @@ import { onTwo } from '../engine/body/onTwo.js';
 import { VIEWS } from '../engine/anim/sheet.js';
 import { SLATE, TIMBER, BRONZE, PAPER, RAIN, SET_RAMPS, lightColor } from './palette.js';
 import { bayer, clamp, createArt, dyer, laneOf, smooth } from './physics.js';
-import { createPerson, roleOf } from './people.js';
+import { createPerson, lookOf, roleOf, WARDROBE } from './people.js';
+import { bonesOf, createFigure } from './portraits/figure.js';
 
 const TAU = Math.PI * 2;
 
@@ -335,21 +336,22 @@ const BONE = Object.freeze([0x1c1812, 0x4e4636, 0x8f8366, 0xc6b992]);
 const SHADE = Object.freeze({ blend: 'alpha', lit: false, on: null, ramp: null, thin: 0, gain: 1, absorb: 1, onMat: false, air: false, parallax: null });
 /**
  * What somebody draws, as dots: x, y = where its left top lies from the place it was drawn at.
- * @typedef {{ x: number, y: number, w: number, h: number, C: Int32Array, head?: number[] }} Dots
- * @param {(r: any) => void} draw it must draw round 0, 0 @returns {Dots}
+ * @typedef {{ x: number, y: number, w: number, h: number, C: Int32Array, head?: number[], mat?: number }} Dots      mat: the material most of it has, if asked for (deep)
+ * @param {(r: any) => void} draw it must draw round 0, 0 @param {boolean} [deep] what is farther away is drawn first, as in the film @returns {Dots}
  */
-export function dotsOf(draw) {
-  const L = /** @type {number[]} */ ([]);
-  /** @type {any} */ const b = { style: () => b, rect(/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {number} */ c) { L.push(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h)), c); return b; },
+export function dotsOf(draw, deep = false, camera = { x: 0, y: 0 }) {
+  let L = /** @type {number[]} */ ([]), z = 0, mat = 0; const Mats = new Map(), Zs = /** @type {number[]} */ ([]);
+  /** @type {any} */ const b = { style: (/** @type {any} */ q) => { z = q?.z ?? z; mat = q?.mat ?? mat; return b; }, rect(/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {number} */ c) { L.push(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h)), c); Zs.push(z); Mats.set(mat, (Mats.get(mat) ?? 0) + w * h); return b; },
     line(/** @type {number} */ x0, /** @type {number} */ y0, /** @type {number} */ x1, /** @type {number} */ y1, /** @type {number} */ w, /** @type {number} */ c) { const n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)))), q = Math.max(1, Math.round(w)); for (let i = 0; i <= n; i++) b.rect(x0 + ((x1 - x0) * i) / n - (q - 1) / 2, y0 + ((y1 - y0) * i) / n - (q - 1) / 2, q, q, c); return b; },
     circle(/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ q, /** @type {number} */ c) { for (let j = -Math.ceil(q); j <= q; j++) { const e = Math.sqrt(Math.max(0, q * q - j * j)); if (e > 0.3) b.rect(x - e, y + j, e * 2, 1, c); } return b; } };
-  draw({ batch: b, addLight() {}, camera: { x: 0, y: 0 } });
+  draw({ batch: b, addLight() {}, camera, time: 0, lens() {}, fx: null });
+  if (deep) { const A = L; L = Zs.map((_, i) => i).sort((p, q) => Zs[q] - Zs[p] || p - q).flatMap((i) => A.slice(i * 5, i * 5 + 5)); }
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   for (let i = 0; i < L.length; i += 5) { x0 = Math.min(x0, L[i]); y0 = Math.min(y0, L[i + 1]); x1 = Math.max(x1, L[i] + L[i + 2]); y1 = Math.max(y1, L[i + 1] + L[i + 3]); }
   if (x1 < x0) return { x: 0, y: 0, w: 1, h: 1, C: new Int32Array(1).fill(-1) };
   const w = x1 - x0, h = y1 - y0, C = new Int32Array(w * h).fill(-1);
   for (let i = 0; i < L.length; i += 5) for (let j = 0; j < L[i + 3]; j++) { const a = (L[i + 1] - y0 + j) * w + L[i] - x0; C.fill(L[i + 4], a, a + L[i + 2]); }
-  return { x: x0, y: y0, w, h, C };
+  return { x: x0, y: y0, w, h, C, ...(deep ? { mat: [...Mats].sort((a, b) => b[1] - a[1])[0][0] } : {}) };
 }
 /** Draw dots at a place. f(u, v, c) → a colour or -1: u, v from the left top. dir -1: mirrored. @param {any} r @param {Dots} B @param {number} x @param {number} y
  * @param {{ z?: number, emis?: number, occ?: number, dir?: number, f?: (u: number, v: number, c: number) => number }} [q] */
@@ -428,19 +430,20 @@ export function puppet(H, q = {}) {
  * @param {{ role?: string, size?: number, row?: any, seed?: number }} o
  */
 export function createStill(o = {}) {
-  const role = roleOf(o.role ?? 'figure'), H = clamp(Math.round((o.size ?? 62) * (role.k ?? 1)), 14, 160), gear = role.gear ?? [], row = o.row ? { ...role.row, ...o.row, colors: { ...role.row.colors, ...(o.row.colors ?? {}) } } : role.row;
-  const parts = Object.fromEntries(gear.flatMap((/** @type {any} */ g) => Object.entries(g.parts)));
-  /** @type {any} */ let body = null; /** @type {Map<string, Dots>} */ const kept = new Map();
-  const make = () => { /** @type {any} */ let B = null; const add = (/** @type {any} */ fig, /** @type {any} */ J, /** @type {string} */ layer) => { for (const g of gear) g.add(fig, fig.part, J, layer, H); }; B = createBody({ built: onTwo(role.eyes === false ? { eyes: false } : {}), row, size: H, z: Z.ACTOR, ...(gear.length ? { parts, add } : {}) }); return B; };
+  const name = o.role ?? 'figure', role = roleOf(name), H = clamp(Math.round((o.size ?? 62) * (role.k ?? 1)), 14, 160), row = o.row ? { ...role.row, ...o.row, colors: { ...role.row.colors, ...(o.row.colors ?? {}) } } : role.row;
+  // the bones of the body, the drawing of portraits/figure.js: flat, as everybody in the film
+  /** @type {any} */ let body = null; const figure = createFigure(name, role, H, { look: lookOf(name), row, W: WARDROBE }); /** @type {Map<string, Dots>} */ const kept = new Map();
   return {
     size: H, row,
     /** @param {{ heading?: number, head?: number, nod?: number, tilt?: number, pose?: string, phase?: number, gesture?: string | object, side?: any, bow?: number }} [q] @returns {Dots} */
     dots(q = {}) {
       const key = JSON.stringify(q); let D = kept.get(key); if (D) return D;
-      body ??= make(); body.set(q.pose ?? 'stand', q.phase); if (q.gesture) body.set(q.gesture === 'reach' ? { near: [0.94, 0, 0.14], bow: 0.14 } : q.gesture, 1, {});
-      body.heading = q.heading ?? FRONT; body.pose.headYaw = q.head ?? 0; body.pose.nod = (body.pose.nod || 0) + (q.nod ?? 0); body.pose.tilt = q.tilt ?? 0; if (q.bow) body.pose.bow = q.bow; body.build();
-      const out = new Float64Array(3); body.joint('head')(0, out);
-      D = dotsOf((r) => body.draw(r, 0, 0, Z.ACTOR)); D.head = [Math.round(out[0]), Math.round(out[1]), Math.max(1.5, ((row.head ?? 0.17) * H) / 2)]; kept.set(key, D); return D;
+      body ??= createBody({ built: onTwo({}), row, size: H, z: Z.ACTOR }); body.set(q.pose ?? 'stand', q.phase); if (q.gesture) body.set(q.gesture === 'reach' ? { near: [0.94, 0, 0.14], bow: 0.14 } : q.gesture, 1, {});
+      const at = q.heading ?? FRONT, to = at + (q.head ?? 0), way = Math.cos(at) < -1e-6 ? -1 : 1, turn = Math.round((way < 0 ? Math.PI - at : at) / (Math.PI / 4)) * (Math.PI / 4), c = Math.cos(to) * way, s = Math.sin(to);
+      body.heading = 0; body.pose.headYaw = 0; body.pose.nod = (body.pose.nod || 0) + (q.nod ?? 0); body.pose.tilt = 0; if (q.bow) body.pose.bow = q.bow; body.build();
+      const K = bonesOf(body, turn), hands = q.gesture === 'pockets' ? ['', ''] : q.gesture === 'fold' ? ['', ''] : ['relaxed', 'relaxed']; if (q.tilt) { K.head[0] += Math.sin(q.tilt) * 0.11 * H * way; K.head[1] += (1 - Math.cos(q.tilt)) * 0.11 * H; }
+      figure.paint(K, { hands, head: Math.abs(c) < 0.45 ? (s < 0 ? 'b' : 'f') : Math.abs(c) < 0.92 ? (s < 0 ? 'b' : 'q') : 's', way: c < 0 ? -1 : 1 });
+      D = dotsOf((r) => figure.draw(r.batch, 0, 0, Z.ACTOR, way)); D.head = [Math.round(K.head[0]) * way, Math.round(K.head[1]), Math.max(1.5, 0.095 * H)]; kept.set(key, D); return D;
     },
   };
 }
@@ -465,6 +468,92 @@ export function paleFace(r, x, y, R, q) {
   if (R >= 6) { b.rect(X - ex - (ew >> 1) + d + o, ey + eh, ew, 1, P[1]).rect(X + ex - (ew >> 1) + d + o, ey + eh, ew, 1, P[1]); }
   if (q.mode === 'mouth' && R >= 4) b.rect(X - Math.max(1, Math.round(R * 0.16)) + d, Y + Math.round(R * 0.4), Math.max(1, Math.round(R * 0.32)), Math.max(1, Math.round(R * 0.5)), GHOST[0]);
 }
+
+// =====================================================================================================================================
+// A SHEET FOR SCARES: what arrives at a startle (blows.js) is drawn on it, by hand-given corners. A colour is a letter; the room says what the letters are
+// (roomTones), so that the same drawing is navy in a navy ward and brown in a rusty one. No blur, no gradient, no dither; an edge goes in steps of 2 to 4 dots.
+
+/** 0..1, always the same for the same numbers */
+export const hand = (/** @type {number} */ a, b = 0, c = 0) => { let h = Math.imul(a | 0, 374761393) ^ Math.imul(b | 0, 668265263) ^ Math.imul(c | 0, 1073207521); h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+/** @param {number} w @param {number} h */
+export function createPaper(w, h) {
+  const C = new Int32Array(w * h).fill(-1); let seed = 1, dx = 0, dy = 0;
+  const code = (/** @type {any} */ c) => (typeof c === 'string' ? c.charCodeAt(0) : c), codes = (/** @type {any} */ on) => (on ? (typeof on === 'string' ? [...on].map(code) : on) : null);
+  const put = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ c, /** @type {any} */ on = null) => { x += dx; y += dy; if (x < 0 || y < 0 || x >= w || y >= h) return; const i = y * w + x; if (on && !on.includes(C[i])) return; C[i] = c; };
+  /** corners → the same outline with the unevenness of a hand: a corner every `step` dots, off by up to `amp` @param {number[]} p */
+  const rag = (p, amp = 1, step = 6) => {
+    const out = [], n = p.length / 2;
+    for (let i = 0; i < n; i++) { const x0 = p[2 * i], y0 = p[2 * i + 1], j = (i + 1) % n, x1 = p[2 * j], y1 = p[2 * j + 1], L = Math.hypot(x1 - x0, y1 - y0), m = Math.max(1, Math.round(L / step)), nx = -(y1 - y0) / (L || 1), ny = (x1 - x0) / (L || 1);
+      for (let k = 0; k < m; k++) { const u = k / m, q = k ? (hand(i * 31 + k, seed, 7) - 0.5) * 2 * amp : 0; out.push(x0 + (x1 - x0) * u + nx * q, y0 + (y1 - y0) * u + ny * q); } }
+    seed++; return out;
+  };
+  /** @type {any} */ const S = {
+    w, h, C,
+    /** the unevenness that follows is that of this number */ from(/** @type {number} */ n) { seed = n; return S; },
+    /** everything from here on stands x, y dots off */ at(x = 0, y = 0) { dx = Math.round(x); dy = Math.round(y); return S; },
+    get: (/** @type {number} */ x, /** @type {number} */ y) => (x < 0 || y < 0 || x >= w || y >= h ? -1 : C[y * w + x]),
+    put: (/** @type {number} */ x, /** @type {number} */ y, /** @type {any} */ c, /** @type {any} */ on) => { put(Math.round(x), Math.round(y), code(c), codes(on)); return S; },
+    /** a flat shape; on: only over these colours; amp 0: straight edges @param {any} c @param {number[]} p @param {any} [on] */
+    poly(c, p, on = null, amp = 0.9, step = 6) {
+      const k = code(c), o = codes(on), q = amp ? rag(p, amp, step) : p, n = q.length / 2; let lo = 1e9, hi = -1e9; for (let i = 0; i < n; i++) { lo = Math.min(lo, q[2 * i + 1]); hi = Math.max(hi, q[2 * i + 1]); }
+      for (let y = Math.floor(lo); y <= Math.ceil(hi); y++) { const xs = [], Y = y + 0.5; for (let i = 0, j = n - 1; i < n; j = i++) { const a = q[2 * i + 1], b = q[2 * j + 1]; if (a > Y !== b > Y) xs.push(q[2 * i] + ((Y - a) / (b - a)) * (q[2 * j] - q[2 * i])); } xs.sort((a, b) => a - b); for (let m = 0; m + 1 < xs.length; m += 2) for (let x = Math.round(xs[m]); x < Math.round(xs[m + 1]); x++) put(x, y, k, o); }
+      return S;
+    },
+    box(/** @type {any} */ c, /** @type {number} */ x, /** @type {number} */ y, a = 1, b = 1, /** @type {any} */ on = null) { const k = code(c), o = codes(on), X = Math.round(x), Y = Math.round(y); a = Math.round(a); b = Math.round(b); for (let j = 0; j < b; j++) for (let i = 0; i < a; i++) put(X + i, Y + j, k, o); return S; },
+    /** a stroke whose width goes through these numbers: [x, y, width, x, y, width …] @param {any} c @param {number[]} p @param {any} [on] */
+    stroke(c, p, on = null) {
+      const k = code(c), o = codes(on);
+      for (let i = 0; i + 5 < p.length; i += 3) { const [x0, y0, a, x1, y1, b] = p.slice(i, i + 6), n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)))), flat = Math.abs(x1 - x0) > Math.abs(y1 - y0);
+        for (let m = 0; m <= n; m++) { const u = m / n, t = Math.max(1, Math.round(a + (b - a) * u)), x = Math.round(x0 + (x1 - x0) * u), y = Math.round(y0 + (y1 - y0) * u); for (let q = 0; q < t; q++) put(flat ? x : x - (t >> 1) + q, flat ? y - (t >> 1) + q : y, k, o); } }
+      return S;
+    },
+    /** a lock of hair, a seam, a fold: a wedge through points [x, y, x, y …] from one width to another @param {any} c @param {number[]} p */
+    lock(c, p, w0 = 4, w1 = 0, on = null, amp = 0) {
+      const n = p.length / 2, L = /** @type {number[]} */ ([]), R = /** @type {number[]} */ ([]);
+      for (let i = 0; i < n; i++) { const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1), ex = p[2 * b] - p[2 * a], ey = p[2 * b + 1] - p[2 * a + 1], l = Math.hypot(ex, ey) || 1, e = (w0 + ((w1 - w0) * i) / (n - 1)) / 2; L.push(p[2 * i] - (ey / l) * e, p[2 * i + 1] + (ex / l) * e); R.unshift(p[2 * i] + (ey / l) * e, p[2 * i + 1] - (ex / l) * e); }
+      return S.poly(c, [...L, ...R], on, amp);
+    },
+    /** A limb or a trunk: a way [x, y, r …] in flat tones from the dark to the lit side; light: where it comes from; at: where the borders between the tones lie, -1 dark .. 1 lit. Each border is one hard line that moves a little every few dots
+     * @param {any[]} tones @param {number[]} p @param {{ light?: number[], at?: number[], wob?: number, every?: number, on?: any, edge?: number }} [q] */
+    limb(tones, p, q = {}) {
+      const T = tones.map(code), o = codes(q.on), [lx, ly] = q.light ?? [0.8, -0.6], at = q.at ?? [-0.25, 0.35, 0.8], wob = q.wob ?? 0.2, every = q.every ?? 5, s = seed++, pts = []; let run = 0;
+      for (let i = 0; i + 5 < p.length; i += 3) { const [x0, y0, a, x1, y1, b] = p.slice(i, i + 6), L = Math.hypot(x1 - x0, y1 - y0); pts.push([x0, y0, a, x1, y1, b, L, run]); run += L; }
+      const X = p.filter((_, i) => i % 3 === 0), Y = p.filter((_, i) => i % 3 === 1), m = Math.max(...p.filter((_, i) => i % 3 === 2)) + 2;
+      for (let y = Math.floor(Math.min(...Y) - m); y < Math.max(...Y) + m; y++) for (let x = Math.floor(Math.min(...X) - m); x < Math.max(...X) + m; x++) {
+        let best = 9, tone = 0; for (const [x0, y0, a, x1, y1, b, L, r0] of pts) { const u = clamp(((x + 0.5 - x0) * (x1 - x0) + (y + 0.5 - y0) * (y1 - y0)) / (L * L || 1), 0, 1), ex = x + 0.5 - x0 - (x1 - x0) * u, ey = y + 0.5 - y0 - (y1 - y0) * u, along = r0 + u * L, R = Math.max(0.6, (a + (b - a) * u) + (hand(Math.floor(along / 6), ex * (y1 - y0) - ey * (x1 - x0) > 0 ? 1 : 2, s) - 0.5) * (q.edge ?? 1.4)), d = Math.hypot(ex, ey) / R; if (d <= 1 && d < best) { best = d; const k = (ex * lx + ey * ly) / R; tone = 0; for (let i = 0; i < at.length; i++) if (k > at[i] + (hand(Math.floor(along / every), i, s + 5) - 0.5) * 2 * wob) tone = i + 1; } }
+        if (best <= 1) put(x, y, T[Math.min(T.length - 1, tone)], o);
+      }
+      return S;
+    },
+    /** rows of letters with their corner at x, y; '.' leaves what is there. m: mirrored @param {number} x @param {number} y @param {string} rows split by / */
+    stamp(x, y, rows, m = false, on = null) { const L = rows.split('/'), o = codes(on); for (let j = 0; j < L.length; j++) for (let i = 0; i < L[j].length; i++) { const c = L[j][m ? L[j].length - 1 - i : i]; if (c !== ' ' && c !== '.') put(Math.round(x) + i, Math.round(y) + j, c.charCodeAt(0), o); } return S; },
+    /** every edge in steps of n dots, as the sprites have it */
+    chunk(n = 2) { for (let y = 0; y < h; y += n) for (let x = 0; x < w; x += n) { const c = new Map(); let best = -1, k = 0; for (let j = 0; j < n && y + j < h; j++) for (let i = 0; i < n && x + i < w; i++) { const v = C[(y + j) * w + x + i], q = (c.get(v) ?? 0) + 1; c.set(v, q); if (q > k) { k = q; best = v; } } for (let j = 0; j < n && y + j < h; j++) for (let i = 0; i < n && x + i < w; i++) C[(y + j) * w + x + i] = best; } return S; },
+    flip() { for (let y = 0; y < h; y++) C.subarray(y * w, (y + 1) * w).reverse(); return S; },
+    /** dots of somebody (dotsOf, createStill): f(u, v, colour) → colour, letter or -1; clip [x0, y0, x1, y1] @param {any} B @param {(u: number, v: number, c: number) => any} [f] @param {number[]} [clip] */
+    lay(B, x = 0, y = 0, f, clip, m = 1) { for (let v = 0; v < B.h; v++) for (let u = 0; u < B.w; u++) { let c = B.C[v * B.w + u]; if (c < 0) continue; if (f) c = code(f(u, v, c)); const X = Math.round(x) + (m < 0 ? -B.x - u - 1 : B.x + u), Y = Math.round(y) + B.y + v; if (c >= 0 && (!clip || (X >= clip[0] && Y >= clip[1] && X < clip[2] && Y < clip[3]))) put(X, Y, c); } return S; },
+    /** [x, y, w, h, colour]: runs of one colour; the next row with the same ends joins. pal: letters → colours; a number above 255 is a colour already @param {Record<string, number>} pal */
+    rects(pal) {
+      const open = new Map(), out = /** @type {number[][]} */ ([]);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w;) {
+        const c = C[y * w + x]; if (c < 0) { x++; continue; } let n = 1; while (x + n < w && C[y * w + x + n] === c) n++;
+        const key = (x * 4096 + n) * 16777216 + c, q = open.get(key); if (q && q[1] + q[3] === y) q[3]++; else { const col = c < 256 ? pal[String.fromCharCode(c)] : c; if (col === undefined) throw new Error(`paper: no colour for "${String.fromCharCode(c)}"`); const a = [x, y, n, 1, col]; open.set(key, a); out.push(a); } x += n;
+      }
+      return out;
+    },
+  };
+  return S;
+}
+const lumaOf = (/** @type {number[]} */ q) => 0.2126 * q[0] + 0.7152 * q[1] + 0.0722 * q[2];
+/** a hue at a brightness 0..255; what would be over the top goes to the other channels @param {number[]} q @param {number} l */
+const atLuma = (q, l) => { const k = l / (lumaOf(q) || 1); let c = q.map((v) => v * k); const over = Math.max(...c) - 250; if (over > 0) c = c.map((v) => Math.min(250, v) + over * 0.3); const [r, g, b] = c.map((v) => clamp(Math.round(v), 2, 255)); return (r << 16) | (g << 8) | b; };
+/** brightness of the seven tones of a thing: black, two darks, the middle, the light, the edge, one small spot */
+const LADDER = [5, 14, 30, 56, 96, 150, 214];
+/**
+ * What a room makes of a stuff: seven tones from black to the one bright spot. The darks have the hue of the room, the lights that of its lamp.
+ * @param {{ shade: number[], lamp: number[], k?: number }} o @returns {(tint?: number, v?: number) => number[]} the tones of a stuff of this colour, v times as bright
+ */
+export const roomTones = (o = {}) => (tint = 0xffffff, v = 1) => LADDER.map((l, i) => { const t = [(tint >> 16) / 255, ((tint >> 8) & 255) / 255, (tint & 255) / 255].map((q) => 0.25 + 0.75 * q), m = [0, 0, 0.08, 0.3, 0.62, 0.88, 1][i], q = o.shade.map((s, j) => (s * (1 - m) + o.lamp[j] * m) * (i < 1 ? 1 : t[j])); return atLuma(q, l * (i < 2 ? 1 : v) * (i > 1 ? o.k ?? 1 : 1)); });
 
 // ---- where things are ------------------------------------------------------------------------------------------------------------------
 /** px a grown-up is tall in the hero's lane */

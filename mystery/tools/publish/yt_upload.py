@@ -173,7 +173,10 @@ def files_of(slug, folder):
     cfg = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "videos", slug, "video.json")
     if os.path.exists(cfg):
         with open(cfg, encoding="utf-8") as f:
-            if json.load(f).get("replaces"):
+            about = json.load(f)
+            if about.get("short"):
+                sys.exit("a short piece made to try the tools with (video.json short): it is not for the channel")
+            if about.get("replaces"):
                 sys.exit('video.json "replaces" is no longer done here: nothing is deleted by a program. Take the old video down in Studio, remove the line, upload again')
     return out
 

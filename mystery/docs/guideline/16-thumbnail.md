@@ -1,11 +1,10 @@
 ## 16. 썸네일 (영상당 1장, 고정 틀, 도트)
 
-> 최종 수정: 2027-01-02 · 기준 예: `videos/what-knocked-beneath-seventh-street/deliver/`
+> 최종 수정: 2027-01-02 · 기준 예: `tools/thumbs/specs/`의 명세
 
 - 채널 배너·로고와 같은 모양이다. 틀은 `tools/thumbs/make_thumb.py`가 그리고, 영상마다 **원 안의 검은 실루엣과 글자**만 정한다.
 - 320x180 도트로 그려 4배(1280x720)로 키운다. 모든 것을 도트 위에 새로 그린다. 큰 그림을 줄이거나 픽셀 필터를 씌우지 않는다. 번짐, 그라데이션, 노이즈, 안티에일리어싱은 없다.
-- 장면 그림으로 바꾸지 않는다(2027-01-02 miya: 이전 틀이 낫다, 픽셀화만).
-- 1장만 만든다. miya 확인 없이 렌더와 함께 Drive에 올린다.
+- 1장만 만든다. 따로 확인받지 않고 렌더와 함께 드라이브에 올린다.
 
 | 자리 | 규칙 |
 |---|---|
@@ -32,9 +31,3 @@
 
 - 만들기: `python3 -B tools/thumbs/make_thumb.py videos/<slug>` → `videos/<slug>/deliver/<slug>_thumbnail.png`
 - 확인: `python3 -B tools/thumbs/make_thumb.py --sheet <밖의 폴더>/sheet.png <명세나 PNG>…` 로 320·168·120픽셀에서 글자와 실루엣이 읽히는지 눈으로 본다. 다른 영상과 실루엣이 비슷하면 바꾼다.
-
----
-
-### 개정 이력
-- 2026-12-22 (miya): 채널 배너 느낌의 틀을 규칙으로 정함.
-- 2027-01-02 (miya): 같은 틀을 도트로 새로 그림. `thumb_lib.py`와 영상별 `thumb.py` 대신 `tools/thumbs/`를 쓴다.

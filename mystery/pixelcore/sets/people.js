@@ -18,6 +18,8 @@
 //        seatY             row of the seat for sit, drive, row (default: a chair of the body's own size)
 //        rungY             row of any rung for climb (rungs are RUNG * size / 62 px apart) · bed: true draws a blanket over who sleeps
 //        z                 depth (Z.ACTOR)
+//        facing            'side' (left out) | 'quarter' | 'front' | 'quarterBack' | 'back': how somebody stands to who looks on
+//        idle              how it stands when it does nothing, one of IDLES: hang rest pockets behind fold hips clasp strap hugself …; left out: role and expr choose
 //        face              one of FACES; left out: what the gesture does to a face, then expr (wide afraid sad angry calm …; unknown words are passed over)
 //        clip              a recorded movement of sets/motion.js by name, or { name, t0, rate, from }: the whole body does it (walkDark openDoorIn pickUp sitNervous fall …); over pose and gesture
 //        walk              the clip whose arms and back a walk has: walk walkDark walkHunted walkTired walkOld walkHurried walkSlow limp …
@@ -26,10 +28,20 @@
 // ACTS are gestures with a course of their own, from the moment they are asked for (or from { name, t0 }, t0 in seconds of t): start freeze drop handsUp gasp turnLook lookRound slowTurn
 // stagger cower recoil peek sigh · smoke drink type sweep count text tieShoe waveBig. They go on by themselves; what ends them is another gesture. They and all that stands still are drawn
 // twelve times a second, on twos; feet on the ground are not.
+// BACKWARDS. x that goes against dir is walked backwards, the ball of the foot first, whatever he does with his arms. backAway (12 to 24 px/s): the slow way out of a fright. fallBack: he stumbles, falls
+// on his seat and pushes himself away by heels and hands; pushAway: the same from the floor. { name, push: 0..9 } says how often. x stays where it is: he makes the way himself, 0.14 of his height for
+// the fall and 0.17 for every push (5 pushes: 1.0, 1.8 s + 0.75 s each), against dir; leave that much room behind him.
 // RUN. Who moves faster than 55 px/s (at 62 px) runs: nothing to ask for.
 // joint('emote')           the place over the head (over the hat, the raised hands) where a sign may stand
 // role  'woman', or 'woman:2': a second number is another person of that trade, with other clothes, hair, build (VARIANTS). Any of them can carry a film: nobody is the lead by himself,
-//       the film names who it happened to. 'shadow' is a plain black shape without a face, for the rare hint at who tells it (far off, behind glass, in a doorway).
+//       the film names who it happened to. 'researcher' and 'researcher:1' to ':3' (the raincoat outline) belong to film 1 alone; the archivist leads film 2.
+//       'shadow' is a plain black shape without a face, the rare hint at who tells it: intro and outro at most.
+//
+// WITH THE PLACE AND WITH OTHERS (gestures, MEND; distances as shares of the height, px for a body of 62; x is the root). dir points at the thing unless it says "behind":
+//   earWall 0.2 (12 px) before a wall or door seen edge on · earDoor: the door lies behind the lane, x is its middle · latch 0.3 (18), not yet pressed · holdDoor 0.3 (18), blows every 1.9 s ·
+//   backDoor: the door 0.26 (16) behind, blows every 2.3 s · sitWall, sitHug: something 0.2 (13) behind, on the floor · lookUnder: what he looks under begins 0.4 (24) ahead ·
+//   tend: on his knees beside somebody who lies (pose lie, bed false, same dir turned round, root 12 px ahead, nearer) · pullBack with pulled 24 px ahead, 1.2 s · drag: he walks backwards when x goes back while dir stays (14 px/s) ·
+//   carryEnd with hold 'stretcher' | 'longbox' and carryLead 1.2 (74) ahead, both walking the same way (state.load false: the stretcher is empty) · pose 'table': table and chair come with him, state.table false: not
 //
 // FEET. They are laid down on world px and stay there until they are lifted. A walk advances by distance, so a slow body takes slow steps; when it stops
 // the foot in the air comes down and the other one closes up, in time. No slip, no pop between walk and stand, a jump of 24 px or more is a cut.
@@ -40,8 +52,8 @@ import { createBody } from '../engine/body.js';
 import { onTwo } from '../engine/body/onTwo.js';
 import { RESEARCHER_ROW, LIGHT_COLORS } from './palette.js';
 import { laneOf } from './physics.js';
-import { clip, CLIPS, solveFigure } from './motion.js';
-import { createFigure, bonesOf, elbowOf, bonesOfPose, handOfPose, mixBones, tonesOf, LOOKS } from './portraits/figure.js';
+import { clip, CLIPS, copyPose, solveFigure } from './motion.js';
+import { createFigure, bonesOf, elbowOf, bonesOfPose, handOfPose, mixBones, tonesOf, LOOKS, turned } from './portraits/figure.js';
 
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -52,7 +64,8 @@ const smooth = (u) => { const c = clamp(u, 0, 1); return c * c * (3 - 2 * c); };
 export const WARDROBE = Object.freeze({
   skin:    RESEARCHER_ROW.colors.skin,
   tan:     [0x2e1c16, 0x502f24, 0x784a38, 0xa06a50, 0xc28c6e],
-  pale:    [0x463c3a, 0x705e58, 0x9a857c, 0xc2aca0, 0xe0d0c4],
+  umber:   [0x1a100c, 0x33201a, 0x50342a, 0x70503f, 0x94705a],
+  pale:    [0x463630, 0x70584c, 0x9c7c6a, 0xc4a08a, 0xdcc0aa],
   slate:   RESEARCHER_ROW.colors.over,
   ink:     RESEARCHER_ROW.colors.top,
   navy:    [0x0e1422, 0x18233a, 0x263655, 0x3a4f74, 0x587096],
@@ -160,6 +173,7 @@ const GEAR = {
 const CUFF = 0.05, SLIM = { ...RESEARCHER_ROW, drape: { ...RESEARCHER_ROW.drape, sleeves: CUFF } };
 const coat = (ramp, length, o = {}) => ({ ramp, length, sleeves: CUFF, open: 0.18, ...o });
 
+/** what stands before the narrator */ const DESK = [0x0c0e14, 0x141822, 0x1d232f, 0x2b3342, 0x46505f];
 const INK = [0x06070a, 0x06070a, 0x06070a, 0x06070a, 0x06070a];
 // ---------------------------------------------------------------------------------------------------------------- the roles
 /**
@@ -168,53 +182,77 @@ const INK = [0x06070a, 0x06070a, 0x06070a, 0x06070a, 0x06070a];
  * @type {Record<string, any>}
  */
 export const ROLES = {
-  researcher:  { k: 1, row: SLIM, idle: ['think', 'watch', 'pockets'] },
-  archivist:   { k: 0.97, row: { ...SLIM, colors: { ...RESEARCHER_ROW.colors, over: W.brown, top: W.cream, hair: W.chestnut } }, gear: [GEAR.glasses()], hold: 'folder', idle: ['think', 'read'] },
-  guard:       { k: 1.03, row: { head: 0.17, build: 1.1, hem: 0.42, belt: true, boots: 0.14, folds: 1, colors: { skin: W.skin, top: W.navy, legs: W.black, shoes: W.black, hair: W.hair } }, gear: [GEAR.cap(W.navy, true), GEAR.belt(W.black)], idle: ['hips', 'fold', 'watch'] },
-  policeman:   { k: 1.02, row: { head: 0.17, build: 1.08, hem: 0.3, belt: true, folds: 1, colors: { skin: W.skin, top: W.ink, legs: W.ink, shoes: W.black, hair: W.chestnut } }, gear: [GEAR.cap(W.black, true), GEAR.belt(W.brown)], idle: ['fold', 'hips'] },
-  soldier:     { k: 1.02, row: { head: 0.17, build: 1.06, hem: 0.4, belt: true, folds: 3, pants: true, colors: { skin: W.tan, top: W.olive, legs: W.olive, shoes: W.black, hair: W.hair, pack: W.khaki } }, gear: [GEAR.helmet(W.olive, { brim: 1.12, deep: 0.9 }), GEAR.belt(W.khaki)], hold: 'rifle', idle: ['watch'] },
-  doctor:      { k: 1, row: { head: 0.175, build: 0.98, hem: 0.25, sleeve: 'long', folds: 2, drape: coat('coat', 0.68), colors: { skin: W.skin, top: W.white, legs: W.grey, shoes: W.boot, hair: W.ash, coat: W.white } }, gear: [GEAR.scope()], hold: 'clipboard', idle: ['think', 'pockets', 'read'] },
-  nurse:       { k: 0.94, row: { head: 0.182, build: 0.88, hem: 0.5, sleeve: 0.45, skirtHem: 0.27, colors: { skin: W.skin, top: W.white, skirt: W.white, legs: W.pale, shoes: W.white, hair: W.chestnut } }, gear: [GEAR.nurseCap(), GEAR.bun(W.chestnut)], idle: ['hold', 'watch'] },
-  surgeon:     { k: 1, row: { head: 0.175, build: 0.98, hem: 0.3, folds: 2, colors: { skin: W.skin, top: W.scrub, legs: W.scrub, shoes: W.white, hat: W.scrub }, brim: 0 }, idle: ['hold'] },
-  scientist:   { k: 0.98, row: { head: 0.178, build: 0.92, hem: 0.27, sleeve: 'long', folds: 2, hairLen: 0.05, drape: coat('coat', 0.66), colors: { skin: W.pale, top: W.cream, legs: W.trousers, shoes: W.boot, hair: W.hair, coat: W.cream } }, gear: [GEAR.glasses()], hold: 'clipboard', idle: ['think', 'read'] },
-  worker:      { k: 1, row: { head: 0.172, build: 1.08, hem: 0.4, belt: true, folds: 2, overSpan: [0.8, 0.5], colors: { skin: W.tan, top: W.navy, over: W.oilskin, legs: W.navy, shoes: W.boot, hair: W.chestnut } }, gear: [GEAR.helmet(W.oilskin), GEAR.bands(), GEAR.belt(W.brown)], idle: ['hips', 'wipe'] },
-  miner:       { k: 0.99, row: { head: 0.172, build: 1.08, hem: 0.38, belt: true, folds: 3, colors: { skin: W.tan, top: W.khaki, legs: W.brown, shoes: W.black, hair: W.hair, pack: W.brown } }, gear: [GEAR.helmet(W.brass, { lamp: true })], idle: ['wipe', 'hips'] },
-  engineer:    { k: 1, row: { head: 0.172, build: 1.02, hem: 0.42, pants: true, belt: true, folds: 3, colors: { skin: W.skin, top: W.grey, legs: W.grey, shoes: W.boot, hair: W.chestnut } }, gear: [GEAR.belt(W.brown)], hold: 'wrench', idle: ['think', 'hips', 'wipe'] },
-  sailor:      { k: 1, row: { head: 0.172, build: 1.04, hem: 0.42, folds: 2, colors: { skin: W.tan, top: W.navy, legs: W.navy, shoes: W.black, hair: W.chestnut } }, gear: [GEAR.beanie(W.black), GEAR.collar(W.white)], idle: ['hips', 'shade'] },
-  captain:     { k: 1.02, row: { head: 0.172, build: 1.1, hem: 0.28, folds: 1, buttonRows: 2, colors: { skin: W.tan, top: W.ink, legs: W.black, shoes: W.black, hair: W.ash } }, gear: [GEAR.beard(W.ash, 0.3), GEAR.cap(W.white, true)], idle: ['shade', 'pockets'] },
-  fisherman:   { k: 0.99, row: { head: 0.172, build: 1.12, hem: 0.26, folds: 2, boots: 0.2, colors: { skin: W.tan, top: W.oilskin, legs: W.olive, shoes: W.olive, hair: W.ash } }, gear: [GEAR.beard(W.ash, 0.5), GEAR.hat(W.oilskin, 1.5, 0.72, 0.34)], idle: ['shade', 'hips'] },
-  farmer:      { k: 1, row: { head: 0.172, build: 1.04, hem: 0.44, sleeve: 0.55, overSpan: [0.68, 0.42], colors: { skin: W.tan, top: W.cream, over: W.navy, legs: W.navy, shoes: W.boot, hair: W.chestnut } }, gear: [GEAR.hat(W.straw, 1.85, 0.7, 0.08)], idle: ['hips', 'wipe', 'shade'] },
-  priest:      { k: 1.01, row: { head: 0.172, build: 0.98, hem: 0.44, drape: { ramp: 'robe', length: 'floor', sleeves: 0.1, open: 0 }, colors: { skin: W.pale, top: W.black, legs: W.black, shoes: W.black, hair: W.ash, robe: W.black } }, gear: [GEAR.collar(W.white), GEAR.cross()], hold: 'book', idle: ['pray'] },
-  nun:         { k: 0.95, row: { head: 0.18, build: 0.9, hem: 0.44, drape: { ramp: 'robe', length: 'floor', sleeves: 0.12, open: 0, hood: 'up' }, colors: { skin: W.pale, top: W.black, legs: W.black, shoes: W.black, hair: W.white, robe: W.black } }, gear: [GEAR.collar(W.white), GEAR.cross()], idle: ['pray'] },
-  monk:        { k: 0.99, row: { head: 0.17, hem: 0.1, belt: true, drape: { ramp: 'robe', length: 'floor', hood: 'up', sleeves: true, open: 0 }, colors: { skin: W.skin, top: W.brown, legs: W.brown, shoes: W.boot, robe: W.brown } }, idle: ['pray'] },
-  baker:       { k: 0.98, row: { head: 0.175, build: 1.16, hem: 0.42, sleeve: 0.55, overSpan: [0.66, 0.26], colors: { skin: W.skin, top: W.cream, over: W.white, legs: W.grey, shoes: W.boot, hair: W.chestnut } }, gear: [GEAR.toque()], idle: ['wipe', 'hips'] },
-  blacksmith:  { k: 1.03, row: { head: 0.168, build: 1.22, hem: 0.42, sleeve: 0.5, overSpan: [0.72, 0.22], belt: true, colors: { skin: W.tan, top: W.grey, over: W.brown, legs: W.black, shoes: W.boot, hair: W.hair } }, gear: [GEAR.beard(W.hair, 0.5)], hold: 'hammer', idle: ['wipe', 'hips'] },
-  driver:      { k: 1, row: { head: 0.172, build: 1.06, hem: 0.4, folds: 2, colors: { skin: W.skin, top: W.rust, legs: W.navy, shoes: W.boot, hair: W.chestnut, hat: W.olive }, brim: 3 }, idle: ['pockets', 'fold'] },
-  operator:    { k: 0.97, row: { head: 0.178, build: 0.94, hem: 0.44, folds: 1, colors: { skin: W.pale, top: W.white, legs: W.trousers, shoes: W.boot, hair: W.hair } }, gear: [GEAR.tie(W.black), GEAR.headset()], idle: ['think', 'watch'] },
-  child:       { k: 0.64, row: { head: 0.255, build: 0.92, hem: 0.44, folds: 1, colors: { skin: W.skin, top: W.red, legs: W.navy, shoes: W.boot, hair: W.chestnut } }, idle: ['pockets', 'wave'], pace: 0.9 },
-  girl:        { k: 0.62, row: { head: 0.258, build: 0.84, hem: 0.5, skirtHem: 0.24, hairLen: 0.1, colors: { skin: W.pale, top: W.cream, skirt: W.cream, legs: W.pale, shoes: W.black, hair: W.hair } }, idle: ['hold'], pace: 0.9 },
-  oldMan:      { k: 0.94, row: { head: 0.182, build: 0.94, hem: 0.3, folds: 3, colors: { skin: W.pale, top: W.brown, legs: W.grey, shoes: W.boot, hair: W.ash, hat: W.grey }, brim: 1 }, gear: [GEAR.beard(W.ash, 0.1), GEAR.glasses()], hold: 'cane', bow: 0.2, pace: 0.66, slow: 1, idle: ['watch'] },
-  oldWoman:    { k: 0.89, row: { head: 0.188, build: 0.94, hem: 0.46, skirtHem: 0.14, drape: { ramp: 'shawl', length: 0.5, open: 0.14, width: 0.9 }, colors: { skin: W.pale, top: W.grey, skirt: W.slate, legs: W.pale, shoes: W.boot, hair: W.ash, shawl: W.rust } }, gear: [GEAR.bun(W.ash)], bow: 0.22, pace: 0.62, slow: 1, idle: ['hold'] },
-  businessman: { k: 1.01, row: { head: 0.17, build: 1.02, hem: 0.38, folds: 1, colors: { skin: W.skin, top: W.grey, legs: W.grey, shoes: W.black, hair: W.hair } }, gear: [GEAR.tie(W.red)], hold: 'case', idle: ['watch', 'pockets'] },
-  patient:     { k: 0.97, row: { head: 0.178, build: 0.9, hem: 0.5, sleeve: 0.5, skirtHem: 0.27, colors: { skin: W.pale, top: W.scrub, skirt: W.scrub, legs: W.pale, shoes: W.pale, hair: W.hair } }, bow: 0.1, pace: 0.8, idle: ['hug'] },
-  woman:       { k: 0.95, row: { head: 0.178, build: 0.88, hem: 0.34, hairLen: 0.09, folds: 1, colors: { skin: W.skin, top: W.rust, legs: W.navy, shoes: W.boot, hair: W.chestnut } }, idle: ['fold', 'think'] },
-  man:         { k: 1, row: { head: 0.174, build: 1, hem: 0.4, folds: 2, colors: { skin: W.skin, top: W.olive, legs: W.trousers, shoes: W.boot, hair: W.chestnut } }, idle: ['pockets', 'fold'] },
+  researcher:  { k: 1, row: SLIM, idle: ['pockets', 'hang', 'rest', 'behind'] },
+  archivist:   { k: 0.97, row: { ...SLIM, colors: { ...RESEARCHER_ROW.colors, over: W.brown, top: W.cream, hair: W.chestnut } }, gear: [GEAR.glasses()], hold: 'folder', idle: ['rest', 'think'] },
+  guard:       { k: 1.03, row: { head: 0.17, build: 1.1, hem: 0.42, belt: true, boots: 0.14, folds: 1, colors: { skin: W.skin, top: W.navy, legs: W.black, shoes: W.black, hair: W.hair } }, gear: [GEAR.cap(W.navy, true), GEAR.belt(W.black)], idle: ['behind', 'hips', 'fold', 'rest'] },
+  policeman:   { k: 1.02, row: { head: 0.17, build: 1.08, hem: 0.3, belt: true, folds: 1, colors: { skin: W.skin, top: W.ink, legs: W.ink, shoes: W.black, hair: W.chestnut } }, gear: [GEAR.cap(W.black, true), GEAR.belt(W.brown)], idle: ['behind', 'hips', 'hang'] },
+  soldier:     { k: 1.02, row: { head: 0.17, build: 1.06, hem: 0.4, belt: true, folds: 3, pants: true, colors: { skin: W.tan, top: W.olive, legs: W.olive, shoes: W.black, hair: W.hair, pack: W.khaki } }, gear: [GEAR.helmet(W.olive, { brim: 1.12, deep: 0.9 }), GEAR.belt(W.khaki)], hold: 'rifle', idle: ['rest'] },
+  doctor:      { k: 1, row: { head: 0.175, build: 0.98, hem: 0.25, sleeve: 'long', folds: 2, drape: coat('coat', 0.68), colors: { skin: W.skin, top: W.white, legs: W.grey, shoes: W.boot, hair: W.ash, coat: W.white } }, gear: [GEAR.scope()], hold: 'clipboard', idle: ['pockets', 'rest'] },
+  nurse:       { k: 0.94, row: { head: 0.182, build: 0.88, hem: 0.5, sleeve: 0.45, skirtHem: 0.27, colors: { skin: W.skin, top: W.white, skirt: W.white, legs: W.pale, shoes: W.white, hair: W.chestnut } }, gear: [GEAR.nurseCap(), GEAR.bun(W.chestnut)], idle: ['clasp', 'hang', 'rest'] },
+  surgeon:     { k: 1, row: { head: 0.175, build: 0.98, hem: 0.3, folds: 2, colors: { skin: W.skin, top: W.scrub, legs: W.scrub, shoes: W.white, hat: W.scrub }, brim: 0 }, idle: ['clasp'] },
+  scientist:   { k: 0.98, row: { head: 0.178, build: 0.92, hem: 0.27, sleeve: 'long', folds: 2, hairLen: 0.05, drape: coat('coat', 0.66), colors: { skin: W.pale, top: W.cream, legs: W.trousers, shoes: W.boot, hair: W.hair, coat: W.cream } }, gear: [GEAR.glasses()], hold: 'clipboard', idle: ['rest', 'think'] },
+  worker:      { k: 1, row: { head: 0.172, build: 1.08, hem: 0.4, belt: true, folds: 2, overSpan: [0.8, 0.5], colors: { skin: W.tan, top: W.navy, over: W.oilskin, legs: W.navy, shoes: W.boot, hair: W.chestnut } }, gear: [GEAR.helmet(W.oilskin), GEAR.bands(), GEAR.belt(W.brown)], idle: ['hips', 'wipe', 'hang', 'rest'] },
+  miner:       { k: 0.99, row: { head: 0.172, build: 1.08, hem: 0.38, belt: true, folds: 3, colors: { skin: W.tan, top: W.khaki, legs: W.brown, shoes: W.black, hair: W.hair, pack: W.brown } }, gear: [GEAR.helmet(W.brass, { lamp: true })], idle: ['strap', 'hips', 'hang', 'rest'] },
+  engineer:    { k: 1, row: { head: 0.172, build: 1.02, hem: 0.42, pants: true, belt: true, folds: 3, colors: { skin: W.skin, top: W.grey, legs: W.grey, shoes: W.boot, hair: W.chestnut } }, gear: [GEAR.belt(W.brown)], hold: 'wrench', idle: ['hips', 'rest', 'wipe'] },
+  sailor:      { k: 1, row: { head: 0.172, build: 1.04, hem: 0.42, folds: 2, colors: { skin: W.tan, top: W.navy, legs: W.navy, shoes: W.black, hair: W.chestnut } }, gear: [GEAR.beanie(W.black), GEAR.collar(W.white)], idle: ['fold', 'hips', 'hang', 'rest'] },
+  captain:     { k: 1.02, row: { head: 0.172, build: 1.1, hem: 0.28, folds: 1, buttonRows: 2, colors: { skin: W.tan, top: W.ink, legs: W.black, shoes: W.black, hair: W.ash } }, gear: [GEAR.beard(W.ash, 0.3), GEAR.cap(W.black, true)], idle: ['behind', 'hang', 'shade'] },
+  fisherman:   { k: 0.99, row: { head: 0.172, build: 1.12, hem: 0.26, folds: 2, boots: 0.2, colors: { skin: W.tan, top: W.oilskin, legs: W.olive, shoes: W.olive, hair: W.ash } }, gear: [GEAR.beard(W.ash, 0.5), GEAR.hat(W.oilskin, 1.5, 0.72, 0.34)], idle: ['pockets', 'hips', 'rest'] },
+  farmer:      { k: 1, row: { head: 0.172, build: 1.04, hem: 0.44, sleeve: 0.55, overSpan: [0.68, 0.42], colors: { skin: W.tan, top: W.cream, over: W.navy, legs: W.navy, shoes: W.boot, hair: W.chestnut } }, gear: [GEAR.hat(W.straw, 1.85, 0.7, 0.08)], idle: ['hips', 'wipe', 'hang', 'rest'] },
+  priest:      { k: 1.01, row: { head: 0.172, build: 0.98, hem: 0.44, drape: { ramp: 'robe', length: 'floor', sleeves: 0.1, open: 0 }, colors: { skin: W.pale, top: W.black, legs: W.black, shoes: W.black, hair: W.ash, robe: W.black } }, gear: [GEAR.collar(W.white), GEAR.cross()], hold: 'book', idle: ['clasp', 'behind'] },
+  nun:         { k: 0.95, row: { head: 0.18, build: 0.9, hem: 0.44, drape: { ramp: 'robe', length: 'floor', sleeves: 0.12, open: 0, hood: 'up' }, colors: { skin: W.pale, top: W.black, legs: W.black, shoes: W.black, hair: W.white, robe: W.black } }, gear: [GEAR.collar(W.white), GEAR.cross()], idle: ['clasp'] },
+  monk:        { k: 0.99, row: { head: 0.17, hem: 0.1, belt: true, drape: { ramp: 'robe', length: 'floor', hood: 'up', sleeves: true, open: 0 }, colors: { skin: W.skin, top: W.brown, legs: W.brown, shoes: W.boot, robe: W.brown } }, idle: ['clasp'] },
+  baker:       { k: 0.98, row: { head: 0.175, build: 1.16, hem: 0.42, sleeve: 0.55, overSpan: [0.66, 0.26], colors: { skin: W.skin, top: W.cream, over: W.white, legs: W.grey, shoes: W.boot, hair: W.chestnut } }, gear: [GEAR.toque()], idle: ['hips', 'wipe', 'hang'] },
+  blacksmith:  { k: 1.03, row: { head: 0.168, build: 1.22, hem: 0.42, sleeve: 0.5, overSpan: [0.72, 0.22], belt: true, colors: { skin: W.tan, top: W.grey, over: W.brown, legs: W.black, shoes: W.boot, hair: W.hair } }, gear: [GEAR.beard(W.hair, 0.5)], hold: 'hammer', idle: ['hips', 'rest'] },
+  driver:      { k: 1, row: { head: 0.172, build: 1.06, hem: 0.4, folds: 2, colors: { skin: W.skin, top: W.rust, legs: W.navy, shoes: W.boot, hair: W.chestnut, hat: W.olive }, brim: 3 }, idle: ['pockets', 'fold', 'rest'] },
+  operator:    { k: 0.97, row: { head: 0.178, build: 0.94, hem: 0.44, folds: 1, colors: { skin: W.pale, top: W.white, legs: W.trousers, shoes: W.boot, hair: W.hair } }, gear: [GEAR.tie(W.black), GEAR.headset()], idle: ['hang', 'fold', 'think'] },
+  child:       { k: 0.64, row: { head: 0.255, build: 0.92, hem: 0.44, folds: 1, colors: { skin: W.skin, top: W.red, legs: W.navy, shoes: W.boot, hair: W.chestnut } }, idle: ['hang', 'pockets', 'behind'], pace: 0.9 },
+  girl:        { k: 0.62, row: { head: 0.258, build: 0.84, hem: 0.5, skirtHem: 0.24, hairLen: 0.1, colors: { skin: W.pale, top: W.cream, skirt: W.cream, legs: W.pale, shoes: W.black, hair: W.hair } }, idle: ['behind', 'hang', 'clasp'], pace: 0.9 },
+  oldMan:      { k: 0.94, row: { head: 0.182, build: 0.94, hem: 0.3, folds: 3, colors: { skin: W.pale, top: W.brown, legs: W.grey, shoes: W.boot, hair: W.ash, hat: W.grey }, brim: 1 }, gear: [GEAR.beard(W.ash, 0.1), GEAR.glasses()], hold: 'cane', bow: 0.2, pace: 0.66, slow: 1, idle: ['rest'] },
+  oldWoman:    { k: 0.89, row: { head: 0.188, build: 0.94, hem: 0.46, skirtHem: 0.14, drape: { ramp: 'shawl', length: 0.5, open: 0.14, width: 0.9 }, colors: { skin: W.pale, top: W.grey, skirt: W.slate, legs: W.pale, shoes: W.boot, hair: W.ash, shawl: W.rust } }, gear: [GEAR.bun(W.ash)], bow: 0.22, pace: 0.62, slow: 1, idle: ['clasp', 'hang'] },
+  businessman: { k: 1.01, row: { head: 0.17, build: 1.02, hem: 0.38, folds: 1, colors: { skin: W.skin, top: W.grey, legs: W.grey, shoes: W.black, hair: W.hair } }, gear: [GEAR.tie(W.red)], hold: 'case', idle: ['rest'] },
+  patient:     { k: 0.97, row: { head: 0.178, build: 0.9, hem: 0.5, sleeve: 0.5, skirtHem: 0.27, colors: { skin: W.pale, top: W.scrub, skirt: W.scrub, legs: W.pale, shoes: W.pale, hair: W.hair } }, bow: 0.1, pace: 0.8, idle: ['hugself', 'hang'] },
+  woman:       { k: 0.95, row: { head: 0.178, build: 0.88, hem: 0.34, hairLen: 0.09, folds: 1, colors: { skin: W.skin, top: W.rust, legs: W.navy, shoes: W.boot, hair: W.chestnut } }, idle: ['fold', 'hang', 'pockets', 'hips'] },
+  man:         { k: 1, row: { head: 0.174, build: 1, hem: 0.4, folds: 2, colors: { skin: W.skin, top: W.olive, legs: W.trousers, shoes: W.boot, hair: W.chestnut } }, idle: ['pockets', 'hang', 'fold', 'rest'] },
   diver:       { k: 1.06, row: { head: 0.17, build: 1.2, hem: 0.42, pants: true, belt: true, folds: 4, colors: { skin: W.khaki, top: W.khaki, legs: W.khaki, shoes: W.brass } }, gear: [GEAR.copper(), GEAR.belt(W.grey)], eyes: false, pace: 0.8, slow: 1, idle: [] },
   astronaut:   { k: 1.06, row: { head: 0.17, build: 1.24, hem: 0.42, pants: true, belt: true, folds: 4, form: { leg: [[0, 0.066, 0.064, 0.06], [0.8, 0.056, 0.05, 0.05], [1, 0.058, 0.04, 0.048], [1.42, 0.046, 0.058, 0.05], [2, 0.044, 0.046, 0.044]] }, colors: { skin: W.white, top: W.white, legs: W.white, shoes: W.grey } }, gear: [GEAR.bubble(W.white, W.glass, W.grey)], eyes: false, pace: 0.85, idle: [] },
   /** who tells the story, if at all: black from head to foot, nothing to be read in it */
-  shadow:      { k: 1.01, row: { head: 0.17, build: 0.96, hem: 0.3, folds: 0, colors: { skin: INK, top: INK, legs: INK, shoes: INK, hair: INK } }, eyes: false, still: 1, idle: [] },
+  shadow:      { k: 1.01, row: { head: 0.17, build: 0.96, hem: 0.3, folds: 0, colors: { skin: INK, top: INK, legs: INK, shoes: INK, hair: INK, trim: W.brass, desk: DESK } }, eyes: false, still: 1, idle: [] },
   /** a shape and no more: for who stands too far off, or should not be there */
   figure:      { k: 1.02, row: { head: 0.165, build: 0.92, hem: 0.2, folds: 0, colors: { skin: W.black, top: W.black, legs: W.black, shoes: W.black, hair: W.black } }, eyes: false, still: 1, idle: [] },
 };
 const ALIAS = { 'old man': 'oldMan', 'old woman': 'oldWoman', old_man: 'oldMan', old_woman: 'oldWoman', grandfather: 'oldMan', grandmother: 'oldWoman', police: 'policeman', officer: 'policeman', civilian: 'man', technician: 'engineer', miya: 'shadow', narrator: 'shadow', boy: 'child', chef: 'baker', cook: 'baker' };
 /**
- * OTHERS OF THE SAME TRADE, asked for as 'woman:1', 'guard:2' …: [colours laid over the row, look laid over LOOKS, k, hold]. Two films that follow each other need not have the same man.
- * @type {Record<string, [Record<string, any>, Record<string, any>, number?, (string | null)?][]>}
+ * OTHERS OF THE SAME TRADE, asked for as 'woman:1', 'guard:2' …: [colours laid over the row, look laid over LOOKS, k, hold, { base: the trade whose row and look it starts from, idle, pace, slow }]. Two films that follow each other need not have the same man.
+ * @type {Record<string, [Record<string, any>, Record<string, any>, number?, (string | null)?, { base?: string, idle?: string[], pace?: number, slow?: number }?][]>}
  */
 export const VARIANTS = {
   researcher:  [[{ over: W.olive, hair: W.chestnut }, { hair: 'crop', beard: 'short', face: 'square' }], [{ over: W.oilskin, legs: W.navy, hair: W.hair, hat: W.oilskin }, { hair: 'none', hat: 'hood', cut: 'coat', hem: 0.24, flare: 2, belt: 0 }], [{ over: W.rust, top: W.cream, hair: W.chestnut }, { face: 'soft', hair: 'long', build: 0.88, hem: 0.3 }, 0.95]],
-  man:         [[{ top: W.navy, hair: W.hair, hat: W.red, skin: W.tan }, { hair: 'crop', hat: 'knit', beard: 'full', face: 'square', hem: 0.45, build: 1.14, collar: 'roll', marks: ['pack', 'strap'] }], [{ top: W.cream, legs: W.brown, hair: W.straw }, { hair: 'crop', beard: undefined, face: 'lean', hem: 0.48, collar: 'shirt', build: 0.9 }], [{ top: W.brown, legs: W.grey, hair: W.ash, hat: W.grey }, { hair: 'crop', hat: 'flat', beard: 'moustache', face: 'hook', cut: 'coat', hem: 0.3 }]],
-  woman:       [[{ top: W.navy, legs: W.black, hair: W.straw }, { hair: 'bun', cut: 'coat', hem: 0.26, flare: 2, marks: ['scarf'] }], [{ top: W.olive, legs: W.trousers, hair: W.hair, skin: W.tan }, { hair: 'plaits', face: 'round', hem: 0.44, belt: 0, build: 0.94, marks: ['pack', 'strap'] }], [{ top: W.scrub, skirt: W.grey, legs: W.pale, hair: W.ash }, { hair: 'bob', face: 'hook', cut: 'dress', hem: 0.22, flare: 2, belt: 0, collar: 'white', glass: 'round' }]],
+  man:         [[{ top: W.navy, hair: W.hair, hat: W.red, skin: W.tan }, { hair: 'crop', hat: 'knit', beard: 'full', face: 'square', hem: 0.45, build: 1.14, collar: 'roll', marks: ['pack', 'strap'] }], [{ top: W.cream, legs: W.brown, hair: W.straw }, { hair: 'crop', beard: undefined, face: 'lean', hem: 0.48, collar: 'shirt', build: 0.9 }], [{ top: W.brown, legs: W.grey, hair: W.ash, hat: W.grey }, { hair: 'crop', hat: 'flat', beard: 'moustache', face: 'hook', cut: 'coat', hem: 0.3 }],
+    [{ top: W.cream, legs: W.khaki, hair: W.hair, skin: W.umber }, { hair: 'crop', beard: undefined, face: 'lean', collar: 'open', sleeve: 0.5, hem: 0.48, build: 0.94, shorts: 1, barefoot: 1 }, 0.99, null, { idle: ['hips', 'hang', 'rest'] }],
+    [{ top: W.rust, legs: W.khaki, hat: W.khaki, hair: W.chestnut }, { hair: 'crop', hat: 'brim', beard: undefined, face: 'lean', collar: 'shirt', sleeve: 0.55, hem: 0.48, marks: ['braces', 'pouch'] }, 1.03, null, { idle: ['hips', 'hang', 'rest', 'shade'] }],
+    [{ top: W.khaki, legs: W.brown, hat: W.brown, hair: W.ash }, { hair: 'crop', hat: 'flaps', beard: 'short', cut: 'coat', hem: 0.22, flare: 2, collar: 'high', build: 1.2, boots: 0.16 }, 1, null, { idle: ['hang', 'behind', 'rest'], pace: 0.8 }],
+    [{ top: W.olive, legs: W.black, hat: W.olive }, { hair: 'none', hat: 'hood', beard: undefined, cut: 'jacket', hem: 0.4, collar: 'high', build: 1.22, boots: 0.14, marks: ['strap', 'pouch'] }, 0.99, null, { idle: ['pockets', 'hang', 'strap'] }],
+    [{ top: W.olive, over: W.brown, legs: W.trousers, hat: W.brown, hair: W.chestnut }, { hair: 'crop', hat: 'flat', beard: 'stubble', cut: 'jacket', sleeve: 0.55, over: 'apron', apron: 0.13, hem: 0.47, build: 1 }, 1, null, { idle: ['hips', 'wipe', 'hang'] }],
+    [{ top: W.brown, legs: W.grey, hair: W.chestnut }, { hair: 'side', beard: undefined, face: 'lean', cut: 'coat', hem: 0.2, flare: 1, collar: 'shirt', marks: ['scarf'], build: 0.9 }, 1.03, null, { idle: ['pockets', 'rest', 'behind'] }],
+    [{ top: W.grey, legs: W.black, hair: W.hair }, { hair: 'crop', beard: undefined, face: 'round', cut: 'coat', hem: 0.3, flare: 3, collar: 'round', marks: ['buttons'], build: 1.1 }, 0.99, null, { idle: ['hang', 'pockets', 'clasp'] }],
+    [{ top: W.white, over: W.brown, legs: W.grey, hair: W.ash }, { hair: 'ring', beard: undefined, face: 'lean', cut: 'jacket', hem: 0.48, collar: 'tie', over: 'vest', build: 0.9 }, 0.98, null, { idle: ['think', 'hang', 'behind'] }],
+    [{ top: W.olive, legs: W.olive, hat: W.olive, hair: W.hair }, { hair: 'crop', hat: 'peak', beard: undefined, face: 'lean', cut: 'jacket', hem: 0.45, collar: 'high', belt: 0, marks: ['strap', 'pouch', 'buttons'], build: 0.92 }, 1.02, null, { base: 'guard', idle: ['strap', 'hang', 'rest'] }],
+    [{ top: W.rust, legs: W.navy, hair: W.chestnut }, { hair: 'mop', hat: undefined, face: 'round', beard: undefined, cut: 'jacket', hem: 0.38, flare: 2, collar: 'round', marks: ['phones'], belt: 0, build: 1.2 }, 0.98, null, { base: 'operator', idle: ['pockets', 'hang', 'fold'] }],
+    [{ robe: W.black, top: W.black, legs: W.black, hair: W.hair }, { mask: 'black', hair: 'crop', cut: 'robe', hem: 0.05, flare: 2, collar: 'none', marks: ['chain'], build: 0.98 }, 1.04, null, { base: 'priest', idle: ['hang'], pace: 0.45 }],
+    [{ robe: W.white, top: W.white, hat: W.black, hair: W.hair, skin: W.tan }, { hat: 'gat', hair: 'crop', beard: 'short', cut: 'robe', hem: 0.08, flare: 2, wideSleeve: 1, collar: 'white', rope: 1, build: 0.94 }, 1, null, { base: 'monk', idle: ['clasp', 'behind'] }],
+    [{ top: W.white, over: W.brown, legs: W.black, hair: W.hair, skin: W.tan }, { hair: 'crop', beard: undefined, glass: 'round', face: 'lean', cut: 'jacket', sleeve: 0.5, over: 'apron', hem: 0.47, build: 0.9 }, 0.96, null, { idle: ['think', 'wipe', 'hang'] }]],
+  woman:       [[{ top: W.navy, legs: W.black, hair: W.straw }, { hair: 'bun', cut: 'coat', hem: 0.26, flare: 2, marks: ['scarf'] }], [{ top: W.olive, legs: W.trousers, hair: W.hair, skin: W.tan }, { hair: 'plaits', face: 'round', hem: 0.44, belt: 0, build: 0.94, marks: ['pack', 'strap'] }], [{ top: W.scrub, skirt: W.grey, legs: W.pale, hair: W.ash }, { hair: 'bob', face: 'hook', cut: 'dress', hem: 0.22, flare: 2, belt: 0, collar: 'white', glass: 'round' }],
+    [{ top: W.black, skirt: W.black, over: W.grey, hat: W.white, legs: W.black, hair: W.ash }, { hat: 'kerchief', hair: 'none', cut: 'dress', hem: 0.13, flare: 2, over: 'apron', apron: 0.18, belt: 0, collar: 'round', sleeve: 0.6, build: 0.98 }, 0.86, null, { idle: ['clasp', 'hips', 'wipe'] }],
+    [{ top: W.navy, skirt: W.navy, hat: W.navy, legs: W.black, hair: W.hair, skin: W.umber }, { hat: 'wrap', hair: 'none', cut: 'dress', hem: 0.1, flare: 1, belt: 1, collar: 'round', sleeve: 0.5, build: 0.84 }, 0.98, null, { idle: ['hips', 'hang', 'clasp'] }],
+    [{ top: W.khaki, legs: W.olive, hat: W.straw, hair: W.hair, skin: W.tan }, { hat: 'straw', hair: 'plaits', face: 'round', cut: 'jacket', hem: 0.42, belt: 0, collar: 'shirt', marks: ['basket', 'strap'], boots: 0.18, build: 0.94 }, 0.86, null, { idle: ['strap', 'hips', 'hang'] }],
+    [{ top: W.brown, skirt: W.brown, hat: W.khaki, legs: W.black, hair: W.ash }, { hat: 'brim', hair: 'bun', cut: 'dress', hem: 0.16, flare: 5, belt: 1, collar: 'shirt', build: 0.96 }, 0.97, null, { idle: ['fold', 'hips', 'hang'] }],
+    [{ top: W.khaki, over: W.brown, legs: W.navy, hat: W.grey, hair: W.chestnut }, { hat: 'weldmask', hair: 'crop', face: 'square', cut: 'jacket', hem: 0.46, flare: 0, over: 'apron', apron: 0.18, collar: 'round', gloves: 'bB', build: 1.2 }, 1, null, { idle: ['hips', 'hang', 'rest'] }],
+    [{ top: W.grey, legs: W.black, hair: W.hair }, { hair: 'crop', cut: 'coat', hem: 0.12, flare: 3, belt: 0, collar: 'high', build: 1.1 }, 0.88, null, { idle: ['hugself', 'pockets', 'hang'] }],
+    [{ top: W.brown, legs: W.khaki, hat: W.brown, shoes: W.black }, { hat: 'flyer', hair: 'none', cut: 'jacket', hem: 0.44, collar: 'roll', fur: 1, boots: 0.2, build: 1.08 }, 0.95, null, { idle: ['hips', 'pockets', 'rest'] }],
+    [{ top: W.navy, legs: W.black, hat: W.red, hair: W.chestnut }, { hat: 'knit', hair: 'bob', cut: 'jacket', hem: 0.38, collar: 'high', belt: 1, marks: ['badge', 'pouch'], build: 1.06 }, 0.95, null, { idle: ['pockets', 'hang', 'fold'] }],
+    [{ top: W.grey, legs: W.black, hat: W.grey, hair: W.chestnut }, { hat: 'helmet', hair: 'bob', cut: 'coat', hem: 0.22, flare: 2, collar: 'high', belt: 1, build: 0.96 }, 0.84, null, { idle: ['hang', 'behind', 'rest'] }],
+    [{ top: W.grey, skirt: W.grey, legs: W.black, hat: W.black, hair: W.chestnut }, { hat: 'gasmask', hair: 'bob', cut: 'dress', hem: 0.28, flare: 2, collar: 'round', belt: 1, build: 0.92 }, 0.95, null, { idle: ['hang', 'clasp'] }],
+    [{ top: W.cream, skirt: W.scrub, legs: W.black, hair: W.straw }, { hair: 'bun', face: 'lean', cut: 'dress', hem: 0.16, flare: 1, collar: 'white', belt: 0, build: 0.82 }, 0.96, null, { idle: ['clasp', 'behind', 'hang'] }]],
   guard:       [[{ top: W.grey, legs: W.trousers }, { face: 'soft', hair: 'bun', build: 0.92 }, 0.96], [{ top: W.khaki, legs: W.brown, skin: W.tan, hair: W.ash }, { hat: undefined, hair: 'ring', beard: 'moustache', build: 1.24 }]],
   doctor:      [[{ hair: W.chestnut, top: W.scrub }, { face: 'soft', hair: 'long', glass: undefined, build: 0.88 }, 0.95], [{ skin: W.tan, hair: W.hair, top: W.cream }, { face: 'round', hair: 'bald', beard: 'short', glass: undefined, build: 1.16 }]],
   nurse:       [[{ top: W.scrub, skirt: W.scrub, hair: W.straw }, { hat: undefined, hair: 'bob' }]],
@@ -225,10 +263,14 @@ export const VARIANTS = {
   sailor:      [[{ top: W.cream, legs: W.black, hair: W.straw }, { face: 'lean', hair: 'side', hat: undefined, beard: 'short', build: 0.98 }]],
   fisherman:   [[{ top: W.olive, legs: W.brown, hair: W.chestnut, hat: W.navy }, { hat: 'knit', beard: 'short', cut: 'jacket', hem: 0.42, flare: 1, build: 1.04 }]],
   farmer:      [[{ top: W.rust, over: W.brown, legs: W.brown, skin: W.skin }, { face: 'round', hair: 'plaits', beard: undefined, build: 0.94 }, 0.95]],
-  driver:      [[{ top: W.navy, legs: W.trousers, hat: W.black }, { face: 'lean', beard: 'stubble', build: 0.98 }], [{ top: W.khaki, legs: W.navy, hair: W.hair }, { face: 'soft', hat: undefined, hair: 'plaits', beard: undefined, build: 0.9 }, 0.95]],
+  driver:      [[{ top: W.navy, legs: W.trousers, hat: W.black }, { face: 'lean', beard: 'stubble', build: 0.98 }], [{ top: W.khaki, legs: W.navy, hair: W.hair }, { face: 'soft', hat: undefined, hair: 'plaits', beard: undefined, build: 0.9 }, 0.95],
+    [{ top: W.grey, legs: W.navy, hat: W.navy, hair: W.chestnut }, { hat: 'cap', hair: 'crop', beard: 'stubble', face: 'round', cut: 'jacket', hem: 0.47, collar: 'open', marks: [], build: 1.06 }]],
   operator:    [[{ top: W.rust, hair: W.chestnut }, { face: 'soft', hair: 'bob', collar: 'shirt', build: 0.86 }, 0.94]],
+  baker:       [[{ top: W.cream, over: W.white, legs: W.grey, hair: W.ash }, { hat: undefined, hair: 'bun', beard: undefined, face: 'round', cut: 'jacket', sleeve: 0.55, over: 'apron', apron: 0.2, hem: 0.46, build: 1.24 }, 0.93, null, { idle: ['fold', 'hips', 'wipe'] }],
+    [{ top: W.white, over: W.white, legs: W.black, hair: W.hair }, { hat: 'toque', hair: 'crop', beard: undefined, face: 'lean', cut: 'jacket', sleeve: 0.55, over: 'apron', hem: 0.5, build: 0.88 }, 1.06, null, { idle: ['hips', 'hang', 'wipe'] }]],
   archivist:   [[{ over: W.scrub, hair: W.ash }, { face: 'soft', hair: 'bun', build: 0.88, hem: 0.34 }, 0.93]],
-  child:       [[{ top: W.oilskin, hair: W.straw }, { hair: 'crop', marks: ['pack', 'strap'] }]],
+  child:       [[{ top: W.oilskin, hair: W.straw }, { hair: 'crop', marks: ['pack', 'strap'] }],
+    [{ top: W.cream, skirt: W.cream, hat: W.white, legs: W.tan, skin: W.tan, hair: W.hair }, { hat: 'cloth', hair: 'none', cut: 'dress', hem: 0.16, flare: 1, collar: 'none', marks: [], bare: 1, barefoot: 1, build: 0.84 }, 0.64]],
   girl:        [[{ top: W.red, skirt: W.red, hair: W.chestnut }, { hair: 'long', collar: 'round' }]],
   oldMan:      [[{ top: W.navy, legs: W.brown }, { hat: undefined, hair: 'ring', beard: 'full', glass: undefined, marks: [] }]],
   oldWoman:    [[{ shawl: W.olive, skirt: W.black, top: W.black }, { hat: 'hood', hair: 'none' }, 0.88, 'cane']],
@@ -238,8 +280,8 @@ export const VARIANTS = {
 /** @type {Map<string, any>} */ const OTHERS = new Map();
 /** the n-th other one of a role @param {string} name @param {string} base @param {string} n */
 function other(name, base, n) {
-  let q = OTHERS.get(name); if (q) return q; const r = roleOf(base), key = ALIAS[base] ?? base; if (n === '0') return r; const v = VARIANTS[key]?.[+n - 1]; if (!v) throw new Error(`people: no "${name}" (${key} has ${VARIANTS[key]?.length ?? 0} others)`);
-  const gone = 'hat' in v[1]; q = { ...r, k: v[2] ?? r.k, hold: v[3] ?? r.hold, look: { ...LOOKS[key], ...v[1] }, gear: gone ? (r.gear ?? []).filter((/** @type {any} */ g) => !HATS.some((h) => g.parts[h])) : r.gear, row: { ...r.row, colors: { ...r.row.colors, ...v[0] } } }; OTHERS.set(name, q); return q;
+  let q = OTHERS.get(name); if (q) return q; const key = ALIAS[base] ?? base; if (n === '0') return roleOf(base); const v = VARIANTS[key]?.[+n - 1]; if (!v) throw new Error(`people: no "${name}" (${key} has ${VARIANTS[key]?.length ?? 0} others)`);
+  const x = v[4] ?? {}, from = x.base ?? key, r = roleOf(from), gone = 'hat' in v[1] || x.base !== undefined; q = { ...r, k: v[2] ?? r.k, hold: v[3] === undefined ? r.hold : v[3], ...(x.idle ? { idle: x.idle } : {}), ...(x.pace ? { pace: x.pace } : {}), ...(x.slow ? { slow: x.slow } : {}), look: { ...LOOKS[from], ...v[1] }, gear: gone ? (r.gear ?? []).filter((/** @type {any} */ g) => !HATS.some((h) => g.parts[h])) : r.gear, row: { ...r.row, colors: { ...r.row.colors, ...v[0] } } }; OTHERS.set(name, q); return q;
 }
 // nobody draws the shadow by lot from the list of roles: a film asks for it by name
 Object.defineProperty(ROLES, 'shadow', { enumerable: false });
@@ -247,7 +289,7 @@ Object.defineProperty(ROLES, 'shadow', { enumerable: false });
 for (const [k, v] of Object.entries(VARIANTS)) v.forEach((_, i) => Object.defineProperty(ROLES, `${k}:${i + 1}`, { get: () => roleOf(`${k}:${i + 1}`) }));
 const HATS = ['crown', 'shell', 'felt', 'knit', 'toque', 'plate'];
 /** how a role looks: a row of portraits/figure.js @param {string} name */
-const lookOf = (name) => roleOf(name).look ?? LOOKS[ALIAS[name] ?? name] ?? LOOKS.man;
+export const lookOf = (name) => roleOf(name).look ?? LOOKS[ALIAS[name] ?? name] ?? LOOKS.man;
 /** the role of a name, its aliases included; an unknown one throws with the list @param {string} name */
 export function roleOf(name) {
   const i = name.indexOf(':'); if (i > 0) return other(name, name.slice(0, i), name.slice(i + 1));
@@ -258,11 +300,11 @@ export function roleOf(name) {
 export const roleRamps = (name) => { const q = roleOf(name); return [...Object.values(q.row.colors), ...(q.gear ?? []).flatMap((/** @type {any} */ g) => Object.values(g.parts).map((/** @type {any} */ p) => p.ramp)), wornOf(name, q)]; };
 /** the single tones a figure takes beside the ramps of its role: a buckle, a badge, a patch @param {string} name @param {any} q */
 const wornOf = (name, q) => { const own = new Set(Object.values(q.row.colors).flatMap((/** @type {any} */ r) => Array.from(r))), L = tonesOf(q, q.row, W), k = lookOf(name), use = new Set(['w', 'W']), m = k.marks ?? [];
-  const add = (/** @type {string} */ c) => { for (const x of c) use.add(x); }; if (k.belt || k.lamp || k.over === 'apron' || m.some((/** @type {string} */ x) => ['badge', 'buttons', 'cross', 'stripes', 'pack'].includes(x))) add('g'); if (k.lamp) add('geo'); if (m.includes('pouch') || m.includes('pack') || m.includes('strap') || m.includes('patch')) add('bB'); if (m.includes('scarf') || m.includes('patch') || k.hat === 'straw' || k.hat === 'nurse' || k.hair === 'plaits' || k.collar === 'tie') add('xX'); if (m.includes('bands') || k.rope) add('y'); if (k.glass) add('gi'); if (k.hat === 'bubble') add('gG'); if (k.face === 'soft') add('x'); if (m.includes('weights') || m.includes('scope') || k.collar === 'tie') add('IH');
+  const add = (/** @type {string} */ c) => { for (const x of c) use.add(x); }; if (k.belt || k.lamp || k.over === 'apron' || m.some((/** @type {string} */ x) => ['badge', 'buttons', 'cross', 'stripes', 'pack'].includes(x))) add('g'); if (k.lamp) add('geo'); if (m.includes('pouch') || m.includes('pack') || m.includes('strap') || m.includes('patch')) add('bB'); if (m.includes('scarf') || m.includes('patch') || k.hat === 'straw' || k.hat === 'nurse' || k.hair === 'plaits' || k.collar === 'tie') add('xX'); if (m.includes('bands') || k.rope) add('y'); if (k.glass) add('gi'); if (k.hat === 'bubble') add('gG'); if (k.face === 'soft') add('x'); if (k.hat === 'weldmask' || k.hat === 'gasmask' || k.hat === 'flyer' || k.mask || m.includes('phones')) add('iIHgwW'); if (m.includes('braces') || m.includes('basket') || k.gloves === 'bB') add('bBg'); if (m.includes('chain')) add('W'); if (k.gloves === 'wW') add('H'); if (k.fur) add('yW'); if (m.includes('weights') || m.includes('scope') || k.collar === 'tie') add('IH');
   return [...use].map((c) => L[c]).filter((c) => c !== undefined && !own.has(c)); };
 
 // ---------------------------------------------------------------------------------------------------------------- what they do
-export const POSES = Object.freeze(['stand', 'walk', 'sit', 'kneel', 'crouch', 'work', 'carry', 'point', 'write', 'phone', 'sleep', 'lie', 'drive', 'row', 'climb']);
+export const POSES = Object.freeze(['stand', 'walk', 'lean', 'narrate', 'table', 'sit', 'kneel', 'crouch', 'work', 'carry', 'point', 'write', 'phone', 'sleep', 'lie', 'drive', 'row', 'climb']);
 /** px between two rungs for a body of 62 px */
 export const RUNG = 12;
 // hands: [forward, outward, up] from the shoulder in arm lengths, as engine/anim/biped-poses.js has them; near, far
@@ -292,7 +334,31 @@ const ARMS = {
   call:   { near: [0.27, 0.02, 0.24], nod: -0.02 },
   point:  { aim: true },
   none:   {},
+  /** two who carry something between them (hold 'stretcher' or 'longbox' for the one behind, the other 1.2 of the height ahead of him): who goes first has it behind him */
+  carryEnd:  { near: [0.3, -0.06, -0.86], far: [0.34, -0.1, -0.84], bow: 0.05 },
+  /** slowly away from what he looks at: the weight back, one hand feels for what is behind him, the other stays between him and it. With x going back he walks backwards */
+  backAway:  { near: [-0.74, 0.04, -0.5], far: [0.5, -0.06, -0.16], bow: -0.1, nod: 0.05, wag: [0.07, 0, 0.06], hz: 0.55 },
+  carryLead: { near: [-0.3, -0.06, -0.84], far: [-0.26, -0.1, -0.84], bow: 0.12 },
 };
+/**
+ * STANDING: what somebody does who does nothing. Each has its arms, its hands (portraits/hands.js; '' is not seen) and where the feet are. Role and mood choose, every eight seconds or so; state.idle
+ * names one. What is missing hangs, and breathes (sets/motion.js). @type {Record<string, any>}
+ */
+const OPEN = [-0.055, 0.075];
+const IDLES = {
+  hang:    { feet: OPEN },
+  rest:    { feet: [-0.032, 0.089], bow: -0.035 },
+  pockets: { near: [0.02, 0.04, -0.7], far: [0.08, 0.04, -0.72], hands: ['', ''], feet: OPEN },
+  behind:  { near: [-0.34, -0.1, -0.56], far: [-0.3, -0.1, -0.6], hands: ['clasp', ''], feet: [-0.04, 0.066], bow: -0.04 },
+  fold:    { near: [0.27, -0.6, -0.4], far: [0.24, -0.56, -0.44], hands: ['', ''], tuck: true, feet: [-0.04, 0.09], bow: -0.05 },
+  hips:    { near: [0.0, 0.06, -0.58], hands: ['fist', 'relaxed'], feet: [-0.06, 0.079], bow: -0.03 },
+  clasp:   { near: [0.3, -0.2, -0.74], far: [0.32, -0.22, -0.74], hands: ['clasp', ''], feet: [-0.04, 0.059], nod: 0.04 },
+  strap:   { near: [0.21, 0, -0.2], hands: ['fist', 'relaxed'], feet: [-0.06, 0.086], bow: 0.03 },
+  hugself: { near: [0.26, -0.5, -0.5], far: [0.26, -0.5, -0.36], hands: ['', ''], tuck: true, feet: [-0.024, 0.059], bow: 0.1, nod: 0.14 },
+  wipe:    { ...ARMS.wipe, hands: ['flat', 'relaxed'], feet: OPEN }, shade: { ...ARMS.shade, hands: ['flat', 'relaxed'], feet: OPEN }, think: { ...ARMS.think, hands: ['pinch', 'relaxed'], feet: [-0.04, 0.09] },
+};
+/** what a mood makes of it @type {Record<string, string[]>} */
+const MOODS = { afraid: ['hugself', 'clasp', 'hugself'], scared: ['hugself', 'clasp', 'hugself'], worried: ['hugself', 'fold', 'think'], sad: ['hugself', 'pockets', 'hang'], tired: ['rest', 'hang', 'pockets'], angry: ['hips', 'fold'] };
 // ---------------------------------------------------------------------------------------------------------------- acting
 // A gesture with a course of its own. keys: [second, what is asked for from then on, …]; what a key does not name stays as it was. Hands as in ARMS. bow, nod, yaw (of the head) in
 // radians · drop, back: the hips down, the whole body back, shares of b · rate: how hard the body goes there (1/s; 7 is calm, 34 a jerk) · face: one of FACES · still: it holds its breath ·
@@ -333,19 +399,61 @@ function actAt(name, u, out) {
  * with the whole body; who sits, crouches, carries or walks does it with back, head and arms and keeps his legs. What is not here has no clip, or must hold a thing or a place of the set,
  * and stays in ARMS and ACTS. @type {Record<string, { play: string[], again?: number }>}
  */
-const RECORDED = { start: { play: ['start'] }, freeze: { play: ['freeze'] }, recoil: { play: ['recoil'] }, cower: { play: ['cower'] }, gasp: { play: ['gasp'] }, handsUp: { play: ['handsUp'] }, stagger: { play: ['stagger'] }, sigh: { play: ['sigh'], again: 4 }, knock: { play: ['knock'], again: 4.5 },
+const RECORDED = { start: { play: ['start'] }, freeze: { play: ['freeze'] }, recoil: { play: ['recoil'] }, shield: { play: ['shield'] }, stiff: { play: ['stiff'] }, cower: { play: ['cower'] }, gasp: { play: ['gasp'] }, handsUp: { play: ['handsUp'] }, stagger: { play: ['stagger'] }, sigh: { play: ['sigh'], again: 4 }, knock: { play: ['knock'], again: 4.5 },
   openDoor: { play: ['openDoorEasy'] }, reach: { play: ['reach'] }, wave: { play: ['wave'], again: 2.7 }, waveBig: { play: ['waveBig'] }, shrug: { play: ['shrug'], again: 3 }, talk: { play: ['talk'] }, listen: { play: ['listenIn', 'listen'] }, cover: { play: ['coverEars'] }, hug: { play: ['hug'] }, lookRound: { play: ['lookRound'], again: 8.1 },
-  coverMouth: { play: ['coverMouth'] }, cough: { play: ['cough'], again: 4 }, scratchHead: { play: ['scratchHead'] }, refuse: { play: ['refuse'] }, shiver: { play: ['shiver'] }, dizzy: { play: ['dizzy'] }, pickUp: { play: ['pickUp'] }, putDown: { play: ['putDown'] }, push: { play: ['push'] }, pull: { play: ['pull'] }, fall: { play: ['fall'] }, fallForward: { play: ['fallForward'] }, getUp: { play: ['getUp'] }, photo: { play: ['photo'] } };
+  coverMouth: { play: ['coverMouth'] }, cough: { play: ['cough'], again: 4 }, scratchHead: { play: ['scratchHead'] }, refuse: { play: ['refuse'] }, shiver: { play: ['shiver'] }, dizzy: { play: ['dizzy'] }, pickUp: { play: ['pickUp'] }, putDown: { play: ['putDown'] }, push: { play: ['push'] }, pull: { play: ['pull'] }, fall: { play: ['fall'] }, fallForward: { play: ['fallForward'] }, getUp: { play: ['getUp'] }, photo: { play: ['photo'] },
+  earWall: { play: ['listen'] }, earDoor: { play: ['idle'] }, sitWall: { play: ['crouchDown', 'sitCry'] }, sitHug: { play: ['crouchDown', 'sitCry'] }, lookUnder: { play: ['kneelDown', 'crawlKnees'] }, holdDoor: { play: ['push'] }, backDoor: { play: ['idleNervous'] },
+  tend: { play: ['kneelDown', 'kneelWork'] }, pullBack: { play: ['pull'] }, pulled: { play: ['stagger'] }, drag: { play: ['pull'] }, latch: { play: ['idleNervous'] }, fallBack: { play: ['stagger'] }, pushAway: { play: ['sitFloor'] } };
+/**
+ * Where a recorded movement meets the set or somebody else: what is put right on its bones. All in shares of the height, ahead of the root and above the ground.
+ * hips: where the hips come to be · tilt: the back further forward, radians · whole: the whole body leans, about the feet · hands: near, far · feet: near, far · head: 'f' to who looks on ·
+ * still: [clip, picture] it stays in · after: seconds before it begins · face: radians, as FACING · jolt: seconds between two blows against the door · sway: px the head goes to and fro
+ * @type {Record<string, any>}
+ */
+const MEND = {
+  /** back over his own feet, down on the seat, and away by heels and hands: see floored(). push: how often (5), or { name, push } of the gesture; the floor he makes is his own, x stays */
+  fallBack:  { floor: 15, push: 5 },
+  /** the same, and he sits there already */
+  pushAway:  { floor: 0, push: 5 },
+  /** the ear on a wall or a door that stands 0.2 ahead */
+  earWall:   { tilt: 0.1, whole: 0.07, head: 'f', headTo: [0.115, 0.89], hands: [[0.19, 0.74], [0.19, 0.6]], look: ['flat', 'flat'], after: 0.1 },
+  /** the ear on a door behind him, in the back wall: seen from behind, the face to the side */
+  earDoor:   { face: -Math.PI / 2, head: 's', headTo: [0.05, 0.9], tilt: 0, hands: [[-0.15, 0.45], [0.24, 0.85]], elbows: [[-0.17, 0.6], [0.25, 0.68]], look: ['relaxed', 'flat'], after: 0.2 },
+  /** the back against something 0.1 behind, on the floor, the knees drawn up */
+  sitWall:   { hips: -0.03, still: ['sitCry', 8], tilt: -0.1, hands: [[0.19, 0.27], [0.17, 0.25]], look: ['relaxed', 'relaxed'], after: 1.5 },
+  sitHug:    { hips: -0.03, still: ['sitCry', 15], upright: 1, after: 1.5 },
+  /** on his knees, the head by the floor, looking under something 0.45 ahead */
+  lookUnder: { hips: -0.14, still: ['crawlKnees', 0], tilt: 0.42, head: 's', headTo: [0.37, 0.2], upright: 1, hands: [[0.29, 0.02], [0.4, 0.02]], look: ['flat', 'flat'], after: 1.7, sway: 1 },
+  /** both palms and a shoulder on a door 0.3 ahead, that is pushed from the other side */
+  holdDoor:  { tilt: -0.28, hips: -0.16, hands: [[0.285, 0.7], [0.285, 0.84]], look: ['flat', 'flat'], jolt: 1.9 },
+  /** the back on the door behind him, the heels in the floor, the arms spread on the wood */
+  backDoor:  { whole: -0.16, feet: [0.13, 0.2], tilt: 0.02, hands: [[-0.12, 0.42], [-0.1, 0.56]], look: ['flat', 'flat'], jolt: 2.3, after: 0.1 },
+  /** on his knees beside somebody who lies there, 0.3 ahead: one hand on the chest, one at the throat */
+  tend:      { hands: [[0.36, 0.17], [0.46, 0.15]], look: ['flat', 'flat'], after: 1.4 },
+  /** behind somebody who stands 0.36 ahead, both hands on him, and back */
+  pullBack:  { whole: -0.16, hands: [[0.27, 0.68], [0.31, 0.74]], look: ['fist', 'fist'] },
+  /** who is pulled: the back goes first, the arms stay ahead */
+  pulled:    { whole: -0.13 },
+  /** dragging somebody or something heavy by the floor: walk him backwards */
+  drag:      { tilt: 0.24, upright: 1, walks: 1, hands: [[0.3, 0.3], [0.34, 0.33]], look: ['fist', 'fist'] },
+  /** the hand on a latch 0.3 ahead, and not yet */
+  latch:     { tilt: 0.07, hands: [[0.27, 0.47], null], look: ['grip', 'relaxed'], after: 0 },
+};
 /** the clip that the back and the arms of a pose follow while nobody asks for more */
+/** whose desk is being drawn now */ const DESKS = new WeakSet();
 const LIVING = /** @type {Record<string, string>} */ ({ sit: 'sit', crouch: 'crouch', kneel: 'kneelWork', phone: 'phone' });
 /** the face that goes with a gesture or a pose when nobody names one */
-const FACE_OF = /** @type {Record<string, string>} */ ({ cover: 'scream', think: 'doubt', pray: 'shut', hug: 'sad', shade: 'tense', listen: 'tense', wave: 'smile', talk: 'calm', up: 'fear', wipe: 'tired', call: 'scream' });
+const FACE_OF = /** @type {Record<string, string>} */ ({ cover: 'scream', shield: 'shut', stiff: 'shock', think: 'doubt', pray: 'shut', hug: 'sad', shade: 'tense', listen: 'tense', backAway: 'fear', fallBack: 'shock', pushAway: 'fear', wave: 'smile', talk: 'calm', up: 'fear', wipe: 'tired', call: 'scream' });
 /** state.expr, in the words of whoever directs → a face; what is not known here is passed over @type {Record<string, string>} */
 const EXPR = { wide: 'shock', afraid: 'fear', scared: 'fear', sad: 'sad', angry: 'angry', calm: 'calm', worried: 'worry', happy: 'smile', tired: 'tired', doubt: 'doubt', shut: 'shut' };
+/** gestures of somebody who goes against dir: a film that walks him there keeps his face to where he came from */
+export const BACKWARDS = new Set(['backAway', 'drag']);
 export const GESTURES = Object.freeze([...new Set([...Object.keys(ARMS), ...Object.keys(ACTS), ...Object.keys(RECORDED)])]);
 // what a pose asks of the legs: feet near and far (shares of b ahead of the root), hip height (share of b) or a seat, back, arms. legs: the mode of the body once it is there
 const STANCE = {
   stand:  { feet: [-0.045, 0.06] },
+  /** the back against a wall that is 0.17 of its height behind it, one foot up on it */
+  lean:   { feet: [0.1, -0.02], heel: [0, 0.9], bow: -0.13, nod: 0.12, arms: IDLES.fold },
   carry:  { feet: [-0.05, 0.07], arms: { near: [0.55, -0.12, -0.5], far: [0.55, -0.12, -0.5] }, bow: -0.08, hold: 'crate' },
   work:   { feet: [-0.1, 0.1], arms: { near: [0.72, -0.08, -0.44], far: [0.64, -0.05, -0.5], wag: [0.07, 0, 0.06], hz: 0.9 }, bow: 0.2, nod: 0.12 },
   point:  { feet: [-0.06, 0.08], arms: ARMS.point },
@@ -353,6 +461,10 @@ const STANCE = {
   phone:  { feet: [-0.045, 0.06], arms: { ...ARMS.call }, hold: 'phone' },
   crouch: { feet: [-0.13, 0.15], heel: [0.62, 0], hip: 0.25, bow: 0.5, nod: -0.34, arms: { near: [0.6, -0.1, -0.5], far: [0.4, -0.2, -0.62] } },
   kneel:  { feet: [-0.29, 0.2], heel: [1.21, 0], hip: 0.29, bow: 0.12, legs: 'kneel', arms: { near: [0.42, -0.1, -0.66], far: [0.48, -0.1, -0.56] } },
+  /** at a microphone in the dark, telling: it sits still, one hand lies on the desk, the other lifts a little now and then. The desk, the chair and the microphone come with it */
+  narrate: { feet: [0.3, 0.235], seat: 0.27, bow: 0.1, legs: 'sit', arms: { near: [0.62, -0.1, -0.5], far: [0.56, -0.16, -0.52] } },
+  /** at a table, which comes with him and his chair (state.table false: the place has its own), the forearms on it */
+  table:  { feet: [0.3, 0.235], seat: 0.27, bow: 0.14, nod: 0.08, legs: 'sit', arms: { near: [0.66, -0.12, -0.46], far: [0.6, -0.3, -0.48] } },
   sit:    { feet: [0.27, 0.235], seat: 0.27, bow: 0.05, legs: 'sit', arms: { near: [0.46, -0.06, -0.72], far: [0.48, -0.08, -0.7] } },
   drive:  { feet: [0.4, 0.34], seat: 0.27, bow: -0.06, legs: 'sit', arms: { near: [0.8, -0.1, -0.26], far: [0.78, -0.1, -0.24], wag: [0, 0, 0.04], hz: 0.35 } },
   row:    { feet: [0.43, 0.4], seat: 0.17, legs: 'sit' },
@@ -371,8 +483,29 @@ export const FACES = Object.freeze({ calm: 'calm', worry: 'calm', fear: 'fear', 
 let SMALL_MAT = -1;
 const smallMat = () => { if (SMALL_MAT < 0) { try { SMALL_MAT = materialId({ lamps: 0.25 }); } catch { SMALL_MAT = 0; } } return SMALL_MAT; };
 const JOINTS = ['pelvis', 'chest', 'neck', 'head', 'shoulder', 'elbow', 'wrist', 'hand', 'hip', 'knee', 'ankle', 'heel', 'ball', 'toe', 'flat2'];
+/**
+ * FRIGHTS, drawn: three ways to start, so that not everybody jumps alike. [picture, what changes from there on]: hip ahead and up, bow, nod (chin down), lift of the shoulders, hands and feet near
+ * and far as in sets/motion.js (arm lengths, leg lengths; ahead, out, up), heel, curl. One drawing goes over into the next in a single picture, and the widest is held.
+ * recoil: thrown back on the far leg, one hand high, one before the chest · shield: down, an arm over the face · stiff: up on the toes, arms down and away, then a hand to the mouth
+ * @type {Record<string, [number, any][]>}
+ */
+const FRIGHTS = {
+  recoil: [[0, { hip: [0.02, 0.95], bow: 0.12, nod: 0.18, near: [0.3, 0.1, -0.8], far: [0.3, 0.1, -0.8], curl: 0.9 }], [1, { hip: [-0.14, 0.99], bow: -0.2, nod: 0.3, lift: 0.05, near: [0.6, 0.2, 0.5], far: [0.66, 0.1, -0.24], feet: [0.06, 0, -0.2, 0.08], heel: [-0.3, 0.3], curl: 0 }],
+    [3, { hip: [-0.5, 0.88], bow: -0.16, near: [0.56, 0.2, 0.42], far: [0.62, 0.1, -0.26], feet: [0.04, 0, -0.66, 0], heel: [-0.26, 0] }], [14, { hip: [-0.46, 0.86], bow: -0.08, nod: 0.26, near: [0.48, 0.1, 0.26], far: [0.52, 0.1, -0.36], feet: [0.04, 0, -0.66, 0], heel: [0, 0], curl: 0.1 }]],
+  shield: [[0, { hip: [0, 0.97], bow: -0.08, nod: -0.1, near: [0.3, 0.1, -0.7], far: [0.3, 0.1, -0.7], curl: 0.2 }], [1, { hip: [-0.1, 0.86], bow: 0.22, nod: 0.3, lift: 0.05, near: [0.5, 0, 0.3], far: [0.34, 0, 0.5], curl: 0 }], [2, { hip: [-0.2, 0.74], bow: 0.4, nod: 0.4, near: [0.44, -0.1, 0.34], far: [0.2, 0, 0.66], feet: [0.1, 0, -0.44, 0], heel: [0, 0.6] }],
+    [18, { hip: [-0.2, 0.78], bow: 0.3, nod: 0.24, near: [0.46, -0.1, 0.16], far: [0.26, 0, 0.5], heel: [0, 0.5], curl: 0.2 }]],
+  stiff:  [[0, { hip: [0, 1], bow: 0.02, nod: 0, near: [0.1, 0.1, -0.9], far: [0.1, 0.1, -0.9], curl: 0.9 }], [1, { hip: [-0.04, 1.05], bow: -0.1, nod: -0.02, lift: 0.07, near: [-0.3, 0.3, -0.72], far: [0.5, 0.2, -0.66], feet: [0.02, 0, -0.06, 0], heel: [0.5, 0.5], curl: 0 }], [4, { hip: [-0.1, 0.98], near: [-0.24, 0.3, -0.78], far: [0.44, 0.2, -0.7], feet: [0.06, 0, -0.24, 0], heel: [0, 0] }],
+    [13, { hip: [-0.1, 0.97], bow: -0.04, nod: 0.06, lift: 0.04, near: [0.36, -0.1, 0.24], far: [0.2, 0.1, -0.86], curl: 0.15 }]],
+};
+/** @param {string} name @param {number} t seconds */
+function fright(name, t) {
+  const K = FRIGHTS[name], P = copyPose(clip('idle').picture(0)), n = Math.floor(t * 12 + 1e-6); /** @type {any} */ let q = {}, next = null, at = 0; for (const [k, v] of K) { if (k <= n) { q = { ...q, ...v }; at = k; } else { next ??= [k, v]; } }
+  P.hipU = q.hip[0]; P.hipV = q.hip[1]; P.bow = q.bow; P.nod = q.nod; P.lift = q.lift ?? 0; P.twist = 0; for (let i = 0; i < 2; i++) { const h = i ? q.far : q.near; for (let e = 0; e < 3; e++) { P.hands[3 * i + e] = h[e]; P.curl[3 * i + e] = q.curl ?? 0; } P.elbow[i] = 0.2; P.feet[3 * i] = q.feet ? q.feet[2 * i] : i ? -0.06 : 0.04; P.feet[3 * i + 2] = q.feet ? q.feet[2 * i + 1] : 0; P.heel[i] = q.heel?.[i] ?? 0; const L = Math.hypot(h[0], h[2]) || 1; P.palm[3 * i] = h[0] / L * 0.4; P.palm[3 * i + 1] = 0; P.palm[3 * i + 2] = h[2] > -0.3 ? 0.9 : -0.5; }
+  if (n - at > 3) { const z = Math.floor(n / 2) & 1; P.hands[2] += z ? 0.02 : 0; P.hands[5] += z ? 0 : 0.02; }      // it trembles by less than a dot, now and then one
+  P.frame = n; return P;
+}
 /** the picture of a list of clips at second u @param {string[]} play @param {number} u @param {number} [again] */
-function recorded(play, u, again) { let t = again ? u % again : u; for (let i = 0; i < play.length - 1; i++) { const d = CLIPS[play[i]].dur; if (t < d) return clip(play[i]).at(t); t -= d; } return clip(play[play.length - 1]).at(t); }
+function recorded(play, u, again) { if (FRIGHTS[play[0]]) return fright(play[0], u); let t = again ? u % again : u; for (let i = 0; i < play.length - 1; i++) { const d = CLIPS[play[i]].dur; if (t < d) return clip(play[i]).at(t); t -= d; } return clip(play[play.length - 1]).at(t); }
 /** where in a clip of a walk the near foot comes down, 0..1 of its cycle @type {Map<string, number>} */ const STRIKES = new Map();
 function strikeOf(/** @type {string} */ name) { let v = STRIKES.get(name); if (v === undefined) { const C = clip(name); let best = -9; v = 0; for (let k = 0; k < C.frames; k++) { const P = C.picture(k), e = P.feet[0] - (P.feet[2] > 0.03 ? 0.2 : 0); if (e > best) { best = e; v = k / C.frames; } } STRIKES.set(name, v); } return v; }
 /** how the hands lie in a gesture, [near, far]: portraits/hands.js; '' : in a pocket, not seen @type {Record<string, [string, string]>} */
@@ -380,10 +513,13 @@ const HANDS = {
   hold: ['grip', 'relaxed'], torch: ['grip', 'relaxed'], fold: ['flat', 'flat'], hips: ['fist', 'fist'], pockets: ['', ''], think: ['pinch', 'relaxed'], watch: ['fist', 'relaxed'], read: ['grip', 'grip'], wipe: ['flat', 'relaxed'], shade: ['flat', 'relaxed'],
   listen: ['flat', 'relaxed'], pray: ['clasp', ''], hug: ['flat', 'flat'], wave: ['spread', 'relaxed'], up: ['spread', 'spread'], salute: ['flat', 'relaxed'], give: ['flat', 'relaxed'], reach: ['spread', 'relaxed'], shrug: ['spread', 'spread'], cover: ['flat', 'flat'],
   talk: ['relaxed', 'relaxed'], call: ['grip', 'relaxed'], point: ['point', 'relaxed'], start: ['spread', 'spread'], freeze: ['spread', 'spread'], drop: ['spread', 'spread'], handsUp: ['spread', 'spread'], gasp: ['flat', 'flat'], stagger: ['spread', 'spread'],
-  cower: ['flat', 'flat'], recoil: ['spread', 'spread'], smoke: ['pinch', 'relaxed'], drink: ['grip', 'relaxed'], sweep: ['grip', 'grip'], count: ['pinch', 'pinch'], text: ['grip', 'relaxed'], tieShoe: ['pinch', 'pinch'], waveBig: ['spread', 'relaxed'],
+  shield: ['spread', 'flat'], stiff: ['spread', 'spread'], cower: ['flat', 'flat'], recoil: ['spread', 'spread'], smoke: ['pinch', 'relaxed'], drink: ['grip', 'relaxed'], sweep: ['grip', 'grip'], count: ['pinch', 'pinch'], text: ['grip', 'relaxed'], tieShoe: ['pinch', 'pinch'], waveBig: ['spread', 'relaxed'],
+  backAway: ['spread', 'spread'], carryEnd: ['grip', 'grip'], carryLead: ['grip', 'grip'],
   knock: ['knock', 'relaxed'], openDoor: ['grip', 'relaxed'],
   'pose carry': ['grip', 'grip'], 'pose climb': ['grip', 'grip'], 'pose drive': ['grip', 'grip'], 'pose row': ['grip', 'grip'], 'pose write': ['grip', 'pinch'], 'pose work': ['grip', 'grip'], 'pose phone': ['grip', 'relaxed'], 'pose point': ['point', 'relaxed'],
 };
+/** state.facing: which way somebody stands who does not stand in profile, radians toward the viewer @type {Record<string, number>} */
+const FACING = { side: 0, quarter: Math.PI / 4, front: Math.PI / 2, quarterBack: -Math.PI / 4, back: -Math.PI / 2 };
 /** What a silhouette or the distance makes of a colour; null: nothing @param {any} o */
 function dyeOf(o) {
   if (!o.silhouette && !(o.haze?.k > 0)) return null;
@@ -396,7 +532,7 @@ function dyeOf(o) {
   };
 }
 /** how far under the hand a thing reaches, px at 62: what lies on the floor lies on its lower edge @type {Record<string, number>} */
-const LOWS = { lantern: 11, case: 12, crate: 4, box: 2, shopping: 14, umbrella: 1, torch: 2, cup: 1, book: 2, folder: 3, clipboard: 2, radio: 3, photo: 1, tray: 2, canister: 3, smartphone: 1, newspaper: 6 };
+const LOWS = { lantern: 11, case: 12, crate: 4, box: 2, shopping: 14, umbrella: 1, torch: 2, cup: 1, book: 2, folder: 3, clipboard: 2, radio: 3, photo: 1, tray: 2, canister: 3, bundle: 9, sign: 8, smartphone: 1, newspaper: 6 };
 /** what falls on its face, and is then seen from the side */
 const FLAT = new Set(['clipboard', 'clipboardPen', 'folder', 'book', 'photo', 'newspaper', 'notes', 'phone', 'smartphone', 'radio']);
 const flatRenderer = (/** @type {any} */ r, /** @type {number} */ floor) => { const Y = (/** @type {number} */ y) => floor - 1 + Math.round((y - floor) * 0.28), wrap = (/** @type {any} */ b) => { const w = { style: (/** @type {any} */ q) => wrap(b.style(q)), rect(/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ a, /** @type {number} */ c, /** @type {any} */ col) { b.rect(x, Y(y), a, Math.max(1, Y(y + c) - Y(y)), col); return w; }, line(/** @type {number} */ x0, /** @type {number} */ y0, /** @type {number} */ x1, /** @type {number} */ y1, /** @type {number} */ t, /** @type {any} */ col) { b.line(x0, Y(y0), x1, Y(y1), 1, col); return w; } }; return w; }; return { batch: { style: (/** @type {any} */ q) => wrap(r.batch.style(q)) }, time: r.time, fx: r.fx, addLight: (/** @type {any} */ q) => r.addLight(q) }; };
@@ -444,7 +580,7 @@ export function createPerson(o = {}) {
   let half = half0, CYCLE = CYCLE0, LIFT = LIFT0, ON = 0.62;
   /** @type {any[]} */ const lying = [null, null];                       // a body whose light comes from above once it is laid down, for each side
   const head = new Float64Array(2), hand = [new Float64Array(2), new Float64Array(2)], foot = [new Float64Array(2), new Float64Array(2)];
-  const fresh = () => ({ fresh: true, x: 0, y: 0, raw: 0, off: 0, ox: 0, run: 0, pace: 0, act: /** @type {any} */ (''), actT: 0, twos: -1, shake: 0, lost: /** @type {any} */ (null), fall: /** @type {any} */ (null), dir: 1, yaw: 0, turn: 1, ph: 0, go: 0, still: 9, walk: false, hip: d.hipV, bow: 0, nod: 0, look: 0, lean: 0, age: 0,
+  const fresh = () => ({ fresh: true, face: 0, x: 0, y: 0, raw: 0, off: 0, ox: 0, run: 0, pace: 0, act: /** @type {any} */ (''), actT: 0, twos: -1, shake: 0, lost: /** @type {any} */ (null), fall: /** @type {any} */ (null), dir: 1, yaw: 0, turn: 1, ph: 0, go: 0, still: 9, walk: false, hip: d.hipV, bow: 0, nod: 0, look: 0, lean: 0, age: 0, mv: 1,
     feet: [{ x: 0, y: 0, from: 0, s: -1, q0: 0.62, left: 0, y0: 0 }, { x: 0, y: 0, from: 0, s: -1, q0: 0.62, left: 0, y0: 0 }],
     arm: [[0, 0, 0, 0], [0, 0, 0, 0]], state: /** @type {any} */ ({ x: 0, groundY: 0, dir: 1, pose: 'stand', t: 0 }) });
   /** the first picture of a clip on this body @type {Record<string, any>} */ const REST = {};
@@ -454,22 +590,24 @@ export function createPerson(o = {}) {
 
   /** what the state asks for now, as plain numbers @param {any} st */
   const ask = (st) => {
-    const t = st.t ?? 0, pose = st.pose === 'walk' || st.pose === 'run' ? 'stand' : st.pose ?? 'stand', A = STANCE[pose];
+    const t = st.t ?? 0, pose = st.pose === 'walk' || st.pose === 'run' ? 'stand' : st.pose ?? 'stand', A0 = STANCE[pose]; let A = A0;
     if (!A) throw new Error(`people: no pose "${st.pose}" (have: ${POSES.join(', ')})`);
     const g = st.gesture ? (typeof st.gesture === 'string' ? { name: st.gesture } : st.gesture) : null;
     /** @type {any} */ let arms = A.arms ?? null, word = null;
     if (g) { const u = t - (g.t0 ?? S.actT); word = ACTS[g.name] ? actAt(g.name, u, WORD) : ARMS[g.name] ?? (RECORDED[g.name] ? {} : undefined); if (!word) throw new Error(`people: no gesture "${g.name}" (have: ${GESTURES.join(', ')})`); arms = { ...(arms ?? {}), ...word }; }
     else if (st.torch) arms = { ...(arms ?? {}), near: ARMS.torch.near };
-    else if (pose === 'stand' && !S.walk && role.idle?.length && !role.still && !THINGS[st.hold !== undefined ? st.hold : o.hold !== undefined ? o.hold : role.hold]?.arm) {       // now and then it does something with its hands
-      const n = Math.floor((t + seed * 3.7) / 9.5), u = t + seed * 3.7 - n * 9.5, long = 2.2 + 1.6 * hash1(n, seed + 5);
-      if (hash1(n, seed) < 0.62 && u > 2.4 && u < 2.4 + long) arms = ARMS[role.idle[Math.floor(hash1(n, seed + 9) * role.idle.length)]];
+    let idle = /** @type {any} */ (null);
+    if (pose === 'stand' && !S.walk && !role.still) {
+      const has = st.hold !== undefined ? st.hold : st.torch ? 'torch' : o.hold !== undefined ? o.hold : role.hold, list = MOODS[st.expr] ?? role.idle ?? [], n = Math.floor((t + seed * 3.7) / 8.5), free = !g && !st.torch && !has;
+      if (st.idle && !IDLES[st.idle]) throw new Error(`people: no idle "${st.idle}" (have: ${Object.keys(IDLES).join(', ')})`);
+      idle = IDLES[st.idle ?? list[Math.floor(hash1(n, seed + 9) * list.length)]] ?? IDLES.hang; A = { ...A, feet: g ? OPEN : idle.feet, heel: g ? undefined : idle.heel, bow: g ? 0 : idle.bow ?? 0 }; if (!free) idle = null; else if (idle.near || idle.nod) arms = idle;
     }
     let held = st.hold !== undefined ? st.hold : g && ACTS[g.name]?.hold ? ACTS[g.name].hold : st.torch ? 'torch' : A.hold !== undefined ? A.hold : o.hold !== undefined ? o.hold : pose === 'point' || g?.name === 'point' ? null : role.hold;
     if (held && S.lost === held) held = null;
     // (what it carries asks for an arm of its own)
     const carry = held && THINGS[held]?.arm;
     if (carry && !(arms && arms.near) && pose !== 'climb' && pose !== 'row') arms = { ...(arms ?? {}), ...carry };
-    const q = { t, pose, A, arms, held, word, rate: word?.rate ?? 7.5, back: word?.back ?? null, still: word?.still ?? 0, shake: word?.shake ?? 0, name: g?.name ?? '', hz: arms?.hz ?? 0.8, bow: (A.bow ?? 0) + (word?.bow ?? 0) + (role.bow ?? 0) + (pose === 'stand' ? 0.045 : 0), nod: (A.nod ?? 0) + (arms?.nod ?? 0), headYaw: arms?.headYaw ?? arms?.yaw ?? 0, hip: d.hipV, near: null, far: null, aim: null };
+    const q = { t, pose, A, arms, held, word, rate: word?.rate ?? 7.5, back: word?.back ?? null, still: word?.still ?? 0, shake: word?.shake ?? 0, name: g?.name ?? '', idle, hz: arms?.hz ?? 0.8, bow: (A.bow ?? 0) + (word?.bow ?? 0) + (role.bow ?? 0) + (pose === 'stand' ? 0.045 : 0), nod: (A.nod ?? 0) + (arms?.nod ?? 0), headYaw: arms?.headYaw ?? arms?.yaw ?? 0, hip: d.hipV, near: null, far: null, aim: null };
     if (A.hip) q.hip = A.hip * b; if (word?.drop) q.hip -= word.drop * b;
     if (A.seat) q.hip = st.seatY !== undefined ? (st.groundY ?? 0) - st.seatY : A.seat * H;
     if (pose === 'row') {                                                       // catch, pull, lift, and forward again
@@ -478,6 +616,9 @@ export function createPerson(o = {}) {
     }
     const beat = Math.sin(t * TAU * q.hz + seed), w = q.arms?.wag;
     for (const k of /** @type {const} */ (['near', 'far'])) if (q.arms?.[k]) { const v = q.arms[k], s = w ? (k === 'near' ? beat : pose === 'drive' ? -beat : Math.cos(t * TAU * q.hz * 0.5 + seed)) : 0; q[k] = w ? [v[0] + w[0] * s, v[1] + w[1] * s, v[2] + w[2] * s] : v; }
+    if (pose === 'narrate') {                                                   // breath by breath: a nod on a word, a hand that opens, and long nothing
+      const n = Math.floor(t / 2.6 + seed * 0.37), u = (t / 2.6 + seed * 0.37 - n) * 2.6, lift = hash1(n, seed + 5) > 0.55 && u > 0.5 && u < 1.5; if (lift) { q.near = [0.66, -0.06, u < 0.66 || u > 1.34 ? -0.38 : -0.26]; } q.nod += st.talking === false ? 0.1 : hash1(Math.floor(t * 3), seed + 6) > 0.6 ? 0.07 : 0; q.rate = 14;
+    }
     if (word?.tap) {                                                            // keys, notes: one hand, then the other, never quite in time
       const n = Math.floor(t * 12), a = hash1(n, seed + 17) > 0.45 ? 1 : 0, c = hash1(n, seed + 23) > 0.5 ? 1 : 0;
       if (q.near) q.near = [q.near[0] + 0.05 * (hash1(n >> 1, seed + 29) - 0.5) + (word.tap === 2 ? 0.07 * (n % 5 < 2 ? 1 : 0) : 0), q.near[1], q.near[2] + 0.06 * a]; if (q.far && word.tap === 1) q.far = [q.far[0] + 0.05 * (hash1(n >> 1, seed + 37) - 0.5), q.far[1], q.far[2] + 0.06 * c];
@@ -498,15 +639,76 @@ export function createPerson(o = {}) {
   function wanted(st) {
     const c = st.clip ? (typeof st.clip === 'string' ? { name: st.clip } : st.clip) : null; if (c) { if (!CLIPS[c.name]) clip(c.name); return { key: `${c.name}@${c.t0 ?? ''}`, play: [c.name], x0: CLIP.on?.key === `${c.name}@${c.t0 ?? ''}` ? CLIP.on.x0 : st.x, t0: c.t0 ?? (CLIP.on?.key === `${c.name}@` ? CLIP.on.t0 : st.t ?? 0), rate: c.rate ?? 1, from: (c.from ?? 0) / 12 }; }
     const g = st.gesture ? (typeof st.gesture === 'string' ? { name: st.gesture } : st.gesture) : null, R = g ? RECORDED[g.name] : null; if (!g || !R || S.turn < 1) return null; const upper = !['stand', undefined].includes(st.pose) || S.walk || st.walking;
-    return { key: g.name + (upper ? '~' : ''), upper, aim: g.aim, play: R.play, again: R.again, t0: g.t0 ?? S.actT, rate: 1, from: 0 };
+    return { key: g.name + (upper ? '~' : ''), upper, aim: g.aim, mend: upper && !MEND[g.name]?.walks ? null : MEND[g.name] ?? null, push: g.push, play: g.name === 'start' ? [['recoil', 'shield', 'stiff'][g.kind ?? Math.floor(hash1(Math.round((g.t0 ?? S.actT) * 4), seed + 77) * 3)]] : R.play, again: R.again, t0: g.t0 ?? S.actT, rate: 1, from: 0 };
   }
   /** its bones and its hands at second t @param {any} c @param {number} t */
   const played = (c, t) => {
-    const C = CLIPS[c.play[0]]; if (c.x0 !== undefined && C.travel && C.loop) { const P = clip(c.play[0]).atDist(Math.abs(S.x - c.x0) / d.hipV), K2 = bonesOfPose(P, d, solveFigure), s = P.lag * d.hipV; for (const n of JOINTS) for (const q of typeof K2[n][0] === 'number' ? [K2[n]] : K2[n]) q[0] -= s; return { P, K: K2, hands: [handOfPose(P, 0), handOfPose(P, 1)] }; }
-    const P = recorded(c.play, Math.max(0, t - c.t0) * c.rate + c.from, c.again); return { P, K: bonesOfPose(P, d, solveFigure), hands: [handOfPose(P, 0), handOfPose(P, 1)] };
+    if (c.mend?.floor !== undefined && !c.upper) return floored(c, Math.floor(Math.max(0, t - c.t0) * 12 + 1e-6));
+    const C = CLIPS[c.play[0]]; if (C && c.x0 !== undefined && C.travel && C.loop) { const P = clip(c.play[0]).atDist(Math.abs(S.x - c.x0) / d.hipV), K2 = bonesOfPose(P, d, solveFigure), s = P.lag * d.hipV; for (const n of JOINTS) for (const q of typeof K2[n][0] === 'number' ? [K2[n]] : K2[n]) q[0] -= s; return { P, K: K2, hands: [handOfPose(P, 0), handOfPose(P, 1)] }; }
+    const P = recorded(c.play, Math.max(0, t - c.t0) * c.rate + c.from, c.again), m = { P, K: bonesOfPose(P, d, solveFigure), hands: [handOfPose(P, 0), handOfPose(P, 1)] };
+    return c.mend ? mended(m, c.mend, Math.floor(Math.max(0, t - c.t0) * 12 + 1e-6)) : m;
   };
+  /** a hand goes to a place, the elbow after it @param {any} K @param {number} i @param {number} x @param {number} y */
+  const handTo = (K, i, x, y) => {
+    const s = K.shoulder[i], h = K.hand[i], D = Math.hypot(x - s[0], y - s[1]) || 1, r = Math.min(1, ((d.la + LF) * 0.99) / D), hx = s[0] + (x - s[0]) * r, hy = s[1] + (y - s[1]) * r, [ex, ey, ez] = elbowOf(s[0], -s[1], s[2], hx, -hy, h[2], d.la, LF), e = [ex, -ey, ez], b2 = Math.min(0.5, (0.045 * H) / (Math.hypot(hx - e[0], hy - e[1]) || 1));
+    K.elbow[i] = e; K.hand[i] = [hx, hy, h[2]]; K.wrist[i] = [hx - (hx - e[0]) * b2, hy - (hy - e[1]) * b2, h[2]]; K.palm[i] = NaN;
+  };
+  const UPPER = ['chest', 'neck', 'head'], ARM = ['shoulder', 'elbow', 'wrist', 'hand'], LEG = ['hip', 'knee', 'ankle', 'heel', 'ball', 'toe', 'flat2'];
+  /** one push: pictures it takes, and how far it brings him, share of H */ const PUSH = 9, FAR = 0.17;
+  /** how far he has come on the floor, in pushes @param {number} n pictures since he sits @param {number} most */
+  const pushed = (n, most) => { const h = Math.min(most, Math.max(0, n) / PUSH), i = Math.floor(h); return i + smooth(clamp((h - i) * 1.5, 0, 1)); };
+  /** the stumble: [clip, picture] one after the other. The foot that holds the ground stays where it is, so the body goes back by itself */
+  const STUMBLE = [['stagger', 1], ['stagger', 2], ['stagger', 3], ['stagger', 4], ['stagger', 5], ['stagger', 6], ['stagger', 7], ['stagger', 7, 'fall', 10], ['fall', 10], ['fall', 11], ['fall', 12], ['fall', 13]];
+  /** @type {{ K: any, P: any, back: number }[] | null} */ let tumble = null;
+  /** @param {any} K */ const copyBones = (K) => ({ ...K, palm: [...K.palm], ...Object.fromEntries(JOINTS.map((/** @type {string} */ n) => [n, typeof K[n][0] === 'number' ? [...K[n]] : K[n].map((/** @type {number[]} */ q) => [...q])])) });
+  const stumbled = () => {
+    if (tumble) return tumble; let back = 0, was3 = /** @type {any} */ (null); tumble = [];
+    for (const [c, n, c2, n2] of STUMBLE) {
+      const P = clip(/** @type {string} */ (c)).picture(/** @type {number} */ (n)), K1 = bonesOfPose(P, d, solveFigure), K2 = c2 ? mixBones(K1, bonesOfPose(clip(/** @type {string} */ (c2)).picture(/** @type {number} */ (n2)), d, solveFigure), 0.5) : K1; if (was3) { const i = Math.max(K2.toe[0][1], K2.heel[0][1]) + Math.max(was3.toe[0][1], was3.heel[0][1]) >= Math.max(K2.toe[1][1], K2.heel[1][1]) + Math.max(was3.toe[1][1], was3.heel[1][1]) ? 0 : 1; back += K2.ankle[i][0] - was3.ankle[i][0]; }
+      tumble.push({ K: K2, P, back }); was3 = K2;
+    }
+    const lift = tumble[0].back; for (const q of tumble) q.back -= lift; return tumble;
+  };
+  /** px he has gone back in this gesture @param {any} c @param {number} n */
+  const gone = (c, n) => { const M = c.mend, L2 = stumbled(), m = M.floor ? Math.min(n, L2.length - 1) : 0; return (M.floor ? L2[m].back : 0) + pushed(n - M.floor - 4, c.push ?? M.push) * FAR * H; };
+  /** sitting on the floor, hands behind: heels and hands push him away from it, one leg and the other hand at a time; what holds the ground does not slide @param {any} c @param {number} n */
+  function floored(c, n) {
+    const M = c.mend, L2 = stumbled(), most = c.push ?? M.push, C = clip('sitFloor'), P = C.picture(8), K2 = bonesOfPose(P, d, solveFigure), v = n - M.floor - 4, h = Math.min(most, Math.max(0, v) / PUSH), i0 = Math.floor(h), e = pushed(v, most) - i0, still = h >= most, step2 = FAR * H;
+    const shift = -0.02 * H - K2.pelvis[0]; for (const k of ['pelvis', ...UPPER]) K2[k][0] += shift; for (const k of [...ARM, ...LEG]) for (const q of K2[k]) q[0] += shift;
+    for (let i = 0; i < 2; i++) {
+      // phase of this leg: it pushes in its own half and is drawn in again in the other's
+      const own = (i0 + i) % 2 === 0, r = own ? e : 1 - e, up = own || still ? 0 : Math.sqrt(Math.sin(Math.PI * Math.min(1, e))) * 0.045 * H, x = K2.pelvis[0] + 0.25 * H + r * step2, a = K2.ankle[i], dx = x - a[0], foot2 = ['ankle', 'heel', 'ball', 'toe', 'flat2']; for (const k of foot2) { K2[k][i] = [K2[k][i][0] + dx, K2[k][i][1] - up, K2[k][i][2]]; }
+      const A2 = K2.ankle[i], hp = K2.hip[i], D = Math.hypot(A2[0] - hp[0], A2[1] - hp[1]) || 1, l = d.ll, half2 = Math.min(D, 2 * l * 0.999) / 2, hi = Math.sqrt(Math.max(0, l * l - half2 * half2)), mx = (hp[0] + A2[0]) / 2, my = (hp[1] + A2[1]) / 2; K2.knee[i] = [mx + ((A2[1] - hp[1]) / D) * hi, my - ((A2[0] - hp[0]) / D) * hi, K2.knee[i][2]];
+      const hr = own ? 1 - e : e, hx = K2.pelvis[0] - 0.27 * H + hr * step2 * 0.999, hup = own && !still ? Math.sin(Math.PI * e) * 0.04 * H : 0; handTo(K2, i, hx + (i ? 0.03 : 0) * H, -0.02 * H - hup);
+    }
+    if (!still && v >= 0) { const k = -0.05 * Math.sin(Math.PI * e) * H; for (const q of UPPER) K2[q][0] += k * (q === 'chest' ? 0.5 : 1); }
+    const sit = { P, K: K2, hands: ['flat', 'flat'] }; if (!M.floor) return sit;
+    const q = L2[Math.min(n, L2.length - 1)], g = clamp((n - L2.length + 1) / (M.floor - L2.length + 2), 0, 1); if (!g) return { P: q.P, K: copyBones(q.K), hands: [handOfPose(q.P, 0), handOfPose(q.P, 1)] };
+    return g >= 1 ? sit : { P, K: mixBones(copyBones(q.K), K2, g), hands: ['spread', 'spread'] };
+  }
+  /** MEND, n pictures after the gesture began @param {any} m @param {any} M @param {number} n */
+  function mended(m, M, n) {
+    const g = clamp((n + 1 - Math.round((M.after ?? 0) * 12)) / 5, 0, 1); if (!g) return m; let K = m.K;
+    if (M.still) { const P = clip(M.still[0]).picture(M.still[1]); K = mixBones(K, bonesOfPose(P, d, solveFigure), g); if (g > 0.5) m.P = P; }
+    const all = (/** @type {(q: number[]) => void} */ f, /** @type {boolean} */ legs) => { for (const k of UPPER) f(K[k]); for (const k of ARM) for (const q of K[k]) f(q); if (legs) { f(K.pelvis); for (const k of LEG) for (const q of K[k]) f(q); } };
+    const round = (/** @type {number} */ a, /** @type {number[]} */ c, /** @type {boolean} */ legs) => { const k = Math.cos(a), s = Math.sin(a), cx = c[0], cy = c[1]; all((q) => { const x = q[0] - cx, y = q[1] - cy; q[0] = cx + x * k - y * s; q[1] = cy + x * s + y * k; }, legs); };
+    if (M.feet) for (let i = 0; i < 2; i++) { const w = (M.feet[i] * H - K.ankle[i][0]) * g; for (const k of LEG) if (k !== 'hip') K[k][i][0] += k === 'knee' ? w * 0.5 : w; }
+    const beat = M.jolt ? n % Math.round(M.jolt * 12) : 99, hit = n > 8 && beat < 4 ? [1, 0.7, 0.4, 0.15][beat] * (M === MEND.backDoor ? -1 : 1) : 0;
+    if (M.hips !== undefined) { const w = (M.hips * H - K.pelvis[0]) * g; all((q) => { q[0] += w; }, true); }
+    if (M.whole) { const f = [K.ankle.map((/** @type {number[]} */ q) => q.slice()), K.heel.map((/** @type {number[]} */ q) => q.slice()), K.ball.map((/** @type {number[]} */ q) => q.slice()), K.toe.map((/** @type {number[]} */ q) => q.slice())]; round(M.whole * g, [0, 0], true); K.ankle = f[0]; K.heel = f[1]; K.ball = f[2]; K.toe = f[3]; }
+    const a = (M.tilt ?? 0) * g - 0.1 * hit; if (a) round(a, K.pelvis.slice(), false);
+    if (hit) for (const k of UPPER) K[k][0] -= hit * 0.02 * H;
+    if (M.headTo) { const w = [(M.headTo[0] * H - K.head[0]) * g, (-M.headTo[1] * H - K.head[1]) * g]; for (const [k, r] of /** @type {[string, number][]} */ ([['head', 1], ['neck', 0.5]])) { K[k][0] += w[0] * r; K[k][1] += w[1] * r; } }
+    if (M.upright) { const w = K.head[0] - 0.02 * H - K.neck[0], v = K.head[1] + 0.07 * H - K.neck[1]; K.neck[0] += w * g; K.neck[1] += v * g; }
+    if (M.sway) K.head[0] += Math.round(Math.sin(n * 0.16) * 0.8) * M.sway * H / 62;
+    if (M.hands) for (let i = 0; i < 2; i++) { const to = M.hands[i]; if (to) handTo(K, i, K.hand[i][0] + (to[0] * H - hit * 0.012 * H - K.hand[i][0]) * g, K.hand[i][1] + (-to[1] * H - K.hand[i][1]) * g); }
+    if (M.look && g > 0.5) m.hands = M.look; m.K = K; return m;
+  }
   /** the walk whose arms and back it has @param {any} st */
-  const walkOf = (st) => { const w = S.run > 0.4 ? 'run' : typeof st.walk === 'string' ? st.walk : role.slow ? 'walkOld' : 'walk', C = clip(w), u = S.ph + strikeOf(w); const P = C.picture(Math.floor((u - Math.floor(u)) * C.frames)), m = S.run > 0.4 ? 1.1 : 1.3; for (const i of [0, 3]) P.hands[i] *= m; return P; };   // a drawn walk swings wider than a filmed one
+  const walkOf = (st) => { const w = S.run > 0.4 ? 'run' : typeof st.walk === 'string' ? st.walk : role.slow ? 'walkOld' : 'walk', C = clip(w), u = S.mv < 0 ? strikeOf(w) + ON - S.ph : S.ph + strikeOf(w); const P = C.picture(Math.floor((u - Math.floor(u)) * C.frames));
+    // a calm walk swings little, and an arm that comes forward bends
+    const m = S.run > 0.4 ? 1.1 : 0.72 + 0.3 * clamp(S.pace / (45 * H / 62), 0, 1); for (const i of [0, 3]) { const f = P.hands[i] *= m, k = clamp(f / 0.4, 0, 1); if (S.run < 0.4) { P.hands[i + 2] += 0.2 * k; P.elbow[i / 3] *= 1 - 0.5 * k; } } return P;
+  };
 
   /** the place where foot i stands in this pose @param {any} q @param {number} i */
   const place = (q, i) => S.x + S.dir * q.A.feet[i] * b;
@@ -521,29 +723,33 @@ export function createPerson(o = {}) {
     const want = wanted(st), t3 = st.t ?? 0, had = CLIP.on; if (want ? !had || had.key !== want.key : had) { if (had) CLIP.off = { ...had, until: t3 }; CLIP.on = want ? { ...want, since: first ? -9 : t3 } : null; }
     // thrown back by a fright it stands where it was thrown, and makes it good when it walks on
     const pre = ask(st); if (CLIP.on) pre.back = null; if (pre.back !== null) S.off += (-dir * pre.back * b - S.off) * (1 - Math.exp(-dt * pre.rate * 0.7)); else if (Math.abs(dr) > 1e-5 && S.off) { const go = Math.min(Math.abs(S.off), Math.abs(dr) * 0.3); S.off -= Math.sign(S.off) * go; }
+    { const c = CLIP.on; if (c?.mend?.floor !== undefined && !c.upper) { const n = Math.floor(Math.max(0, t3 - c.t0) * 12 + 1e-6), to = -dir * gone(c, n) + (c.off0 ??= first ? 0 : S.off), by = to - S.off; S.off = to; for (const F of S.feet) { F.x += by; F.from += by; } } }
     const d0 = first ? 0 : raw + S.off - S.x; S.raw = raw; S.x = raw + S.off; S.y = y;
     if (dt > 0) S.pace += ((first ? 0 : Math.abs(dr) / dt) - S.pace) * (1 - Math.exp(-dt * 9));
     S.run += ((S.pace > (S.run > 0.5 ? 46 : 55) * (H / 62) ? 1 : 0) - S.run) * (1 - Math.exp(-dt * 8)); if (S.run < 0.01) S.run = 0;
-    ON = 0.62 - 0.24 * S.run; half = half0 * (1 + 0.1 * S.run); CYCLE = (2 * half) / ON; LIFT = LIFT0 + S.run * (0.2 * b - LIFT0);
+    ON = 0.62 - 0.24 * S.run; if (!first && Math.abs(dr) > 1e-5) S.mv = dr * dir < 0 ? -1 : 1; half = half0 * (1 + 0.1 * S.run) * (S.mv < 0 ? 0.62 : 1); CYCLE = (2 * half) / ON; LIFT = LIFT0 + S.run * (0.2 * b - LIFT0);
     // round: through the front, a few held views
     if (dir !== S.dir) { S.dir = dir; S.turn = 0; S.feet.reverse(); }
     if (S.turn < 1) S.turn = Math.min(1, S.turn + dt / 0.3);
     const way = S.dir < 0 ? Math.PI : 0, k4 = Math.round(smooth(S.turn) * 4) / 4; S.yaw = way ? Math.PI * k4 : Math.PI * (1 - k4);
 
+    // turned to who looks on, or away from him: a few held views again
+    { const to = (CLIP.on?.mend?.face !== undefined && st.facing === undefined ? CLIP.on.mend.face : undefined) ?? FACING[st.facing ?? 'side'] ?? (typeof st.facing === 'number' ? st.facing : 0); S.face = first ? to : S.face + clamp(to - S.face, -dt * 5, dt * 5); }
+
     // ---- feet
-    const q0 = ask(st), moves = Math.abs(dr) > 1e-5 && !first && st.pose !== 'climb' && q0.A.seat === undefined && q0.A.hip === undefined, [n, f] = S.feet;
+    const tr = S.dir * S.mv, q0 = ask(st), moves = Math.abs(dr) > 1e-5 && !first && st.pose !== 'climb' && q0.A.seat === undefined && q0.A.hip === undefined, [n, f] = S.feet;
     if (dt > 0) S.still = moves ? 0 : S.still + dt;
-    const going = S.still < 0.05 && (moves || S.walk);
-    if (going && !S.walk) { S.walk = true; S.ph = n.x * S.dir <= f.x * S.dir ? 0.8 : 0.3; for (const F of S.feet) F.q0 = ON; }      // the foot behind goes first
+    const going = S.still < (st.walking ? 0.3 : 0.05) && (moves || S.walk);      // (a slow way comes in whole px, one now and then)
+    if (going && !S.walk) { S.walk = true; S.ph = n.x * tr <= f.x * tr ? 0.8 : 0.3; for (const F of S.feet) F.q0 = ON; }      // the foot behind goes first
     if (going) {
-      S.ph += (d0 * S.dir) / CYCLE;
+      S.ph += (d0 * tr) / CYCLE;
       for (let i = 0; i < 2; i++) {
-        const F = S.feet[i], q = S.ph + i * 0.5 - Math.floor(S.ph + i * 0.5), u = S.dir * (F.x - S.x);
+        const F = S.feet[i], q = S.ph + i * 0.5 - Math.floor(S.ph + i * 0.5), u = tr * (F.x - S.x);
         if (q >= ON) {
-          if (F.s < 0 || F.left > 0) { F.from = F.x; F.q0 = q; F.y0 = F.y; F.left = 0; }
-          const k = clamp((q - F.q0) / Math.max(0.05, 1 - F.q0), 0, 1), to = S.x + S.dir * ((1 - q) * CYCLE + half);
+          if (F.s < 0 || F.left > 0 || q < F.q0 - 1e-6) { F.from = F.x; F.q0 = q; F.y0 = F.y; F.left = 0; }
+          const k = clamp((q - F.q0) / Math.max(0.05, 1 - F.q0), 0, 1), to = S.x + tr * ((1 - q) * CYCLE + half);
           F.s = k; F.x = F.from + (to - F.from) * smooth(k); F.y = F.y0 * (1 - k) + LIFT * Math.sin(Math.PI * Math.pow(k, 0.8)) * Math.min(1, Math.abs(to - F.from) / half);
-        } else if (F.s >= 0) { F.s = -1; F.y = 0; F.left = 0; }
+        } else if (F.s >= 0) { if (F.s > 0.3 && q < 0.3) F.x = S.x + tr * (half - q * CYCLE); F.s = -1; F.y = 0; F.left = 0; }      // (small and slow, a step is a few px: it lands where it was to land)
         else if (u < -half * 1.55) { F.from = F.x; F.s = 0; }
       }
     } else {
@@ -567,7 +773,7 @@ export function createPerson(o = {}) {
     const q = ask(st), e = first ? 1 : 1 - Math.exp(-dt * q.rate), es = first ? 1 : 1 - Math.exp(-dt * q.rate * 0.8), t = q.t, quiet = role.still || q.still || S.act && q.rate > 20 ? 0 : 1;
     S.shake = q.shake; if (q.word?.let && !S.fall && !first) letGo(q, t);
     const slot = Math.floor((t + seed * 5.3) / 7.3), lean = (hash1(slot, seed + 31) - 0.5) * 0.05 * quiet, glance = hash1(slot, seed + 41) < 0.4 && (t + seed * 5.3) % 7.3 < 1.5 ? 0.75 * quiet : 0;
-    S.hip += (q.hip - S.hip) * es; S.bow += (q.bow + (S.walk ? 0.02 + gait.bow + 0.2 * S.run : 0) - S.bow) * e; S.nod += (q.nod + (q.pose === 'stand' && !S.walk ? 0.05 * Math.sin(t * 0.63 + seed) * quiet : 0) - S.nod) * e;
+    S.hip += (q.hip - S.hip) * es; S.bow += (q.bow + (S.walk ? (S.mv < 0 ? -0.05 : 0.02) + gait.bow + 0.2 * S.run : 0) - S.bow) * e; S.nod += (q.nod + (q.pose === 'stand' && !S.walk ? 0.05 * Math.sin(t * 0.63 + seed) * quiet : 0) - S.nod) * e;
     S.look += ((q.headYaw || (q.pose === 'stand' && !S.walk ? glance : 0)) - S.look) * e; S.lean += ((S.walk || q.pose !== 'stand' ? 0 : lean) - S.lean) * (first ? 1 : 1 - Math.exp(-dt * 2.2));
     for (let i = 0; i < 2; i++) {
       const A = S.arm[i]; let to = i ? q.far : q.near;
@@ -594,7 +800,7 @@ export function createPerson(o = {}) {
     p.dx = S.turn < 1 ? 0 : dx; p.legs = S.go > 0.3 ? 'walk' : down && q.A.legs ? q.A.legs : 'free'; p.seat = S.hip;
     p.crouch = p.legs === 'free' || p.legs === 'walk' ? d.hipV - S.hip : 0; p.stride = S.ph - Math.floor(S.ph); p.swing = 0.42 * S.go * (role.slow ? 0.6 : 1) * gait.swing;
     // the body rises over the leg that carries it, and in a run from step to step
-    const bob = (0.012 * gait.bob + 0.03 * S.run) * b * S.go * Math.cos(2 * TAU * (S.ph - 0.06)); if (p.legs === 'walk' || p.legs === 'free') p.crouch += (S.run > 0.3 || gait.bob > 1 ? 1 : 0) * (0.03 * S.run * b + bob);
+    const amp = (0.017 * gait.bob * (1 - S.run) + 0.03 * S.run) * b * S.go, bob = amp * Math.cos(2 * TAU * (S.ph - 0.06)); if (p.legs === 'walk' || p.legs === 'free') p.crouch += amp + bob;
     // who stands on feet far apart has lower hips: the legs are no longer than they are
     const far = Math.max(Math.abs(S.feet[0].x - S.x), Math.abs(S.feet[1].x - S.x)); if (p.legs === 'free') p.crouch += Math.max(0, S.hip - Math.sqrt(Math.max(1, (d.ll * 2 + 0.6) ** 2 - far * far)) - d.shoe);
     p.bow = S.bow; p.nod = S.nod + S.go * 0.03 * Math.sin(p.stride * TAU * 2); p.headYaw = S.look; p.lean = S.lean * (1 - S.go);
@@ -607,7 +813,8 @@ export function createPerson(o = {}) {
       if (S.turn < 1 || q.pose === 'climb') { p.feet[2 * i] = NaN; p.feet[2 * i + 1] = NaN; } else { p.feet[2 * i] = u; p.feet[2 * i + 1] = F.y; }
       // heel first, flat, over the ball; in the air the toes hang and come up again before they land
       let up = 0;
-      if (S.go > 0.05) { if (F.s < 0) { const s = clamp(0.5 - u / (2 * half), 0, 1); up = s < 0.12 ? -0.3 * (1 - s / 0.12) : s < 0.56 ? 0 : 0.8 * Math.pow((s - 0.56) / 0.44, 1.4); } else up = F.s < 0.55 ? 0.8 * (1 - F.s / 0.55) : -0.9 * (F.s - 0.6); }
+      if (S.go > 0.05 && S.mv < 0) { const s = clamp(0.5 + u / (2 * half), 0, 1); up = F.s < 0 ? (s < 0.22 ? 0.5 * (1 - s / 0.22) : s > 0.78 ? -0.3 * ((s - 0.78) / 0.22) : 0) : -0.3 + 0.8 * F.s; }      // backwards: the ball of the foot feels for the ground, then the heel comes down
+      else if (S.go > 0.05) { if (F.s < 0) { const s = clamp(0.5 - u / (2 * half), 0, 1); up = s < 0.12 ? -0.3 * (1 - s / 0.12) : s < 0.56 ? 0 : 0.8 * Math.pow((s - 0.56) / 0.44, 1.4); } else up = F.s < 0.55 ? 0.8 * (1 - F.s / 0.55) : -0.9 * (F.s - 0.6); }
       up = up / 0.95 * S.go + (q.A.heel ? q.A.heel[i] * clamp(1 - Math.abs(S.hip - q.hip) / 8, 0, 1) * (1 - S.go) : 0);
       p.heel[i] = Math.abs(up) < 0.02 ? 0 : up;
     }
@@ -653,14 +860,20 @@ export function createPerson(o = {}) {
     if (go > 0.05 && flat) { const P = walkOf(st), old = role.slow ? 0.35 : 1; wear(bonesOfPose(P, d, solveFigure), go * old, [0, 1].map((i) => go * (1 - own2(i) * (S.run > 0.3 && !(i ? q.far : q.near) ? 0 : 1))), null); }   // walking: the legs are laid down by the way, the back and the arms are recorded
     const pics = (/** @type {number} */ from) => Math.floor((t - from) * 12 + 1e-6), C = CLIP.on, O = CLIP.off; let back = O && pics(O.until) < 2 && yaw === 0 ? played(O, O.until) : null;
     if (back) K = mixBones(K, back.K, 0.66 - 0.4 * pics(/** @type {any} */ (O).until));
-    if (C?.upper && yaw === 0) { const m = played(C, t), n = pics(C.since), g = n < 2 ? 0.4 + 0.35 * n : 1, first = bonesOfPose(clip(C.play[0]).picture(0), d, solveFigure); wear(m.K, g, [q.held ? 0 : g, g], first); hP = m.hands; lookH = m.P.headYaw + S.look; }
+    if (C?.upper && C.mend && yaw === 0) { const m = { K, P: {}, hands: ['fist', 'fist'] }; mended(m, { ...C.mend, whole: 0, hips: undefined, feet: undefined }, Math.floor(Math.max(0, t - C.t0) * 12 + 1e-6)); K = m.K; hP = m.hands; }
+    else if (C?.upper && yaw === 0) { const m = played(C, t), n = pics(C.since), g = n < 2 ? 0.4 + 0.35 * n : 1, first = bonesOfPose(FRIGHTS[C.play[0]] ? clip('idle').picture(0) : clip(C.play[0]).picture(0), d, solveFigure); wear(m.K, g, [q.held ? 0 : g, g], first); hP = m.hands; lookH = m.P.headYaw + S.look; }
     else if (C && yaw === 0) { const m = played(C, t), n = pics(C.since); K = n < 2 ? mixBones(K, m.K, 0.4 + 0.35 * n) : m.K; hP = m.hands; lookH = m.P.headYaw + (Math.abs(S.look) > 0.5 && !q.word ? S.look : 0); if (Math.abs(m.P.yaw) > 1.05 && Math.abs(m.P.yaw) < 2.1) K.yaw = m.P.yaw;
       if (C.aim) reachFor(C.aim, C.play[0], Math.max(0, t - C.t0) * 12); }
-    const say = sayOf(q, st), h = HANDS[q.name] ?? HANDS[`pose ${q.pose}`], own = st.hands ? (typeof st.hands === 'string' ? [st.hands, st.hands] : st.hands) : null;
+    // filmed from the side two feet stand in one line: the far one goes a little ahead, or they read as one long shoe
+    if (C && !C.upper && C.x0 === undefined && C.mend?.floor === undefined && yaw === 0) { const low = Math.max(-K.heel[0][1], -K.toe[0][1], -K.heel[1][1], -K.toe[1][1]), dx = K.ankle[1][0] - K.ankle[0][0], a = (0.085 * H - dx) * clamp((dx + 0.06 * H) / (0.04 * H), 0, 1) * clamp((0.07 * H - low) / (0.05 * H), 0, 1); if (a > 0) { K.knee[1] = [K.knee[1][0] + a * 0.55, K.knee[1][1], K.knee[1][2]]; for (const n of ['ankle', 'heel', 'ball', 'toe', 'flat2']) K[n][1] = [K[n][1][0] + a, K[n][1][1], K[n][1][2]]; } }
+    const say = sayOf(q, st), rest2 = q.pose === 'lean' ? IDLES.fold : q.idle, h = HANDS[q.name] ?? HANDS[`pose ${q.pose}`] ?? (S.go < 0.3 ? rest2?.hands : undefined), own = st.hands ? (typeof st.hands === 'string' ? [st.hands, st.hands] : st.hands) : null;
     const hands = own ?? (hP && !q.held ? hP : null) ?? [q.held ? 'grip' : h ? h[0] : S.run > 0.4 ? 'fist' : 'relaxed', q.held && THINGS[q.held]?.arm?.far ? 'grip'   : hP ? hP[1] : h ? h[1] : S.run > 0.4 ? 'fist' : 'relaxed'], turnH = lookH;
+    const face = S.turn >= 1 && S.go < 0.3 ? Math.round(S.face / (Math.PI / 4)) * (Math.PI / 4) : 0; if (face) { K = turned(K, face, d); const M = C?.mend; if (M?.face) { const e = (/** @type {number} */ i) => M.hands[i]; for (const i of [0, 1]) { handTo(K, i, e(i)[0] * H, -e(i)[1] * H); if (M.elbows) { const l = [M.elbows[i][0] * H, -M.elbows[i][1] * H, K.elbow[i][2]], h3 = [e(i)[0] * H, -e(i)[1] * H, K.hand[i][2]]; K.elbow[i] = l; K.hand[i] = h3; K.wrist[i] = [h3[0] + (l[0] - h3[0]) * 0.25, h3[1] + (l[1] - h3[1]) * 0.25, h3[2]]; } } K.head[0] += M.headTo[0] * H; K.neck[0] += M.headTo[0] * H * 0.4; } }
+    const own3 = C?.mend?.head && !C.upper && Math.floor(Math.max(0, t - C.t0) * 12 + 1e-6) >= (C.mend.after ?? 0) * 12 + 2 && (!C.mend.face || face) ? { head: C.mend.head } : null;
     // the cloth comes one or two pictures after the body
     const sway = (/** @type {any} */ c) => { if (!c || c.upper || c.x0 !== undefined) return 0; const at = (/** @type {number} */ v) => recorded(c.play, Math.max(0, v - c.t0) * c.rate + c.from, c.again).hipU; return (at(t) - at(t - 1 / 6)) * d.hipV; }, trail = clamp(((was[1] ?? S.x) - (was[3] ?? S.x)) * side * 0.35 + sway(C), -4 * H / 62, 4 * H / 62);
-    figure.paint(K, { trail, hands, say, holds: Boolean(q.held) && S.turn >= 1, ...(yaw === 0 && turnH > 0.62 ? (turnH > 1.75 ? { head: 's', way: -1 } : { head: 'f' }) : {}) });
+    if (q.pose === 'stand' && S.go < 0.1) K.out = [1, 0.72];
+    figure.paint(K, { trail, hands, say, tuck: Boolean(rest2?.tuck) && S.go < 0.3 && !C && S.arm[0][3] > 0.6, holds: Boolean(q.held) && S.turn >= 1, ...own3, ...(!own3 && yaw === 0 && !face && turnH > 0.62 ? (turnH > 1.75 ? { head: 's', way: -1 } : { head: 'f' }) : {}) });
   }
   /** the near hand goes to a place of the set for as long as the clip has it there, elbow after it @param {number[]} at world px @param {string} name @param {number} n picture */
   function reachFor(at, name, n) {
@@ -693,6 +906,17 @@ export function createPerson(o = {}) {
     K = null; hand[0][0] = hand[1][0] = ox + (i ? 1 : -1) * Math.round(0.6 * b); hand[0][1] = hand[1][1] = oy - Math.round(0.17 * b); head[0] = ox + (i ? 1 : -1) * Math.round(0.92 * H); head[1] = oy - 2;
   }
 
+  /** chair (behind), desk and microphone (before) of pose narrate @param {any} r @param {any} q @param {boolean} behind */
+  function desk(r, q, behind) {
+    const z = q.z ?? S.state.z ?? Z.ACTOR, k = H / 62, D = DESK.map((c) => dyed([c])[0]), g = dyed(W.brass), x = Math.round(S.x) + Math.round(q.ox ?? 0), y = Math.round(S.y) + Math.round(q.oy ?? 0), s = S.dir, face = Math.abs(S.face) > 0.4, b = r.batch.style({ z: behind ? z + 0.004 : z - 0.008, occ: 0, emis: 0 }), R = Math.round, seat = S.state.seatY !== undefined ? y - S.state.seatY : R(0.27 * H);
+    const box = (/** @type {number} */ u, /** @type {number} */ v, /** @type {number} */ w, /** @type {number} */ h, /** @type {number} */ c) => { const W2 = Math.max(1, R(w * k)), u2 = R(u * k); b.rect(s > 0 ? x + u2 : x - u2 - W2 + 1, y - R(v * k), W2, Math.max(1, R(h * k)), c); };
+    const sv = seat / k;
+    if (behind) { if (face) { box(-9, 41, 18, 20, D[1]); box(-9, 41, 18, 1, D[3]); } else { box(-9, sv + 23, 3, 23, D[1]); box(-9, sv + 23, 1, 23, D[3]); } box(-9, sv, 17, 2, D[2]); box(-7, sv - 2, 2, sv - 2, D[1]); box(5, sv - 2, 2, sv - 2, D[1]); return; }
+    const x0 = face ? -24 : 11, w = face ? 48 : 25, top = 27; box(x0, top, w, 1, D[4]); box(x0, top - 1, w, 2, D[2]); if (face) { box(x0 + 2, top - 3, w - 4, top - 3, D[1]); box(x0 + 2, top - 3, w - 4, 1, D[0]); } else { box(x0 + 2, top - 3, 2, top - 3, D[2]); box(x0 + w - 4, top - 3, 2, top - 3, D[1]); box(x0 + 4, top - 3, w - 8, 3, D[1]); }
+    if (S.state.pose === 'table') return;
+    // a round foot, a stem, an arm, the microphone before the mouth, a ring of brass
+    const f = face ? 13 : 30, m = face ? 7 : 15; box(f - 4, top + 1, 8, 1, D[3]); box(f, top + 11, 1, 10, D[3]); for (let i = 0; i <= 5; i++) box(f + ((m - f) * i) / 6, top + 11 + i * 0.5, 3, 1, D[3]); const v = top + 16; box(m - 2, v, 4, 7, D[3]); box(m - 2, v, 1, 7, D[4]); box(m - 1, v + 1, 2, 1, D[4]); box(m - 2, v - 4, 4, 1, g[2]);
+  }
   /** what lies on the floor after it was let go */
   function lying2(/** @type {any} */ r, /** @type {number} */ z, /** @type {number} */ k) {
     const f = S.fall, T = THINGS[f.what]; if (!T) return; const u = Math.max(0, (S.state.t ?? 0) - f.t), g = 373 * k, floor = -(LOWS[f.what] ?? 2) * k, v0 = -30 * k, hit = (-v0 + Math.sqrt(v0 * v0 + 2 * g * Math.max(0, floor - f.y))) / g, up = 0.28 * g * hit * 0.9, air = (2 * up) / g;
@@ -701,11 +925,13 @@ export function createPerson(o = {}) {
   }
   const api = {
     role, body, size: H, half, cycle: CYCLE,
+    /** for checks: the drawing and the bones it was last drawn on */ figure, bones: () => K,
     /** every colour it is painted in, for the palette */ ramps: [...(o.held ? [figure.colors()] : roleRamps(who)), ...(o.umbrella ? [o.umbrella] : []), ...(rims ? [[rims[0].color]] : []), ...(o.row?.colors ? Object.values(o.row.colors) : [])].map((c) => dyed(c)),
     /** @param {number} x @param {number} y */ reset(x, y) { was = []; CLIP.on = CLIP.off = null; S = fresh(); S.x = x; S.y = y; if (body.drape) body.drape.still(); return api; },
     /** @param {number} dt @param {any} state */ update(dt, state) { step(dt, state); const n = Math.floor((state.t ?? 0) * 12 + 1e-6); if (was[0] !== n) was = was[0] === n - 1 && Math.abs(S.x - was[1]) < 24 ? [n, S.x, was[1], was[2] ?? was[1]] : [n, S.x, S.x, S.x]; return api; },
     /** ox, oy: px the picture stands off its place, for a lane with a parallax of its own @param {any} r @param {{ z?: number, name?: string, ox?: number, oy?: number }} [q] */
     draw(r, q = {}) {
+      if ((S.state.pose === 'narrate' || (S.state.pose === 'table' && S.state.table !== false)) && !DESKS.has(api)) { DESKS.add(api); try { desk(r, q, true); api.draw(r, q); desk(r, q, false); } finally { DESKS.delete(api); } return api; }
       const st = S.state, z = q.z ?? st.z ?? Z.ACTOR;
       if (q.ox || q.oy) { const x0 = S.x, y0 = S.y; S.x = Math.round(x0) + Math.round(q.ox ?? 0); S.y = Math.round(y0) + Math.round(q.oy ?? 0); S.ox = Math.round(q.ox ?? 0); try { api.draw(r, { z, name: q.name }); } finally { S.x = x0; S.y = y0; S.ox = 0; } return api; }
       if (laid()) { lay(r, z); return api; }
@@ -775,6 +1001,38 @@ Object.assign(THINGS, {
   } },
   broom: { arm: { near: [0.4, -0.1, -0.6], far: [0.56, -0.2, -0.24] }, draw(r, h) { const b = r.batch.style({ z: h.z - 0.004, occ: 0, emis: 0 }), sx = h.x + h.d * (12 + Math.round(4 * Math.sin(h.t * 2.6))); bar(b, h.fx + (h.fx - sx) * 0.2, h.fy - 8, sx, h.ground - 7, 2, W.brown[3]); b.rect(sx - 5, h.ground - 7, 10, 3, W.straw[1]).rect(sx - 6, h.ground - 4, 12, 4, W.straw[2]); } },
   crate: { arm: STANCE.carry.arms, draw(r, h) { const b = r.batch.style({ z: h.z - 0.003, occ: 0, emis: 0 }), w = Math.round(18 * h.k), t = Math.round(14 * h.k), x = h.d > 0 ? h.x - 3 : h.x - w + 4, y = h.y - t + 3; b.rect(x, y, w, t, W.brown[2]).rect(x, y, w, 2, W.brown[4]).rect(x, y + t - 2, w, 2, W.brown[1]).rect(x, y, 2, t, W.brown[3]).rect(x + w - 2, y, 2, t, W.brown[1]).rect(x + 2, y + (t >> 1) - 1, w - 4, 1, W.brown[1]); r.batch.style({ z: h.z - 0.005, occ: 0, emis: 0 }).rect(h.x - 1, h.y - 1, 3, 3, h.st.glove ?? W.skin[3]); } },
+  /** a road sign on its post, over the shoulder: the board stands behind the head. state.sign: one of W's names for the board */
+  sign: { arm: { near: [0.34, -0.1, -0.3] }, draw(r, h) {
+    const k = h.k, back = r.batch.style({ z: h.z + 0.004, occ: 0, emis: 0 }), [ax, ay] = at(h, 9, -12), [bx, by] = at(h, -22, 30), c = W[h.st.sign ?? 'oilskin'] ?? W.oilskin; bar(back, ax, ay, bx, by, 2, W.grey[2]);
+    const w = Math.round(21 * k), t = Math.round(15 * k), x = Math.round(bx - w / 2), y = Math.round(by - t / 2 - 2 * k); back.rect(x - 1, y - 1, w + 2, t + 2, W.black[1]).rect(x, y, w, t, c[2]).rect(x, y, w, 1, c[4]).rect(x + 2, y + 2, w - 4, t - 4, c[3]); const e = h.d > 0 ? x + 4 : x + w - 5; back.rect(Math.min(e, e + h.d * (w - 10)), y + (t >> 1), w - 9, 2, W.black[1]); for (let i = 0; i < 3; i++) back.rect(e + h.d * (w - 10 + i), y + (t >> 1) - 2 + i, 1, 6 - 2 * i, W.black[1]);
+    const b = r.batch.style({ z: h.z - 0.004, occ: 0, emis: 0 }); bar(b, ax, ay, h.x, h.y, 2, W.grey[3]);
+  } },
+  /** a long thin pole with an end of brass, higher than who carries it, its foot on the ground */
+  pole: { arm: { near: [0.5, 0, -0.16] }, draw(r, h) {
+    const b = r.batch.style({ z: h.z - 0.004, occ: 0, emis: 0 }), up = Math.round(h.ground - 82 * h.k), x = h.x + (h.d > 0 ? 0 : -1), lift = h.go > 0.3 ? Math.round(3 * h.k) : 0; b.rect(x, up - lift, 2, h.ground - up, W.brown[3]).rect(x + (h.d > 0 ? 1 : 0), up - lift, 1, h.ground - up, W.brown[4]).rect(x - 1, up - lift - 4, 4, 5, W.brass[3]).rect(x - 1, up - lift - 4, 4, 1, W.brass[4]).rect(x, up - lift - 7, 2, 3, W.brass[2]);
+  } },
+  /** a balloon on a string, over the head. state.balloon: one of W's names */
+  balloon: { arm: { near: [0.36, 0, -0.34] }, draw(r, h) {
+    const b = r.batch.style({ z: h.z + 0.003, occ: 0, emis: 0 }), c = W[h.st.balloon ?? 'red'] ?? W.red, lag = Math.round(-h.d * h.go * 7), x = Math.round(h.x + h.d * 3 + lag + 2 * Math.sin(h.t * 0.9 + h.seed)), y = Math.round(h.top - 20 * h.k + Math.sin(h.t * 0.7 + h.seed)), mx = Math.round((h.x + x) / 2 + h.d * 1.5), my = Math.round((h.y + y + 9) / 2);
+    bar(b, h.x, h.y, mx, my, 1, W.grey[3]); bar(b, mx, my, x, y + 9, 1, W.grey[3]);
+b.rect(x - 3, y - 11, 7, 1, c[2]).rect(x - 5, y - 10, 11, 1, c[2]).rect(x - 6, y - 9, 13, 2, c[2]).rect(x - 7, y - 7, 15, 7, c[2]).rect(x - 6, y, 13, 2, c[2]).rect(x - 5, y + 2, 11, 2, c[1]).rect(x - 4, y + 4, 9, 1, c[1]).rect(x - 2, y + 5, 5, 2, c[1]).rect(x, y + 7, 1, 1, c[1]).rect(x - 1, y + 8, 3, 1, c[1]).rect(x - 5, y - 8, 6, 6, c[3]).rect(x - 4, y - 9, 5, 1, c[3]).rect(x - 4, y - 7, 2, 3, c[4]);
+  } },
+  /** something wrapped in cloth, held in both arms against the chest. state.bundle: one of W's names */
+  bundle: { arm: { near: [0.34, -0.3, -0.36], far: [0.42, -0.34, -0.5] }, draw(r, h) {
+    const b = r.batch.style({ z: h.z - 0.003, occ: 0, emis: 0 }), c = W[h.st.bundle ?? 'cream'] ?? W.cream, k = h.k, x0 = Math.round(h.x - h.d * 5 * k), y = h.y - Math.round(7 * k), R = (/** @type {number} */ u, /** @type {number} */ v, /** @type {number} */ w, /** @type {number} */ t, /** @type {number} */ q) => { const w2 = Math.max(1, Math.round(w * k)); b.rect(h.d > 0 ? x0 + Math.round(u * k) : x0 - Math.round(u * k) - w2 + 1, y + Math.round(v * k), w2, Math.max(1, Math.round(t * k)), q); };
+    R(1, -1, 12, 1, c[1]); R(0, 0, 16, 9, c[2]); R(1, 0, 12, 3, c[3]); R(2, 0, 7, 1, c[4]); R(13, -3, 5, 5, c[2]); R(14, -3, 4, 2, c[3]); R(5, 3, 1, 6, c[1]); R(10, 2, 1, 7, c[1]); R(1, 9, 14, 1, c[1]); R(3, 10, 3, 4, c[2]); R(3, 14, 2, 2, c[1]);
+  } },
+  /** between two: who goes behind holds it, the other walks 1.2 of the height ahead (gestures carryEnd, carryLead). Somebody lies on it under a cloth; state.load false: empty */
+  stretcher: { arm: ARMS.carryEnd, draw(r, h) {
+    const b = r.batch.style({ z: h.z - 0.0035, occ: 0, emis: 0 }), k = h.k, n = Math.round((h.st.span ?? 66) * k), x = h.d > 0 ? h.x - 3 : h.x - n + 3, y = h.y, c = W.grey, u = (/** @type {number} */ a, /** @type {number} */ w) => (h.d > 0 ? h.x + Math.round(a * k) : h.x - Math.round(a * k) - Math.round(w * k) + 1);
+    if (h.st.load !== false) { const put = (/** @type {number} */ a, /** @type {number} */ w, /** @type {number} */ t) => b.rect(u(a, w), y - Math.round(t * k), Math.round(w * k), Math.round(t * k), c[3]).rect(u(a, w), y - Math.round(t * k), Math.round(w * k), 1, c[4]).rect(u(a, w), y - 3, Math.round(w * k), 3, c[2]); put(8, 4, 8); put(12, 9, 5); put(21, 18, 6); put(39, 10, 8); put(49, 4, 5); put(53, 8, 8); b.rect(u(20, 1), y - 5, 1, 5, c[1]).rect(u(37, 1), y - 5, 1, 5, c[1]); }
+    b.rect(x, y, n, 2, W.brown[3]).rect(x, y + 1, n, 1, W.brown[1]).rect(u(7, 56), y + 2, Math.round(56 * k), 1, W.khaki[2]);
+  } },
+  /** the same with a long crate */
+  longbox: { arm: ARMS.carryEnd, draw(r, h) {
+    const b = r.batch.style({ z: h.z - 0.0035, occ: 0, emis: 0 }), k = h.k, n = Math.round((h.st.span ?? 66) * k) - Math.round(4 * k), t = Math.round(14 * k), x = h.d > 0 ? h.x - 1 : h.x - n + 1, y = h.y - t + Math.round(4 * k); b.rect(x, y, n, t, W.brown[2]).rect(x, y, n, 1, W.brown[4]).rect(x, y + 1, n, 2, W.brown[3]).rect(x, y + t - 1, n, 1, W.brown[0]).rect(x, y + (t >> 1), n, 1, W.brown[1]);
+    for (const v of [0.1, 0.5, 0.86]) b.rect(x + Math.round(n * v), y, 3, t, W.brown[3]).rect(x + Math.round(n * v) + 2, y, 1, t, W.brown[1]);
+  } },
   box: { arm: STANCE.carry.arms, draw(r, h) { const b = r.batch.style({ z: h.z - 0.003, occ: 0, emis: 0 }), x = h.d > 0 ? h.x - 2 : h.x - 13, y = h.y - 10; b.rect(x, y, 16, 12, W.khaki[2]).rect(x, y, 16, 3, W.khaki[3]).rect(x, y + 11, 16, 1, W.khaki[1]).rect(x + 5, y + 5, 6, 3, W.cream[3]); } },
   case: { arm: { near: [0.06, 0.04, -0.97] }, draw(r, h) { const b = r.batch.style({ z: h.z - 0.004, occ: 0, emis: 0 }), y = h.y + 2; b.rect(h.x - 2, y - 1, 5, 1, W.brown[1]).rect(h.x - 7, y, 15, 10, W.brown[2]).rect(h.x - 7, y, 15, 2, W.brown[3]).rect(h.x - 7, y + 9, 15, 1, W.brown[0]).rect(h.x - 1, y + 3, 3, 2, W.brass[3]); } },
   canister: { arm: { near: [0.5, -0.2, -0.4], far: [0.5, -0.2, -0.46] }, draw(r, h) { const b = r.batch.style({ z: h.z - 0.004, occ: 0, emis: 0 }), y = h.y - 3; b.rect(h.x - 6, y, 14, 6, W.brass[2]).rect(h.x - 6, y, 14, 1, W.brass[4]).rect(h.x - 6, y + 5, 14, 1, W.brass[1]).rect(h.x - 7, y, 2, 6, W.brass[3]).rect(h.x + 7, y, 2, 6, W.brass[3]); } },
@@ -860,7 +1118,7 @@ export const CROWDS = {
   street: ['man', 'woman', 'businessman', 'man', 'woman', 'oldMan', 'driver', 'oldWoman', 'woman', 'worker'],
   hospital: ['nurse', 'doctor', 'patient', 'nurse', 'oldMan', 'woman', 'surgeon'], harbour: ['sailor', 'worker', 'fisherman', 'sailor', 'captain', 'worker'],
   works: ['worker', 'engineer', 'worker', 'guard'], mine: ['miner', 'miner', 'engineer'], village: ['farmer', 'woman', 'oldWoman', 'oldMan', 'child', 'baker', 'man'], church: ['oldWoman', 'nun', 'man', 'priest', 'oldMan', 'woman'],
-  lab: ['scientist', 'researcher', 'guard', 'engineer', 'scientist'], camp: ['soldier', 'soldier', 'guard'],
+  lab: ['scientist', 'scientist:1', 'guard', 'engineer', 'scientist'], camp: ['soldier', 'soldier', 'guard'],
 };
 /** coats of a street: muted, one in six with a colour */
 const COATS = [W.navy, W.black, W.grey, W.brown, W.slate, W.khaki, W.black, W.olive, W.grey, W.rust, W.navy, W.oilskin], LOCKS = [W.hair, W.chestnut, W.chestnut, W.hair, W.ash, W.straw], LEGS2 = [W.trousers, W.navy, W.black, W.grey, W.brown], DOMES = [W.black, W.black, W.navy, W.black, W.slate, W.rust, W.black, W.olive];

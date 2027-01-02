@@ -4,12 +4,15 @@
   tmp     <cache>/_tmp: browser profiles and other scratch of a render; else the system's temp folder
   out     $MYSTERY_OUT,    else D:\\Mystery-Work\\out,    else mystery/out           (staging; the films are kept on Google Drive)
   models  $MYSTERY_MODELS, else D:\\Mystery-Work\\models when the voice model is there, else <home>/tts
+  gpu()   one job at a time on the graphics card: the folder $MYSTERY_GPU_LOCK, else D:\\Mystery-Work\\qa\\gpu.lock. Whoever can make it has the card, and removes it
 usage: store.py cache <slug> | tmp | out | models      prints the folder (tools/build/store.mjs follows the same rule for cache and out)
 """
+import contextlib
 import os
 import shutil
 import sys
 import tempfile
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORK = "D:\\Mystery-Work"
@@ -56,6 +59,47 @@ def use_tmp():
     os.makedirs(folder, exist_ok=True)
     os.environ.update(TEMP=folder, TMP=folder, TMPDIR=folder)
     tempfile.tempdir = folder
+
+
+_held = 0
+
+
+def gpu_lock():
+    """the folder that says "the graphics card is taken"; '' where nobody shares it (no work drive)"""
+    return os.environ.get("MYSTERY_GPU_LOCK", "").strip() or (os.path.join(WORK, "qa", "gpu.lock") if os.path.isdir(os.path.join(WORK, "qa")) else "")
+
+
+@contextlib.contextmanager
+def gpu(what):
+    """with store.gpu("narration"): ...   waits until the card is free, and always gives it back (an error, Ctrl+C and sys.exit too; not a killed process).
+    MYSTERY_GPU_LOCK=held: whoever started this process has the lock already."""
+    global _held
+    lock = gpu_lock()
+    if _held or lock in ("", "held"):
+        yield
+        return
+    since = said = time.time()
+    while True:
+        try:
+            os.mkdir(lock)
+            break
+        except (FileExistsError, PermissionError) as e:  # (Windows says "no permission" while the folder is just being removed)
+            if not os.path.isdir(lock) and time.time() - since > 10:
+                raise SystemExit(f"cannot make {lock}: {e}")
+        now = time.time()
+        if now - since >= 1 and (said == since or now - said > 60):
+            said = now
+            with contextlib.suppress(OSError):
+                print(f"[gpu] {what} waits for the graphics card: {lock} is there since {(now - os.path.getmtime(lock)) / 60:.0f} min, waited {(now - since) / 60:.0f} min. "
+                      "Is it your own? Then start this with MYSTERY_GPU_LOCK=held. Left behind by a job that was killed? Then remove it by hand.", flush=True)
+        time.sleep(0.5)
+    _held = 1
+    try:
+        yield
+    finally:
+        _held = 0
+        with contextlib.suppress(FileNotFoundError):
+            os.rmdir(lock)
 
 
 def need_room(folder, gb):

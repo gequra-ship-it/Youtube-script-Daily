@@ -461,7 +461,7 @@ def film_events(b, events, seed, place=()):
     for q in events:
         know(q)
     hits = [q for q in events if q["kind"] in ("hit", "reveal")]
-    b.scares += [q["t"] for q in hits if q["kind"] == "hit" and q.get("k", .67) > .9]
+    b.scares += [q["t"] for q in hits if q["kind"] == "hit" and q.get("k", .67) > .9 and not q.get("soft")]
     alerts, plain, stalk, last = 0, 0, 0, -99.0
     for q in events:  # holes first: whatever began before them is cut by them
         t, k, dur = q["t"], q.get("k", .67), q.get("dur", 0)
@@ -477,7 +477,9 @@ def film_events(b, events, seed, place=()):
         side = float(np.clip(q.get("pan") or 0, -1, 1)) * .6
         if kind in ("quiet", "hole", "ambience", "loop"):
             continue
-        if kind in ("hit", "reveal"):
+        if kind == "hit" and q.get("soft") and name:  # a small scare is its own sound and nothing under it
+            b.add(name, t, s, side * .5)
+        elif kind in ("hit", "reveal"):
             x, lev, cls = _hit(name or ("sting_hit" if kind == "hit" else "slow_boom"), k if kind == "hit" else .67, s) if kind == "hit" or name in HITS else _hit(name or "slow_boom", .67, s)
             b.put(x, t, lev, 0, name or kind, cls, False, kind)
             if kind == "hit" and k > .9:

@@ -9,7 +9,7 @@
 // z towards who looks. It is what solveFigure() of sets/motion.js hands out (knuckle stands in for hand); bonesOf(body) makes it of a body of engine/body/onTwo.js.
 
 import { sheet } from './dots.js';
-import { FACE12, WIDE12, FEAR12, SHUT12, HAIR12, HAT12, BEARD12, GLASS12, LAMP12, FACE8, HAIR8, HAT8, FAR } from './heads12.js';
+import { FACE12, WIDE12, FEAR12, SHUT12, HAIR12, HAT12, BEARD12, GLASS12, LAMP12, MASK12, FACE8, HAIR8, HAT8, FAR } from './heads12.js';
 import { handSprite } from './hands.js';
 
 const R = Math.round, TAU = Math.PI * 2;
@@ -21,7 +21,7 @@ const R = Math.round, TAU = Math.PI * 2;
  */
 export const LOOKS = {
   researcher:  { face: 'lean', hair: 'swept', cut: 'coat', hem: 0.27, flare: 1, collar: 'high', belt: 1 },
-  archivist:   { face: 'lean', hair: 'side', glass: 'round', cut: 'jacket', hem: 0.4, collar: 'shirt', marks: ['patch'], build: 0.92 },
+  archivist:   { gloves: 'wW', face: 'lean', hair: 'side', glass: 'round', cut: 'jacket', hem: 0.4, collar: 'shirt', marks: ['patch'], build: 0.92 },
   guard:       { face: 'square', hair: 'crop', hat: 'peak', cut: 'jacket', hem: 0.45, collar: 'shirt', belt: 1, marks: ['badge', 'pouch'], build: 1.1, boots: 0.1 },
   policeman:   { face: 'lean', hair: 'crop', hat: 'peak', beard: 'moustache', cut: 'jacket', hem: 0.38, collar: 'high', belt: 1, marks: ['badge', 'buttons', 'pouch'], build: 1.04 },
   soldier:     { face: 'square', hair: 'crop', hat: 'helmet', cut: 'jacket', hem: 0.42, collar: 'high', belt: 1, marks: ['pouch', 'pack'], build: 1.08, boots: 0.15 },
@@ -53,7 +53,7 @@ export const LOOKS = {
   man:         { face: 'round', hair: 'side', beard: 'stubble', cut: 'jacket', hem: 0.44, collar: 'shirt' },
   diver:       { face: 'lean', hair: 'none', hat: 'copper', cut: 'jacket', hem: 0.45, suit: 1, collar: 'none', belt: 1, marks: ['weights'], build: 1.3, boots: 0.07, thick: 1.25 },
   astronaut:   { face: 'lean', hair: 'none', hat: 'bubble', cut: 'jacket', hem: 0.45, suit: 1, collar: 'none', belt: 1, marks: ['air', 'patch'], build: 1.26, boots: 0.09, thick: 1.3 },
-  shadow:      { face: 'lean', hair: 'crop', cut: 'coat', hem: 0.3, collar: 'high', flat: 1, build: 0.96 },
+  shadow:      { face: 'lean', hair: 'logo', cut: 'jacket', hem: 0.45, collar: 'vee', flat: 1, build: 1.02 },
   figure:      { face: 'lean', hair: 'crop', cut: 'coat', hem: 0.24, collar: 'high', flat: 1, build: 0.92 },
 };
 const lum = (/** @type {number} */ c) => 0.3 * (c >> 16) + 0.59 * ((c >> 8) & 255) + 0.11 * (c & 255);
@@ -65,8 +65,10 @@ export function tonesOf(role, row = role.row, W = /** @type {any} */ ({})) {
   const c = row.colors, D = row.drape, coat = D ? c[D.ramp] : c.top, second = D ? c.top : c.over ?? c.top, skirt = c.skirt ?? coat, legs = c.legs, hatOf = (/** @type {any} */ g) => g.parts.crown ?? g.parts.shell ?? g.parts.felt ?? g.parts.knit ?? g.parts.toque ?? g.parts.plate, gear = role.gear ?? [], dome = gear.map(hatOf).find(Boolean)?.ramp ?? c.hat ?? (row.drape?.hood === 'up' ? coat : W.black);
   /** @type {Record<string, number>} */ const L = {}; const set = (/** @type {string} */ k, /** @type {ArrayLike<number>} */ r) => { const q = four(r); for (let i = 0; i < 4; i++) L[k[i]] = q[i]; };
   set('KkcC', coat); set('UutT', second); set('VvqE', skirt); set('JjlL', legs); set('0123', c.shoes ?? legs); set('QQpP', dome); const h = c.hair ?? c.skin, light = lum(h[2]) > 90; L.a = h[light ? 2 : 1]; L.h = h[3]; L.z = h[light ? 1 : 0];
-  const s = c.skin; L.o = s[0]; L.n = s[1]; L.d = s[2]; L.s = s[4] ?? s[3]; L.e = s[4]; L.m = s[3];
+  const s = c.skin; L.o = s[0]; L.n = s[1]; L.d = s[2]; L.s = s[3] ?? s[2]; L.e = s[4]; L.m = s[3];
   L.w = W.white?.[4] ?? 0xecf0ee; L.W = W.white?.[2] ?? 0xa4aeb6; L.x = W.red?.[3] ?? 0xb44c3e; L.X = W.red?.[1] ?? 0x64201c; L.g = W.brass?.[3] ?? 0xbe9858; L.G = W.brass?.[1] ?? 0x5c4222; L.b = W.brown?.[3] ?? 0x6a4e39; L.B = W.brown?.[1] ?? 0x31231a; L.y = W.cream?.[4] ?? 0xece2c6; L.i = W.glass?.[4] ?? 0xa8ccd8; L.I = W.black?.[1] ?? 0x10131a; L.H = W.black?.[3] ?? 0x2c323e;
+  // the far arm has letters of its own: its sleeve is as light as the near one (on a cloth that is nearly black: its edge of light), so that no hand ever hangs in the air; its hand is one shade darker
+  L.f = lum(L.c) - lum(L.K) < 14 || lum(L.c) < 30 ? L.C : L.c; L['4'] = L.d; L['5'] = L.n; L['7'] = L.j; L['8'] = L.J;
   if (gear.some((/** @type {any} */ g) => g.parts.toque || g.parts.fold)) { L.w = (W.white ?? [])[4] ?? L.w; } return L;
 }
 
@@ -101,6 +103,12 @@ export function bonesOfPose(P, d, solve, out) {
   for (let i = 0; i < 2; i++) { const w = J.wrist[i], k = J.knuckle[i], n = Math.hypot(k[0] - w[0], k[1] - w[1]); K.hand.push([w[0] + (k[0] - w[0]) * 0.75, w[1] + (k[1] - w[1]) * 0.75, w[2] + (k[2] - w[2]) * 0.75]); K.palm[i] = n > 0.022 * H ? Math.atan2(k[1] - w[1], k[0] - w[0]) : NaN; K.flat2.push([P.feet[3 * i] * leg, -P.feet[3 * i + 2] * leg, 0]); }
   return K;
 }
+/** the same bones, turned about the line from head to feet @param {any} K @param {number} a @param {any} d */
+export function turned(K, a, d) {
+  const c = Math.cos(a), s = Math.sin(a), f = (/** @type {number[]} */ q, /** @type {number} */ z) => { const x = q[0]; q[0] = x * c - z * s; q[2] = z * c + x * s; };
+  for (const n of ['pelvis', 'chest', 'neck', 'head']) f(K[n], K[n][2]); for (const n of ['shoulder', 'elbow', 'wrist', 'hand', 'hip', 'knee', 'ankle', 'heel', 'ball', 'toe', 'flat2']) for (let i = 0; i < 2; i++) { const e = i ? -1 : 1, leg = ['hip', 'knee', 'ankle', 'heel', 'ball', 'toe', 'flat2'].includes(n); f(K[n][i], leg ? e * d.hw * (0.45 + 0.35 * Math.abs(s)) : n === 'shoulder' ? e * d.sw * 0.58 : K[n][i][2] + (Math.abs(K[n][i][2]) < d.sw * 0.7 ? e * d.sw * 0.3 : 0)); }
+  K.yaw = a; K.palm = [NaN, NaN]; K.out = null; return K;
+}
 /** the hand of a pose by the curl of its fingers: a name of hands.js @param {any} P @param {number} i */
 export const handOfPose = (P, i) => { const t = P.curl[3 * i], a = P.curl[3 * i + 1], r = P.curl[3 * i + 2]; return a < 0.3 && r > 0.5 ? 'point' : r > 0.82 ? 'fist' : r > 0.5 ? 'grip' : a > 0.35 && t > 0.3 ? 'pinch' : r > 0.14 ? 'relaxed' : t < 0.12 ? 'spread' : 'flat'; };
 /** between two sets of bones, for the one or two pictures in which a movement goes over into another @param {any} A @param {any} B @param {number} k */
@@ -114,8 +122,9 @@ export function mixBones(A, B, k) {
  * @param {string} name a name of LOOKS @param {any} role its row of ROLES (ramps) @param {number} H px it stands tall @param {{ look?: any, row?: any, W?: any, dye?: ((c: number) => number) | null, rim?: { color: number, from: number[] } | null }} [o]
  */
 export function createFigure(name, role, H, o = {}) {
+  name = name.split(':')[0];
   const q = o.look ?? LOOKS[name] ?? LOOKS.man, k = H / 62, L = tonesOf(role, o.row ?? role.row, o.W), pal = new Int32Array(128), w = (/** @type {number} */ n, least = 1) => Math.max(least, R(n * k)), B = (q.build ?? 1) * (role.k < 0.8 ? 0.9 : 1), T = q.thick ?? 1, has = (/** @type {string} */ m) => q.marks?.includes(m);
-  for (const c in L) { if (name === 'shadow' || name === 'miya' || name === 'narrator') L[c] = L.c; pal[c.charCodeAt(0)] = o.dye ? o.dye(L[c]) : L[c]; }
+  for (const c in L) { if (name === 'shadow' || name === 'miya' || name === 'narrator') L[c] = c === 'G' ? 0x5c4222 : c === 'g' ? 0x8a6a3b : L.c; pal[c.charCodeAt(0)] = o.dye ? o.dye(L[c]) : L[c]; }
   const pad = Math.ceil(H * 1.1) + 12, S = sheet(pad * 2, H + 58, -pad, -H - 34), far = H < 46 && role.k >= 0.8 || H < 30, big = H >= 112;
   /** @type {number[]} */ let runs = [], over = []; let top = 0, lampAt = /** @type {number[] | null} */ (null);
 
@@ -131,15 +140,15 @@ export function createFigure(name, role, H, o = {}) {
   /** a foot in its shoe @param {any} K @param {number} i @param {string} c mass @param {string} e its light @param {string} u the sole */
   function shoe(K, i, c, e, u) {
     const a = K.ankle[i], h = K.heel[i], b = K.ball[i], t = K.toe[i], tall = w(3, 2), flat = Math.abs(h[1] - b[1]) < 1.1 * k, x0 = R(h[0]), y0 = R(h[1]), x1 = R(t[0]), y1 = R(t[1]);
-    if (flat) { const n = x1 - x0 + 1, y = R((h[1] + b[1]) / 2); S.box(c, x0, y - tall, n - w(1), tall); S.box(c, x0, y - tall + 1, n, tall - 1); S.box(c, R(a[0]) - w(2), y - tall - w(1), w(4, 2), w(2)); S.box(u, x0, y - 1, n, 1); if (e) S.box(e, x0 + R(n * 0.55), y - tall, Math.max(1, R(n * 0.2)), 1); return; }
+    if (flat) { const n = Math.max(w(5), R((x1 - x0 + 1) * (K.out?.[i] ?? 1))), y = R((h[1] + b[1]) / 2); S.box(c, x0, y - tall, n - w(1), tall); S.box(c, x0, y - tall + 1, n, tall - 1); S.box(c, R(a[0]) - w(2), y - tall - w(1), w(4, 2), w(2)); S.box(u, x0, y - 1, n, 1); if (e) S.box(e, x0 + R(n * 0.55), y - tall, Math.max(1, R(n * 0.2)), 1); return; }
     const up = (/** @type {number[]} */ p, /** @type {number} */ r) => { const X = b[0] - h[0], Y = b[1] - h[1], n = Math.hypot(X, Y) || 1; return [p[0] + (Y / n) * r, p[1] - (X / n) * r]; }, pts = [h, b, t, up(t, tall * 0.7), up(b, tall * 0.95), up(mid(h, b, 0.55), tall * 1.2), up(h, tall * 1.1)];
     S.poly(c, pts.flatMap((p) => [R(p[0]), R(p[1]) - 1])); joint(c, a, w(4, 2)); S.line(u, [x0, y0 - 1, R(b[0]), R(b[1]) - 1, x1, y1 - 1]); if (e) { const g = up(b, tall * 0.9); S.box(e, R(g[0]), R(g[1])); }
   }
   /** a leg: thigh, knee, shin, ankle @param {any} K @param {number} i */
   function leg(K, i) {
-    const dark = i === 1, bare = name === 'nurse' || name === 'patient' || name === 'girl' || name === 'oldWoman', [c, e, f] = dark ? (bare ? ['n', '', 'o'] : ['j', '', 'J']) : bare ? ['d', 's', 'n'] : ['l', 'L', 'j'], a = K.hip[i], n = K.knee[i], g = K.ankle[i], wide = (B - 1) * 0.5 + 1, tw = w(6.4 * wide * T, 3), kw = w(5 * wide * T, 2), cw = w(4.6 * wide * T, 2), aw = w(3.4 * T, 2);
-    shoe(K, i, dark ? '1' : '2', dark ? '' : '3', '0');
-    const calf = mid(n, g, 0.36); limb(c, a, n, tw, kw, e); joint(c, n, kw); limb(c, n, calf, kw, cw, e); limb(c, calf, g, cw, aw, e);
+    const dark = i === 1, bare = q.bare || name === 'nurse' || name === 'patient' || name === 'girl' || name === 'oldWoman', [c, e, f] = dark ? (bare ? ['d', '', 'n'] : ['j', '', 'J']) : bare ? ['s', '', 'd'] : ['l', 'L', 'j'], a = K.hip[i], n = K.knee[i], g = K.ankle[i], wide = (B - 1) * 0.5 + 1, tw = w(6.4 * wide * T, 3), kw = w(5 * wide * T, 2), cw = w(4.6 * wide * T, 2), aw = w(3.4 * T, 2);
+    if (q.barefoot) shoe(K, i, dark ? 'd' : 's', '', dark ? 'n' : 'd'); else shoe(K, i, dark ? '1' : '2', dark ? '' : '3', '0');
+    const calf = mid(n, g, 0.36), low = q.shorts ? (dark ? 'd' : 's') : c, lit = q.shorts ? '' : e; limb(c, a, n, tw, kw, e); if (!q.shorts) joint(c, n, kw); limb(low, n, calf, kw, cw, lit); limb(low, calf, g, cw, aw, lit); if (q.shorts) { const u = mid(n, g, 0.16); limb(c, n, u, kw + 1, kw + 2, e); S.box(f, R(u[0]) - ((kw + 2) >> 1), R(u[1]), kw + 2, 1); }
     // the fold in the hollow of the knee, and the knee itself
     const bend = Math.atan2(n[1] - a[1], n[0] - a[0]) - Math.atan2(g[1] - n[1], g[0] - n[0]), deep = Math.abs(Math.atan2(Math.sin(bend), Math.cos(bend))); if (H >= 40 && deep > 0.4) { S.box(f, R(n[0]) - (kw >> 1), R(n[1]), w(2), 1); if (!dark) S.box(e, R(n[0]) + (kw >> 1) - 1, R(n[1]) - 1, 1, w(2)); } else if (H >= 52 && !dark) S.box(f, R(n[0]) - (kw >> 1), R(n[1]) + 1, w(2), 1);
     if (q.boots) { const u = mid(n, g, 1 - Math.min(0.95, (q.boots * H) / Math.max(1, Math.hypot(n[0] - g[0], n[1] - g[1])))), y = dark ? '1' : '2'; limb(y, u, g, cw, aw + 1, dark ? '' : '3'); S.box('0', R(u[0]) - (cw >> 1), R(u[1]), cw, 1); }
@@ -147,11 +156,11 @@ export function createFigure(name, role, H, o = {}) {
   }
   /** an arm in its sleeve, and its hand @param {any} K @param {number} i @param {{ hands: string[], lower?: boolean, upper?: boolean }} v */
   function arm(K, i, v) {
-    const dark = i === 1, c = dark ? 'k' : 'c', e = dark ? '' : 'C', f = 'K', s = K.shoulder[i], n = K.elbow[i], g = K.wrist[i], up = w(4.6 * (0.5 + B / 2) * T, 2), el = w(4 * T, 2), wr = w((q.wideSleeve ? 5 : 3.2) * T, 2), cut = q.sleeve ?? 1, bare = dark ? 'n' : 'd', skin = dark ? '' : 's';
-    const rim = (/** @type {number[]} */ a, /** @type {number[]} */ b, /** @type {number} */ wa, /** @type {number} */ wb) => { if (!dark && H >= 40) limb(f, a, b, wa + 2, wb + 2); };   // one dark dot round it, where it lies over the body
+    const dark = i === 1, c = dark ? 'f' : 'c', e = dark ? '' : 'C', f = 'K', s = K.shoulder[i], n = K.elbow[i], g = K.wrist[i], up = w(4.6 * (0.5 + B / 2) * T, 2), el = w(4 * T, 2), wr = w((q.wideSleeve ? 5 : 3.2) * T, 2), cut = q.sleeve ?? 1, bare = dark ? '4' : 's', skin = '';
+    const rim = (/** @type {number[]} */ a, /** @type {number[]} */ b, /** @type {number} */ wa, /** @type {number} */ wb) => { if (H >= 40) limb(f, a, b, wa + 2, wb + 2); };   // one dark dot round it, where it lies over the body or before a pale ground
     if (v.upper !== false) { rim(mid(s, n, 0.25), n, up, el); if (cut <= 0.5) { const m = mid(s, n, cut * 1.7); limb(bare, m, n, w(3.4), w(3.2), skin); limb(c, s, m, up, up, e); S.box(f, R(m[0]) - (up >> 1), R(m[1]), up, 1); } else limb(c, s, n, up, el, e); joint(c, s, up); if (!dark && H >= 50) S.box(e, R(s[0]) - w(1) + 1, R(s[1]) - (up >> 1), w(2), 1); }
     if (v.lower === false) return;
-    const mc = cut < 1 ? bare : c, me = cut < 1 ? skin : e, W2 = cut < 1 ? w(3) : el, W3 = cut < 1 ? w(2.4, 1) : wr; rim(n, g, W2, W3); if (v.upper === false) joint(cut <= 0.5 ? bare : c, n, W2); else joint(cut <= 0.5 ? bare : c, n, cut <= 0.5 ? w(3.2) : el); limb(mc, n, g, W2, W3, me);
+    const mc = cut < 1 ? bare : c, me = cut < 1 ? skin : e, W2 = cut < 1 ? w(3) : el, W3 = cut < 1 ? w(2.4, 2) : wr; rim(n, g, W2, W3); if (v.upper === false) joint(cut <= 0.5 ? bare : c, n, W2); else joint(cut <= 0.5 ? bare : c, n, cut <= 0.5 ? w(3.2) : el); limb(mc, n, g, W2, W3, me);
     if (cut > 0.5 && cut < 1) { const m = mid(n, g, 0.15); limb(c, n, m, el, el, e); }
     // a fold where the elbow closes
     const bend = Math.atan2(n[1] - s[1], n[0] - s[0]) - Math.atan2(g[1] - n[1], g[0] - n[0]); if (H >= 50 && Math.abs(Math.sin(bend)) > 0.5 && !dark) { const m = mid(n, mid(s, g, 0.5), 0.35); S.box(f, R(m[0]), R(m[1]), w(1), w(1)); }
@@ -159,15 +168,15 @@ export function createFigure(name, role, H, o = {}) {
   }
   /** the hand on the wrist @param {any} K @param {number} i @param {string} what @param {any} [to] */
   function hand(K, i, what, to = S) {
-    const n = K.elbow[i], g = K.wrist[i], p = K.hand[i], dark = i === 1; if (!what) return; let a = Math.atan2(p[1] - n[1], p[0] - n[0]); if (K.palm?.[i] !== undefined && Number.isFinite(K.palm[i])) a = K.palm[i]; if (far) { to.box(dark ? 'n' : 's', R(p[0]) - 1, R(p[1]) - 1, 2, 2); return; }
-    const cuff = q.sleeve && q.sleeve < 1 ? '' : 'K'; if (cuff && H >= 40 && to === S) { const r = (w((q.wideSleeve ? 5 : 3.2) * T, 2) >> 1), sx = Math.abs(Math.cos(a)) < 0.7; if (sx) S.box(cuff, R(g[0]) - r, R(g[1]), r * 2 + (T > 1 ? 1 : 0), 1); else S.box(cuff, R(g[0]), R(g[1]) - r, 1, r * 2); }
-    const h = handSprite(what, H, a), t = sheet(h.w, h.h); t.stamp(0, 0, h.rows); if (dark) t.swap('d', 'n').swap('s', 'd'); if (T > 1) t.swap('s', dark ? 'j' : 'L').swap('d', dark ? 'J' : 'l').swap('n', 'J'); to.lay(t, R(p[0]) - h.x, R(p[1]) - h.y);
+    const n = K.elbow[i], g = K.wrist[i], p = K.hand[i], dark = i === 1; if (!what) return; let a = Math.atan2(p[1] - n[1], p[0] - n[0]); if (K.palm?.[i] !== undefined && Number.isFinite(K.palm[i])) a = K.palm[i]; if (far) { to.box(dark ? '5' : 's', R(p[0]) - 1, R(p[1]) - 1, 2, 2); return; }
+    if (q.gloves === 'bB') limb(dark ? 'B' : 'b', mid(g, n, 0.5), g, w(5), w(4), ''); const cuff = q.sleeve && q.sleeve < 1 ? '' : 'K'; if (cuff && H >= 40 && to === S) { const r = (w((q.wideSleeve ? 5 : 3.2) * T, 2) >> 1), sx = Math.abs(Math.cos(a)) < 0.7; if (sx) S.box(cuff, R(g[0]) - r, R(g[1]), r * 2 + (T > 1 ? 1 : 0), 1); else S.box(cuff, R(g[0]), R(g[1]) - r, 1, r * 2); }
+    const h = handSprite(what, H, a), t = sheet(h.w, h.h); t.stamp(0, 0, h.rows); if (dark) t.swap('s', 'd'); if (q.gloves) t.swap('s', q.gloves[0]).swap('d', q.gloves[1]).swap('n', q.gloves === 'wW' ? 'H' : 'K'); if (T > 1) t.swap('s', dark ? 'j' : 'L').swap('d', dark ? 'J' : 'l').swap('n', 'J'); if (dark) t.swap('d', '4').swap('n', '5').swap('j', '7').swap('J', '8'); to.lay(t, R(p[0]) - h.x, R(p[1]) - h.y);
   }
   /** the corners of the trunk from its side: [back, front] at the shoulders, the chest, the waist, the hips @param {any} K */
   function trunk(K, fr) {
     const N = K.neck, C = K.chest, P = K.pelvis, ax = P[0] - N[0], ay = P[1] - N[1], n = Math.hypot(ax, ay) || 1, ux = ay / n, uy = -ax / n, lean = (/** @type {number[]} */ p, /** @type {number} */ out) => [R(p[0] + ux * out), R(p[1] + uy * out)], wide = (/** @type {number} */ a, /** @type {number} */ b) => (a + (b - a) * fr) * k * B;
     const at = (/** @type {number} */ t) => mid(N, P, t), row = (/** @type {number} */ t, /** @type {number} */ back, /** @type {number} */ front) => { const m = at(t); return [lean(m, -back), lean(m, front)]; }; void C;
-    return [row(0.06, wide(3.4, 5.5), wide(2.6, 5.5)), row(0.2, wide(5.6, 8.2), wide(4.6, 8.2)), row(0.45, wide(5.4, 7.2), wide(5.4, 7.2)), row(0.78, wide(4.4, 5.8), wide(4.4, 5.8)), row(1.02, wide(5, 6.4), wide(4.6, 6.4))];
+    return [row(0.06, wide(3.4, 4.8), wide(2.6, 4.8)), row(0.2, wide(5.6, 7.2), wide(4.6, 7.2)), row(0.45, wide(5.4, 6.5), wide(5.4, 6.5)), row(0.78, wide(4.4, 5.8), wide(4.4, 5.8)), row(1.02, wide(5, 6.4), wide(4.6, 6.4))];
   }
   /** the trunk in its clothes, skirts and tails with it @param {any} K @param {number} fr 0 from the side, 1 from the front or behind @param {boolean} back */
   function torso(K, fr, back, v0 = /** @type {any} */ ({})) {
@@ -185,9 +194,12 @@ export function createFigure(name, role, H, o = {}) {
       const front = (kn.length || Math.min(K.knee[0][1], K.knee[1][1]) < K.pelvis[1] + 9 * k) && fr < 0.5 ? (kn.length ? kn : [K.knee[0], K.knee[1]]).reduce((a, b) => (b[0] > a[0] ? b : a)) : null, lap = front && front[0] + 3 * k > hips[1][0] ? [R(front[0] + 2.6 * k), R(front[1] - 2.4 * k)] : null, sit = lap && lap[1] < hips[1][1] + 5 * k && -K.pelvis[1] < 0.4 * H;
       const high = front && !sit && front[0] > hips[1][0] + 3 * k && front[1] < K.pelvis[1] + 10.5 * k, stay = Math.min(...xs) === xs[0] ? 0 : 1, sx = high ? R(Math.max(x0 + 5 * k, Math.min(xs[stay], K.pelvis[0] + 2 * k) + half)) : 0;
       const pts = high ? [...waist[1], ...lap, R(front[0] + 2 * k), R(front[1] + 3 * k), Math.max(sx, R(K.pelvis[0] + 3 * k)), R(Math.max(front[1] + 3 * k, hips[1][1] + 6 * k)), sx, y, x0, y, hips[0][0] - R(flare * 0.3), hips[0][1], ...waist[0]] : [...waist[1], ...(lap ? lap : [hips[1][0] + R(flare * 0.3), hips[1][1]]), lap ? Math.max(lap[0], Math.min(x1, lap[0] + 1)) : x1, y, sit ? R(front[0] - 3 * k) : x0, y, ...(sit ? [hips[0][0], R(hips[0][1] + 2 * k)] : [hips[0][0] - R(flare * 0.3), hips[0][1]]), ...waist[0]];
-      S.poly(sk[2], pts);
+        // a coat is open in front: the leg that goes ahead comes out of it, and the cloth stays with the other one
+      const step2 = high && q.cut !== 'dress' && q.cut !== 'robe', i2 = front === K.knee[0] ? 0 : 1, out2 = step2 ? mid(K.hip[i2], K.knee[i2], 0.62) : null;
+      if (step2) { const d2 = i2 === 1; if (d2) { limb('j', K.hip[1], K.knee[1], w(6.4), w(5)); } S.poly(sk[d2 ? 1 : 2], [...waist[1], R(hips[1][0] + k), hips[1][1], R(out2[0] + 2.6 * k), R(out2[1] - 2 * k), R(out2[0] + 1.4 * k), R(out2[1] + 4 * k), R(K.pelvis[0]), R(hips[1][1] + 8 * k), ...waist[0]]); S.poly(sk[2], [...waist[1], hips[1][0], hips[1][1], Math.max(sx - w(1), x0 + w(4)), y, x0, y, hips[0][0] - R(flare * 0.3), hips[0][1], ...waist[0]]); }
+      else S.poly(sk[2], pts);
       if (H >= 36) {
-        const px = R(K.pelvis[0]), fx = high ? sx : lap ? Math.max(lap[0], Math.min(x1, lap[0] + 1)) : x1;
+        const px = R(K.pelvis[0]), fx = step2 ? Math.max(sx - w(1), x0 + w(4)) : high ? sx : lap ? Math.max(lap[0], Math.min(x1, lap[0] + 1)) : x1;
         // the half turned from the light is one flat shade; one fold, one edge of light
         if (fr < 0.5 && !sit) { const m = R(x0 + (fx - x0) * 0.42); S.poly(sk[1], [hips[0][0] - R(flare * 0.3), hips[0][1] - 1, px - w(1), hips[0][1] - 1, m, y, x0, y], sk[2]); }
         if (fr >= 0.5) S.poly(sk[1], [waist[0][0], waist[0][1], px - w(1), waist[0][1], px - w(2), y, x0, y], sk[2]);
@@ -208,12 +220,13 @@ export function createFigure(name, role, H, o = {}) {
     if (H < 36) return; const f = fr > 0.5, fx = f ? 0.5 : 0.84, line = (/** @type {string} */ c, /** @type {number[]} */ p) => S.line(c, p);
     if (q.over === 'vest') { S.poly('t', [...m(1, 0.12), ...m(1, 0.9), ...t[2][1], ...t[3][1], ...t[3][0], ...t[2][0]]); S.poly('u', [...m(1, 0.12), ...m(1, 0.4), ...m(2, 0.38), ...m(3, 0.4), ...t[3][0], ...t[2][0]], 't'); }
     if ((q.over === 'bib' || q.over === 'apron') && !back) { const b = q.over === 'apron' ? 'tTuU' : 'tTuU', a0 = f ? 0.2 : 0.52; S.poly(b[0], [...m(1, a0), ...m(1, f ? 0.8 : 1), ...t[2][1], ...t[3][1], ...t[4][1], ...m(4, f ? 0 : 0.2), ...m(3, f ? 0 : 0.3), ...m(2, a0)]); line(b[1], f ? [...m(1, a0), ...m(1, 0.8)] : [...m(1, 0.98), ...m(2, 1), ...m(3, 1)]); line(b[2], [...m(1, a0), ...m(2, a0), ...m(3, f ? 0 : 0.3)]);
-      line(b[0], [...m(0, 0.4), ...m(1, a0)]); if (q.over === 'apron') { const y = R(-0.26 * H), n = Math.max(K.knee[0][0], K.knee[1][0]), lap = Math.min(K.knee[0][1], K.knee[1][1]) > y - 14 * k; if (lap) { const x1 = R(Math.max(t[4][1][0], Math.min(n + 2 * k, t[4][1][0] + 5 * k))); S.poly(b[0], [...m(4, f ? 0 : 0.25), ...t[4][1], x1, y, R(x1 - 9 * k), y]); line(b[1], [...t[4][1], x1, y]); line(b[3], [x1, y, R(x1 - 9 * k), y]); } } }
+      line(b[0], [...m(0, 0.4), ...m(1, a0)]); if (q.over === 'apron') { const y = R(-(q.apron ?? 0.26) * H), n = Math.max(K.knee[0][0], K.knee[1][0]), lap = Math.min(K.knee[0][1], K.knee[1][1]) > y - 14 * k; if (lap) { const x1 = R(Math.max(t[4][1][0], Math.min(n + 2 * k, t[4][1][0] + 5 * k))); S.poly(b[0], [...m(4, f ? 0 : 0.25), ...t[4][1], x1, y, R(x1 - 9 * k), y]); line(b[1], [...t[4][1], x1, y]); line(b[3], [x1, y, R(x1 - 9 * k), y]); } } }
     if (q.belt || q.over === 'apron') { line(q.cut === 'dress' ? 'V' : q.marks?.includes('weights') ? 'H' : 'K', [...t[3][0], ...t[3][1]]); if (!back && q.cut !== 'dress') S.box('g', m(3, f ? 0.5 : 0.9)[0], m(3, f ? 0.5 : 0.9)[1], w(1), w(1)); }
     if (q.rope) { line('y', [...t[3][0], ...t[3][1]]); if (!back) line('y', [...m(3, 0.8), m(3, 0.8)[0] + w(1), m(3, 0.8)[1] + w(9)]); }
     if (has('weights')) for (const g of [0.15, 0.5, 0.85]) S.box('H', m(3, g)[0] - 1, m(3, g)[1], w(3), w(3)).box('I', m(3, g)[0] - 1, m(3, g)[1] + w(3) - 1, w(3), 1);
     if (has('pouch')) { const p = m(3, 0.28); S.box('B', p[0] - w(2), p[1], w(4), w(4)); S.box('b', p[0] - w(2), p[1], w(4), 1); }
     if (has('strap')) line('B', [...m(0, 0.5), ...m(1, 0.7), ...m(3, 0.95)]);
+    if (has('braces')) for (const g of f ? [0.28, 0.72] : [0.8]) line('B', [...m(0, g), ...m(1, g), ...m(3, g)]);
     if (has('bands')) { for (const r of [2, 3]) { const a = t[r][0], b = t[r][1], d = r === 3 ? -w(3) : 0; line('y', [a[0], a[1] + d, b[0], b[1] + d]); } }
     if (back) return;
     if (q.cut === 'coat' || (q.cut === 'jacket' && !q.over && !q.suit && !['roll', 'round', 'high'].includes(q.collar))) line('K', f ? [...m(0, 0.5), ...m(3, 0.5)] : [...m(1, 0.9), ...m(2, 0.8), ...m(3, 0.76), ...m(4, 0.76)]);
@@ -230,25 +243,33 @@ export function createFigure(name, role, H, o = {}) {
     const n = K.neck, h = K.head, a = mid(n, h, -0.1), b = mid(n, h, 0.72), c = q.collar; if (q.hat === 'copper' || q.hat === 'bubble') return; limb(back ? 'd' : 'n', a, b, w(4.6), w(4.4));
     if (H < 36) return; const x = R(n[0]), y = R(n[1]), f = fr > 0.5;
     if (c === 'high') { S.poly('c', [x - w(4), y + w(1), x - w(4), y - w(3), x - w(1), y - w(3), x + w(3), y - w(1), x + w(4), y + w(2)]); S.poly('k', [x - w(4), y + w(1), x - w(4), y - w(3), x - w(2), y - w(3), x, y + w(2)], 'c'); S.line('C', [x - w(1), y - w(3), x + w(3), y - w(1), x + w(4), y + w(1)]); if (!back) S.line('K', [x + w(f ? 0 : 2), y - w(1), x + w(f ? 0 : 3), y + w(3)]); }
+    else if (c === 'vee') return;
+    else if (c === 'roll' && q.fur) { S.box('W', x - w(5), y - w(2), w(11), w(4)); S.box('y', x - w(4), y - w(2), w(10), w(3)); S.box('W', x - w(2), y, w(2), w(1)); S.box('W', x + w(2), y - w(1), w(2), w(1)); }
     else if (c === 'roll') { S.poly('k', [x - w(3), y + 1, x - w(3), y - w(3), x + w(3), y - w(2), x + w(3), y + 1]); S.line('C', [x - w(3), y - w(3), x + w(3), y - w(2)]); }
     else if (c === 'shirt' || c === 'tie') { const g = c === 'tie' ? 'w' : q.cut === 'coat' || name === 'archivist' ? 'T' : 'C'; S.line(g, [x - w(3), y - w(1), x + w(3), y + w(1)]); S.line(g === 'w' ? 'W' : 'c', [x - w(3), y, x + w(2), y + w(1)]); }
     else if (c === 'white') { S.box('w', x - w(3), y - w(1), w(6), w(2)); if (!back) S.box('W', x - w(3), y, w(3), w(1)); }
     else if (c === 'round' || c === 'open') S.line('C', [x - w(3), y, x + w(3), y + w(1)]);
     if (has('scarf')) { const g = ['x', 'X']; S.box(g[0], x - w(3), y - w(2), w(7), w(3)).box(g[1], x - w(3), y, w(7), 1); S.box(g[1], x - w(4), y, w(2), w(6)); }
   }
+  /** headphones, laid round the neck @param {any} K @param {boolean} front */
+  function phones(K, front) {
+    const x = R(K.neck[0]), y = R(K.neck[1]) + w(3); if (H < 40) return; const cup = (/** @type {number} */ u) => S.box('I', u, y - w(2), w(4), w(5)).box('H', u, y - w(2), w(4), 1).box('H', u + w(1), y, w(2), w(2));
+    if (front) { S.line('H', [x - w(5), y - w(2), x - w(3), y - w(4)]).line('H', [x + w(5), y - w(2), x + w(3), y - w(4)]); cup(x - w(6)); cup(x + w(3)); } else { S.line('H', [x - w(5), y - w(3), x - w(4), y - w(1), x, y + w(1)]); cup(x + w(1)); }
+  }
   /** the head: a drawing of dots, never a shape with light on it @param {any} K @param {string} view s f b @param {number} way 1 ahead, -1 looks behind @param {string} say */
   function headOf(K, view, way, say) {
-    const V = /** @type {'s'} */ (view), t = sheet(25, 34, -6, -9), small = far, hat = small ? HAT8[FAR[q.hat]] : HAT12[q.hat], hw = small ? 9 : 13, hh = small ? 8 : 12, x0 = -(hw >> 1);
+    const V = /** @type {'s'} */ (view === 'q' ? 's' : view), t = sheet(25, 34, -6, -9), small = far, hat = small ? HAT8[FAR[q.hat]] : HAT12[q.hat], hw = small ? 9 : 13, hh = small ? 8 : 12, x0 = -(hw >> 1);
     if (H < 30) { const n = Math.max(3, R(H * 0.15)); t.box('a', -(n >> 1), 0, n, n).box('d', view === 'b' ? 20 : 0, 1, n - (n >> 1), n - 1); if (q.hat) t.box('p', -(n >> 1), -1, n, 2); }
     else {
       const P = small ? { face: FACE8.lean, hair: HAIR8[FAR[q.hair]] } : { face: FACE12[q.face], hair: HAIR12[q.hair] };
-      if (view !== 'b') t.stamp(x0, 0, P.face[/** @type {'s'} */ (view)]);
+      if (view !== 'b') t.stamp(x0, 0, /** @type {any} */ (P.face)[view] ?? P.face.s);
       if (!small && view !== 'b') {
-        const E = say === 'wide' ? WIDE12 : say === 'fear' ? FEAR12 : say === 'shut' ? SHUT12 : null; if (E) { const r = /** @type {any} */ (E)[view]; const lift = q.face === 'child' ? 2 : q.face === 'soft' ? 1 : 0; t.stamp(x0, r[0] + lift, r[1], 'dsoenx'); }
-        if (q.beard && !(say === 'wide' && q.beard === 'moustache')) t.stamp(x0, 0, /** @type {any} */ (BEARD12)[q.beard][view], q.beard === 'long' || q.beard === 'full' ? '' : 'dsnoe'); if (q.glass) t.stamp(x0, 0, /** @type {any} */ (GLASS12)[q.glass][view]);
+        const E = view === 'q' ? null : say === 'wide' ? WIDE12 : say === 'fear' ? FEAR12 : say === 'shut' ? SHUT12 : null; if (E) { const r = /** @type {any} */ (E)[view]; const lift = q.face === 'child' ? 1 : 0; t.stamp(x0, r[0] + lift, r[1], 'dsoenx'); }
+        if (q.beard && !(say === 'wide' && q.beard === 'moustache')) t.stamp(x0, 0, /** @type {any} */ (BEARD12)[q.beard][V], q.beard === 'long' || q.beard === 'full' ? '' : 'dsnoe'); if (q.glass) t.stamp(x0, 0, /** @type {any} */ (GLASS12)[q.glass][V]);
       }
+      if (q.mask) { if (small) t.swap('d', 'I').swap('s', 'H'); else if (view !== 'b') t.stamp(x0, 0, MASK12[V === 'f' ? 'f' : 's']); }
       if (P.hair) t.stamp(x0, 0, P.hair[V]); if (hat) t.stamp(x0 - (hat.wide ?? 0), -hat.up, hat[V]);
-      if (q.lamp && !small && view !== 'b') { const l = /** @type {any} */ (LAMP12)[view]; t.stamp(x0 + l[0], -1 + l[1] - 1, l[2]); }
+      if (q.lamp && !small && view !== 'b') { const l = /** @type {any} */ (LAMP12)[V]; t.stamp(x0 + l[0], -1 + l[1] - 1, l[2]); }
     }
     const p = K.head, n = K.neck, scale = big ? 2 : 1, d = scale > 1 ? twice(t) : t, chin = (small ? 8 : 12) * scale, nx = R(p[0]), down = R(p[1] + (H < 30 ? 2 : (small ? 4.2 : q.face === 'child' ? 5 : 5.6) * scale)), y = Math.min(down, R(n[1]) + w(1)) - chin + 1; void nx;
     const ux = p[0] - n[0], uy = p[1] - n[1];
@@ -265,19 +286,24 @@ export function createFigure(name, role, H, o = {}) {
     /** the highest row of the head, as it was last drawn */ top: () => top, lamp: () => lampAt,
     /** dots of the last pose: [x, y, n, colour letter …] facing right */ runs: () => runs,
     /**
-     * @param {any} K bones @param {{ hands?: string[], say?: string, head?: 's' | 'f' | 'b', way?: number, holds?: boolean, trail?: number }} [v] trail: px the hem is behind · head: its view · way -1: it looks behind · holds: the near hand comes once more over what it holds
+     * @param {any} K bones @param {{ hands?: string[], say?: string, head?: 's' | 'q' | 'f' | 'b', way?: number, holds?: boolean, trail?: number, tuck?: boolean }} [v] trail: px the hem is behind · head: its view · way -1: it looks behind · holds: the near hand comes once more over what it holds
      */
     paint(K, v = {}) {
-      S.clear(); const hands = v.hands ?? ['relaxed', 'relaxed'], turn = Math.cos(K.yaw ?? 0), fr = Math.abs(turn) < 0.5 ? 1 : 0, back = fr === 1 && Math.sin(K.yaw ?? 0) < 0, view = v.head ?? (fr ? (back ? 'b' : 'f') : 's'), way = v.way ?? 1;
+      S.clear(); const hands = v.hands ?? ['relaxed', 'relaxed'], turn = Math.abs(Math.cos(K.yaw ?? 0)), fr = turn < 0.45 ? 1 : 0, half = !fr && turn < 0.92 ? 0.45 : 0, back = (fr || half) > 0 && Math.sin(K.yaw ?? 0) < 0, view = v.head ?? (back ? 'b' : fr ? 'f' : half ? 'q' : 's'), way = v.way ?? 1;
       const before = K.hand[1][2] > -0.045 * H || (K.hand[1][0] > K.chest[0] + 7 * k && K.hand[1][1] < K.pelvis[1] + 2 && K.hand[1][2] > -0.09 * H);
       if (fr) { arm(K, 1, { hands }); arm(K, 0, { hands }); leg(K, 1); leg(K, 0); torso(K, 1, back); neck(K, 1, back); headOf(K, view, 1, v.say ?? 'calm'); if (!back) { arm(K, 1, { hands, upper: false }); arm(K, 0, { hands, upper: false }); } }
       else {
-        arm(K, 1, { hands, lower: !before }); if (has('pack') || has('air')) { const a = K.chest, W2 = w(7), H2 = w(has('air') ? 20 : 15), x = R(a[0] - 5 * k * B) - W2 + 1, y = R(K.neck[1] + 2 * k); S.box(has('air') ? 'l' : 'b', x, y, W2, H2).box(has('air') ? 'j' : 'B', x, y, w(3), H2).box(has('air') ? 'L' : 'g', x + w(3), y, W2 - w(3), 1).box(has('air') ? 'J' : 'B', x, y + H2 - 1, W2, 1).box(has('air') ? 'J' : 'B', x, y + R(H2 * 0.45), W2, 1); }
-        leg(K, 1); leg(K, 0); torso(K, 0, false, v); neck(K, 0, false); headOf(K, view, way, v.say ?? 'calm');
+        arm(K, 1, { hands, lower: !before }); if (has('basket')) { const x = R(K.chest[0] - 4 * k * B), y = R(K.neck[1] - k), h = w(21), n = w(10); S.poly('b', [x - n, y, x, y, x - w(1), y + h, x - n + w(3), y + h]); S.poly('B', [x - n, y, x - n + w(4), y, x - n + w(5), y + h, x - n + w(3), y + h]); for (let j = w(3); j < h; j += w(4)) S.line('B', [x - n + 1, y + j, x - 1, y + j], 'b'); S.line('g', [x - n, y, x, y]); }
+        if (has('pack') || has('air')) { const a = K.chest, W2 = w(7), H2 = w(has('air') ? 20 : 15), x = R(a[0] - 5 * k * B) - W2 + 1, y = R(K.neck[1] + 2 * k); S.box(has('air') ? 'l' : 'b', x, y, W2, H2).box(has('air') ? 'j' : 'B', x, y, w(3), H2).box(has('air') ? 'L' : 'g', x + w(3), y, W2 - w(3), 1).box(has('air') ? 'J' : 'B', x, y + H2 - 1, W2, 1).box(has('air') ? 'J' : 'B', x, y + R(H2 * 0.45), W2, 1); }
+        leg(K, 1); leg(K, 0); torso(K, half, back, v); neck(K, half, back); headOf(K, view, way, v.say ?? 'calm');
         if (has('shawl')) { const n = K.neck, c = K.chest, e = K.elbow[0]; S.poly('c', [R(n[0] - 4 * k), R(n[1] - k), R(n[0] + 3 * k), R(n[1]), R(c[0] + 7 * k), R(c[1] + 3 * k), R(c[0] + 2 * k), R(c[1] + 9 * k), R(Math.min(e[0], c[0]) - 5 * k), R(c[1] + 8 * k), R(c[0] - 7 * k), R(c[1])]); }
         if (before) arm(K, 1, { hands, upper: false }); arm(K, 0, { hands });
+        if (v.tuck) { const g = mid(K.shoulder[0], K.elbow[0], 0.72); S.box('s', R(g[0]) - w(1), R(g[1]), w(3), w(2)); S.box('d', R(g[0]) - w(1), R(g[1]) + w(2), w(2), 1); }   // the far hand, laid on the near arm
         if (has('stripes')) { const g = mid(K.wrist[0], K.elbow[0], 0.12), g2 = mid(K.wrist[0], K.elbow[0], 0.34); for (const p of [g, g2]) S.box('g', R(p[0]) - w(1), R(p[1]), w(3), 1); }
       }
+      if (has('phones') && !back) phones(K, Boolean(fr || half));
+      if (has('chain') && H >= 40) { const a = K.ankle[0], b = K.ankle[1], x0 = R(Math.min(a[0], b[0])), x1 = R(Math.max(a[0], b[0])); for (let x = x0; x <= x1; x++) if ((x - x0) % 3 < 2) S.box('W', x, -w(2) + (x > x0 + 1 && x < x1 - 1 ? 1 : 0)); }
+      if (q.collar === 'vee' && !back && H >= 30) { const x = R(K.neck[0]), y = R(K.neck[1]); if (fr || half) S.line('g', [x - w(3), y - w(1), x, y + w(5)]).line('g', [x + w(3), y - w(1), x, y + w(5)]); else S.line('g', [x, y - w(1), x + w(3), y + w(4)]); }   // the one line of light on who tells it
       runs = S.runs(); over = []; if (v.holds && !fr) { const t = sheet(32, 32, R(K.hand[0][0]) - 16, R(K.hand[0][1]) - 16); hand(K, 0, hands[0], t); over = t.runs(); }
       return runs;
     },

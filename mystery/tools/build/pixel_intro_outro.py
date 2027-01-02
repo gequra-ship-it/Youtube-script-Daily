@@ -294,14 +294,18 @@ def pane(d, x0, y0, x1, y1, drift=0, seed=1, frame=True):
 
 
 def watcher(d, x, foot, s, face, top, left, right, c="#080c13", rim="#3f6f84", palm=False):
-    """who stands behind the glass: one dark shape. face 1: looks to the right, 0: looks at us"""
+    """who stands behind the glass: one dark shape. face 1: goes by to the left, 0: looks at us. A guard with a peaked cap: nobody takes that outline for Miya's"""
     def P(*p, f=c):
-        d.polygon([(min(right, max(left, x + round(a * s))), min(foot, max(top, foot + round(b * s)))) for a, b in p], fill=f)
+        d.polygon([(min(right, max(left, x + round(a * s) * (-1 if face else 1))), min(foot, max(top, foot + round(b * s)))) for a, b in p], fill=f)
     P((-21, 0), (-20, -20), (-15, -27), (-5, -31), (5, -31), (15, -27), (20, -20), (21, 0))
     if face:
         P((-5, -30), (-10, -38), (-9, -50), (-3, -56), (6, -56), (10, -50), (10, -45), (13, -41), (10, -39), (10, -34), (4, -31), (5, -28), (-5, -28))
     else:
         P((-5, -30), (-9, -38), (-10, -49), (-6, -56), (6, -56), (10, -49), (9, -38), (5, -30))
+    if face:
+        P((-11, -48), (-13, -57), (-5, -62), (8, -62), (14, -57), (12, -50), (20, -47), (20, -43), (8, -45), (-9, -46))
+    else:
+        P((-12, -47), (-11, -50), (-15, -57), (-7, -63), (7, -63), (15, -57), (11, -50), (12, -47), (6, -45), (-6, -45))
     if palm:                                                                     # a hand laid flat on the glass
         X, Y = x + round(26 * s), foot - round(30 * s)
         box(d, X - 3, Y, X + 4, Y + 7, rim)
@@ -358,10 +362,13 @@ def miya(im, cx, top, s, head=(0, 0), down=0, collar=GOLD, c="#0b0d12", clip=Non
         n.paste(m.crop((clip[0], clip[1], clip[2] + 1, clip[3] + 1)), clip[:2])
         m = n
     im.paste(rgb(c) + (255,), (0, 0), m)
-    if collar:
+    if collar and s >= .6:                                                       # the V of the logo: two dots thick at every size, closed in a point. In a smaller window there is no room for it
         d = ImageDraw.Draw(im)
-        for p in ("-12,102 -1,119", "11,102 0,119"):
-            d.line(at(flat.pts(p)), fill=collar, width=max(1, round(1.6 * s)))
+        y0, y1, wide = top + down + round(69 * s), top + down + round(87 * s), 11 * s
+        for y in range(y0, y1 + 1):
+            q = round(wide * (y1 - y) / (y1 - y0))
+            box(d, cx - 1 - q, y, cx - q, y, collar)
+            box(d, cx - 1 + q, y, cx + q, y, collar)
 
 
 def microphone(d, x, y, foot, c="#0b0d12", slit="#8e4a22"):
@@ -376,7 +383,8 @@ def microphone(d, x, y, foot, c="#0b0d12", slit="#8e4a22"):
 
 class Booth:
     """the lit window Miya sits behind: bricks and a lamp at their back, a microphone before them, half a curtain. box: first and last dot of the glass; draw() gives the whole picture back"""
-    def __init__(self, size, pane, cx, ly, top, s, curtain, mic, hw=25, slope=.40, lamp_=True, seed=5):
+    def __init__(self, size, pane, cx, ly, top, s, curtain, mic, hw=25, slope=.40, lamp_=True, seed=5, sill=11):
+        self.sill = sill
         self.pane, self.cx, self.top, self.s, self.curtain, self.mic, self.size = pane, cx, top, s, curtain, mic, size
         x0, y0, x1, y1 = pane
         inside = np.zeros((size[1], size[0]), bool)
@@ -405,9 +413,10 @@ class Booth:
             for q in ((x0 - g, y0 - g, x1 + g, y0 - 1), (x0 - g, y0 - g, x0 - 1, y1 + g), (x1 + 1, y0 - g, x1 + g, y1 + g), (x0 - g, y1 + 1, x1 + g, y1 + g)):
                 box(d, *q, c)
         box(d, x0 - 6, y0 - 6, x1 + 6, y0 - 5, "#4b5866")
-        box(d, x0 - 11, y1 + 5, x1 + 11, y1 + 12, "#07090e")
-        box(d, x0 - 10, y1 + 6, x1 + 10, y1 + 10, "#2a313b")
-        box(d, x0 - 10, y1 + 6, x1 + 10, y1 + 6, "#4b5866")
+        q = self.sill
+        box(d, x0 - q, y1 + 5, x1 + q, y1 + 12, "#07090e")
+        box(d, x0 - q + 1, y1 + 6, x1 + q - 1, y1 + 10, "#2a313b")
+        box(d, x0 - q + 1, y1 + 6, x1 + q - 1, y1 + 6, "#4b5866")
         if on:
             box(d, x1 + 2, y0 + 8, x1 + 2, y1, "#b8702c")
             box(d, x0 + 30, y1 + 2, x1 + 2, y1 + 3, "#b8702c")
@@ -439,11 +448,12 @@ class Booth:
             miya(im, self.cx, self.top, self.s, look, down, GOLD if on else None, "#0b0d12" if on else "#05070b", self.pane)
         d = ImageDraw.Draw(im)
         box(d, x0, y1 - 3, x1, y1, "#0b0d12" if on else "#05070b")                # the edge of their table
-        microphone(d, *self.mic, y1, *(() if on else ("#05070b", "#0c0f17")))
-        if on:                                                                   # the glass: one slanted streak, a step lighter
+        if self.mic:
+            microphone(d, *self.mic, y1, *(() if on else ("#05070b", "#0c0f17")))
+        if on:                                                                   # the glass: one slanted streak, a step lighter. Only on the wall: Miya stays one flat black, as in the logo
             a = np.asarray(im).copy()
             h = y1 - y0
-            swap = {"#f2b85a": "#f8cf86", "#dd9c44": "#edb869", "#94491c": "#a8602c", "#6e3616": "#844a24", "#b8702c": "#cc8a44", "#0b0d12": "#1b1715", "#4a2413": "#5e3219", "#35180d": "#48230f", "#56290f": "#6a3a1a"}
+            swap = {"#f2b85a": "#f8cf86", "#dd9c44": "#edb869", "#94491c": "#a8602c", "#6e3616": "#844a24", "#b8702c": "#cc8a44", "#4a2413": "#5e3219", "#35180d": "#48230f", "#56290f": "#6a3a1a"}
             yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]]
             e = xx + (yy - y0) * .5 - (x1 - 6)
             m = (yy >= y0) & (yy <= y1) & (xx <= x1) & (((e > -9) & (e < 0)) | ((e > 4) & (e < 7)))
@@ -701,7 +711,11 @@ def speak(lines, name, again=False):
     if not again and os.path.exists(kept):
         with np.load(kept) as z:
             if str(z["key"]) == key:
-                return [z[f"x{i}"] for i in range(len(lines))]
+                takes = [z[f"x{i}"] for i in range(len(lines))]
+                if "clear" not in z.files:                                       # spoken before last_words() was there
+                    takes = last_words(lines, takes)
+                    np.savez(kept, key=key, clear=True, **{f"x{i}": x for i, x in enumerate(takes)})
+                return takes
     import inspect
     kw = {"report_path": os.path.join(folder, name + "_report.json")} if "report_path" in inspect.signature(render.narrate).parameters else {}
     try:
@@ -720,19 +734,47 @@ def speak(lines, name, again=False):
         fade = int(.03 * render.SR)
         x[-fade:] *= np.linspace(1, 0, fade)
         takes.append(resample_poly(x, RATE, render.SR))
-    np.savez(kept, key=key, **{f"x{i}": x for i, x in enumerate(takes)})
+    takes = last_words(lines, takes)
+    np.savez(kept, key=key, clear=True, **{f"x{i}": x for i, x in enumerate(takes)})
     return takes
 
 
+def last_words(lines, takes):
+    """the last word of a line must be heard as what it is. The voice lets a closing n go with a puff that sounds like "ds" (They'd know mine / minds):
+    then the end is taken back in small steps until the recogniser writes the right word, and one step more. Runs on the CPU; without a recogniser nothing changes"""
+    sys.path.insert(0, os.path.join(ROOT, "tools", "check"))
+    try:
+        import voice_check
+        hear = voice_check.listener(None, "cpu")
+    except (OSError, ImportError) as e:
+        print(f"[voice] last words not checked: {e}", flush=True)
+        return takes
+    quiet, out = np.zeros(RATE * 3 // 10), []
+    bare = lambda q: "".join(c for c in q.lower() if c.isalnum())  # noqa: E731
+
+    def right(x, line):
+        return bare(hear(np.concatenate([quiet, x, quiet]), RATE)["heard"]).endswith(bare(line.split()[-1]))
+
+    def shorter(x, cut):
+        y, f = x[:len(x) - int(cut * RATE)].copy(), int(.06 * RATE)
+        y[-f:] *= np.cos(np.linspace(0, np.pi / 2, f)) ** 2
+        return y
+    for line, x in zip(lines, takes):
+        cut = 0
+        if not right(x, line):
+            cut = next((c + .03 for c in (.04, .07, .10, .13, .16) if right(shorter(x, c), line)), 0)
+            print(f"[voice] {line!r}: " + (f"{cut:.2f} s taken off its end" if cut else "its last word is not heard, listen to it"), flush=True)
+        out.append(shorter(x, cut) if cut else x)
+    hear.close()
+    return out
+
+
 def _plain_voice(render, store, lines):
-    import onnxruntime as ort
-    import say
-    from kokoro_onnx import Kokoro
-    m = store.models()
-    k = Kokoro.from_session(ort.InferenceSession(os.path.join(m, "kokoro-v1.0.onnx"), providers=["CPUExecutionProvider"]), os.path.join(m, "voices-v1.0.bin"))
+    import voice
+    make = voice.maker(voice.load(store.models(), False))
     out, cues, t = [], [], 0.0
     for s in lines:
-        x = np.asarray(k.create(say.phonemes(s), voice=render.VOICE, speed=render.SPEED, lang="en-gb", is_phonemes=True)[0], np.float32)
+        x = np.asarray(make(s), np.float32)
         cues.append((t, t + len(x) / render.SR, s))
         out += [x, np.zeros(render.SR, np.float32)]
         t += len(x) / render.SR + 1

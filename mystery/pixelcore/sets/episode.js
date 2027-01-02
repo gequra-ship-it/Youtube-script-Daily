@@ -19,6 +19,9 @@
 // emotes   [{ who, kind, p, f?, dur?, items?, mood? }] and `emote` in a path: a sign over somebody's head, EMOTES of emotes.js (the beats bring their own). The
 //          body stands frozen under it, also in the middle of a walk. Only in pictures of small full figures (wide, full, medium)
 // motif    EPISODE.motif: a mark that comes back three times, at the beginning, near the middle and at the end (film_check counts)
+// mood     of the film or of a chapter: one name of MOODS (places/moods.js) sets the grade and every place; `mood` in a biome wins for that place, a chapter with a
+//          `grade` of its own and no mood keeps its look. EPISODE.mood may also be the number of the film (filmMoods) or { main, second, relief }: then main
+//          carries the film, second the chapters in the middle, relief the first calm one; a chapter may ask for 'main', 'second' or 'relief' itself
 // portraits  EPISODE.portraits: true turns on size 'closeup' of people and faces in beats and cover (PORTRAITS below is the default)
 // cues     [{ p, f?, kind, k?, dur?, ... }]: what is heard, beside what the plan finds by itself: planChapter().cues, all of it with times (see cuesOf)
 //
@@ -28,12 +31,18 @@ import { PixelBuf, Z, bakeOcclusion, createLife, createWind, createOffsetBatch, 
 import * as P from './palette.js';
 import { makeSurfacePainter } from './props.js';
 import { createSight, recordHoles } from './sight.js';
-import { stagePerson } from './staging.js';
+import { ACTIONS, FREE, stagePerson } from './staging.js';
 import { createMysteryFilm, evalShot, frameOf } from './film.js';
-import { clockFromUrl, compileShots, createTrack, expandBeat, OPENING, windowOf } from './director.js';
+import { filmMoods, moodOfGrade, MOODS } from './places/moods.js';
+import { openAir, takeTurns } from './places/light.js';
+import { camOf, clockFromUrl, compileShots, createTrack, expandBeat, hitView, OPENING, windowOf } from './director.js';
 import { EMOTES, EMOTE_RAMPS, REST } from './emotes.js';
-import { createPerson, PEOPLE_RAMPS, ROLES } from './people.js';
-import { drawShotCutFade } from './horror.js';
+import { bindSays, partsOf, shotsOf } from './says.js';
+import { actSaid, CREATURE_ACTS } from './creatures.js';
+import { drawDoor, horizonOf, pickAngles } from './angles.js';
+import { BEAST, BLOW_RAMP, BOAT, EYES, HITS, bringHits, createHit, fitHit, hairAt, hitColors, lightOf, planHits } from './blows.js';
+import { BACKWARDS, createPerson, PEOPLE_RAMPS, ROLES } from './people.js';
+import { dotsOf, drawShotCutFade } from './horror.js';
 import * as peopleLib from './people.js';
 import * as biomesLib from './biomes.js';
 import * as objectsLib from './objects.js';
@@ -113,8 +122,11 @@ function surveys(q) {
   const all = q.places.map((/** @type {any} */ b) => survey(q, b)); if (all.some((/** @type {any} */ s) => !s)) return null; if (all.length === 1) return all[0];
   const at = (/** @type {number} */ x) => all[q.places.findIndex((/** @type {any} */ b) => x < b.opts.x1)] ?? all[all.length - 1];
   return { look: (/** @type {any} */ m, /** @type {any} */ c, /** @type {number} */ t) => at(c.camX + W / 2).look(m, c, t), shot: (/** @type {any} */ s, /** @type {any} */ marks) => at(s.x0 + W / 2).shot(s, marks),
-    settle: (/** @type {any} */ marks, /** @type {any} */ say) => { for (const s of all) s.settle(marks, say); return marks; } };
+    ways: all.flatMap((/** @type {any} */ s) => s.ways), beds: all.flatMap((/** @type {any} */ s) => s.beds), cells: all.flatMap((/** @type {any} */ s) => s.cells), settle: (/** @type {any} */ marks, /** @type {any} */ say) => { for (const s of all) s.settle(marks, say); return marks; } };
 }
+/** a place paints itself; one in the open under the sky of its mood (places/light.js) */
+const skyMood = (/** @type {any} */ b, /** @type {string} */ grade) => { if (!b.def.outdoor) return undefined; const n = b.opts.mood ?? (['night', 'moonlit'].includes(grade) ? 'navy' : undefined), M = /** @type {any} */ (MOODS)[n ?? '']; return M?.open && (b.opts.time === undefined || b.opts.time === M.time) ? n : undefined; };
+const paintPlace = (/** @type {any} */ b, /** @type {any} */ sp, /** @type {any} */ at, /** @type {any} */ own) => { const n = skyMood(b, at.grade); if (n) openAir(sp, b.opts.kind, n, () => b.def.paint(at, own)); else { b.def.paint(at, own); if (!b.def.outdoor) takeTurns(sp, b.opts.kind, b.opts.time && b.opts.time !== 'night' ? '' : b.opts.mood ?? moodOfGrade(at.grade)); } };
 /** A place once more, to look at only: no lamp falls on it, nothing of it is shown. @param {any} q @param {any} b */
 function survey(q, b) {
   const { objects, opts, laneOf, marks, clock, air, folk, warn } = q, S3 = /** @type {any} */ (spaceLib), space = S3.createSpace(b.made ?? opts), holes = recordHoles(space), L = /** @type {any} */ ({}), { worldH, ground, grade } = opts, seed = space.seed, x1 = b.w, worldW = b.w;
@@ -122,7 +134,7 @@ function survey(q, b) {
   L.surface = new PixelBuf(x1, worldH);
   const ctx = { L, W, H, worldW: x1, worldH, ground, seed, grade, air, space, laneOf, clock, marks, stack: null, env: null, put: makeSurfacePainter(L.surface, seed), life: null, wind: null, renderer: null, layer: () => null, bake: { layers: L, keep() {} } };
   try {
-    b.def.paint({ ...ctx, x0: b.own.x0, x1: b.own.x1 }, b.own);
+    paintPlace(b, space, { ...ctx, x0: b.own.x0, x1: b.own.x1 }, b.own);
     for (const o of objects) if (o.lane.depth && o.home === b) o.def.paint({ ...ctx, lane: o.lane }, { ...o.local });
   } catch (e) { warn(`no look at the place beforehand, its pictures are not checked: ${/** @type {any} */ (e).message}`); return null; }
   return createSight({ space, surface: L.surface, holes, W, H, x0: b.x0, playW: b.w, folk });
@@ -130,9 +142,26 @@ function survey(q, b) {
 
 // ---- the plan: no pixels ---------------------------------------------------------------------------------------------------
 const FACE = { stand: 0.88, walk: 0.88, run: 0.86, sit: 0.66, drive: 0.66, row: 0.6, kneel: 0.62, crouch: 0.58, work: 0.8, write: 0.8, sleep: 0.14, lie: 0.14, climb: 0.9 };
-const CHAPTER = 'title lead air grade env wind hero paras duration worldW worldH ground biome biomes objects inserts people actors effects lights marks rows stage sight cover emotes cues wet occlusion ramps minShots';
-const STATE = ['pose', 'dir', 'gesture', 'lookAt', 'hold', 'torch', 'aimAt', 'seatY', 'rungY', 'bed', 'torchOff', 'dark', 'expr', 'face', 'light', 'act'];
+const CHAPTER = 'title mood cold angles says lead air grade env wind hero paras duration worldW worldH ground biome biomes objects inserts people actors effects lights marks rows stage sight cover emotes cues wet occlusion ramps minShots';
+const STATE = ['pose', 'dir', 'gesture', 'lookAt', 'hold', 'torch', 'aimAt', 'seatY', 'rungY', 'bed', 'torchOff', 'dark', 'expr', 'face', 'light', 'act', 'clip', 'facing', 'idle', 'hands', 'talking', 'walk', 'table', 'load', 'span', 'sign', 'balloon', 'bundle'];
 
+/** The name of the mood of every chapter; undefined: its grade decides, as it always did. Violet is for one chapter of a film. @param {any} EP @returns {Record<string, string | undefined>} */
+export function moodsOf(EP) {
+  const M = EP.mood, set = typeof M === 'number' ? filmMoods(M) : M && typeof M === 'object' ? { ...M } : null, keys = Object.keys(EP.chapters), n = keys.length, out = /** @type {Record<string, string | undefined>} */ ({});
+  if (set) { if (!set.main) throw new Error('the mood of a film: a name, its number, or { main, second, relief }'); if (set.main === 'violet' && n > 1) { set.main = set.second ?? 'navy'; set.second = 'violet'; } set.second ??= set.main; set.relief ??= set.main; }
+  const loud = (/** @type {any} */ c) => (c.rows ?? []).some((/** @type {any} */ r) => ['startle', 'dread', 'reveal'].includes(r.beat)), calm = keys.findIndex((k, i) => i > 0 && i < n - 1 && !EP.chapters[k].mood && !EP.chapters[k].grade && !loud(EP.chapters[k]));
+  let violet = keys.some((k) => EP.chapters[k].mood === 'violet');
+  keys.forEach((k, i) => {
+    const c = EP.chapters[k], role = /** @type {'main' | 'second' | 'relief' | undefined} */ (['main', 'second', 'relief'].includes(c.mood) ? c.mood : undefined);
+    if (role && !set) throw new Error(`chapter ${k}: mood '${role}' needs the moods of the film (EPISODE.mood: its number or { main, second, relief })`);
+    let name = role ? /** @type {any} */ (set)[role] : c.mood ?? (c.grade ? undefined : set ? (n > 3 && i === calm ? set.relief : n > 2 && i >= Math.ceil(n / 3) && i < Math.ceil((n * 2) / 3) ? set.second : set.main) : M);
+    if (name === 'violet' && set && c.mood !== 'violet') { if (violet) name = set.main; violet = true; }
+    if (set && !c.mood && !c.grade && i > 3 && [1, 2, 3, 4].every((d) => out[keys[i - d]] === name)) name = [set.main, set.second, set.relief].find((m) => m !== name && !(m === 'violet' && violet)) ?? name, violet ||= name === 'violet'; // (four running at most)
+    if (name !== undefined && !MOODS[/** @type {keyof typeof MOODS} */ (name)]) throw new Error(`chapter ${k}: no mood "${name}" (have: ${Object.keys(MOODS).join(' ')})`);
+    out[k] = name;
+  });
+  return out;
+}
 /** the paragraphs a chapter speaks of, when nobody says which it has @param {any} C */
 function paragraphsIn(C) {
   const all = /** @type {number[]} */ ([]), add = (/** @type {any} */ p) => { for (const v of Array.isArray(p) ? p : [p]) if (Number.isFinite(v)) all.push(Math.floor(v)); };
@@ -165,22 +194,28 @@ export function planChapter(EP, ch, o = {}) {
   const warn = o.warn ?? ((m) => console.warn(`[episode] ${m}`)), query = o.query ?? new URLSearchParams(), duration = o.duration ?? C.duration ?? 24;
   const [first, last] = C.paras ?? paragraphsIn(C), clock = clockFromUrl(query, duration, first, last);
   if (query.get('hits')) C = { ...C, rows: atHits(C.rows ?? [], /** @type {string} */ (query.get('hits')), clock, warn) };
+  { const blows = planHits(EP.chapters, (EP.seed ?? 7114) + [...String(EP.slug ?? '')].reduce((a, c) => a + c.charCodeAt(0), 0)), kept = (C.rows ?? []).map((/** @type {any} */ r, /** @type {number} */ i) => { const q = blows.get(EP.chapters[ch].rows[i]), asked = Boolean(HITS[r.hit]); return q ? { ...r, ...q } : asked ? { ...r, asked } : r; }); if (C.rows) C = bringHits({ ...C, rows: kept }, warn); }
   const playW = num(C.worldW ?? 1440, 'worldW'), worldH = num(C.worldH ?? H, 'worldH'), ground = num(C.ground ?? 216, 'ground'), seed = ((EP.seed ?? 7114) + ch * 101) >>> 0;
   if (playW < W || worldH < H) throw new Error(`chapter ${ch}: a world is at least ${W} x ${H}, got ${playW} x ${worldH}`);
   const biomesOf = { ...BIOMES, ...(EP.biomes ?? {}) }, objectsOf = { ...OBJECTS, ...(EP.objects ?? {}) }, effectsOf = { ...EFFECTS, ...(EP.effects ?? {}) }, actorsOf = { ...ACTORS, ...(EP.actors ?? {}) };
 
   // places
+  // (one kind of place, one person: one look through the whole film)
+  const nameSeed = (/** @type {string} */ name) => ((EP.seed ?? 7114) + [...name].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7)) >>> 0, kindsSeen = /** @type {Record<string, number>} */ ({});
+  const moodName = moodsOf(EP)[ch];
   const places = (C.biomes ?? [C.biome ?? { kind: Object.keys(biomesOf)[0] }]).map((/** @type {any} */ b, /** @type {number} */ i, /** @type {any[]} */ all) => {
     const def = look(biomesOf, b.kind, 'biome');
-    return { def, opts: { x0: Math.round((i * playW) / all.length), x1: Math.round(((i + 1) * playW) / all.length), ground, seed: seed + i * 17, ...b } };
+    return { def, opts: { x0: Math.round((i * playW) / all.length), x1: Math.round(((i + 1) * playW) / all.length), ground, seed: nameSeed(b.kind) + 17 * (kindsSeen[b.kind] = (kindsSeen[b.kind] ?? -1) + 1), ...(moodName ? { mood: moodName } : {}), ...b } };
   });
-  const grade = C.grade ?? places[0].def.grade ?? (places[0].def.outdoor ? 'night' : 'archive'), mood = P.gradeOf(grade), air = C.air ?? places[0].def.air ?? mood.air;
+  const grade = C.grade ?? MOODS[/** @type {keyof typeof MOODS} */ (moodName)]?.grade ?? places[0].def.grade ?? (places[0].def.outdoor ? 'night' : 'archive'), mood = P.gradeOf(grade), air = C.air ?? places[0].def.air ?? mood.air;
   const S3 = /** @type {any} */ (spaceLib), inserts = (C.inserts ?? []).map((/** @type {any} */ q, /** @type {number} */ i) => ({ ...q, id: q.id ?? `insert${i + 1}`, def: look(INSERTS, q.kind, 'insert'), x0: playW + W * i, seed: q.seed ?? seed + 311 * (i + 1) }));
   const portraits = query.has('portraits') ? query.get('portraits') !== '0' : EP.portraits ?? PORTRAITS, stageX = playW + W * inserts.length, closeups = Boolean(portraits && (C.people ?? []).length && stageX + W <= 8192), worldW = stageX + (closeups ? W : 0);
   if (worldW > 8192) throw new Error(`chapter ${ch}: ${worldW} px with its ${inserts.length} inserts; a layer holds 8192: fewer inserts or a smaller world`);
   const rig = places[0].opts.rig ?? places[0].def.rig ?? (places[0].def.outdoor ? 'openLand' : 'room');
   const eye = { ...(places[0].def.camera ?? {}), ...(places[0].opts.camera ?? {}) }, hero = C.hero ?? eye.hero ?? S3.VIEWS?.[rig]?.hero ?? 62;
-  const space = S3.createSpace ? S3.createSpace({ rig, worldW: playW, worldH, ground, grade, seed, ...eye, hero }) : null;
+  // (the light from everywhere in a house is that of its mood: the dark leans to the cool one of its two lights)
+  const shadeOf = (/** @type {any} */ b) => { const M = /** @type {any} */ (MOODS)[b.opts.mood ?? moodName ?? moodOfGrade(grade)], s = b.def.outdoor ? (skyMood(b, grade) ? /** @type {any} */ (MOODS)[/** @type {string} */ (skyMood(b, grade))].open : null) : ['mine_cave', 'ship_cabin'].includes(b.opts.kind) ? M?.shade?.map((/** @type {number} */ v) => v * 1.7) : M?.shade; return s ? { ambient: s } : {}; };
+  const lens = { rig, worldW: playW, worldH, ground, grade, seed: places[0].opts.seed, ...eye, hero, ...shadeOf(places[0]) }, space = S3.createSpace ? S3.createSpace(lens) : null;
 
   // Several places in one chapter: each fills a space of its own, as wide as its part of the chapter, seen through the lens of the first; what it knows of itself
   // (opts, marks, movers, things behind the lane) is in px from its own left end. `space` is then only the lens, and holds the lamps of all
@@ -189,7 +224,7 @@ export function planChapter(EP, ch, o = {}) {
     if (places.length === 1 || !space) { b.space = space; b.x0 = 0; b.w = playW; b.own = b.opts; return; }
     if (b.w < W) throw new Error(`chapter ${ch}: the place ${b.opts.kind} is ${b.w} px wide, a picture ${W}`);
     const { f, horizon, hero: _h, ...cam } = { ...(b.def.camera ?? {}), ...(b.opts.camera ?? {}) };
-    b.own = { ...b.opts, x0: 0, x1: b.w }; b.made = { rig: b.opts.rig ?? b.def.rig ?? (b.def.outdoor ? 'openLand' : 'room'), worldW: b.w, worldH, ground, grade, seed: seed + i * 17, ...cam, f: space.f, horizon: space.horizon / H, hero }; b.space = S3.createSpace(b.made);
+    b.own = { ...b.opts, x0: 0, x1: b.w }; b.made = { rig: b.opts.rig ?? b.def.rig ?? (b.def.outdoor ? 'openLand' : 'room'), worldW: b.w, worldH, ground, grade, seed: b.opts.seed, ...cam, f: space.f, horizon: space.horizon / H, hero, ...shadeOf(b) }; b.space = S3.createSpace(b.made);
   });
   const placeAt = (/** @type {number} */ x) => places.find((/** @type {any} */ b) => x >= b.opts.x0 && x < b.opts.x1) ?? (x < places[0].opts.x0 ? places[0] : places[places.length - 1]);
   if (places.length > 1 && space) space.level = (/** @type {string} */ g, /** @type {number} */ k) => { for (const b of places) b.space.level(g, k); };
@@ -226,9 +261,11 @@ export function planChapter(EP, ch, o = {}) {
   for (const b of places) for (const [id0, m] of Object.entries(b.def.marks?.({ ...b.own, space: b.space, ground, worldW: b.w, laneOf }) ?? {})) { let id = id0; for (let i = 2; marks[id] && marks[id].place0 !== undefined; i++) id = `${id0.replace(/\d+$/, '')}${i}`; if (marks[id]) continue; const l = laneOf(m[2] ?? 0); marks[id] = { place0: b.i, found: true, x: b.x0 + num(m[0], `mark ${id}`), y: num(m[1], `mark ${id}`), par: l.p, depth: m[2] ?? 0, closeup: null, empty: true }; }
   const named = /** @type {Record<string, number>} */ ({}), idOf = (/** @type {any} */ q, /** @type {string} */ name) => { if (q.id) return q.id; named[name] = (named[name] ?? 0) + 1; const id = named[name] === 1 ? name : `${name}${named[name]}`; return marks[id] && marks[id].place0 === undefined ? `${id}_` : id; };      // (what the chapter names comes before what the place names)
   const objects = (C.objects ?? []).map((/** @type {any} */ q, /** @type {number} */ i) => {
+    // (a door that a blow comes through does not fall shut behind it: it stays in by an inch)
+    if (!q.steps && !q.state && /door/.test(q.kind) && look(objectsOf, q.kind, 'object').states?.includes('ajar')) { const r = (C.rows ?? []).find((/** @type {any} */ v) => v.beat === 'startle' && (v.through ?? v.threat) === (q.id ?? q.kind)); if (r) q = { ...q, steps: [{ p: r.p, f: r.f ?? 0, state: 'ajar', open: 0.42 }] }; }
     const def = look(objectsOf, q.kind, 'object'), l = laneOf(q.depth ?? 0), id = idOf(q, q.kind), size = def.size ?? [40, 40];
-    const at = { seed: seed + 29 * (i + 1), ...q, id, x: num(q.x, `object ${id}: x`), y: num(q.y ?? l.y, `object ${id}: y`), lane: l }, m = def.mark?.(at, l) ?? [at.x, at.y - (size[1] * l.scale) / 2];
-    mark(id, { x: m[0], y: m[1], w: (q.w ?? size[0]) * l.scale, h: (q.h ?? size[1]) * l.scale, par: l.p, depth: l.depth, window: q.p === undefined ? null : windowOf(q.p, clock), closeup: null });
+    const at = { seed: nameSeed(`${q.kind}:${id}`), ...q, id, x: num(q.x, `object ${id}: x`), y: num(q.y ?? l.y, `object ${id}: y`), lane: l }, m = def.mark?.(at, l) ?? [at.x, at.y - (size[1] * l.scale) / 2], big = (l.size / 62) * (q.scale ?? 1);      // (big: px it is really drawn with for each of its own, where people are larger than 62)
+    mark(id, { kind: q.kind, turn: q.dir ?? 1, x: m[0], y: m[1], w: (q.w ?? size[0]) * l.scale, h: (q.h ?? size[1]) * l.scale, real: [(q.w ?? size[0]) * big, (q.h ?? size[1]) * big, big], par: l.p, depth: l.depth, window: q.p === undefined ? null : windowOf(q.p, clock), closeup: null });
     // (local: the same thing in px of its own place; off: how far its lane px are to the right of them)
     const home = placeAt(at.x), local = home.x0 ? { ...at, x: at.x - home.x0 } : at;
     return { def, o: at, local, home, off: Math.round(home.x0 * l.p), lane: l, id };
@@ -239,13 +276,20 @@ export function planChapter(EP, ch, o = {}) {
   }
   /** @type {Record<string, ReturnType<typeof createTrack>>} */
   const tracks = {};
+  // (who goes somewhere while his gesture is one of BACKWARDS goes there backwards: the track keeps his face)
+  const backs = (/** @type {any} */ q, /** @type {any} */ s) => { const t = clock.at(s.p, s.f ?? 0), g = [...(q.path ?? [])].filter((v) => v.gesture !== undefined && clock.at(v.p, v.f ?? 0) <= t).sort((a, b) => clock.at(a.p, a.f ?? 0) - clock.at(b.p, b.f ?? 0)).pop()?.gesture; return BACKWARDS.has(String((g === undefined ? q.gesture : g)?.name ?? (g === undefined ? q.gesture : g))); };
   const wayOf = (/** @type {any} */ q, /** @type {Lane} */ l, /** @type {string} */ id) => createTrack({ x: num(q.x, `${id}: x`) * l.p, dir: q.dir ?? 1, speed: (q.speed ?? 24) * l.p,
-    path: (q.path ?? []).filter((/** @type {any} */ s) => s.x !== undefined).map((/** @type {any} */ s) => ({ ...s, x: s.x * l.p, speed: s.speed === undefined ? undefined : s.speed * l.p })) }, clock);
+    path: (q.path ?? []).filter((/** @type {any} */ s) => s.x !== undefined).map((/** @type {any} */ s) => ({ ...s, x: s.x * l.p, back: backs(q, s), speed: s.speed === undefined ? undefined : s.speed * l.p })) }, clock);
   // Who carries the chapter: the film names a role (lead: 'fisherman'); a chapter may name another, or nobody (null). There is no default figure, and the "I" of
   // the one who tells puts nobody on the screen (CONTRACT.md, addendum 2)
   const leadRole = C.lead !== undefined ? C.lead || null : EP.lead !== undefined ? EP.lead || null : undefined, cast = C.people ?? [];
   if (leadRole) look(/** @type {any} */ (ROLES), leadRole, 'role');
   const leadAt = leadRole === null ? -1 : [(/** @type {any} */ q) => q.lead === true, (/** @type {any} */ q) => q.id === 'lead', (/** @type {any} */ q) => Boolean(leadRole) && (q.role ?? leadRole) === leadRole].map((f) => cast.findIndex((/** @type {any} */ q) => q.role !== 'shadow' && f(q))).find((n) => n >= 0) ?? -1;
+  /** who is there for some paragraphs, and a beat close by names him outside of them: he is there for that beat too */
+  const called2 = (/** @type {string} */ id, /** @type {number[]} */ w, /** @type {any} */ p) => {
+    let [a, b] = w; for (const r of C.rows ?? []) if (r.beat && (r.who === id || r.threat === id)) { const T = clock.at(r.p, r.f ?? 0), far = Math.min(...[p].flat().map((v) => Math.abs(Math.floor(r.p) - v))); if ((T < a + 1 || T > b - 1) && far <= 3) { a = Math.min(a, T - 9); b = Math.max(b, T + 7); warn(`${id}: there in p${JSON.stringify(p)}, and the ${r.beat} of p${r.p} is about him: he is there for it too`); } }
+    return [Math.max(0, a), b];
+  };
   const people = cast.map((/** @type {any} */ q, /** @type {number} */ i) => {
     if (!q.role && !leadRole) throw new Error(`chapter ${ch}: ${q.id ?? `person ${i + 1}`} has no role, and no lead is named (lead: '<role>' of the episode or the chapter, or role: of the person)`);
     // ('shadow': somebody one is never sure to have seen. Black, without a face; stands where he is put)
@@ -260,12 +304,12 @@ export function planChapter(EP, ch, o = {}) {
       rec.x ??= Math.round(o.o.x + (s[0] * (o.o.dir ?? 1)) / o.lane.p);
       if (['lie', 'sleep'].includes(q.pose) && o.def.lie) rec.dy ??= -Math.round(o.def.lie * grown); else if (s[1] !== null) rec.seatY ??= Math.round(o.o.y + s[1]);
     }
-    const track = wayOf(rec, l, id), window = q.p === undefined ? null : windowOf(q.p, clock);
+    const track = wayOf(rec, l, id), window = q.p === undefined ? null : called2(id, windowOf(q.p, clock), q.p);
     const cues = (q.path ?? []).map((/** @type {any} */ s) => ({ t: clock.at(s.p, s.f ?? 0), set: Object.fromEntries(STATE.filter((k) => s[k] !== undefined).map((k) => [k, s[k]])) })).filter((/** @type {any} */ s) => Object.keys(s.set).length).sort((/** @type {any} */ a, /** @type {any} */ b) => a.t - b.t);
     if (!l.depth) tracks[id] = track;
-    mark(id, { x: track.at(0).x / l.p, y: l.y - l.size * 0.9 * (FACE[/** @type {'stand'} */ (q.pose ?? 'stand')] ?? 0.88), par: l.p, depth: l.depth, person: true, shadow: Boolean(q.shadow), window, closeup: closeups ? `${id}:closeup` : null, face: closeups && i < 2 && !['sleep', 'lie'].includes(q.pose), at: (/** @type {number} */ t) => ({ x: track.at(t).x / l.p }) });
+    mark(id, { x: track.at(0).x / l.p, y: l.y - l.size * 0.9 * (FACE[/** @type {'stand'} */ (q.pose ?? 'stand')] ?? 0.88), par: l.p, depth: l.depth, person: true, pose: q.pose, goes: (q.path ?? []).some((/** @type {any} */ s) => s.x !== undefined), shadow: Boolean(q.shadow), narrates: Boolean(q.shadow && q.pose === 'narrate'), window, closeup: closeups ? `${id}:closeup` : null, face: closeups && i < 2 && !['sleep', 'lie'].includes(q.pose), at: (/** @type {number} */ t) => ({ x: track.at(t).x / l.p }) });
     if (closeups) marks[`${id}:closeup`] = { x: stageX + W / 2, y: BIG_Y - Math.round(BIG * 0.86), faces: (/** @type {number} */ t) => track.at(t).dir, bay: { id: `${id}:closeup`, x0: stageX, kind: 'closeup', who: id } };
-    return { id, role, rec, lane: l, track, cues, window, seed: q.seed ?? seed + 7 * (i + 1) };
+    return { id, role, rec, lane: l, track, cues, window, seed: q.seed ?? nameSeed(`${role}:${id}`) };
   });
   const moving = (/** @type {any[]} */ list, /** @type {any} */ table, /** @type {string} */ what) => list.map((/** @type {any} */ q, /** @type {number} */ i) => {
     const def = look(table, q.kind, what), id = idOf(q, q.kind), on = q.on ? marks[q.on] : null;
@@ -284,18 +328,43 @@ export function planChapter(EP, ch, o = {}) {
   });
   // (who stands where: a box for the eye of the camera)
   const sizeOf = (/** @type {any} */ c) => { const p = c.rec.pose ?? 'stand', low = ['sit', 'drive', 'row', 'kneel', 'crouch'].includes(p), flat = ['sleep', 'lie'].includes(p); return { w: c.lane.size * (flat ? 0.9 : 0.34), h: c.lane.size * (flat ? 0.25 : low ? 0.75 : 1) }; };
-  for (const c of people) { const m = marks[c.id], b = sizeOf(c); Object.assign(m, b, { id: c.id, met: !c.lane.depth && !c.rec.silhouette && (c.rec.size ?? 1) >= 0.5, up: Math.max(0.5, 1 - (c.lane.y + (c.rec.dy ?? 0) - m.y) / b.h) }); }
+  for (const c of people) { const m = marks[c.id], b = sizeOf(c); Object.assign(m, b, { free: FREE.has(c.rec.pose) && !c.rec.on && c.rec.seatY === undefined && c.rec.rungY === undefined, id: c.id, met: !c.lane.depth && !c.rec.silhouette && (c.rec.size ?? 1) >= 0.5, up: Math.max(0.5, 1 - (c.lane.y + (c.rec.dy ?? 0) - m.y) / b.h) }); }
   const actors = moving(C.actors ?? [], actorsOf, 'actor'), effects = moving(C.effects ?? [], effectsOf, 'effect');
 
   const who = (/** @type {string} */ id, /** @type {string} */ what) => { if (!people.some((/** @type {any} */ c) => c.id === id)) throw new Error(`chapter ${ch}: ${what} over "${id}", and there is no such person`); return id; };
   /** signs the chapter asks for itself. Whoever walks stands still for them */
   const own = [...(C.emotes ?? []).map((/** @type {any} */ q) => ({ ...q, t0: clock.at(q.p, q.f ?? 0) })), ...(C.people ?? []).flatMap((/** @type {any} */ q, /** @type {number} */ i) => (q.path ?? []).filter((/** @type {any} */ s) => s.emote).map((/** @type {any} */ s) => ({ who: people[i].id, kind: s.emote, t0: clock.at(s.p, s.f ?? 0) })))]
     .map((q) => { const def = look(EMOTES, q.kind, 'emote'); return { who: who(q.who, 'an emote'), kind: q.kind, t0: q.t0, t1: Math.min(duration, q.t0 + (q.dur ?? def.dur)), ...(q.items ? { items: q.items } : {}), ...(q.mood ? { mood: q.mood } : {}) }; }).sort((a, b) => a.t0 - b.t0);
-  const stop = (/** @type {any} */ q) => { if (!EMOTES[q.kind].free) people.find((/** @type {any} */ c) => c.id === q.who)?.track.pause(q.t0, q.t1 + REST / 24); };
+  const stop = (/** @type {any} */ q) => { if (!q.moves && !EMOTES[q.kind].free) people.find((/** @type {any} */ c) => c.id === q.who)?.track.pause(q.t0, q.t1 + REST / 24); };
   // what can be seen from where: the place is built once more, without light, to look at; it finds the doors and windows of the place as well
-  const folk = (/** @type {number} */ t) => people.filter((/** @type {any} */ c) => !c.window || (t >= c.window[0] && t < c.window[1])).map((/** @type {any} */ c) => ({ id: c.id, x: c.track.at(t).x / c.lane.p, y: c.lane.y + (c.rec.dy ?? 0), ...sizeOf(c), depth: c.lane.depth, par: c.lane.p }));
-  const sight = space && C.sight !== false ? surveys({ places, objects, opts: { rig, worldW: playW, worldH, ground, grade, seed, ...eye, hero }, laneOf, marks, clock, air, folk, warn }) : null;
+  const folk = (/** @type {number} */ t) => people.filter((/** @type {any} */ c) => !marks[c.id].narrates && (!c.window || (t >= c.window[0] && t < c.window[1]))).map((/** @type {any} */ c) => ({ id: c.id, x: c.track.at(t).x / c.lane.p, y: c.lane.y + (c.rec.dy ?? 0), ...sizeOf(c), depth: c.lane.depth, par: c.lane.p }));
+  const sight = space && C.sight !== false ? surveys({ places, objects, opts: { rig, worldW: playW, worldH, ground, grade, seed: places[0].opts.seed, ...eye, hero }, laneOf, marks, clock, air, folk, warn }) : null;
   sight?.settle(marks, (/** @type {string} */ m) => warn(`chapter ${ch}: ${m}`));
+  // a scare needs something of the place (beds, a window, a door): it takes the one nearest to who it comes for. Where there is none another comes, or, if the film named it, an error
+  C = { ...C, rows: (C.rows ?? []).map((/** @type {any} */ r) => {
+    if (r.beat !== 'startle' || !HITS[r.hit]) return r;
+    // (the doors and windows of the walls as they are built: a mark may know no more of them than the sill)
+    if (HITS[r.hit].needs && sight?.ways) for (const w of sight.ways) { const had = Object.entries(marks).find(([id, m]) => !m.bay && (w.kind === 'gap' ? /^window/.test(id) : id.startsWith(w.kind)) && Math.abs(m.x - w.x) < 24 && Math.abs((m.depth ?? 0) - w.depth) < 1); if (had) { if (!had[1].kind && had[1].h < w.h) Object.assign(had[1], { y: w.y, w: w.w, h: w.h, x: w.x, depth: w.depth, par: w.par }); } else if (w.kind !== 'gap') { let i = 1, id = w.kind; while (marks[id]) id = `${w.kind}${++i}`; marks[id] = { id, x: w.x, y: w.y, w: w.w, h: w.h, depth: w.depth, par: w.par, closeup: null, empty: true, found: true }; } }
+    // (every bed of the place, not only the one that has a name)
+    if (r.hit === 'all_doors') (sight?.cells ?? []).forEach((/** @type {any} */ w, /** @type {number} */ i) => { marks[`door_cell${i + 1}`] ??= { id: `door_cell${i + 1}`, x: w.x, y: w.y, w: w.w, h: w.h, depth: w.depth, par: w.par, closeup: null, found: true }; });
+    if (r.hit === 'beds') for (const w of sight?.beds ?? []) if (!Object.entries(marks).some(([id, m]) => /^bed|gurney/i.test(id) && Math.abs(m.x - w.x) < 14 && Math.abs((m.depth ?? 0) - w.depth) < 0.9)) { let i = 1; while (marks[`bed${i}`]) i++; marks[`bed${i}`] = { id: `bed${i}`, x: w.x, y: w.y, w: w.w, h: w.h, depth: w.depth, par: w.par, closeup: null, found: true }; }
+    const T = clock.at(r.p, r.f ?? 0), me = marks[r.who ?? r.threat ?? r.through], x = me?.at ? me.at(T).x : me?.x ?? 0, b = placeAt(x), { asked, ...row } = r;
+    // (within one picture: px of the lane it stands in)
+    const near = (/** @type {RegExp} */ re, /** @type {number} */ px) => Object.entries(marks).filter(([id, m]) => !m.bay && !m.person && id !== r.who && (re.test(id) || re.test(m.kind ?? '')) && (m.w ?? 40) >= px && placeAt(m.x).i === b.i && Math.abs(m.x - x) * m.par < 330).map(([id, m]) => ({ id, d: Math.abs(m.x - x) * m.par })).sort((p, q) => p.d - q.d);
+    // (and really in it: the camera is set up as the blow will set it, and looked through. So many of its marks whole, open to the eye and large enough)
+    const sees = (/** @type {string} */ n, /** @type {string} */ id, /** @type {boolean} */ plain) => {
+      const H2 = HITS[n], who = r.who ?? null, it = r.threat && marks[r.threat] && !marks[r.threat].bay ? r.threat : null, xOf = (/** @type {string} */ v) => (marks[v].at ? marks[v].at(T).x : marks[v].x), { before } = hitView(H2, { who, it, way: id, xOf, side: r.dir ?? 1 });
+      const cam = camOf(before, { m: marks[before.on], far: before.toward ? marks[before.toward] : null, t: T, lo: b.opts.x0, hi: Math.max(b.opts.x0, b.opts.x1 - W), W, H, worldH }), [mw, mh] = H2.min ?? [14, 14];
+      const good = (/** @type {any} */ m0) => { const m = m0.real ? { ...m0, w: m0.real[0], h: m0.real[1] } : m0; const g = (m.w ?? 40) * cam.zoom >= mw && (m.h ?? 40) * cam.zoom >= mh, q = g ? (sight ? sight.look({ ...m, person: false }, cam, T) : { inside: 1, seen: 1 }) : null; return Boolean(q && q.inside >= 0.8 && (plain || q.seen >= q.inside * 0.7)); };
+      return good(marks[id]) && near(/** @type {RegExp} */ (H2.needs), H2.near ?? 0).filter((q) => good(marks[q.id])).length >= (H2.least ?? 1);
+    };
+    const got = fitHit(row, { kinds: [b.opts.kind], actors: (C.actors ?? []).map((/** @type {any} */ q) => ({ ...q, id: q.id ?? q.kind })), asked, near, sees, ...(HITS[r.hit].boat || (r.others ?? []).some((/** @type {string} */ n) => HITS[n].boat) ? { seated: people.some((/** @type {any} */ q) => q.id === r.who && ['row', 'sit'].includes(q.rec.pose) && (C.actors ?? []).some((/** @type {any} */ v) => BOAT.test(v.kind) && Math.abs((marks[v.id ?? v.kind]?.at?.(T).x ?? v.x) - x) < 70)) } : {}) }); if (got.hit !== r.hit) warn(`startle p${r.p}: "${r.hit}" has not what it needs near ${r.who ?? r.threat}: ${got.hit} instead`);
+    // (nothing says from where: from the side whose wall the lamps reach, so that it stands before something light)
+    if (got.dir === undefined && !got.through && !(r.threat && marks[r.threat] && !marks[r.threat].bay) && r.who && space?.lampsList) { const glow = (/** @type {number} */ d) => space.lampsList.reduce((/** @type {number} */ n, /** @type {any} */ l) => { const q = l.x * space.ppm - x - d * 110; return n + (l.kind === 'sun' ? 0 : (l.k ?? 1) * Math.exp(-(q * q) / 7000)); }, 0), e = glow(1) - glow(-1); if (Math.abs(e) > 0.15) got.dir = Math.sign(e); }
+    // (several of a kind: the picture goes to the side where more of them are)
+    const G = HITS[got.hit], many = got.dir !== undefined ? [] : G.beast === 'herd' ? (C.actors ?? []).filter((/** @type {any} */ q) => BEAST.test(q.kind)).map((/** @type {any} */ q) => marks[q.id ?? q.kind]).filter(Boolean).map((/** @type {any} */ m) => (m.at ? m.at(T).x : m.x)) : (G.least ?? 1) > 1 && G.needs ? near(G.needs, G.near ?? 0).map((q) => marks[q.id].x) : [];
+    const lean = many.filter((/** @type {number} */ q) => Math.abs(q - x) > 24 && Math.abs(q - x) < 340).reduce((/** @type {number} */ n, /** @type {number} */ q) => n + Math.sign(q - x), 0); return lean ? { ...got, dir: Math.sign(lean) } : got;
+  }) };
   // somebody far off who stands behind a bed or a pillar takes a step aside, as far as he may
   if (sight) for (const c of people) {
     if (c.lane.depth <= 0.3 || (c.rec.path ?? []).some((/** @type {any} */ s) => s.x !== undefined) || c.rec.on || c.rec.hide) continue;
@@ -309,31 +378,75 @@ export function planChapter(EP, ch, o = {}) {
   for (const r of C.rows ?? []) {
     if (r.beat) { const b = expandBeat(r, clock, marks), all = b.parts; if (all.length) beatTimes.push({ t0: all[0].t0 - 0.6, t1: all[all.length - 1].t1 + 1.6, beat: r.beat }); else if (b.tail) beatTimes.push({ t0: b.tail.t0 - 0.4, t1: b.tail.t0 + 4.5, beat: r.beat }); } else if (r.type === 'follow') beatTimes.push({ t0: clock.at(r.p, r.f ?? 0) - 0.4, t1: clock.at(Math.floor(r.p) + 1), who: r.who ?? r.on });
   }
-  const staged = C.stage === false ? [] : people.map((/** @type {any} */ c, /** @type {number} */ i) => {
-    if (c.lane.depth && !(c.rec.path ?? []).some((/** @type {any} */ s) => s.act)) return { acts: [], moments: [] };
+  // what is being said, and what has to be seen of it
+  const says = bindSays(C.says ?? [], clock, query, warn, marks), faults = /** @type {string[]} */ ([]), parts = /** @type {number[][]} */ ([]);
+  for (const q of says) for (const k of ['on', 'thing']) if (q[k] && !marks[q[k]]) throw new Error(`chapter ${ch}: says p${q.p} "${q.words}": ${k} "${q[k]}", and there is no such thing here (have: ${Object.keys(marks).join(' ')})`);
+  for (const q of says) for (const w of q.whos) who(w, `says p${q.p} "${q.words}"`);
+  // (what is said of an animal it does: a state ("was under the table with its ears flat") from the start, an act when its words come; its own acts stay)
+  for (const q of says) {
+    const a = actors.find((/** @type {any} */ v) => v.id === q.thing) ?? (q.whos.length ? null : actors.find((/** @type {any} */ v) => v.id === q.on)); if (!a || q.act || (q.whos.length && a.id !== q.thing) || !CREATURE_ACTS[a.opts.kind]) continue;
+    const act = actSaid(a.opts.kind, q.words); if (!act) continue; const own = a.opts.acts ?? [], x = a.mark.at ? a.mark.at(q.t0).x : a.opts.x ?? a.mark.x, stays = ['stand', 'sit', 'lie', 'rest', 'sleep', 'cower'].includes(act); if (own.some((/** @type {any[]} */ v) => Math.abs(v[0] - q.t0) < 2)) continue;
+    const low = q.words.toLowerCase(), near = (/** @type {(k: string) => boolean} */ is) => objects.map((/** @type {any} */ v) => ({ x: v.o.x, kind: v.o.kind })).filter((/** @type {any} */ v) => is(v.kind) && placeAt(v.x) === placeAt(x)).sort((/** @type {any} */ v, /** @type {any} */ w) => Math.abs(v.x - x) - Math.abs(w.x - x))[0]?.x, by = [q.on, q.thing].filter((id) => id && id !== a.id && marks[id] && !marks[id].bay).map((id) => (marks[id].at ? marks[id].at(q.t0).x : marks[id].x))[0] ?? near((k) => k.split('_').some((w) => low.includes(w))) ?? near((k) => /door|gate|hatch|window/.test(k));
+    if (stays && !own.length && !a.opts.pose && /\b(?:was|were|had|lay|slept|kept|stayed|would)\b/i.test(q.words)) { a.opts.pose = act; continue; }
+    if (a.opts.track && ['bolt', 'lunge', 'backAway'].includes(act)) { warn(`says p${q.p} "${q.words}": ${a.id} has a path of its own, so it does not ${act}`); continue; }
+    const side = by === undefined ? a.opts.dir ?? 1 : Math.sign(by - x) || 1, room = placeAt(x).opts, to = (/** @type {number} */ v) => Math.round(Math.max(room.x0 + 30, Math.min(room.x1 - 30, v)));
+    const arg = act === 'barkAt' || act === 'scratch' ? Math.round(by ?? x + side * 60) : act === 'bolt' ? to(x - side * 260) : act === 'lunge' ? to(by ?? x + side * 70) : act === 'backAway' ? 34 : { hold: Math.max(1.6, Math.round((q.t1 - q.t0 + 0.8) * 10) / 10) };
+    const T = Math.max(0, q.t0 - 0.15), ran = (/** @type {number} */ T0, /** @type {number} */ from, /** @type {number} */ x1, /** @type {number} */ v) => { const m = marks[a.id], was = m.at, x0 = from; m.at = (/** @type {number} */ t) => (t < T0 ? was?.(t) ?? { x: x0 } : { x: x0 + Math.sign(x1 - x0) * Math.min(Math.abs(x1 - x0), (t - T0) * v) }); a.mark.at = m.at; };
+    // (at a door it has to be there first: it runs to it)
+    const there = act === 'scratch' && !a.opts.track && Math.abs(arg - x) > 46 && T > 1.6 ? to(arg - side * 24) : null; if (there !== null) { a.opts.acts = [...own, [T - 1.6, 'bolt', there]]; ran(T - 1.6, x, there, 190); }
+    a.opts.acts = [...(a.opts.acts ?? []), [T, act, arg]].sort((v, w) => v[0] - w[0]);
+    if (act === 'bolt' || act === 'lunge') ran(T, x, arg, 190); else if (act === 'backAway') ran(T, x, to(x - side * 34), 20);
+  }
+  // (what is said of a thing just after a blow: the beat shows it behind the face of who saw it)
+  for (const r of C.rows ?? []) if (r.beat === 'startle') {
+    delete r.tells; const T = clock.at(r.p, r.f ?? 0), q = says.find((/** @type {any} */ v) => v.t0 > T - 0.5 && v.t0 < T + 4.5 && v.t1 > T + 1 && [v.thing, v.on].some((id) => id && marks[id] && !marks[id].person && !marks[id].bay)); if (q) r.tells = { on: [q.thing, q.on].find((id) => id && marks[id] && !marks[id].person && !marks[id].bay), t0: q.t0, t1: q.t1 };
+  }
+  for (const r of C.rows ?? []) if (r.beat) { const b = expandBeat(r, clock, marks).parts; const hit = b.find((v) => v.r.part === 'hit'); if (b.length) parts.push([hit ? Math.max(b[0].t0, hit.t0 - 1) : b[0].t0, b[b.length - 1].t1]); }
+  for (const c of people) c.rec.says = partsOf(says, c.id, marks).filter((/** @type {any} */ q) => !parts.some(([a, b]) => q.t0 >= a && q.t0 < b));
+  const needy = (/** @type {any} */ c) => [c.rec, ...(c.rec.path ?? [])].some((s) => [ACTIONS[typeof s.gesture === 'string' ? s.gesture : s.gesture?.name]].some((A) => A?.needs || A?.back)), mates = (/** @type {any} */ c) => (c.rec.says.some((/** @type {any} */ q) => q.mate || q.still) ? 0 : 1);
+  const staged = C.stage === false && !says.length && !people.some(needy) ? [] : people.map((/** @type {any} */ c, /** @type {number} */ i) => ({ c, i })).sort((/** @type {any} */ a, /** @type {any} */ b) => mates(a.c) - mates(b.c) || a.i - b.i).map((/** @type {any} */ { c, i }) => {
+    if (c.lane.depth && !needy(c) && !c.rec.says.length && !(c.rec.path ?? []).some((/** @type {any} */ s) => s.act)) return { acts: [], moments: [] };
     const ref = wayOf(c.rec, c.lane, c.id), busy = [...beatTimes.filter((q) => !q.who || q.who === c.id).map((q) => [q.t0, q.t1]), ...own.filter((q) => q.who === c.id).map((q) => [q.t0 - 0.5, q.t1 + 0.6]), ...(c.window ? [[-1, c.window[0]], [c.window[1], duration + 1]] : [])];
-    return stagePerson({ id: c.id, rec: { ...c.rec, ...(c.lane.depth ? { stage: false } : {}) }, track: c.track, home: ref.at, main: i === leadAt, size: hero }, { marks, clock, duration, playW, bounds: (x) => { const b = placeAt(x); return [b.opts.x0, b.opts.x1]; }, ground, seed: seed + 41 * i, busy, tense: (t) => beatTimes.some((q) => ['startle', 'dread'].includes(q.beat) && t > q.t0 - 22 && t < q.t0), warn });
+    return stagePerson({ id: c.id, rec: { ...c.rec, ...(c.lane.depth || C.stage === false ? { stage: false } : {}) }, track: c.track, home: ref.at, main: i === leadAt, size: c.lane.size, par: c.lane.p }, { fault: (m) => faults.push(m), marks, clock, duration, playW, bounds: (x) => { const b = placeAt(x); return [b.opts.x0, b.opts.x1]; }, ground, seed: seed + 41 * i, busy, tense: (t) => beatTimes.some((q) => ['startle', 'dread', 'reveal'].includes(q.beat) && t > q.t0 - 24 && t < q.t1 + 8), warn });
   });
   const moments = staged.flatMap((/** @type {any} */ q) => q.moments).sort((/** @type {any} */ a, /** @type {any} */ b) => a.t0 - b.t0);
   own.forEach(stop);
-  const shots = compileShots(C.rows ?? [], { main: leadAt >= 0 && !people[leadAt].lane.depth ? people[leadAt].id : undefined, sight, moments, marks, clock, cover: C.cover, tracks, W, H, playW, worldH, seed, warn, signs: own, opening: ch === Math.min(...Object.keys(EP.chapters).map(Number)) ? OPENING.seconds : 0, places: places.map((/** @type {any} */ b) => ({ x0: b.opts.x0, x1: b.opts.x1 })) });
+  // the first picture of a film is what it promises: the thing of its first dread or blow, in the place it will be met (cold: a mark, or false)
+  const firstCh = ch === Math.min(...Object.keys(EP.chapters).map(Number)), omen = [...(C.rows ?? [])].filter((/** @type {any} */ r) => ['startle', 'dread', 'reveal'].includes(r.beat) && r.threat && marks[r.threat] && !marks[r.threat].bay).sort((/** @type {any} */ a, /** @type {any} */ b) => a.p + (a.f ?? 0) - b.p - (b.f ?? 0))[0];
+  const cold = C.cold === undefined || C.cold === true ? ((firstCh && !says.some((/** @type {any} */ q) => q.t0 < 4.2)) || C.cold ? omen?.threat ?? null : null) : C.cold || null;
+  if (typeof cold === 'string' && !marks[cold]) throw new Error(`chapter ${ch}: cold "${cold}" is no mark (have: ${Object.keys(marks).join(' ')})`);
+  const shots = compileShots(C.rows ?? [], { cold, says: shotsOf(says, parts, marks, { W, H, duration, warn }), main: leadAt >= 0 && !people[leadAt].lane.depth ? people[leadAt].id : undefined, sight, moments, marks, clock, cover: C.cover, tracks, W, H, playW, worldH, seed, warn, signs: own, opening: ch === Math.min(...Object.keys(EP.chapters).map(Number)) ? OPENING.seconds : 0, places: places.map((/** @type {any} */ b) => ({ x0: b.opts.x0, x1: b.opts.x1 })) });
   /** two places never see each other */
   const inPlace = (/** @type {any} */ q, /** @type {number} */ mid) => { const m = marks[q.id] ?? q.mark, s = shots.find((/** @type {any} */ v) => mid < v.t1) ?? shots[shots.length - 1]; return !m || m.bay || q.whole || s.bay || s.place === placeAt(m.at ? m.at(mid).x : m.x).i; };
   /** hidden for a while: a threat that only the blow shows @type {any[]} */
   const gates = shots.gates;
+  // (a scare that draws them itself: the herd with its heads turned, the boat that tips and who is in it)
+  for (const s of shots) if (s.blow && !s.blow.quiet) { const H = HITS[s.blow.kind], ids = H.beast === 'herd' ? actors.filter((/** @type {any} */ q) => BEAST.test(q.opts.kind)) : H.boat ? [...actors.filter((/** @type {any} */ q) => BOAT.test(q.opts.kind)).slice(0, 1), { id: s.blow.who }] : []; for (const q of ids) gates.push({ id: q.id, t0: s.t0, t1: s.t1 }); }
   /** is somebody or something there in this shot? One answer for the whole of it: nobody comes or goes before our eyes @param {{ id: string, window: number[] | null }} q @param {number} mid the middle of the shot */
-  const present = (q, mid) => (places.length < 2 || inPlace(q, mid)) && (!q.window || (mid >= q.window[0] && mid < q.window[1])) && !gates.some((g) => g.id === q.id && mid >= g.t0 && mid < g.t1);
+  const present = (q, mid) => (places.length < 2 || inPlace(q, mid)) && (shots.cold && mid < shots.cold.t1 && mid > shots[0].t1 && q.id === shots.cold.on ? true : (!q.window || (mid >= q.window[0] && mid < q.window[1])) && !gates.some((g) => g.id === q.id && mid >= g.t0 && mid < g.t1));
   for (const q of shots.emotes) { look(EMOTES, q.kind, 'emote'); who(q.who, 'an emote'); if (!shots.some((/** @type {any} */ s) => s.type === 'follow' && s.who === q.who && s.t0 < q.t1 && s.t1 > q.t0)) stop(q); }
   const emotes = [...shots.emotes, ...own].sort((a, b) => a.t0 - b.t0);
-  for (const a of shots.acts) if (a.set.dir === 'toward') {
-    const far = marks[a.set.lookAt], c = people.find((/** @type {any} */ q) => q.id === a.who);
-    a.set.dir = far && c ? Math.sign((far.at ? far.at(a.t0).x : far.x) - c.track.at(a.t0).x / c.lane.p) || 1 : 1;
+  for (const a of shots.acts) if (a.set.dir === 'toward' || a.set.dir === 'away') {
+    const far = marks[a.set.lookAt ?? a.set.threat], c = people.find((/** @type {any} */ q) => q.id === a.who), way = a.set.dir === 'away' ? -1 : 1; delete a.set.threat; if (way < 0) delete a.set.lookAt;
+    a.set.dir = way * (far && c ? Math.sign((far.at ? far.at(a.t0).x : far.x) - c.track.at(a.t0).x / c.lane.p) || 1 : 1);
   }
   // somebody who comes nearer by px, with stops, while the camera stands: where to, and how far before they touch
   for (const a of shots.acts) if (a.creep) { const m = marks[a.who], far = marks[a.creep.toward], gap = (far.at ? far.at(a.t0).x : far.x) - (m.at ? m.at(a.t0).x : m.x); a.creep = { ...a.creep, dir: Math.sign(gap) || 1, most: Math.max(0, Math.round(Math.abs(gap) - hero * 0.5)) }; }
   for (const s of shots) if (s.bay && !inserts.some((/** @type {any} */ q) => q.id === s.bay)) s.closeup = marks[s.bay].bay.who;
+  // whoever stands close to where it strikes starts as well, not only the one it is for
+  for (const r of C.rows ?? []) if (r.beat === 'startle' && r.hit) {
+    const T = clock.at(r.p, r.f ?? 0), at = marks[r.through] ?? marks[r.who] ?? marks[r.threat], x = at?.at ? at.at(T).x : at?.x;
+    for (const c of people) if (at && !marks[c.id].bay && c.id !== r.who && c.id !== r.threat && !c.lane.depth && FREE.has(c.rec.pose) && !c.rec.on && !c.rec.silhouette && present(c, T + 0.1) && Math.abs(c.track.at(T).x - x) < 170) shots.acts.push({ who: c.id, t0: T + 0.12, t1: T + 3.4, set: { gesture: { name: 'recoil', t0: T + 0.12 } } });
+  }
   shots.acts.unshift(...staged.flatMap((/** @type {any} */ q) => q.acts));
-  const plan = { lead: leadAt >= 0 ? people[leadAt].id : null, leadNamed: leadRole !== undefined || leadAt >= 0, placeAt, sight, moments, EP, C, ch, clock, duration, seed, W, H, playW, worldW, worldH, ground, hero, grade, mood, air, places, rig, space, laneOf, marks, objects, inserts, stageX, closeups, people, actors, effects, tracks, shots, emotes, own, signOf: (/** @type {string} */ k) => EMOTES[k], portraits: closeups, acts: shots.acts, present, cues: /** @type {any[]} */ ([]), warn };
+  // the camera changes its stand: low, high, through a door (angles.js)
+  if (sight && C.angles !== false) {
+    const made = /** @type {Record<string, any>} */ ({}), sightOf = (/** @type {string} */ kind, /** @type {number} */ i) => made[kind + i] ??= (() => { const b = places[i], o = { ...(b.made ?? lens), horizon: horizonOf(/** @type {'low'} */ (kind), { ground, ppm: space.ppm, H }) }; return { o, see: survey({ objects, opts: o, laneOf, marks, clock, air, folk, warn() {} }, { ...b, made: b.made ? o : undefined }) }; })();
+    pickAngles(shots, { W, H, marks, seed, duration, outdoor: (i) => Boolean(places[i].def.outdoor && !(places[i].def.indoor ?? []).includes(places[i].opts.layout)), sightOf: (k, i) => sightOf(k, i).see,
+      folk: (t, i) => folk(t).filter((q) => placeAt(q.x).i === i && present(people.find((/** @type {any} */ c) => c.id === q.id), t)), warn, evalAt: (t) => evalShot(shots, t, duration, W, H, worldW, worldH, seed) });
+    for (const s of shots) if (s.angle === 'low' || s.angle === 'high') (places[s.place].stands ??= {})[s.angle] = sightOf(s.angle, s.place).o;
+  }
+  const plan = { faults, moodName: moodName ?? places[0].opts.mood ?? moodOfGrade(grade), says, kinds: { things: Object.keys(objectsOf), animals: Object.keys(actorsOf) }, lead: leadAt >= 0 ? people[leadAt].id : null, leadNamed: leadRole !== undefined || leadAt >= 0, placeAt, sight, moments, EP, C, ch, clock, duration, seed, W, H, playW, worldW, worldH, ground, hero, grade, mood, air, places, rig, space, laneOf, marks, objects, inserts, stageX, closeups, people, actors, effects, tracks, shots, emotes, own, signOf: (/** @type {string} */ k) => EMOTES[k], portraits: closeups, acts: shots.acts, present, cues: /** @type {any[]} */ ([]), warn };
   const heard = cuesOf(plan), kits = /** @type {any[]} */ ([]);
   /** what things with a course of their own sound like ({ cues: [{ t, sound }] }) is known once they are made @param {any} q */
   plan.addKit = (q) => { if (Array.isArray(q.kit?.cues)) kits.push(q); };
@@ -421,6 +534,20 @@ function sideKit(kit, b) {
 
 /** the largest zoom that shows balloons: `medium` */
 const SIGNS_TO = 1.5;
+/** the light that parts somebody named from the warm room behind him */
+const COOL = [0.72, 0.84, 1];
+/** two sets of dots as one, the second before the first @param {any} a @param {any} b */
+function over(a, b) {
+  const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y), w = Math.max(a.x + a.w, b.x + b.w) - x, h = Math.max(a.y + a.h, b.y + b.h) - y, C = new Int32Array(w * h).fill(-1);
+  for (const q of [a, b]) for (let v = 0; v < q.h; v++) for (let u = 0; u < q.w; u++) { const c = q.C[v * q.w + u]; if (c >= 0) C[(q.y - y + v) * w + q.x - x + u] = c; }
+  return { x, y, w, h, C, mat: a.mat };
+}
+/** the light that falls on what arrives: the hue of the mood, and the lamp nearest to where it stands; lit: its side @param {any} plan @param {any} s the shot @param {any} B its blow */
+function hitLight(plan, s, B, cw = Math.round(W / s.zoom)) {
+  const x0 = Math.round(s.x0 + s.focusX * W - cw / 2), m = B.through ? plan.marks[B.through] : null, l = m ? plan.laneOf(m.depth ?? 0) : null, he = B.kind === 'hair' && B.who ? plan.marks[B.who] : null, hl = he ? plan.laneOf(he.depth ?? 0) : null, at = x0 + (m && l ? m.x * l.p + l.shift(s.x0, s.y0)[0] - x0 : B.kind === 'hair' ? hairAt(B.side, cw, he && hl ? (he.at ? he.at(B.T).x : he.x) * hl.p + hl.shift(s.x0, s.y0)[0] - x0 : undefined) : cw * (B.side > 0 ? 0.72 : 0.28)), L = plan.space?.lampsList ?? [];
+  let best = null, d = 1e9; for (const q of L) { if (q.kind === 'sun' || (q.k ?? 1) < 0.01) continue; const p = plan.space.project(q.x, q.y, q.z, s.x0, s.y0), e = Math.abs(p.x - at) + Math.abs(p.y - s.y0 - 90) * 0.3 - (q.k ?? 1) * 20; if (p.x > s.x0 - 160 && p.x < s.x0 + W + 160 && e < d) { d = e; best = { x: p.x, rgb: q.rgb }; } }
+  const own = m ? best && Math.abs(best.x - at) > 6 : true; return { light: lightOf(plan.moodName, best?.rgb ?? null), lit: best && own ? Math.sign(best.x - at) || -B.side : -B.side };
+}
 /** r.lens 'heat' as plain shifts of rows: a wave so long that a strip moves as one; and one of a few rows for the smear of a whip */
 const STRIP = { up: 0, edge: 0, cell: 90000, seed: 0 }, SMEAR = { up: 0, edge: 0, cell: 14, seed: 3 };
 /** what the lens makes of amp 1 at phase 0.25 for a seed (engine/gfx/shaders/lut.glsl.js, heat) */
@@ -439,7 +566,7 @@ export function nearLights(list, camX, max = LAMPS) {
 
 /** Draw a chapter by its plan. @param {ReturnType<typeof planChapter>} plan */
 function sceneOf(plan) {
-  const { C, clock, seed, playW, worldW, worldH, ground, grade, air, places, space, laneOf, marks, objects, inserts, stageX, people, actors, effects, mood, shots, emotes, acts, present } = plan;
+  const { C, clock, seed, playW, worldW, worldH, ground, hero, grade, air, places, space, laneOf, marks, objects, inserts, stageX, people, actors, effects, mood, shots, emotes, acts, present } = plan;
   /** @type {any} */
   const ctx = { L: null, W, H, worldW: playW, worldH, ground, seed, grade, air, space, laneOf, clock, marks, stack: null, env: null, put: null, life: null, wind: null, renderer: null, layer: () => null };
   const ramps = /** @type {any[]} */ ([]), held = /** @type {Set<number>} */ (new Set());
@@ -448,18 +575,39 @@ function sceneOf(plan) {
 
   /** what a place is told of the world: its own part of it */
   const ctxOf = (/** @type {any} */ b) => ({ ...ctx, ...(b.made ? { space: b.space, worldW: b.w, seed: b.space.seed } : {}) });
+  /** what the shots and the sentences name in a place, in metres: it gets light (places/light.js). Shadows, and what is met in the dark on purpose, do not @param {any} b */
+  const wantsOf = (b) => {
+    const out = /** @type {any[]} */ ([]), S = b.space; if (!S?.X) return out;
+    const want = (/** @type {string} */ id, /** @type {number} */ t) => { const m = marks[id]; if (!m || m.bay || m.shadow || m.narrates || m.bare || (m.person && people.find((/** @type {any} */ c) => c.id === id)?.rec.silhouette)) return; const x = m.at ? m.at(t).x : m.x, l = laneOf(m.depth ?? 0); if (plan.placeAt(x) !== b || (m.depth ?? 0) > 5) return; const q = { x: S.X(x - b.x0), z: S.lane + (m.depth ?? 0), y: Math.min(1.7, Math.max(0.2, (l.y - m.y) / (S.ppm * l.scale))), live: Boolean(m.person || actors.some((/** @type {any} */ a) => a.id === id)), kind: objects.find((/** @type {any} */ o) => o.id === id)?.o.kind }; if (!out.some((v) => Math.abs(v.x - q.x) < 0.5 && Math.abs(v.z - q.z) < 0.5)) out.push(q); };
+    for (const q of plan.says) for (const id of [...q.whos, q.on, q.thing]) if (id) want(id, (q.t0 + q.t1) / 2);
+    // (a fire that burns is the light of its corner, whether it is named or not)
+    for (const o of objects) if (o.home === b && /^(stove|fireplace|hearth|campfire|brazier|forge|furnace)$/.test(o.o.kind) && !/cold|out|off/.test(o.o.state ?? '') && S.X) { const m = marks[o.id]; if (m && !m.bay) out.push({ x: S.X(m.x - b.x0), z: S.lane + (m.depth ?? 0), y: 0.5, fire: true }); }
+    for (const s of shots) if (s.on && !s.bay && !s.black && !(s.beat === 'dread')) want(s.on, (s.t0 + s.t1) / 2);
+    return out;
+  };
   /** the space of a place draws into the layer, at where the place is @param {any} b @param {any} r @param {any} layer */
-  const hook = (b, r, layer) => { if (!b.space?.attach || !layer) return; if (b.made) b.space.attach({ updateLayerRect: (/** @type {string} */ n, /** @type {number} */ x, /** @type {any[]} */ ...a) => r.updateLayerRect(n, x + b.x0, ...a) }, sideOf(layer, b.x0)); else b.space.attach(r, layer); };
+  const hook = (b, r, layer) => { if (b.other) for (const k in b.other) hook({ made: b.made, x0: b.x0, space: b.other[k] }, r, layer); if (!b.space?.attach || !layer) return; if (b.made) b.space.attach({ updateLayerRect: (/** @type {string} */ n, /** @type {number} */ x, /** @type {any[]} */ ...a) => r.updateLayerRect(n, x + b.x0, ...a) }, sideOf(layer, b.x0)); else b.space.attach(r, layer); };
+  // (the lamps burn a little lower from chapter to chapter: places/light.js)
+  const nth = Object.keys(plan.EP.chapters).map(Number).sort((a, b) => a - b), worn = nth.length > 2 ? Math.max(0, nth.indexOf(plan.ch)) / (nth.length - 1) : 0;
+  const gloom = shots.some((/** @type {any} */ q) => q.blow?.kind === 'windows');
   function paintWorld(/** @type {any} */ bake, /** @type {any} */ { stack, env }) {
     const L = bake.layers, put = makeSurfacePainter(L.surface, seed);
     Object.assign(ctx, { L, stack, env, put, bake });
     for (const b of places) {
-      const at = ctxOf(b);
+      if (gloom && b.space?.lamp) b.space.lamp({ x: -60, y: 1, z: 60, kind: 'bulb', fixture: false, color: 'moon', k: 0.001, r: 0.1, shadow: false, people: false, group: 'sky' });      // (so that the light of the sky has a name here and can go out)
+      if (b.space) { b.space.wants = wantsOf(b); b.space.worn = worn; } const at = ctxOf(b);
       if (b.made) { const own = /** @type {any} */ ({}); for (const n in L) own[n] = sideOf(L[n], b.x0); Object.assign(at, { L: own, put: makeSurfacePainter(own.surface, b.space.seed), bake: { ...bake, layers: own, keep: bake.keep && ((/** @type {number} */ x, /** @type {number} */ y) => bake.keep(x + b.x0, y)) } }); }
-      b.def.paint({ ...at, x0: b.own.x0, x1: b.own.x1 }, b.own);
+      paintPlace(b, b.space, { ...at, x0: b.own.x0, x1: b.own.x1 }, b.own);
       for (const q of objects) if (q.home === b) q.def.paint({ ...at, lane: q.lane }, q.local);
     }
     for (const q of inserts) q.def.paint({ ...ctx, x0: q.x0, x1: q.x0 + W }, { ...q, x: q.x0 });
+    // (the same places once more, for the other stands of the camera: nothing but what is solid, and its light)
+    if (space && L.space) for (const b of places) for (const k in b.stands ?? {}) {
+      const sp = /** @type {any} */ (spaceLib).createSpace(b.stands[k]), own = /** @type {any} */ ({}); sp.wants = b.space.wants; sp.worn = worn; for (const n in L) own[n] = n === 'surface' ? new PixelBuf(b.w, worldH) : new PixelBuf(16, 16);
+      const at = { ...ctxOf(b), space: sp, worldW: b.w, seed: b.space.seed, L: own, put: makeSurfacePainter(own.surface, b.space.seed), bake: { ...bake, layers: own, keep() {} } };
+      paintPlace(b, sp, { ...at, x0: b.own.x0, x1: b.own.x1 }, { ...b.own }); for (const q of objects) if (q.home === b) q.def.paint({ ...at, lane: q.lane }, { ...q.local });
+      sp.bake(b.made ? sideOf(L.space, b.x0) : L.space); (b.other ??= {})[k] = sp;
+    }
     if (C.occlusion !== false) bakeOcclusion(L.surface, { reach: 4, contact: 0.42, crevice: 0.32 });
     if (space && L.space) for (const b of places) { b.space.bake(b.made ? sideOf(L.space, b.x0) : L.space); if (b.made) for (const l of b.space.lampsList) space.lampsList.push({ ...l, x: l.x + b.x0 / space.ppm }); }
     ctx.L = null; ctx.bake = null;
@@ -475,6 +623,9 @@ function sceneOf(plan) {
 
     // what lives by itself in the places
     const own = places.flatMap((b) => (b.def.movers?.({ ...ctxOf(b), x0: b.own.x0, x1: b.own.x1 }, b.own) ?? []).map((/** @type {any} */ q) => ({ ...q, biome: b })));
+    /** the lamps of the room, as they shine on this frame, and who is named in it @type {any[] | null} */
+    let shine = null, called = new Set();
+    if (space) app.env.lights = { ...app.env.lights, budget: 16 };                            // (the lamps of the set, and one for who is named)
     const extra = own.map((q, i) => {
       if (typeof q.draw === 'function') return { id: `mover${i}`, kit: q.biome.made ? sideKit(q, q.biome) : q, lane: laneOf(0), window: null, opts: {}, home: q.biome.made ? q.biome.i : undefined };
       const def = look({ ...ACTORS, ...EFFECTS }, q.kind, 'mover'), l = laneOf(q.depth ?? 0), x = q.x === undefined ? (q.biome.opts.x0 + q.biome.opts.x1) / 2 : q.x + q.biome.x0;
@@ -524,6 +675,7 @@ function sceneOf(plan) {
     /** up off the floor for some frames, px: the small jump of somebody startled */
     const hopOf = (/** @type {string} */ id, /** @type {number} */ t) => { for (const a of acts) if (a.hop && a.who === id && t >= a.at && t < a.t1) return Math.round(a.hop * ([0.6, 1, 1, 0.5][frameOf(t - a.at)] ?? 0)); return 0; };
     /** px somebody has crept since a rise began: one every few frames, with stops; they stay where they got to */
+    const slideOf = (/** @type {string} */ id, /** @type {number} */ t) => { for (const a of acts) if (a.slide && a.who === id && t >= a.t0 && t < a.t1) return -a.slide.side * Math.round(a.slide.px * hero * Math.min(1, frameOf(t - a.t0) / a.slide.f)); return 0; };
     const creepOf = (/** @type {string} */ id, /** @type {number} */ t) => {
       let px = 0;
       for (const a of acts) if (a.creep && a.who === id && t >= a.t0) {
@@ -533,7 +685,7 @@ function sceneOf(plan) {
       return px;
     };
     /** a sign over the head: nothing of the body moves, from its first frame to three after it (VISUAL.md B5) */
-    const stunned = (/** @type {string} */ id, /** @type {number} */ t) => emotes.some((q) => q.who === id && !EMOTES[q.kind].free && t >= q.t0 && t < q.t1 + REST / 24);
+    const stunned = (/** @type {string} */ id, /** @type {number} */ t) => emotes.some((q) => q.who === id && !q.moves && !EMOTES[q.kind].free && t >= q.t0 && t < q.t1 + REST / 24);
     // lamps that things of a place turn up and down (space.level while they draw) go back to where they began: coming again to a moment shows the same picture
     const turned = /** @type {Map<any, Set<string>>} */ (new Map());
     for (const b of places) if (b.space?.level && !turned.has(b.space)) { const groups = new Set(), level = b.space.level; turned.set(b.space, groups); b.space.level = (/** @type {string} */ g, /** @type {number} */ k) => { groups.add(g); level(g, k); }; }
@@ -554,16 +706,18 @@ function sceneOf(plan) {
       for (const a of acts) if (a.who === c.id && t >= a.t0 && t < a.t1) { since(a.set, a.t0); if (a.set.dir) held = t; }
       const walkBegan = w.walking || w.d > 0;
       if (!(st.dir && !w.walking && (held !== null || !walkBegan))) st.dir = w.dir;
-      if (w.walking && (!st.pose || !['carry', 'row', 'drive', 'climb'].includes(st.pose))) st.pose = 'walk';
+      if (w.walking && (!st.pose || !['carry', 'row', 'drive', 'climb', 'lie', 'sleep'].includes(st.pose))) st.pose = 'walk';
       const [sx, sy] = c.lane.shift(shot.camX, shot.camY);
       for (const k of ['lookAt', 'aimAt']) if (st[k]) { const q = spot(st[k], shot, t); st[k] = [q[0] - sx, q[1] - sy]; if (k === 'lookAt' && !w.walking && !st.dir) st.dir = Math.sign(st[k][0] - w.x) || 1; }
       if (st.gesture && typeof st.gesture === 'object' && typeof st.gesture.aim === 'string') { const q = spot(st.gesture.aim, shot, t); st.gesture = { ...st.gesture, aim: [q[0] - sx, q[1] - sy] }; }
-      return { ...st, x: w.x, groundY: c.lane.y + (c.rec.dy ?? 0), walking: w.walking, t, z: c.lane.z };
+      return { ...st, x: w.x, groundY: c.lane.y + (c.rec.dy ?? 0), walking: w.walking, t, z: c.lane.z, ...(['lie', 'sleep'].includes(st.pose) ? { walking: false, dir: c.base.dir ?? st.dir } : {}) };
     };
     const inView = (/** @type {Lane} */ l, /** @type {number} */ x, /** @type {any} */ shot, /** @type {number} */ room = 90) => { const sx = x + l.shift(shot.camX, shot.camY)[0] - shot.camX; return sx > -room && sx < W + room; };
     const stage = { x: stageX + W / 2, y: BIG_Y };
     /** what the bay shows behind its thing: see backdrop() */
     let lastBack = '';
+    /** how much lower or higher the floor of a lane lies in the picture from this stand @type {(l: any) => number} */
+    let lift = () => 0;
 
     return {
       registerRamps: { MIST: P.MIST, BRINE: P.BRINE, ...(greyIn(plan) ? { ASH: P.ASH } : {}) },
@@ -600,17 +754,32 @@ function sceneOf(plan) {
         else if (shot.bay) bay(r, t, shot);
         else {
           const at = places[shot.shot.place ?? 0] ?? places[0], cam = { camX: camX - at.x0, camY, t }, wet = wets[at.i];
-          if (at.space) { at.space.render(r, { ...cam, defocus: shot.rack === 'fore' ? 1 : 0, k }); at.space.lights?.(k < 1 || at.x0 ? { addLight: (/** @type {any} */ l) => r.addLight({ ...l, x: l.x + at.x0, intensity: (l.intensity ?? 1) * k }) } : r, cam); }
-          life.draw(r.batch, 0, r.camera);
-          for (const q of objects) if (q.def.draw && q.home === at && inside(q.o.p === undefined ? null : windowOf(q.o.p, clock), t)) { const [sx, sy] = q.lane.shift(camX, camY); q.def.draw(laneR(r, sx + q.off, sy), t, q.local); }
+          const other = at.other?.[shot.shot.angle] ?? null, stand = other ?? at.space; lift = other ? (/** @type {any} */ l) => (l.depth ? Math.round(other.laneAt(other.lane + l.depth).y - l.y) : 0) : () => 0;
+          // (skin stands before the window: no moon comes through it. Otherwise the sky burns as it did)
+          if (gloom) at.space?.level?.('sky', shot.shot.blow?.kind === 'windows' && !shot.shot.blow.quiet ? 0 : 1);
+          // (dread: the lamps of the house go down, the night in the windows stays)
+          stand?.level?.('house', shot.shot.beat === 'dread' ? 0.5 : 1);
+          if (at.space) { stand.render(r, { ...cam, defocus: shot.rack === 'fore' ? 1 : 0, k }); const lit = /** @type {any[]} */ ([]); stand.lights?.({ addLight: (/** @type {any} */ l) => { const q = k < 1 || at.x0 ? { ...l, x: l.x + at.x0, intensity: (l.intensity ?? 1) * k } : l; if (q.kind === 'point') lit.push(q); return r.addLight(q); } }, cam);
+            shine = other ? null : lit; }
+          calls(shot.shot, t); life.draw(r.batch, 0, r.camera);
+          for (const q of objects) if (q.def.draw && q.home === at && inside(q.o.p === undefined ? null : windowOf(q.o.p, clock), t)) { const [sx, sy] = q.lane.shift(camX, camY), n0 = r.batch.count; q.def.draw(laneR(r, sx + q.off, sy), t, q.local); const m = marks[q.id]; if (m) shone(r, n0, q.lane, q.id, m.x * q.lane.p + sx, m.y + sy); }
           /** far to near */
-          const all = [...made.filter((q) => (q.home === undefined || q.home === at.i) && (q.actor ? there(q, shot) : inside(q.window, t) && there({ id: q.id, window: null }, shot))).map((q) => ({ d: q.lane.depth, go: () => { const r2 = laneR(r, creepOf(q.id, t), 0); q.kit.draw(r2, t, shot); q.kit.lights?.(r2, t); } })),
-            ...cast.filter((c) => c.on).map((c) => ({ d: c.lane.depth, go: () => { const [lx, oy] = c.lane.shift(camX, camY), ox = lx + creepOf(c.id, t), up = oy - hopOf(c.id, t); c.body.draw(r, { ox, oy: up, z: c.lane.z, name: c.id }); signs(r, t, c, ox, up, shot); if (wet) wet.stand(Math.round(c.state.x) + ox, c.lane.y + oy, Math.round(c.lane.size * 0.4), Math.round(c.lane.size), c.lane.z); } }))].sort((a, b) => b.d - a.d);
+          const all = [...made.filter((q) => !(shot.shot.beat === 'narrator' && (q.actor || /^mover/.test(q.id))) && !(other && (/^mover/.test(q.id) || q.lane.depth)) && (q.home === undefined || q.home === at.i) && (q.actor ? there(q, shot) : inside(q.window, t) && there({ id: q.id, window: null }, shot))).map((q) => ({ d: q.lane.depth, go: () => { const r2 = laneR(r, creepOf(q.id, t), 0), n0 = r.batch.count; q.kit.draw(r2, t, shot); if (q.actor && marks[q.id]) { const m = marks[q.id], [sx, sy] = q.lane.shift(camX, camY); shone(r, n0, q.lane, q.id, (m.at ? m.at(t).x : m.x) * q.lane.p + sx, m.y + sy); } q.kit.lights?.(r2, t); } })),
+            ...cast.filter((c) => c.on).map((c) => ({ d: c.lane.depth, go: () => { const [lx, oy1] = c.lane.shift(camX, camY), oy = oy1 + lift(c.lane), ox = lx + creepOf(c.id, t) + slideOf(c.id, t), up = oy - hopOf(c.id, t); const n0 = r.batch.count; c.body.draw(r, { ox, oy: up, z: c.lane.z, name: c.id }); shone(r, n0, c.lane, c.id, c.state.x + ox, c.lane.y + oy - c.lane.size / 2); hushed(r, n0, c.id, t, shot); signs(r, t, c, ox, up, shot); if (wet) wet.stand(Math.round(c.state.x) + ox, c.lane.y + oy, Math.round(c.lane.size * 0.4), Math.round(c.lane.size), c.lane.z); } }))].sort((a, b) => b.d - a.d);
           for (const q of all) q.go();
           life.draw(r.batch, 1); if (r.fx) life.drawFx(r.fx); life.lights(r); life.areas?.(app.env);
           const now = fixed.filter((l) => inside(l.window, t) && (places.length < 2 || plan.placeAt(l.rec.x) === at)).map((l) => { const [sx, sy] = l.lane.shift(camX, camY), q = l.rec; return { ...q, x: q.x * l.lane.p + sx, y: q.y + sy, radius: q.radius && q.radius * l.lane.scale, z: q.z ?? (l.lane.depth ? l.lane.z : undefined) }; });
           for (const { l, k: near } of nearLights(now, camX, space ? 7 : LAMPS)) P.addSetLight(r, { ...l, k: (l.k ?? 1) * near * (space ? k : 1) * (shot.iris < 1 ? 0.55 + 0.45 * shot.iris : 1), ...(shot.iris < 1 ? { radius: Math.round((l.radius ?? 230) * shot.iris) } : {}) }, t);
+          named(r, t, shot, k);
           if (shot.type === 'reveal') jamb(r, shot);
+          if (shot.shot.angle === 'door') {
+            const s = shot.shot, cw = Math.round(W / shot.zoom), ch = Math.round(H / shot.zoom), x0 = Math.round(camX + shot.focusX * W - cw / 2), y0 = Math.round(camY + shot.focusY * H - ch / 2);
+            drawDoor(r, x0, y0, cw, ch, (s.p + seed) % 2 ? 1 : -1);
+          }
+          if (shot.shot.blow) blow(r, t, shot);
+          if (shot.shot.out) darker(r, shot);
+          if (shot.shot.eyes) eyes(r, t, shot);
+          if (shot.shot.beat === 'narrator') { const c = castOf[shot.shot.on]; if (c?.on) { const [lx, oy] = c.lane.shift(camX, camY), q = c.body.joint('hand'), d = c.state.dir || 1; r.addLight({ x: Math.round(q.x) + lx + Math.round(d * c.lane.size * 0.34), y: Math.round(q.y) + oy - Math.round(c.lane.size * 0.12), z: 0.36, radius: Math.round(c.lane.size * 1.1), color: P.lightColor('lamp'), intensity: 0.9 }); } }
         }
         // a whip-pan draws its rows out; a blow that breaks the picture shifts it in seven strips, 4 to 24 px, another way every second frame. Nothing but the picture's own px
         if (shot.whip) r.lens('heat', camX + W / 2, camY + H / 2, W, H, 9, (shot.camX % 97) / 97, SMEAR);
@@ -632,6 +801,40 @@ function sceneOf(plan) {
         const h = c.body.joint('emote'), m = c.body.joint('head'), cw = W / shot.zoom, ch = H / shot.zoom, x0 = shot.camX + shot.focusX * W - cw / 2, y0 = shot.camY + shot.focusY * H - ch / 2;
         EMOTES[q.kind].draw(r, { x: Math.round(h.x) + ox, y: Math.round(h.y) + oy, head: { x: m.x + ox, y: m.y + oy }, t: t - q.t0, dur: q.t1 - q.t0, s: Math.max(1, Math.round(c.lane.size / 62)), dir: c.state.dir || 1, size: c.lane.size, view: [x0, y0, x0 + cw, y0 + ch], z: 0.03, seed: c.seed, items: q.items, mood: q.mood });
       }
+    }
+    /** two eyes in a black figure, from a moment of the chapter on */
+    function eyes(/** @type {any} */ r, /** @type {number} */ t, /** @type {any} */ shot) {
+      const c = castOf[shot.shot.on]; if (!c?.on || t < shot.shot.eyes) return;
+      const q = c.body.joint('head'), [lx, oy] = c.lane.shift(shot.camX, shot.camY), x = Math.round(q.x) + lx + creepOf(c.id, t), y = Math.round(q.y) + oy, d = c.lane.size > 90 ? 2 : 1, g = Math.max(1, Math.round(c.lane.size * 0.024)), b = r.batch.style({ z: 0.045, occ: 0, emis: 110 });
+      for (const k of [-1, 1]) b.rect(x + k * g - (d >> 1), y, d, d, EYES);
+    }
+    /** the lamps of a place go out one after the other, from the side of the picture towards who stands in it: what was lit is black, and the edge is the cone of the next lamp */
+    function darker(/** @type {any} */ r, /** @type {any} */ shot) {
+      const s = shot.shot, { side, n } = s.out, done = Math.min(n, Math.floor(shot.localU * (n + 1))); if (!done) return;
+      const c = s.on && castOf[s.on], at = c ? spot(s.on, shot, shot.t)[0] - shot.camX : W / 2, room = (side > 0 ? W - at : at) - 34, w = Math.round((room * [0, 0.34, 0.62, 0.84, 1][done]) / 4) * 4, b = r.batch.style({ z: 0.045, occ: 0, emis: 12 });
+      // (the edge of the last pool of light that still burns: it widens to the floor and closes again towards us; two dim tones before the black)
+      for (let y = 0; y < H; y += 2) { const low = Math.max(0, (y - ground + 16) / (H - ground + 16)), lean = Math.round((46 * (1 - Math.min(y, ground - 16) / H) + 58 * low * low) / 2) * 2, q = Math.max(0, w - 54 + lean); for (const [more, c2] of [[10, 0x080d15], [4, 0x05080d], [0, 0x020306]]) { const k = q ? q + more : 0; b.rect(side > 0 ? shot.camX + W - k : shot.camX, shot.camY + y, k, 2, c2); } }
+    }
+    /** what arrives at a startle, over the place as it stands: blows.js. Everything about it follows from the shot, so any moment of it can be drawn first */
+    function blow(/** @type {any} */ r, /** @type {number} */ t, /** @type {any} */ shot) {
+      const s = shot.shot, B = s.blow, cw = Math.round(W / s.zoom), ch = Math.round(H / s.zoom), x0 = Math.round(s.x0 + s.focusX * W - cw / 2), y0 = Math.round(s.y0 + s.focusY * H - ch / 2);
+      if (!B.made) {
+        const c = B.who ? castOf[B.who] : null, need = HITS[B.kind], shift = (/** @type {any} */ l) => l.shift(s.x0, s.y0), here = s.place ?? 0;
+        /** a mark in px of this picture */
+        const seen = (/** @type {string} */ id, /** @type {any} */ m) => { const l = laneOf(m.depth ?? 0), [sx, sy] = shift(l); return { id, x: m.x * l.p + sx - x0, y: m.y + sy - y0, w: m.real?.[0] ?? m.w ?? 40, h: m.real?.[1] ?? m.h ?? 60, k: m.real?.[2] ?? l.size / 62, z: l.z, floor: l.y + sy - y0 }; }, inIt = (/** @type {any} */ q) => q.x + q.w / 2 > 2 && q.x - q.w / 2 < cw - 2;
+        const list = need.needs ? Object.entries(marks).filter(([id, m]) => !m.bay && !m.person && (need.needs.test(id) || need.needs.test(m.kind ?? '')) && (m.w ?? 40) >= (need.near ?? 0) && plan.placeAt(m.x).i === here).map(([id, m]) => seen(id, m)).filter(inIt) : [];
+        const gx = (/** @type {any} */ q) => (q.mark.at ? q.mark.at(B.T).x : q.mark.x), dots = (/** @type {any} */ q, /** @type {number} */ x, /** @type {number} */ y) => { const D = dotsOf((/** @type {any} */ pen) => q.kit.draw(pen, B.T, shot), true, r.camera); return { ...D, x: D.x - x0 - x, y: D.y - y0 - y }; };
+        const body = (/** @type {any} */ q) => { const [sx, sy] = shift(q.lane), m = q.mark, x = Math.round(gx(q) * q.lane.p + sx - x0), y = Math.round(m.y + (m.h ?? 40) / 2 + sy - y0); return { id: q.id, kind: q.opts.kind, threat: q.id === B.it, x, y, dir: q.opts.track?.(B.T).dir ?? q.opts.dir ?? 1, k: q.lane.scale, z: q.lane.z, h: m.h ?? 40, B: dots(q, x, y) }; };
+        const beasts = need.beast ? made.filter((/** @type {any} */ q) => q.actor && BEAST.test(q.opts.kind) && plan.placeAt(gx(q)).i === here && (need.beast === 'herd' || q.id === B.it)).map(body).filter((/** @type {any} */ q) => need.beast !== 'herd' || (q.x > -30 && q.x < cw + 30)) : [];
+        const me = c ? { x: c.track.at(B.T).x + shift(c.lane)[0] - x0, y: c.lane.y + (c.rec.dy ?? 0) + shift(c.lane)[1] - y0, size: c.lane.size, dir: c.state.dir || -B.side, role: c.role, z: c.lane.z } : null, { light, lit } = hitLight(plan, s, B, cw);
+        // (the boat, and who sits in it, as one piece that tips)
+        let boat = null; if (need.boat) { const q = made.find((/** @type {any} */ v) => v.actor && BOAT.test(v.opts.kind)); if (q) { const b = /** @type {any} */ (body(q)), hull = [b.x + b.B.x, b.x + b.B.x + b.B.w]; if (c) { if (!c.on) { const st = stateOf(c, B.T, shot); c.body.reset(st.x, st.groundY); c.body.update(1 / 24, st); } const [sx, sy] = shift(c.lane), P2 = dotsOf((/** @type {any} */ pen) => c.body.draw(pen, { ox: 0, oy: 0, z: c.lane.z, name: c.id }), true); b.rider = { ...P2, x: P2.x + sx - x0 - b.x, y: P2.y + sy - y0 - b.y }; } boat = { ...b, hull, line: b.y + b.B.y + b.B.h - 3, seat: b.y - Math.round(b.h * 0.45) }; } }
+        const mate = people.find((/** @type {any} */ q) => q.id !== B.who && !q.rec.shadow)?.role ?? null;
+        const skin = c ? dotsOf((/** @type {any} */ pen) => c.body.draw(pen, { ox: 0, oy: 0, z: c.lane.z, name: c.id }), true).mat : 0;
+        B.made = createHit({ kind: B.kind, skin, side: B.side, view: [cw, ch], who: me, through: B.through ? seen(B.through, marks[B.through]) : null, marks: list, beasts, boat, mate, light, lit, ground: ground - y0 - s.y0, place: places[here].opts.kind, outdoor: Boolean(places[here].def.outdoor && !(places[here].def.indoor ?? []).includes(places[here].opts.layout)) });
+      }
+      // (somebody of the film in it stands in the light of the lamps, like everybody)
+      B.made.draw(r, x0, y0, Math.floor((t - B.T + 1e-4) * 24), (/** @type {number} */ n0, /** @type {any} */ l) => shone(r, n0, { z: l.z }, '', x0 + l.at[0], y0 + l.at[1]));
     }
     /**
      * Something near the lens that the camera comes out from behind: indoors the frame of a door (casing, stop, a strike plate, chipped paint), in a street
@@ -688,11 +891,45 @@ function sceneOf(plan) {
       }
       ctx.renderer.updateLayerRect(l.name ?? 'space', to, 0, W, H, false);
     }
+    /** who the picture is of, or the sentence; nobody in a beat of fear */
+    function calls(/** @type {any} */ s, /** @type {number} */ t) {
+      called = new Set(); if (s.bay || s.black || /dread|startle|reveal|narrator/.test(s.beat ?? '')) return;
+      if (s.on) called.add(s.on); for (const q of plan.says) if (t >= q.t0 - 0.4 && t <= q.t1 + 0.4) for (const id of [...q.whos, q.on, q.thing]) if (id) called.add(id);
+    }
+    /**
+     * What lives or changes behind the lane of the heroes, in the light of the room: the engine lights the play plane alone, and the set has its light painted in. So its own dots,
+     * as they lie in the batch from n0 on, take the nearest lamp's colour, those that face it most, in three steps; who is named also has a cold edge.
+     */
+    function shone(/** @type {any} */ r, /** @type {number} */ n0, /** @type {any} */ lane, /** @type {string} */ id, /** @type {number} */ x, /** @type {number} */ y) {
+      if (!shine || lane.z <= 0.398 || !(r.batch._u && r.batch._f)) return; const u = r.batch._u, f = r.batch._f, n1 = r.batch.count;
+      let l = null, a = 0; for (const q of shine) { if (/fill$/.test(q.name)) continue; const d = Math.hypot(q.x - x, (q.y - y) * 0.6) / q.radius, v = q.intensity * Math.max(0, 1 - d * d); if (v > a) { a = v; l = q; } }
+      const k = (Math.round(Math.min(1.5, a) * 6) / 6) * (n1 > n0 && (u[n0 * 12 + 9] & 255) <= 107 ? 0.65 : 1), edge = called.has(id); if (!k && !edge) return;
+      const dx = l ? l.x - x : 0, dy = l ? l.y - y : -1, L = Math.hypot(dx, dy) || 1;
+      for (let j = n0, i = n0 * 12; j < n1; j++, i += 12) {
+        const c = u[i + 8]; if (((u[i + 9] >>> 8) & 255) > 40) continue; const type = (u[i + 9] >>> 16) & 15, nx = type ? 0 : f[i + 4], ny = type ? 0 : f[i + 5], to = (nx * dx + ny * dy) / L, g = k * (to > 0.3 ? 1.15 : to < -0.3 ? 0.35 : 0.75), e = edge && (ny < -0.45 || nx < -0.6) ? 0.55 : 0;
+        const q = (/** @type {number} */ v, /** @type {number} */ w, /** @type {number} */ m) => Math.min(255, Math.round(v * (0.9 - 0.3 * Math.min(1, k) * (1 - w) + g * w * 0.95) + e * (v * 0.6 + 34) * m));
+        u[i + 8] = ((c & 0xff000000) | q(c & 255, l?.color[0] ?? 0, COOL[0]) | (q((c >>> 8) & 255, l?.color[1] ?? 0, COOL[1]) << 8) | (q((c >>> 16) & 255, l?.color[2] ?? 0, COOL[2]) << 16)) >>> 0;
+      }
+    }
+    /** while a scare stands, who it comes for is one tone darker: the eye shall find the other thing first */
+    function hushed(/** @type {any} */ r, /** @type {number} */ n0, /** @type {string} */ id, /** @type {number} */ t, /** @type {any} */ shot) {
+      const B = shot.shot.blow; if (!B || B.quiet || id !== B.who || t < B.T || !r.batch._u || /alarm|sound/.test(HITS[B.kind].is)) return; const u = r.batch._u, n1 = r.batch.count;
+      for (let i = n0 * 12; i < n1 * 12; i += 12) { const c = u[i + 8], q = (/** @type {number} */ v) => Math.round((v & 255) * 0.68); u[i + 8] = ((c & 0xff000000) | q(c) | (q(c >>> 8) << 8) | (q(c >>> 16) << 16)) >>> 0; }
+    }
+    /** Who the picture is of, or the sentence, has a little light of his own, in the other colour than the lamps: he comes off what is behind him. Not in a beat of fear, not for shadows */
+    function named(/** @type {any} */ r, /** @type {number} */ t, /** @type {any} */ shot, /** @type {number} */ k) {
+      for (const id of called) {
+        const m = marks[id], who = castOf[id], pet = who ? null : made.find((/** @type {any} */ q) => q.actor && q.id === id); if (!m || (m.depth ?? 0) > 0.05 || m.shadow || m.bare || !(who || pet) || (who && who.rec.silhouette)) continue;
+        const l = laneOf(m.depth ?? 0), [sx, sy] = l.shift(shot.camX, shot.camY), at = pet?.kit.at?.(t, shot), x = (at?.x ?? (m.at ? m.at(t).x : m.x)) * (at ? 1 : l.p) + sx, h = m.h ?? 40, y = m.y + sy;
+        r.addLight({ name: `named_${id}`, important: true, x: Math.round(x - 14), y: Math.round(y - h * 0.5), color: COOL, intensity: (pet ? 1.5 : 0.42) * k, radius: Math.round(Math.max(44, (m.w ?? 30) * 0.9, h * 1.1)), kind: 'point', on: [0.34, 0.398], gi: 0, scatter: 0 });
+      }
+    }
     /** an insert: a thing large and near, with a lamp of its own */
     function bay(/** @type {any} */ r, /** @type {number} */ t, /** @type {any} */ shot) {
       const q = inserts.find((/** @type {any} */ b) => b.id === shot.bay), o = { ...q, x: q.x0 };
       backdrop(shot);
-      q.def.draw?.(r, t, o, shot);
+      // (a thing shown over several shots goes on: what is written on it is not written again)
+      const first = shots.find((/** @type {any} */ s) => s.bay === shot.bay); q.def.draw?.(r, t, o, { ...shot, onT: shot.localT + Math.max(0, (shot.shot?.t0 ?? 0) - (first?.t0 ?? shot.shot?.t0 ?? 0)) });
       const own = q.def.lights?.(o) ?? [{ kind: 'fill', x: q.x0 + 130, y: 40, radius: 330, k: 1.5, color: mood.lamp, aspect: 0.8 }, { kind: 'fill', x: q.x0 + 420, y: 220, radius: 240, k: 0.5, color: 'cold' }];
       for (const l of own) P.addSetLight(r, { color: mood.lamp, ...l, k: l.k ?? 1 }, t);
     }
@@ -722,12 +959,12 @@ function sceneOf(plan) {
     // (the lamps of the place fall on people too: the commonest two that are of another colour than those above)
     const own = new Map(); for (const l of space?.lampsList ?? []) { const q = l.rgb.map((/** @type {number} */ v) => Math.round(v * 20) / 20).join(); own.set(q, (own.get(q) ?? 0) + (l.k ?? 1)); }
     for (const [q] of [...own].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 2)) { const c = q.split(',').map(Number); if (!lights.some((l) => { const a = P.lightColor(l); return Math.hypot(a[0] - c[0], a[1] - c[1], a[2] - c[2]) < 0.15; })) lights.push(c); }
-    const dimsOf = (/** @type {any[]} */ list) => [...new Set(list.flatMap((/** @type {any} */ q) => [...(q.dim ?? []), ...(q.light ? [0.35, 0.55, 0.8] : [])]))].filter((v) => v < 0.95), dims = dimsOf(space ? shots.filter((/** @type {any} */ q) => q.bay || q.closeup) : shots), low = [...new Set(dimsOf(shots.filter((/** @type {any} */ q) => !q.bay)).map((v) => Math.round(v * 8) / 8))].sort((a, b) => a - b);
-    const dark = low.length > 3 ? [low[0], low[low.length >> 1], low[low.length - 1]] : low;
+    const dimsOf = (/** @type {any[]} */ list) => [...new Set(list.flatMap((/** @type {any} */ q) => [...(q.dim ?? []), ...(q.light ? [0.35, 0.55, 0.8] : [])]))].filter((v) => v < 0.95), dims = dimsOf(space ? shots.filter((/** @type {any} */ q) => q.bay || q.closeup) : shots), blown = shots.filter((/** @type {any} */ q) => q.blow && !q.black), low = [...new Set(dimsOf(shots.filter((/** @type {any} */ q) => !q.bay)).map((v) => Math.round(v * 8) / 8))].sort((a, b) => a - b);
+    const dark = low.length > 3 ? [...new Set([low[0], low[low.length >> 1], low[low.length - 1]])].slice(0, 4) : low;
     const live = [...ramps, ...(C.ramps ?? []), ...(actors.length || effects.length ? PEOPLE_RAMPS.slice(0, 2) : []), ...[...actors, ...effects, ...objects].flatMap((q) => q.def.ramps ?? []), ...inserts.flatMap((/** @type {any} */ q) => (typeof q.def.ramps === 'function' ? q.def.ramps(q) : q.def.ramps ?? [])), ...places.flatMap((/** @type {any} */ b) => b.space?.ramps?.() ?? [])];
     const sl = space?.colors ? baked.layers.find((/** @type {any} */ l) => l.name === 'space') : null;
     if (sl) for (const b of places) hook(b, { updateLayerRect() {} }, sl);
-    return P.fitMysteryPalette(env, { layers: baked.layers, ramps: live, lights, dims, exact: [P.BRINE, [...held], ...(emotes.length ? EMOTE_RAMPS : []), ...(greyIn(plan) ? [P.ASH] : []), ...(sl ? places.map((/** @type {any} */ b) => b.space.colors(env, { dims: dark, max: Math.round(Math.min(places.length > 1 ? 150 : 120, 190 - held.size) / places.length), defocus: shots.some((/** @type {any} */ q) => q.bay || q.type === 'rack') })) : [])] });
+    return P.fitMysteryPalette(env, { layers: baked.layers, ramps: live, lights, dims, exact: [P.BRINE, [...held], ...(blown.length || shots.some((/** @type {any} */ q) => q.eyes) ? [BLOW_RAMP] : []), ...blown.map((/** @type {any} */ q) => hitColors(q.blow.kind, hitLight(plan, q, q.blow).light, actors.find((/** @type {any} */ v) => v.id === q.blow.it)?.opts.kind)), ...(emotes.length ? EMOTE_RAMPS : []), ...(greyIn(plan) ? [P.ASH] : []), ...(sl ? places.flatMap((/** @type {any} */ b) => Object.values(b.other ?? {}).map((/** @type {any} */ q) => q.colors(env, { dims: dark, max: Math.round(28 / places.length) }))) : []), ...(sl ? places.map((/** @type {any} */ b) => b.space.colors(env, { dims: dark, max: Math.round(Math.min((places.length > 1 ? 150 : 120) - 14 * places.filter((/** @type {any} */ b) => b.other).length, 190 - held.size) / places.length), defocus: shots.some((/** @type {any} */ q) => q.bay || q.type === 'rack') })) : [])] });
   }
   return { paintWorld, setupScene, buildPalette };
 }
@@ -742,7 +979,7 @@ export async function runEpisode(EP) {
     width: W, height: H, worldW: plan.worldW, worldH: plan.worldH, duration: plan.duration, seed: plan.seed, shots: plan.shots, plan,
     stack: plan.space && S3.spaceStack ? S3.spaceStack({ grade: plan.grade }) : P.makeDeepStack({ grade: plan.grade }),
     // (no dither anywhere: a step of light has a clean edge, not a cloud of dots)
-    envOverrides: { ...P.gradeEnv(plan.grade), grade: { ...P.gradeEnv(plan.grade).grade, dither: 0 }, air: plan.air, lights: { dither: 0, wobble: 0.5, wobbleScale: 11, penumbra: 0.18, shadowMin: 0.25, budget: 16 }, ...(C.env ?? {}) },
+    envOverrides: { ...P.gradeEnv(plan.grade), grade: { ...P.gradeEnv(plan.grade).grade, dither: 0 }, air: plan.air, lights: { dither: 0, scatter: { seam: 2 }, wobble: 0.5, wobbleScale: 11, penumbra: 0.18, shadowMin: 0.25, budget: 16 }, ...(C.env ?? {}) },
     ...scene,
   });
 }

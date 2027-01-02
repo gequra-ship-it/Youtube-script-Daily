@@ -20,7 +20,8 @@
 // which a few are out, something dark near the lens, and one thing that does not belong. What moves is listed in S.live while painting.
 
 import { RAMPS, GRADES } from '../palette.js';
-import { lightPlace, opening, look, marksOf } from './light.js';
+import { lightPlace, opening, look, marksOf, moodLook } from './light.js';
+import { moodOf } from './moods.js';
 import { PixelBuf } from '../../engine/pixelcore.js';
 import { createPerson } from '../people.js';
 import { PHYSICS_EFFECTS } from '../physics.js';
@@ -63,15 +64,15 @@ function stage(ctx, o, layouts, d = {}) {
   let layout = o.layout ?? layouts[Math.floor(h1(seed * 31 + 5) * layouts.length)];
   if (typeof layout === 'number') layout = layouts[((layout % layouts.length) + layouts.length) % layouts.length];
   if (!layouts.includes(layout)) throw new Error(`place "${o.kind}": no layout "${layout}" (have: ${layouts.join(' ')})`);
-  const mood = /** @type {any} */ (GRADES)[sp.grade] ?? {}, time = o.time ?? (mood.day ? 'day' : ['dusk', 'dawn'].includes(sp.grade) ? 'dusk' : ['sepia', 'e1960s', 'clinical'].includes(sp.grade) ? 'day' : 'night');
+  const mood = /** @type {any} */ (GRADES)[sp.grade] ?? {}, M = moodOf(o, sp.grade), time = o.time ?? (M.sure && M.name !== 'navy' ? M.time : mood.day ? 'day' : ['dusk', 'dawn'].includes(sp.grade) ? 'dusk' : ['sepia', 'e1960s', 'clinical'].includes(sp.grade) ? 'day' : 'night');
   const era = o.era ?? ({ e1890s: '1930s', e1930s: '1930s', e1960s: '1950s', e1980s: '1970s', modern: 'modern' })[sp.grade] ?? d.era ?? '1950s';
   if (!ERAS.includes(era)) throw new Error(`place "${o.kind}": no era "${era}" (have: ${ERAS.join(' ')})`);
   /** @type {any[]} */ const live = [];
   LIVE.set(sp, live);
   const dmg = clamp(o.damage ?? d.damage ?? 0.15, 0, 1), size = clamp(o.size ?? 1, 0.75, 1.4);
   WORN = 0.3 + dmg * 1.5;
-  look(sp, { time, ...(/** @type {any} */ (LOOKS)[o.kind]?.[layout] ?? {}) });
-  return { sp, ctx, o, seed, r, W, L, layout, time, era, old: era === '1930s' || era === '1950s', weather: o.weather ?? 'clear', dmg, size, power: o.power !== false, wet: o.flood ? 0.5 + o.flood * 0.45 : undefined, crowd: o.people ?? 0.5, live, nLamp: 0 };
+  look(sp, { time, ...moodLook(o, sp.grade, /** @type {any} */ (LOOKS)[o.kind]?.[layout] ?? {}, seed) });
+  return { sp, ctx, o, seed, r, W, L, layout, time, era, old: era === '1930s' || era === '1950s', weather: o.weather ?? (M.name === 'rain' && M.sure ? 'rain' : 'clear'), dmg, size, power: o.power !== false, wet: o.flood ? 0.5 + o.flood * 0.45 : undefined, crowd: o.people ?? 0.5, live, nLamp: 0 };
 }
 /** @typedef {ReturnType<typeof stage>} Stage */
 
@@ -225,7 +226,7 @@ function shell(/** @type {Stage} */ S, /** @type {any} */ q) {
     for (const g of spec) {
       if (!g.door) { glazing(S, b.x0, b.zb, g); continue; }
       if (g.shut) door(S, b.x0 + g.at, b.zb + 0.14, { w: g.w ?? 1.15, h: g.h ?? 2.15, ...(typeof g.shut === 'object' ? g.shut : {}) });
-      else opening(sp, { kind: 'door', x: b.x0 + g.at, z: b.zb, w: g.w ?? 1.15, h: g.h ?? 2.15 });
+      else opening(sp, { kind: 'door', x: b.x0 + g.at, z: b.zb, w: g.w ?? 1.15, h: g.h ?? 2.15, open: Boolean(g.room) });
       if (g.shut) ; else if (g.room) annex(S, b.x0 + g.at, b.zb + 0.24, { h: Math.min(b.hh, 3.2), ...g.room });
       else sp.face([b.x0 + g.at - 1.2, 0, b.zb + 1.2], [1, 0, 0], [0, 1, 0], 2.4, 2.4, { mat: 'black', n: [0, 0, -1], shadow: false });
     }
@@ -1309,16 +1310,16 @@ function wardLong(/** @type {Stage} */ S, /** @type {any} */ wall, /** @type {an
 // ==== light and colour of each layout (light.js) ====
 const LOOKS = {
   ward: { nightingale: { hue: 'steel', lamp: 'cold', accent: [30, 70] }, bays: { hue: 'teal', lamp: 'fluor', accent: [30] }, lengthwise: { hue: 'green', lamp: 'fluor', accent: [30] } },
-  operating_room: { theatre: { hue: 'teal', lamp: 'fluor', accent: [30] }, suite: { hue: 'steel', lamp: 'cold', accent: [30] }, cellar: { hue: 'slate', lamp: 'lamp', accent: [30, 70] } },
-  lab: { benches: { hue: 'teal', lamp: 'fluor', gap: 4.7, k: 1.4, accent: [70] }, chamber: { hue: 'steel', lamp: 'cold', room: 'cold', accent: [30] }, sleep: { hue: 'slate', lamp: 'cold', room: 'cold', accent: [70] } },
+  operating_room: { theatre: { star: true, hue: 'teal', lamp: 'fluor', accent: [30] }, suite: { star: true, hue: 'steel', lamp: 'cold', accent: [30] }, cellar: { star: true, hue: 'slate', lamp: 'lamp', accent: [30, 70] } },
+  lab: { benches: { hue: 'teal', lamp: 'fluor', gap: 4.7, k: 1.4, accent: [70] }, chamber: { hue: 'steel', lamp: 'cold', room: 'cold', accent: [30] }, sleep: { roof: false, hue: 'slate', lamp: 'cold', room: 'cold', accent: [70] } },
   office: { clerks: { hue: 'slate', lamp: 'lamp', accent: [70] }, director: { hue: 'brown', lamp: 'lamp', accent: [150] }, cubicles: { hue: 'steel', lamp: 'fluor', gap: 5, accent: [30] }, hut: { hue: 'brown', lamp: 'lamp', accent: [30] } },
-  archive: { stacks: { hue: 'brown', lamp: 'lamp', accent: [30] }, drawers: { hue: 'slate', lamp: 'cold', accent: [70] }, vault: { hue: 'steel', lamp: 'cold', accent: [30] } },
-  corridor: { cross: { hue: 'green', lamp: 'fluor', accent: [30] }, gallery: { hue: 'slate', lamp: 'moon', sky: 1.7, accent: [30] }, service: { hue: 'slate', lamp: 'lamp', gap: 4.2, k: 1.4, accent: [30] }, glass: { hue: 'teal', lamp: 'fluor', accent: [30] } },
-  cell_block: { tiers: { hue: 'slate', lamp: 'cold', accent: [70], calm: 0.25, wallJoint: 0.3, gap: 8 }, row: { hue: 'slate', lamp: 'lamp', accent: [70] }, holding: { hue: 'steel', lamp: 'fluor', accent: [30] } },
+  archive: { stacks: { hue: 'brown', lamp: 'lamp', accent: [30] }, drawers: { hue: 'slate', lamp: 'cold', accent: [70] }, vault: { roof: false, hue: 'steel', lamp: 'cold', accent: [30] } },
+  corridor: { cross: { hue: 'green', lamp: 'fluor', accent: [30] }, gallery: { hue: 'slate', lamp: 'moon', sky: 1.7, accent: [30] }, service: { roof: false, hue: 'slate', lamp: 'lamp', gap: 4.2, k: 1.4, accent: [30] }, glass: { hue: 'teal', lamp: 'fluor', accent: [30] } },
+  cell_block: { tiers: { hue: 'slate', lamp: 'cold', accent: [70], calm: 0.25, wallJoint: 0.3, gap: 8 }, row: { hue: 'slate', lamp: 'lamp', accent: [70] }, holding: { roof: false, hue: 'steel', lamp: 'fluor', accent: [30] } },
   cafeteria: { canteen: { hue: 'teal', lamp: 'fluor', accent: [30] }, mess: { hue: 'brown', lamp: 'lamp', accent: [30] }, machines: { hue: 'slate', lamp: 'fluor', accent: [30] } },
   control_room: { boards: { hue: 'green', lamp: 'fluor', accent: [30] }, theatre: { hue: 'slate', lamp: 'cold', accent: [30], calm: 0.25, wallJoint: 0.3 }, outpost: { hue: 'slate', lamp: 'lamp', accent: [30] } },
   interview_room: { glass: { hue: 'slate', lamp: 'cold', accent: [30] }, sheriff: { hue: 'brown', lamp: 'lamp', accent: [30] }, concrete: { hue: 'steel', lamp: 'cold', accent: [30] } },
-  morgue: { drawers: { hue: 'steel', lamp: 'cold', accent: [30] }, porcelain: { hue: 'teal', lamp: 'fluor', accent: [30] }, coldstore: { hue: 'slate', lamp: 'cold', accent: [30] } },
+  morgue: { drawers: { hue: 'steel', lamp: 'cold', accent: [30] }, porcelain: { hue: 'teal', lamp: 'fluor', accent: [30] }, coldstore: { roof: false, hue: 'slate', lamp: 'cold', accent: [30] } },
 };
 // ==== the table =============================================================================================================================================
 const place = (/** @type {any} */ build, /** @type {string} */ grade, /** @type {any} */ camera = {}, rig = 'room') => ({ outdoor: false, rig, grade, camera: { horizon: 0.45, ...camera }, marks: marksOf(build), paint(/** @type {any} */ ctx, /** @type {any} */ o) { lightPlace(ctx.space, () => build(ctx, o)); }, movers: (/** @type {any} */ ctx) => liveKit(ctx) });

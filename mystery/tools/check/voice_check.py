@@ -339,7 +339,9 @@ def compare(text, heard, sure=()):  # heard may also be the whole reply of liste
 
     def split(t):
         return re.findall(r"[a-z']+", say.spoken(t).lower().replace("-", " "))
-    a, b = split(text), split(heard)
+    a = split(text)
+    clock = [heard, re.sub(r"\b(\d{1,2})\.(\d\d)\b", r"\1:\2", heard), re.sub(r"\b(\d{1,2}?)([0-5]\d)\b", r"\1:\2", heard)]  # two fourteen is written 2:14, 2.14 or 214
+    b = max(map(split, clock), key=lambda q: difflib.SequenceMatcher(None, a, q, autojunk=False).ratio())
     fit = [(w, p) for word, p in sure for w in re.findall(r"[a-z']+", word.lower())]
     fit = [p for _, p in fit] if [w for w, _ in fit] == a else None
     known, written = _known(), set(re.findall(r"[A-Za-z']+", text.replace("’", "'")))
@@ -354,6 +356,8 @@ def compare(text, heard, sure=()):  # heard may also be the whole reply of liste
             plain = [q for q in range(i, j) if a[q] in known and a[q] in written]  # a name is never written the way it was respelled
             if x == y or not (sum(bool(NO.search(w)) for w in a[i:j]) != sum(bool(NO.search(w)) for w in b[k:n]) or fit and any(fit[q] < .035 for q in plain)):
                 continue
+        elif fit and not y and min(fit[i:j]) > .05:  # left out in writing, but the sound has it (a word that is not there gets under .02)
+            continue
         elif {*a[i:j], *b[k:n]} <= {"a", "the", "an", "and", "of"}:  # recognisers drop these themselves
             continue
         out.append((" ".join(a[i:j]), " ".join(b[k:n])))
@@ -370,19 +374,25 @@ def misheard(text, reply):
     """reply: what listener() gave back for this sentence -> [(expected, heard)]"""
     if isinstance(reply, str):
         return compare(text, reply)
-    bare = [re.sub(r"[^a-z']", "", w) for w in say.spoken(text).lower().split()] + [""]
-    clean = lambda w: re.sub(r"[^a-z']", "", w.lower())  # noqa: E731
-    # the sentence itself may double a word (had had), and a name may begin like the word before it (her Hefa)
-    twice = [clean(w) for i, w, p in reply["twice"] if p > (-2 if bare[i + 1][:2] == clean(w)[:2] else -4.5) and bare[i + 1] != clean(w) and (not bare[i + 1] or bare[i + 1] in _known())]
+    words = [re.sub(r"[^a-z']", "", w) for w in say.spoken(text).lower().split()]
+    twice, written = [], set(re.findall(r"[a-z']+", text.replace("’", "'").lower()))
+    for i, what, p in sorted(reply["twice"], key=lambda q: -q[2]):
+        run = [re.sub(r"[^a-z']", "", w) for w in what.lower().split()]
+        after = words[i + 1:i + 1 + len(run)]
+        if p < -4.5 or twice or after[:1] == run[:1] or not {*run} <= written:  # the sentence itself may double a word (had had); respelled ones (eh I for AI) fit nowhere well
+            continue
+        if after and (after[0] not in _known() or after[0][:2] == run[0][:2] and p < -2):  # or go on with a like sound: her Hefa, that there
+            continue
+        twice.append(" ".join(run))
     found = compare(text, reply["heard"], reply["sure"])
-    return found + [(w, f"{w} {w}") for w in twice if not any(w in b.split() for _, b in found)]
+    return found + [(w, f"{w} {w}") for w in twice if not any(w in b for _, b in found)]
 
 
 def add_words(faults, wrong):
     """puts what the recogniser found into the faults of a sentence, in place"""
     if wrong:
         faults.append(("words", "; ".join(f"'{a or '-'}' heard as '{b or '-'}'" for a, b in wrong[:6])))
-    else:  # every word once and in order: two alike sounds are the sentence itself (didn't even / sound sad)
+    elif not any(k == "length" for k, _ in faults):  # every word once and in order: two alike sounds are the sentence itself (didn't even / sound sad)
         faults[:] = [q for q in faults if q[0] != "repeat"]
 
 

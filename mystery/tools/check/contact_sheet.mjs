@@ -23,6 +23,7 @@ import { createImage, drawText } from '../../pixelcore/scripts/lib/image.mjs';
 import { FRAME_SENDER, MYSTERY_ROOT, pageUrl, startPageServer } from '../build/page_server.mjs';
 import { openBrowser } from '../build/browser.mjs';
 import { cacheDir } from '../build/store.mjs';
+import { saysOfFilm } from '../build/word_clock.mjs';
 import { expandFrame } from '../build/zoom.mjs';
 
 const WPM = 129, PAD = 4, LABEL = 11;
@@ -70,6 +71,7 @@ function chaptersOf(dir, fixed) {
   const same = timing && paras && timing.script === createHash('sha1').update(paras.join('\n')).digest('hex') && timing.chapters.length === film.chapters.length
     && film.chapters.every((/** @type {any} */ c, /** @type {number} */ i) => String(c.paras) === String(timing.chapters[i].paras));
   const from = same ? 'timing.json' : paras ? `words at ${WPM} a minute` : 'no script: 24 s';
+  const says = /** @type {any} */ (same && !fixed ? saysOfFilm(path.join(dir, 'scene.js'), timing) : {});
   const list = film.chapters.map((/** @type {any} */ c, /** @type {number} */ i) => {
     const ch = { n: i + 1, id: c.id ?? `ch${i + 1}`, page: path.join(dir, c.page ?? 'index.html'), seconds: fixed || 24, extra: c.extra ?? '', t: /** @type {number[]} */ ([]), p0: c.paras?.[0] ?? 1 };
     if (!paras || !c.paras) return ch;
@@ -80,10 +82,10 @@ function chaptersOf(dir, fixed) {
     } else {
       for (let p = c.paras[0]; p <= c.paras[1]; p++) { pt.push(seconds); seconds += ((paras[p - 1] ?? '').split(/\s+/).length / WPM) * 60; }
     }
-    const k = fixed ? fixed / seconds : 1;
+    const k = fixed ? fixed / seconds : 1, hits = same && !fixed ? new URLSearchParams(timing.chapters[i].extra).get('hits') : '';
     ch.seconds = seconds * k;
     ch.t = pt.map((v) => v * k);
-    ch.extra = [c.extra, `p0=${c.paras[0]}`, `pt=${ch.t.map((v) => +v.toFixed(2)).join(',')}`].filter(Boolean).join('&');
+    ch.extra = [c.extra, `p0=${c.paras[0]}`, `pt=${ch.t.map((v) => +v.toFixed(2)).join(',')}`, hits && `hits=${hits}`, says[i + 1]?.says && `says=${says[i + 1].says}`].filter(Boolean).join('&');
     return ch;
   });
   return { list, from };

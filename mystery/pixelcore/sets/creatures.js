@@ -5,12 +5,18 @@
 //     four legs   dog hound wolf goat cow bull horse deer bear cat sheep      wings  crow raven bird owl gull bat · flock (many of one kind in the air)
 //     others      snake spider eel · fish shoal · giant (something far too large, slow, in the deep or behind the trees) · rats
 //   opts  x, y, depth, scale, seed, silhouette, haze (physics.js laneOf) · dir 1 | -1 · t0 t1
-//     pose   what it does when it goes nowhere (stand sit lie graze look crouch sleep; birds: perch preen peck look call sleep)
+//     clear  true: no haze and the light of the people however far behind them it stands (up to 0.9 m it is so by itself)
+//     pose   what it does when it goes nowhere: stand sit graze look crouch and the postures below; birds: perch preen peck look call sleep
 //     to     where it goes: x, or a list of [t, x, gait?] in seconds of the chapter · gait walk trot gallop sneak · speed px/s
 //     cues   the engine's own cues of take() (t from the start of the chapter), for everything else · eyes: true: they shine · colors
 //     acts   what startles, [[t, act, …], …], in seconds of the chapter. Before it let the thing stand still for a second or two: the stillness makes the start.
 //       four legs  alert {hold, shine}: the head snaps to the lens, ears up, then nothing moves · stare: the same, slowly · bolt x: it stiffens, then flees to x ·
 //                  lunge x: it drops, rushes to x and digs its feet in short of it · growl {hold} · bark n · flinch · stomp · shake · rear (horse) · arch (cat)
+//       postures   [t, name]: it takes it and keeps it till the next one (CREATURE_ACTS[kind] lists what each kind can do; `pose` takes the same words)
+//                  stand · sit · lie (down, head up) · rest (head on its paws, eyes open) · sleep (breathing, eyes shut) · cower (flat, ears back, tail in)
+//       what stories say of them  hackles {hold}: hair on end, head low, teeth · barkAt x {n, secs}: it turns to x and barks in bursts · backAway px {look}: backwards, its eyes on
+//                  the thing, feet planted · howl {hold} · call {hold}: bleat, moo, neigh, mew · scratch {hold}: a fore paw at a door · whine {hold} · wag {hold} · hiss (cat)
+//                  One that lies growls, pricks its ears and whines lying down; to bark at a thing, howl or back away it gets up first, and lies down again after it.
 //       birds      alert · burst x y: it goes up all at once, to there · `flying` ones have none     flock  burst: t: all sit at `perch` (a row) till then
 //       snake      alert: it draws its neck up · strike: and shoots forward     spider  rush x: it runs at x and stops dead; drop y0 y1: it falls on its thread, stops short, swings
 //       eel fish giant  dart dx dy: gone from there in a blink · lunge dx dy: to there, where it hangs until its way has caught up · eye {hold}: (giant) a lid opens in the dark flank
@@ -23,6 +29,7 @@ import { Z, hash1, hash2 } from '../engine/pixelcore.js';
 import { createBody } from '../engine/body.js';
 import { materialId } from '../engine/gfx/material.js';
 import { onFour } from '../engine/body/onFour.js';
+import { QV } from '../engine/anim/quad-poses.js';
 import { onMany } from '../engine/body/onMany.js';
 import { winged } from '../engine/body/winged.js';
 import { bending } from '../engine/body/bending.js';
@@ -35,8 +42,8 @@ import { clamp, createArt, laneOf, smooth } from './physics.js';
 
 const TAU = Math.PI * 2;
 // ---------------------------------------------------------------------------------------------------------------- coats
-/** the ramps of fur, hide and feather, dark to light */
-export const COATS = Object.freeze({
+/** the ramps of fur, hide and feather, dark to light: three or four flat tones of each are drawn, or a small body is a mosaic */
+export const COATS = Object.freeze(Object.fromEntries(Object.entries({
   black:  [0x08090d, 0x10121a, 0x1b1f2a, 0x2b303d, 0x434a5a, 0x626b7c],
   grey:   [0x0e1014, 0x1a1d22, 0x2a2e35, 0x3d434a, 0x565b62, 0x707478],
   brown:  [0x17100d, 0x2c1e18, 0x493226, 0x6b4c38, 0x8e6b50, 0xb4906e],
@@ -51,6 +58,8 @@ export const COATS = Object.freeze({
   roe:    [0x1a120c, 0x322218, 0x4e3826, 0x6b4f38, 0x87694d, 0xa28767],
   fawn:   [0x14100d, 0x261d15, 0x3e2f21, 0x554330, 0x6c5842, 0x826f58],
   ash:    [0x201f1f, 0x343232, 0x4c4947, 0x64605b, 0x7a766e, 0x908b82],
+  bayard: [0x2a1d12, 0x4f3823, 0x7a5938, 0x9a7449, 0xb58d5e, 0xcfa877],
+  saddle: [0x191410, 0x30271f, 0x473a2e, 0x5b4b3c, 0x74624f, 0x917d66],
   soot:   [0x0b0a0a, 0x131110, 0x1c1917, 0x272321, 0x38322e, 0x4c443e],
   sable:  [0x100c0a, 0x1f1813, 0x31261d, 0x463728, 0x5c4936, 0x766048],
   adder:  [0x0b0b0a, 0x171613, 0x25231e, 0x4b463b, 0x686253, 0x857d69, 0x9f967f],
@@ -59,18 +68,18 @@ export const COATS = Object.freeze({
   pelt:   [0x0f0e0e, 0x1c1a19, 0x2e2a28, 0x454039, 0x5f574c, 0x7c7263],
   deep:   [0x04070c, 0x070d15, 0x0c1620, 0x13202d, 0x1b2c3b, 0x263b4c, 0x35505f],
   silver: [0x131c24, 0x23323d, 0x394f5b, 0x556f7b, 0x799099, 0x9daeaf, 0xb9c2c0],
-});
+}).map(([n, R]) => [n, R.length === 6 && n !== 'bone' ? [R[0], R[1], R[1], R[3], R[3], R[4]] : R])));
 const C = COATS;
-/** dark fur and feather in the lane of the hero, whose key light is made for people: it takes half of it, and what is small no edge light either, or a black cat is a grey one */
-const DULL = { small: () => materialId({ receive: 0.36, rim: false }), large: () => materialId({ receive: 0.5, rim: false }), plain: () => materialId({ receive: 0.62, rim: false }) };
+/** Fur takes little of the lamps and lives on the fill, with a coat one tone lighter for it: so it is as dark as it should be beside a lamp and can still be read under a table */
+const DULL = { small: () => materialId({ receive: 0.26, rim: false }), large: () => materialId({ receive: 0.38, rim: false }), plain: () => materialId({ receive: 0.52, rim: false }), lane: () => materialId({ receive: 0.06, rim: false }) };
 /** @type {WeakMap<any, any>} */ const MIRRORS = new WeakMap();
 /** The wet ground of the place, for what is no person: one mirror a chapter, or null where the ground is dry. Ask for it while drawing (before that the place is not built): wetOf(ctx)?.stand(x, y, w, h, z). @param {any} ctx */
 export function wetOf(ctx) { if (!ctx.life || !ctx.space?.reflect) return null; let m = MIRRORS.get(ctx.life); if (!m && (m = ctx.space.reflect(ctx.life, { alpha: 0.82, tint: 0xbccadb }) ?? null)) MIRRORS.set(ctx.life, m); return m; }
 /** (the style of a batch is sticky: who sets a material takes it off again) @param {any} r */
 const plain = (r) => r.batch.style({ mat: 0 });
-const dog = [FOX, { metres: 0.6, length: 1.14, colors: { coat: C.fawn, pale: C.fawn, dark: C.soot }, neck: { at: [0.9, 0.8], len: 0.36, a: [50, 38], r: [[0, 0.19], [0.5, 0.155], [1, 0.135]], half: 0.8 },
+const dog = [FOX, { metres: 0.6, length: 1.14, colors: { coat: C.bayard, pale: C.bayard, dark: C.saddle, edge: [0xd8b684] }, neck: { at: [0.9, 0.8], len: 0.36, a: [50, 38], r: [[0, 0.19], [0.5, 0.155], [1, 0.135]], half: 0.8 },
   head: { r: [0.168, 0.145, 0.14], pitch: -12, muzzle: { len: 0.17, r: [0.088, 0.062], up: 0.0, drop: 0.012, half: 0.85 }, cheek: [-0.02, -0.05, 0.05, 0.1], eye: [0.085, 0.03, 0.1] },
-  ear: { at: [-0.05, 0.1, 0.085], len: 0.2, r: 0.08, tip: 0.015, back: 10, out: 18 }, tail: { at: [0.02, 0.86], len: 0.72, r: [[0, 0.055], [0.4, 0.085], [0.75, 0.085], [1, 0.025]], carry: -66, curl: 36 }, marks: [{ on: 'trunk', b: [0, 0.34], ramp: 'dark' }, { on: 'trunk', s: [0.09, 0.9], b: [0, 0.46], ramp: 'dark' }, { on: 'trunk', s: [0.2, 0.78], b: [0, 0.6], ramp: 'dark' }, { on: 'trunk', s: [0.28, 0.42], b: [0, 0.68], ramp: 'dark' }, { on: 'neck', b: [0, 0.4], ramp: 'dark' }, { on: 'muzzle', ramp: 'dark' }, { on: 'ear', ramp: 'dark' }, { on: 'tail', b: [0, 0.6], ramp: 'dark' }], eyeColor: 0x06070a, noseColor: 0x050508 }];
+  ear: { at: [-0.05, 0.1, 0.085], len: 0.2, r: 0.08, tip: 0.015, back: 10, out: 18 }, tail: { at: [0.02, 0.86], len: 0.72, r: [[0, 0.055], [0.4, 0.085], [0.75, 0.085], [1, 0.025]], carry: -66, curl: 36 }, marks: [{ on: 'trunk', b: [0, 0.34], ramp: 'dark' }, { on: 'trunk', s: [0.06, 0.94], b: [0, 0.5], ramp: 'dark' }, { on: 'neck', b: [0, 0.4], ramp: 'dark' }, { on: 'muzzle', ramp: 'dark' }, { on: 'ear', ramp: 'dark' }, { on: 'tail', b: [0, 0.6], ramp: 'dark' }], eyeColor: 0x06070a, noseColor: 0x050508 }];
 const cow = [HORSE, { metres: 1.35, length: 1.24, colors: { coat: C.soot, pale: C.wool, dark: C.hoof, bone: C.bone },
   trunk: [[0, 0.93, 0.6, 0.14], [0.06, 0.99, 0.52, 0.19], [0.2, 0.98, 0.45, 0.22], [0.45, 0.94, 0.4, 0.24], [0.65, 0.95, 0.41, 0.23], [0.82, 1.0, 0.42, 0.2], [0.93, 0.95, 0.47, 0.16], [1, 0.84, 0.56, 0.12]],
   neck: { at: [0.93, 0.8], len: 0.4, a: [12, 8], r: [[0, 0.22], [0.5, 0.17], [1, 0.13]], half: 0.6 }, head: { r: [0.15, 0.125, 0.11], pitch: -42, muzzle: { len: 0.17, r: [0.1, 0.082], up: 0, drop: 0, half: 0.9 }, cheek: [-0.01, -0.04, 0.03, 0.09], eye: [0.05, 0.04, 0.1] },
@@ -85,27 +94,27 @@ const deer = [HORSE, { metres: 1.1, length: 1.0, colors: { coat: C.roe, pale: C.
   head: { r: [0.125, 0.09, 0.08], pitch: -24, muzzle: { len: 0.15, r: [0.062, 0.042], up: 0, drop: 0, half: 0.85 }, cheek: [-0.01, -0.02, 0.03, 0.06], eye: [0.045, 0.025, 0.075] }, ear: { at: [-0.06, 0.07, 0.065], len: 0.18, r: 0.05, tip: 0.015, back: 24, out: 46 },
   tail: { at: [0, 0.93], len: 0.14, r: [[0, 0.05], [1, 0.03]], carry: -40, curl: 10 }, marks: [{ on: 'trunk', b: [0.78, 2], ramp: 'pale' }, { on: 'tail', b: [0.5, 2], ramp: 'pale' }, { on: 'neck', b: [0.8, 2], ramp: 'pale' }, { on: 'trunk', s: [0, 0.07], ramp: 'pale' }, { on: 'foot', ramp: 'dark' }],
   horns: [{ path: [[-0.03, 0.09, 0.03], [-0.12, 0.27, 0.12], [-0.05, 0.46, 0.2], [0.05, 0.56, 0.19]], r: [0.022, 0.01], ramp: 'bone' }, { path: [[-0.06, 0.14, 0.06], [0.08, 0.25, 0.09]], r: [0.014, 0.008], ramp: 'bone' }, { path: [[-0.11, 0.3, 0.13], [0.03, 0.39, 0.15]], r: [0.014, 0.008], ramp: 'bone' }, { path: [[-0.07, 0.42, 0.19], [-0.18, 0.55, 0.2]], r: [0.014, 0.008], ramp: 'bone' }] }];
-const wolf = [FOX, { metres: 0.8, length: 1.14, colors: { coat: C.pelt, pale: C.fawn, dark: C.soot },
+const wolf = [FOX, { metres: 0.8, length: 1.14, colors: { coat: C.pelt, pale: C.fawn, dark: C.soot, edge: [0x908b82] },
   trunk: [[0, 0.88, 0.7, 0.06], [0.07, 0.945, 0.63, 0.1], [0.18, 0.97, 0.585, 0.115], [0.36, 0.955, 0.565, 0.11], [0.56, 0.955, 0.525, 0.12], [0.74, 0.985, 0.475, 0.135], [0.88, 1.0, 0.475, 0.14], [1, 0.9, 0.58, 0.1]],
   neck: { at: [0.9, 0.79], len: 0.36, a: [38, 26], r: [[0, 0.225], [0.45, 0.21], [1, 0.155]], half: 0.85 }, head: { r: [0.15, 0.125, 0.125], pitch: -14, muzzle: { len: 0.19, r: [0.078, 0.05], up: 0.005, drop: 0.012, half: 0.85 }, cheek: [-0.03, -0.07, 0.07, 0.12], eye: [0.08, 0.025, 0.09] },
   ear: { at: [-0.05, 0.09, 0.075], len: 0.16, r: 0.07, tip: 0.01, back: 8, out: 16 }, tail: { at: [0.02, 0.86], len: 0.56, r: [[0, 0.055], [0.3, 0.085], [0.7, 0.095], [1, 0.035]], carry: -78, curl: 4 },
-  marks: [{ on: 'trunk', b: [0, 0.26], ramp: 'dark' }, { on: 'trunk', s: [0.62, 0.86], b: [0, 0.52], ramp: 'dark' }, { on: 'neck', b: [0, 0.3], ramp: 'dark' }, { on: 'trunk', spots: { size: 0.09, share: 0.3, seed: 6 }, ramp: 'coat', step: 1 }, { on: 'trunk', b: [0.72, 2], ramp: 'pale' }, { on: 'neck', b: [0.55, 2], ramp: 'pale' }, { on: 'head', b: [0.5, 2], ramp: 'pale', step: 1 }, { on: 'muzzle', b: [0, 0.4], ramp: 'dark', step: 1 }, { on: 'muzzle', b: [0.58, 2], ramp: 'pale', step: 1 }, { on: 'legs', s: [0.9, 3], ramp: 'pale' }, { on: 'tail', b: [0, 0.4], ramp: 'dark' }, { on: 'tail', s: [0.8, 2], ramp: 'dark' }] }];
+  marks: [{ on: 'trunk', b: [0, 0.26], ramp: 'dark' }, { on: 'neck', b: [0, 0.3], ramp: 'dark' }, { on: 'trunk', b: [0.72, 2], ramp: 'pale' }, { on: 'neck', b: [0.55, 2], ramp: 'pale' }, { on: 'head', b: [0.5, 2], ramp: 'pale', step: 1 }, { on: 'muzzle', b: [0, 0.4], ramp: 'dark', step: 1 }, { on: 'muzzle', b: [0.58, 2], ramp: 'pale', step: 1 }, { on: 'legs', s: [0.9, 3], ramp: 'pale' }, { on: 'tail', b: [0, 0.4], ramp: 'dark' }, { on: 'tail', s: [0.8, 2], ramp: 'dark' }] }];
 const cat = [FOX, { metres: 0.27, length: 1.34, colors: { coat: C.black, pale: C.grey, dark: C.black }, head: { r: [0.19, 0.17, 0.17], pitch: -8, muzzle: { len: 0.04, r: [0.09, 0.06], up: -0.02, drop: 0.01, half: 0.9 }, cheek: [0, -0.05, 0.06, 0.1], eye: [0.11, 0.02, 0.1] }, ear: { at: [-0.03, 0.12, 0.1], len: 0.15, r: 0.08, tip: 0.01, back: 4, out: 18 },
   tail: { at: [0.02, 0.88], len: 0.95, r: [[0, 0.05], [1, 0.035]], carry: 48, curl: 40 }, marks: [], eyeSize: 1.6 }];
 /** locks of wool along the back, the breast, the breech and the ragged hem under the belly: none the size of the next @type {any[]} */
 const wool = [[0.0, 0.74, 0.1], [0.03, 0.93, 0.1], [0.13, 1.01, 0.075], [0.25, 1.05, 0.1], [0.42, 1.045, 0.07], [0.54, 1.05, 0.09], [0.71, 1.06, 0.07], [0.84, 1.03, 0.1], [0.95, 0.94, 0.085], [1.0, 0.76, 0.1], [0.97, 0.58, 0.08], [0.08, 0.53, 0.075], [0.2, 0.45, 0.06], [0.33, 0.43, 0.085], [0.5, 0.41, 0.06], [0.62, 0.43, 0.08], [0.79, 0.45, 0.07]].map(([x, y, r], i) => ({ of: 'trunk', from: [x, y], to: [x + (i % 2 ? 0.05 : 0.02), y - (y > 0.7 ? -0.02 : 0.045)], r: [r, r * 0.6], half: 1.7, ramp: 'coat' }));
 const sheep = [goat[0], goat[1], { length: 1.16, horns: null, lumps: wool, colors: { coat: C.wool, pale: C.wool, dark: C.soot, bone: C.bone }, neck: { at: [0.92, 0.82], len: 0.34, a: [44, 40], r: [[0, 0.2], [0.55, 0.17], [1, 0.1]], half: 0.75 },
   trunk: [[0, 0.88, 0.56, 0.14], [0.07, 0.97, 0.49, 0.19], [0.25, 1.01, 0.45, 0.23], [0.5, 1.0, 0.43, 0.24], [0.75, 1.01, 0.45, 0.22], [0.92, 0.96, 0.5, 0.18], [1, 0.84, 0.6, 0.12]],
-  marks: [{ on: 'trunk', spots: { size: 0.11, share: 0.34, seed: 3 }, ramp: 'coat', step: -1 }, { on: 'trunk', spots: { size: 0.09, share: 0.22, seed: 8 }, ramp: 'coat', step: 1 }, { on: 'trunk', b: [0.7, 2], ramp: 'coat', step: -1 }, { on: 'neck', s: [0.72, 2], ramp: 'dark' }, { on: 'head', ramp: 'dark' }, { on: 'muzzle', ramp: 'dark' }, { on: 'legs', s: [0.5, 3.2], ramp: 'dark' }, { on: 'foot', ramp: 'dark' }, { on: 'ear', ramp: 'dark' }] }];
+  marks: [{ on: 'trunk', b: [0.7, 2], ramp: 'coat', step: -1 }, { on: 'neck', s: [0.72, 2], ramp: 'dark' }, { on: 'head', ramp: 'dark' }, { on: 'muzzle', ramp: 'dark' }, { on: 'legs', s: [0.5, 3.2], ramp: 'dark' }, { on: 'foot', ramp: 'dark' }, { on: 'ear', ramp: 'dark' }] }];
 /** a hump over the shoulder, a rump lower than it, a broad low head on a neck as thick as the head */
 const bear = [BEAR, { length: 1.22, colors: { coat: C.sable, pale: C.fawn, dark: C.soot },
   trunk: [[0, 0.8, 0.52, 0.13], [0.08, 0.89, 0.4, 0.2], [0.2, 0.935, 0.34, 0.24], [0.42, 0.92, 0.31, 0.25], [0.6, 0.945, 0.31, 0.25], [0.76, 1.02, 0.35, 0.23], [0.86, 1.01, 0.39, 0.21], [1, 0.84, 0.52, 0.14]],
   neck: { at: [0.9, 0.79], len: 0.25, a: [2, -8], r: [[0, 0.3], [0.5, 0.26], [1, 0.21]], half: 0.85 }, head: { r: [0.215, 0.19, 0.19], pitch: -16, muzzle: { len: 0.13, r: [0.11, 0.075], up: 0.0, drop: 0.02, half: 0.9 }, cheek: [-0.03, -0.06, 0.09, 0.14], eye: [0.13, 0.03, 0.1] },
   lumps: [{ of: 'trunk', from: [0.2, 0.38], to: [0.34, 0.33], r: [0.1, 0.07], half: 1.2, ramp: 'coat' }, { of: 'trunk', from: [0.5, 0.33], to: [0.62, 0.3], r: [0.08, 0.06], half: 1.2, ramp: 'coat' }, { of: 'trunk', from: [0.02, 0.66], to: [-0.01, 0.5], r: [0.1, 0.07], half: 1.2, ramp: 'coat' }],
-  marks: [{ on: 'muzzle', ramp: 'pale', step: 1 }, { on: 'trunk', s: [0.64, 0.84], b: [0, 0.3], ramp: 'coat', step: 1 }, { on: 'trunk', spots: { size: 0.14, share: 0.25, seed: 4 }, ramp: 'coat', step: -1 }, { on: 'legs', s: [0.5, 2], ramp: 'dark' }, { on: 'foot', ramp: 'dark' }] }];
+  marks: [{ on: 'muzzle', ramp: 'pale', step: 1 }, { on: 'trunk', s: [0.64, 0.84], b: [0, 0.3], ramp: 'coat', step: 1 }, { on: 'legs', s: [0.5, 2], ramp: 'dark' }, { on: 'foot', ramp: 'dark' }] }];
 /** height at the withers beside a person of 62 px, the row, the gait it takes by itself and its speed in px/s */
 const FOUR = {
-  dog: { h: 23, row: dog, gait: 'trot', speed: 46, idle: ['sit', 'look'] }, hound: { h: 27, row: [...dog, { colors: { coat: C.black, pale: C.black, dark: C.black } }], gait: 'walk', speed: 22, idle: ['look'], eyes: RED[3] }, wolf: { h: 29, row: wolf, gait: 'trot', speed: 50, idle: ['look'] },
+  dog: { h: 23, row: dog, gait: 'trot', speed: 46, idle: ['sit', 'look'] }, hound: { h: 27, row: [...dog, { colors: { coat: C.black, pale: C.black, dark: C.black, edge: [C.black[5]] } }], gait: 'walk', speed: 22, idle: ['look'], eyes: RED[3] }, wolf: { h: 29, row: wolf, gait: 'trot', speed: 50, idle: ['look'] },
   goat: { h: 27, row: goat, gait: 'walk', speed: 18, idle: ['graze', 'look'] }, sheep: { h: 26, row: sheep, gait: 'walk', speed: 14, idle: ['graze'] }, cow: { h: 47, row: cow, gait: 'walk', speed: 18, idle: ['graze', 'look'] },
   bull: { h: 51, row: [...cow, { colors: { coat: C.black, pale: C.black, dark: C.hoof, bone: C.bone }, lumps: [{ of: 'trunk', from: [0.74, 0.96], to: [0.88, 0.94], r: [0.12, 0.1], half: 0.8 }], marks: [] }], gait: 'walk', speed: 18, idle: ['look'] },
   horse: { h: 56, row: HORSE_ROW(), gait: 'walk', speed: 26, idle: ['graze', 'look'] }, deer: { h: 38, row: deer, gait: 'walk', speed: 22, idle: ['graze', 'look'] }, doe: { h: 34, row: [...deer, { horns: null }], gait: 'walk', speed: 22, idle: ['graze', 'look'] },
@@ -117,27 +126,87 @@ const RUN = { dog: 210, hound: 200, wolf: 215, goat: 150, sheep: 110, cow: 120, 
 const STAND = [[0.02, 0], [-0.1, 0], [-0.05, 0], [0.09, 0]];
 /** poses only a fright makes */
 const DIP = { hip: 0.82, chest: 0.76, neck: -8 }, REAR = { hip: 0.86, chest: 1.5, shift: -0.14, neck: 8, head: -6, ear: -0.9, tail: 14, jaw: 0.5, feet: [[0.3, 0.62], [0.12, 0.44], [-0.02, 0], [0.16, 0]], fold: 0.7 }, ARCH = { hip: 1.12, chest: 1.0, arch: 0.2, neck: -4, head: -8, ear: -1, jaw: 0.8, tail: 34, feet: [[-0.06, 0], [-0.12, 0], [0.08, 0], [0.16, 0]] }, STOMP = { feet: [[0.1, 0.3], [-0.1, 0], [-0.05, 0], [0.09, 0]], fold: 0.5 };
-/** acts as cues of the engine, and when its eyes throw the light back @param {any} o @param {string} kind @param {number} x0 */
+/** postures it stays in, over those of the engine (../engine/anim/quad-poses.js): a dog, a cat, and what has hoofs, which folds its fore legs under itself */
+const PAWS = [[0.36, 0, 0.03], [0.3, 0], [0.34, 0, 0.05], [0.42, 0]], UNDER = [[-0.02, 0], [0.02, 0], [0.34, 0, 0.05], [0.42, 0]], BED = { hip: 0, chest: 0, heel: 1, drop: 1 };
+const POSTURES = /** @type {Record<string, Record<string, any>>} */ ({
+  paws: { lie: 'lie', rest: { ...BED, feet: PAWS, nose: 0.1, steep: 40, face: -4, arc: -4, ear: -0.15 }, sleep: { ...BED, feet: PAWS, nose: 0.07, steep: 42, face: -2, arc: -4, eye: 1, ear: -0.6 },
+    cower: { ...BED, feet: [[0.2, 0], [0.12, 0], [0.3, 0, 0.05], [0.38, 0]], chest: 0.06, arch: 0.05, nose: 0.24, steep: 24, face: 4, arc: 0, look: 26, ear: -1, tail: -30, wrap: 1 }, hackles: { hip: 1.02, chest: 0.84, shift: 0.05, arch: 0.05, neck: -30, head: 10, ear: -0.9, tail: 58, feet: [[0.16, 0], [-0.02, 0], [-0.16, 0], [0, 0]] } },
+  cat: { lie: 'loaf', rest: { ...BED, feet: UNDER, fold: 1, neck: -8, head: -4 }, sleep: 'curl', cower: { hip: 0.26, chest: 0.16, neck: -30, head: 6, ear: -1, tail: -30, wrap: 1, look: 30, feet: [[0.1, 0], [-0.02, 0], [0.1, 0], [0.2, 0]], heel: 0.7 }, hackles: ARCH },
+  hoof: { lie: 'loaf', rest: { ...BED, feet: UNDER, fold: 1, neck: -4, head: -12, ear: -0.4 }, sleep: 'nap', cower: { ...BED, feet: UNDER, fold: 1, neck: -26, head: -6, ear: -1, look: 24 } },
+});
+const KIN = (/** @type {string} */ k) => (k === 'cat' ? 'cat' : ['dog', 'hound', 'wolf', 'bear'].includes(k) ? 'paws' : 'hoof');
+const STAYS = ['stand', 'sit', 'lie', 'rest', 'sleep', 'cower'], STARTS = ['alert', 'stare', 'bolt', 'flinch', 'shake', 'backAway'];
+/** What each kind can be told to do, as `acts` [[t, act, …]] or, for what it stays in, as `pose`: for who binds the words of a script @type {Record<string, string[]>} */
+export const CREATURE_ACTS = Object.freeze({
+  ...Object.fromEntries(['dog', 'hound', 'wolf'].map((k) => [k, [...STAYS, ...STARTS, 'hackles', 'growl', 'bark', 'barkAt', 'howl', 'whine', 'scratch', 'lunge', 'wag']])),
+  cat: [...STAYS, ...STARTS, 'hackles', 'arch', 'hiss', 'call', 'scratch', 'lunge'], bear: ['stand', 'lie', 'rest', 'sleep', ...STARTS, 'growl', 'lunge', 'scratch'],
+  ...Object.fromEntries(['goat', 'sheep', 'cow', 'bull', 'horse', 'deer', 'doe'].map((k) => [k, ['stand', 'lie', 'rest', 'sleep', 'cower', ...STARTS, 'stomp', 'call', ...(k === 'horse' ? ['rear'] : [])]])),
+});
+/** What stories say of an animal and the act that shows it, the first that fits; an act the kind has not is passed over. @type {[RegExp, string][]} */
+export const CREATURE_SAYS = [
+  [/\b(?:stopped|quit) (?:bark|growl|howl|whin|scratch)\w*|\bwent (?:quiet|silent)\b/, 'alert'], [/\b(?:never|did(?:n't| not)|does(?:n't| not)|no longer) (?:bark|growl|howl|whin|move|make)\w*/, 'stare'],
+  [/\b(?:hackles|hair (?:on (?:its|his|her) (?:back|neck) )?(?:stood|standing|was|went|rose|up)|fur (?:stood|standing|bristl\w+|on end)|bristl\w+)/, 'hackles'], [/\bback(?:ed|ing|s)? (?:away|off|up|out|into|from)\b/, 'backAway'], [/\bbark\w* (?:at|toward)/, 'barkAt'], [/\bbark\w*/, 'bark'], [/\b(?:growl|snarl)\w*/, 'growl'], [/\bhowl\w*/, 'howl'], [/\b(?:hiss|spat)\w*/, 'hiss'],
+  [/\b(?:whin(?:e|ed|es|ing)|whimper\w*)\b/, 'whine'], [/\b(?:scratch|claw|paw(?:ed|ing))\w* (?:at|on)\b/, 'scratch'], [/\b(?:meow|mew|miaow|bleat|moo(?:ed|ing)|low(?:ed|ing)|neigh|whinn|bellow|scream)\w*/, 'call'], [/\b(?:ears? (?:flat|back|down|pinned)|tail (?:\w+ )?(?:between|tucked|under|in)|cower\w*|cring\w*|hid|hiding|hides?|would(?:n't| not) come out|shak(?:ing|en)|trembl\w*|shiver\w*)\b/, 'cower'],
+  [/\b(?:slept|asleep|sleeping|sleeps)\b/, 'sleep'], [/\b(?:head|chin|nose) (?:down )?(?:on|between) (?:its|his|her) (?:\w+ )?(?:paws|legs)\b/, 'rest'], [/\b(?:lay|lying|lies|laid|curled)\b/, 'lie'], [/\b(?:sat|sits|sitting)\b/, 'sit'], [/\b(?:bolted|ran|fled|took off|shot (?:out|off|past|under))\b/, 'bolt'], [/\b(?:flinched|jumped back|yelped|started)\b/, 'flinch'],
+  [/\b(?:lifted|raised|pricked|cocked|turned) (?:up )?(?:its|his|her) (?:head|ears?)\b|\blooked up\b|\bwent (?:still|rigid|stiff)\b/, 'alert'], [/\b(?:stared|staring|stares|watched|watching|looked|looking)\b/, 'stare'], [/\b(?:reared)\b/, 'rear'], [/\b(?:stamped|stomped|pawed the ground)\b/, 'stomp'], [/\bwagg\w*/, 'wag'], [/\b(?:stood|standing|stands)\b/, 'stand'], [/\b(?:under|underneath|beneath) the \b/, 'rest']];
+/** the act in what is said of an animal of this kind, or '' @param {string} kind @param {string} words */
+export function actSaid(kind, words) { const can = CREATURE_ACTS[kind] ?? [], low = words.toLowerCase().replace(/\u2019/g, "'"); for (const [re, act] of CREATURE_SAYS) if (re.test(low)) { if (can.includes(act)) return act; if (act === 'barkAt' && can.includes('call')) return 'call'; } return ''; }
+/** a pose by the word it is asked for @param {string} kind @param {any} p */
+const postureOf = (kind, p) => (typeof p !== 'string' ? p : POSTURES[KIN(kind)][p] ?? POSE_OF[/** @type {'graze'} */ (p)] ?? p);
+
+/** acts as cues of the engine, when its eyes throw the light back, its hair stands, and it goes backwards @param {any} o @param {string} kind @param {number} x0 */
 function fright(o, kind, x0) {
-  /** @type {any[]} */ const cues = [], shine = [], busy = []; let x = x0; const hoofed = ['deer', 'doe', 'goat', 'horse', 'cow', 'bull', 'sheep'].includes(kind), flag = kind === 'deer' || kind === 'doe', run = RUN[kind], ears = hoofed ? { ear: 1 } : { ear: 1 };
-  for (const [t, act, a, b] of o.acts ?? []) {
-    const q = typeof a === 'object' ? a : b ?? {}, hold = q.hold ?? 2.4, quick = act === 'alert', to = (/** @type {number} */ X, /** @type {number} */ T0, /** @type {number} */ v) => { const D = Math.abs(X - x), sec = D / v + 0.3; cues.push({ t: T0, gait: 'gallop', speed: v, accel: v * 5, to: X }); x = X; return T0 + sec; }; let end = t + hold;
-    if (act === 'alert' || act === 'stare') { cues.push({ t, pose: 'stand', in: quick ? 0.16 : 1.1 }, { t: t + (quick ? 0.02 : 0.3), add: { look: q.look ?? 80, neck: 9, ...ears, ...(flag && quick ? { tail: 70 } : {}) }, in: quick ? 0.1 : 1.3, hold, out: 0.5 }); if (q.shine !== false) shine.push([t + (quick ? 0.1 : 1.2), t + hold + (quick ? 0 : 1)]); }
-    else if (act === 'bolt') { cues.push({ t, pose: 'stand', in: 0.12 }, { t: t + 0.01, add: { look: 60, neck: 8, ear: 1 }, in: 0.08, hold: 0.28, out: 0.12 }, { t: t + 0.26, add: DIP, in: 0.1, hold: 0.06, out: 0.2 }); if (flag) cues.push({ t: t + 0.3, add: { tail: 95 }, in: 0.1, hold: 3, out: 0.3 }); end = to(a, t + 0.4, run); }
-    else if (act === 'lunge') { cues.push({ t, pose: 'stand', in: 0.1 }, { t, add: { ...DIP, neck: -16, ear: -1, jaw: 0.3, look: 26 }, in: 0.16, hold: 0.18, out: 0.14 }); const s = to(a, t + 0.34, run); cues.push({ t: s - 0.06, pose: 'drag', in: 0.1 }, { t: s - 0.04, add: { jaw: 1, ear: -1, look: 34, neck: 12 }, in: 0.08, hold: 0.7, out: 0.3 }, { t: s + 0.9, pose: 'stand', in: 0.5 }); shine.push([s, s + 0.8]); end = s + 1.4; }
-    else if (act === 'growl') { cues.push({ t, pose: 'brace', in: 0.4 }, { t, add: { jaw: 0.5, ear: -0.35, look: 26, neck: 16, tail: 30 }, in: 0.3, hold, out: 0.3 }, { t: t + hold, pose: 'stand', in: 0.5 }); shine.push([t + 0.2, t + hold]); }
-    else if (act === 'bark') { const n = typeof a === 'number' ? a : 3; cues.push({ t, pose: 'stand', in: 0.2 }); for (let i = 0; i < n; i++) cues.push({ t: t + 0.15 + i * (0.36 + 0.14 * hash1(i, 5)), add: { jaw: 1, neck: 12, head: 8, shift: 0.05, ear: -0.4 }, in: 0.05, hold: 0.07, out: 0.12 }); end = t + 0.2 + n * 0.45; }
-    else if (act === 'flinch') { cues.push({ t, pose: 'drag', in: 0.1 }, { t, add: { look: 62, ear: -1, neck: 14 }, in: 0.07, hold: 0.5, out: 0.4 }, { t: t + 0.7, pose: 'stand', in: 0.5 }); end = t + 1.3; }
+  /** @type {any[]} */ const cues = [], shine = [], busy = [], up = [], back = []; let x = x0, rest = STAYS.includes(o.pose) ? o.pose : 'stand'; const flag = kind === 'deer' || kind === 'doe', run = RUN[kind], ears = { ear: 1 }, can = CREATURE_ACTS[kind];
+  const at = (/** @type {string} */ p) => postureOf(kind, p), isDown = () => rest !== 'stand' && rest !== 'sit';
+  const acts = [...(o.acts ?? [])].sort((a, b) => a[0] - b[0]);
+  for (let n = 0; n < acts.length; n++) {
+    const [t, act, a, b] = acts[n]; if (!can.includes(act)) throw new Error(`${kind}: act "${act}"? (${can.join(' ')})`);
+    const q = typeof a === 'object' && a ? a : b ?? {}, hold = q.hold ?? 2.4, quick = act === 'alert', low = isDown(), to = (/** @type {number} */ X, /** @type {number} */ T0, /** @type {number} */ v) => { const D = Math.abs(X - x), sec = D / v + 0.3; cues.push({ t: T0, gait: 'gallop', speed: v, accel: v * 5, to: X }); x = X; rest = 'stand'; return T0 + sec; }; let end = t + hold;
+    /** up on its legs first, if it lies @type {(q?: number) => number} */ const rise = (q = 0.5) => { if (rest === 'stand') return t; cues.push({ t, pose: 'stand', in: q }); return t + q + 0.1; }, settle = (/** @type {number} */ T1, s = 0.9) => { if (rest !== 'stand' && !(acts[n + 1]?.[0] < T1 + 0.5)) cues.push({ t: T1, pose: at(rest), in: s }); };
+    if (STAYS.includes(act)) { const deep = act === 'cower'; cues.push({ t, pose: at(act), in: q.in ?? (deep ? 0.35 : act === 'stand' ? 0.6 : 1.1) }); rest = act; end = 1e9; if (q.hold) { cues.push({ t: t + hold, pose: 'stand', in: 0.8 }); rest = 'stand'; end = t + hold; } else if (acts[n + 1]) end = acts[n + 1][0]; if (deep && q.shine !== false) shine.push([t + 0.4, Math.min(end, t + 9)]); }
+    else if (act === 'alert' || act === 'stare') { if (!low && rest !== 'sit') cues.push({ t, pose: 'stand', in: quick ? 0.16 : 1.1 }); else if (rest === 'rest' || rest === 'sleep' || rest === 'cower') { cues.push({ t, pose: at('lie'), in: quick ? 0.14 : 0.9 }); settle(t + hold + 0.4); } cues.push({ t: t + (quick ? 0.02 : 0.3), add: { look: q.look ?? 80, neck: 9, ...ears, ...(flag && quick ? { tail: 70 } : {}) }, in: quick ? 0.1 : 1.3, hold, out: 0.5 }); if (q.shine !== false) shine.push([t + (quick ? 0.1 : 1.2), t + hold + (quick ? 0 : 1)]); }
+    else if (act === 'bolt') { cues.push({ t, pose: 'stand', in: low ? 0.2 : 0.12 }, { t: t + 0.01, add: { look: 60, neck: 8, ear: 1 }, in: 0.08, hold: 0.28, out: 0.12 }, { t: t + 0.26, add: DIP, in: 0.1, hold: 0.06, out: 0.2 }); if (flag) cues.push({ t: t + 0.3, add: { tail: 95 }, in: 0.1, hold: 3, out: 0.3 }); end = to(typeof a === 'number' ? a : x + 500, t + 0.4, run); }
+    else if (act === 'lunge') { cues.push({ t, pose: 'stand', in: low ? 0.18 : 0.1 }, { t, add: { ...DIP, neck: -16, ear: -1, jaw: 0.3, look: 26 }, in: 0.16, hold: 0.18, out: 0.14 }); const s = to(a, t + 0.34, run); cues.push({ t: s - 0.06, pose: 'drag', in: 0.1 }, { t: s - 0.04, add: { jaw: 1, ear: -1, look: 34, neck: 12 }, in: 0.08, hold: 0.7, out: 0.3 }, { t: s + 0.9, pose: 'stand', in: 0.5 }); shine.push([s, s + 0.8]); end = s + 1.4; }
+    else if (act === 'growl') { if (low) { cues.push({ t, pose: at('lie'), in: 0.3 }, { t, add: { jaw: 0.5, ear: -0.8, look: 26, neck: -14, head: 6 }, in: 0.3, hold, out: 0.3 }); settle(t + hold + 0.4); } else { cues.push({ t, pose: 'brace', in: 0.4 }, { t, add: { jaw: 0.5, ear: -0.35, look: 26, neck: 16, tail: 30 }, in: 0.3, hold, out: 0.3 }, { t: t + hold, pose: at(rest), in: 0.5 }); } up.push([t + 0.3, t + hold + 0.2]); shine.push([t + 0.2, t + hold]); }
+    else if (act === 'hackles' || act === 'arch' || act === 'hiss') { const cat = kind === 'cat'; cues.push({ t, pose: cat ? ARCH : at('hackles'), in: cat ? 0.09 : 0.3 }, { t, add: cat ? { look: 56, jaw: act === 'hiss' ? 0.3 : -0.5 } : { look: 20, jaw: 0.35 }, in: cat ? 0.07 : 0.3, hold, out: 0.4 }, { t: t + hold, pose: at(rest), in: 0.8 }); up.push([t + (cat ? 0.05 : 0.2), t + hold + 0.3]); shine.push([t + 0.05, t + hold]); }
+    else if (act === 'bark' || act === 'barkAt') {
+      let T0 = act === 'bark' && low && !q.up ? t : rise(0.35), n1 = act === 'bark' ? (typeof a === 'number' ? a : q.n ?? 3) : q.n ?? 7; if (act === 'barkAt' && typeof a === 'number') { cues.push({ t: T0, face: a < x ? -1 : 1, in: 0.3 }); T0 += 0.3; } else if (!low) cues.push({ t, pose: 'stand', in: 0.2 });
+      if (q.secs) n1 = Math.max(1, Math.round(q.secs / 0.52)); let u = T0 + 0.15; for (let i = 0; i < n1; i++) { const gap = 0.34 + 0.14 * hash1(i, 5) + (i % 3 === 2 ? 0.45 : 0); cues.push({ t: u, add: low && act === 'bark' ? { jaw: 1, neck: 16, head: 8, ear: -0.4 } : { jaw: 1, neck: 12, head: 8, shift: 0.05, ear: -0.4, chest: 1.06, tail: 12 }, in: 0.05, hold: 0.07, out: 0.12 }); u += gap; }
+      end = u + 0.1; if (act === 'barkAt') { up.push([T0, end]); settle(end + 0.5); }
+    }
+    else if (act === 'howl') { const T0 = rest === 'sit' ? t : rise(), L = q.hold ?? 3; cues.push({ t: T0, add: { neck: 34, curve: 10, head: 62, jaw: 0.6, ear: -1, tail: -8 }, in: 0.7, hold: L, out: 0.6 }); end = T0 + L + 1.3; settle(end); }
+    else if (act === 'call') { const L = q.hold ?? 0.9; cues.push({ t, add: { neck: kind === 'horse' ? 12 : 4, head: 20, jaw: kind === 'cat' ? 0.7 : 1, ear: -0.3, shift: low ? 0 : 0.03 }, in: 0.16, hold: L, out: 0.3 }); end = t + L + 0.5; }
+    else if (act === 'whine') { const L = q.hold ?? 2; for (let i = 0; i * 0.9 < L; i++) cues.push({ t: t + i * 0.9, add: { neck: 7, head: 12, jaw: 0.2, ear: -0.8, look: 24 }, in: 0.14, hold: 0.3, out: 0.3 }); end = t + L + 0.3; }
+    else if (act === 'wag') { cues.push({ t, wag: 34, hz: 2.6 }, { t: t + hold, wag: 0 }); }
+    else if (act === 'scratch') { const T0 = rise(), L = q.hold ?? 2.2; if (typeof a === 'number') cues.push({ t: T0, face: a < x ? -1 : 1, in: 0.3 }); cues.push({ t: T0 + 0.3, pose: { chest: 1.1, hip: 0.9, shift: -0.06, neck: 16, head: 6, ear: 0.5, feet: [[0.46, 0.62], [0.06, 0], [-0.05, 0], [0.09, 0]] }, in: 0.3 });
+      for (let i = 0; i * 0.34 < L; i++) cues.push({ t: T0 + 0.7 + i * 0.34, pose: { chest: 1.1, hip: 0.9, shift: -0.06, neck: 16, head: 6, ear: 0.5, feet: [[i % 2 ? 0.46 : 0.42, i % 2 ? 0.66 : 0.34], [0.06, 0], [-0.05, 0], [0.09, 0]] }, in: i % 2 ? 0.2 : 0.11 }); end = T0 + 0.8 + L; cues.push({ t: end, pose: at(rest), in: 0.5 }); }
+    else if (act === 'backAway') { const T0 = rise(0.35), D = typeof a === 'number' ? Math.abs(a) : q.by ?? (q.hold ? q.hold * 14 : 44), v = q.speed ?? (kind === 'cat' ? 13 : 20) * (RUN[kind] > 250 ? 1.3 : 1); back.push({ t: T0 + 0.1, D, v, look: q.look ?? 18, kin: KIN(kind) }); end = T0 + 0.6 + D / v + 0.5; up.push(KIN(kind) === 'paws' ? [T0, end] : [0, 0]); settle(end + 0.3); if (rest !== 'stand' && acts[n + 1]?.[0] < end + 0.8) rest = 'stand'; }
+    else if (act === 'flinch') { if (low) { cues.push({ t, add: { look: 62, ear: -1, neck: 14, shift: -0.06 }, in: 0.07, hold: 0.5, out: 0.4 }); } else cues.push({ t, pose: 'drag', in: 0.1 }, { t, add: { look: 62, ear: -1, neck: 14 }, in: 0.07, hold: 0.5, out: 0.4 }, { t: t + 0.7, pose: at(rest), in: 0.5 }); end = t + 1.3; }
     else if (act === 'stomp') { cues.push({ t, pose: STOMP, in: 0.22 }, { t: t + 0.3, pose: 'stand', in: 0.07 }, { t, add: { look: 70, ear: 1 }, in: 0.1, hold: 1, out: 0.3 }); end = t + 1.2; }
     else if (act === 'shake') { for (let i = 0; i < 6; i++) cues.push({ t: t + i * 0.09, add: { tilt: i % 2 ? 20 : -20, ear: -0.6 }, in: 0.04, hold: 0.01, out: 0.05 }); end = t + 0.8; }
     else if (act === 'rear') { cues.push({ t, add: { chest: 0.9, neck: -8, ear: -1 }, in: 0.12, hold: 0.02, out: 0.16 }, { t: t + 0.16, pose: REAR, in: 0.34 }, { t: t + 1.1, pose: 'stand', in: 0.28 }); end = t + 1.6; }
-    else if (act === 'arch') { cues.push({ t, pose: ARCH, in: 0.09 }, { t, add: { look: 56 }, in: 0.07, hold, out: 0.4 }, { t: t + hold, pose: 'stand', in: 0.8 }); shine.push([t + 0.05, t + hold]); }
-    else throw new Error(`${kind}: act "${act}"? (alert stare bolt lunge growl bark flinch stomp shake rear arch)`);
-    busy.push([t - 1.2, end + 1.5]);
+    busy.push([t - 1.2, rest !== 'stand' ? 1e9 : end + 1.5]);
   }
-  return { cues, shine, busy };
+  return { cues, shine, busy, up, back };
 }
-const POSE_OF = { graze: 'drink', rest: 'lie', sleep: 'curl', watch: 'look' };
+const POSE_OF = { graze: 'drink', watch: 'look' };
+
+/** The take of one that may also go backwards: a walk to where it stands, read from its end to its start, so every foot comes down and carries as in any walk, and the next take goes on from there.
+ *  @param {any} body @param {any} o of take() @param {any[]} back @param {number} k */
+function takeRound(body, o, back, k) {
+  const T = o.T, tail = (/** @type {number} */ S) => o.cues.filter((/** @type {any} */ c) => c.t >= S - 1e-6).map((/** @type {any} */ c) => ({ ...c, t: c.t - S }));
+  /** @type {any[]} */ const parts = []; let S = 0, x = 0, yaw = o.heading, pose = o.pose;
+  for (const b of back) {
+    if (b.t >= T - 2) break;
+    const main = body.take({ ...o, T: Math.max(0.1, b.t - S + 0.05), x, heading: yaw, pose, cues: tail(S).filter((/** @type {any} */ c) => c.t < b.t - S) }); parts.push({ a: S, b: b.t, take: main, rev: 0 });
+    main.at(Math.max(0, b.t - S - 0.02)); const X = main.x, dir = Math.cos(body.pose.yaw) < 0 ? -1 : 1, D = Math.round(b.D * k), sec = b.D / b.v + 1.3, from = X - dir * D;
+    const rev = body.take({ T: sec, x: from, y: 0, heading: dir < 0 ? Math.PI : 0, pose: 'stand', life: 0, seed: o.seed, cues: [{ t: 0.25, gait: 'walk', speed: b.v * k, to: X }, { t: 0.1, add: { look: b.look, ...(b.kin === 'hoof' ? { neck: 8, ear: 0.6 } : { neck: -12, hip: -0.1 + 1, chest: 0.92, ear: -1, tail: -14 }) }, in: 0.35, hold: sec - 0.95, out: 0.35 }] });
+    parts.push({ a: b.t, b: b.t + sec, take: rev, rev: 1 }); S = b.t + sec; x = from; yaw = dir < 0 ? Math.PI : 0; pose = 'stand';
+  }
+  if (S < T) parts.push({ a: S, b: 1e9, take: body.take({ ...o, T: T - S, x, heading: yaw, pose, cues: tail(S) }), rev: 0 });
+  let p = parts[0]; if (parts.length === 1) return p.take;
+  return { get x() { return p.take.x; }, at(/** @type {number} */ t) { p = parts.find((q) => t < q.b) ?? parts[parts.length - 1]; const n = p.take.T - 0.02; p.take.at(clamp(p.rev ? p.b - t : t - p.a, 0, n)); return this; } };
+}
 
 /** the way of `to` as cues: x, or [[t, x, gait?], …] @param {any} o @param {any} q */
 function wayOf(o, q) {
@@ -153,24 +222,35 @@ function wayOf(o, q) {
   }
   return cues;
 }
+/** What stands up to a pace behind the people belongs to their plane: their lamps and no haze. Behind it the engine takes it for background, and a dog under a table or in ground fog is gone. (`clear`: from further away too) @param {any} o */
+const NEAR = (o) => { const d = o.depth ?? 0; return o.z === undefined && d > 0 && (d <= 0.9 || o.clear) ? { ...o, z: 0.4 + 0.02 * Math.min(1, d / 4) } : o; };
+/** hair on end, over the shoulder and down the back; of a cat the tail too @param {number[][]} at */
+const ridge = (at) => at.map(([x, y, h]) => ({ of: 'trunk', from: [x, y - 0.03], to: [x - 0.05, y + h], r: [0.045, 0.006], half: 0.5, ramp: 'dark' }));
+const BRISTLE = /** @type {Record<string, any>} */ ({ dog: { lumps: ridge([[0.96, 0.98, 0.13], [0.86, 1.0, 0.15], [0.76, 0.99, 0.13], [0.65, 0.97, 0.1], [0.53, 0.96, 0.09], [0.4, 0.96, 0.08], [0.26, 0.97, 0.09], [0.13, 0.95, 0.08]]) }, cat: { tail: { at: [0.02, 0.88], len: 0.95, r: [[0, 0.06], [0.3, 0.13], [0.7, 0.13], [1, 0.04]], carry: 48, curl: 40 }, lumps: ridge([[0.8, 1.0, 0.13], [0.6, 1.0, 0.16], [0.4, 1.0, 0.16], [0.2, 0.98, 0.12]]) } });
+BRISTLE.hound = BRISTLE.wolf = BRISTLE.dog;
+/** the colour of a calm eye in a dark head */
+const GLINT = /** @type {Record<string, number>} */ ({ dog: 0xb58d5e, wolf: 0xd8b684, cat: 0x93876c, bear: 0x916a44, bull: 0x6a4e3c, cow: 0x6a4e3c, horse: 0x6a4e3c });
 /** One on four legs. */
 function four(/** @type {string} */ kind) {
   const q = /** @type {any} */ (FOUR)[kind];
   return { high: Math.round(q.h * 1.3), make(/** @type {any} */ ctx, /** @type {any} */ o) {
-    const L = laneOf(ctx, o), H = Math.max(8, Math.round(q.h * L.scale)), k = H / q.h, T = Math.max(8, o.T ?? 240), x = o.track ? o.track(0).x : o.x ?? 240, y = o.y ?? L.ground, d = L.dye, dyeRamp = (/** @type {any} */ R) => (d ? Array.from(R, d) : R);
+    const L = laneOf(ctx, NEAR(o)), H = Math.max(8, Math.round(q.h * L.scale)), k = H / q.h, T = Math.max(8, o.T ?? 240), x = o.track ? o.track(0).x : o.x ?? 240, y = o.y ?? L.ground, d = L.dye, dyeRamp = (/** @type {any} */ R) => (d ? Array.from(R, d) : R);
     const row = [].concat(q.row, o.colors ? [{ colors: o.colors }] : []), merged = Object.assign({}, .../** @type {any[]} */ (row).map((/** @type {any} */ R) => R.colors ?? {}));
-    const body = createBody({ built: onFour(), row: [...row, { colors: Object.fromEntries(Object.entries(merged).map(([n, R]) => [n, dyeRamp(R)])) }], size: H, z: L.z, shadow: !d, mat: DULL[['dog', 'hound', 'wolf', 'cat', 'bull', 'sheep'].includes(kind) ? (H < 30 ? 'small' : 'large') : H < 30 ? 'large' : 'plain']() });
+    const make = (/** @type {any[]} */ more) => createBody({ built: onFour(), row: [...row, ...more, { colors: Object.fromEntries(Object.entries(merged).map(([n, R]) => [n, dyeRamp(R)])) }], size: H, z: L.z, shadow: !d, ...(d || kind === 'sheep' ? {} : { edge: [{ color: merged.edge?.[0] ?? merged.coat[merged.coat.length - 1], light: [-0.35, -1] }] }), mat: DULL[o.depth === undefined || Math.abs(o.depth) < 0.35 ? 'lane' : ['dog', 'hound', 'wolf', 'cat', 'bull', 'sheep'].includes(kind) ? (H < 30 ? 'small' : 'large') : H < 30 ? 'large' : 'plain']() });
     // (it is played in its own px round 0: a lane of its own scrolls by itself, its steps stay whole)
     const F = fright(o, kind, o.track ? x : [].concat(o.to ?? []).length && !Array.isArray(o.to) ? o.to : Array.isArray(o.to) && o.to.length ? o.to[o.to.length - 1][1] : x);
     const cues = [...wayOf(o, q).filter((/** @type {any} */ c) => c.to !== undefined || !F.busy.some(([a, b]) => c.t > a && c.t < b)), ...F.cues].map((/** @type {any} */ c) => ({ ...c, ...(c.to !== undefined ? { to: Math.round((c.to - x) * k) } : {}), ...(c.speed !== undefined ? { speed: c.speed * k } : {}) })).sort((/** @type {any} */ a, /** @type {any} */ b) => a.t - b.t).filter((/** @type {any} */ c) => c.t < T);
-    const take = body.take({ T, x: 0, y: 0, heading: (o.dir ?? 1) < 0 ? Math.PI : 0, pose: POSE_OF[/** @type {'graze'} */ (o.pose)] ?? o.pose ?? 'stand', cues, life: o.life ?? 1, seed: o.seed ?? 1 });
+    const start = { T, x: 0, y: 0, heading: (o.dir ?? 1) < 0 ? Math.PI : 0, pose: postureOf(kind, o.pose ?? 'stand'), cues, life: o.life ?? 1, seed: o.seed ?? 1 }, body = make([]), take = takeRound(body, start, F.back, k);
+    // its hair on end: the same body in a rougher coat, moved by the same cues
+    const hair = BRISTLE[kind] && F.up.length ? make([BRISTLE[kind]]) : null, rough = hair && takeRound(hair, start, F.back, k), glint = GLINT[kind];
     const eyes = o.eyes === true ? q.eyes ?? GLOW[3] : o.eyes ?? (kind === 'hound' ? q.eyes : null), E = new Float64Array(3);
     return { body, take, reset() {}, update() {}, at(/** @type {number} */ t, /** @type {any} */ shot) { take.at(clamp(t, 0, T - 0.02)); return L.at(x + take.x / k, y, shot); },
       draw(/** @type {any} */ r, /** @type {number} */ t, /** @type {any} */ shot) {
-        take.at(clamp(t, 0, T - 0.02)); const u = take.x, p = L.at(x, y, shot, r); if (!L.sees(p.x + u, H * 1.6, shot, r)) return;
-        body.draw(r, p.x + Math.round(u), p.y, L.z); plain(r); if (!d) wetOf(ctx)?.stand(p.x + Math.round(u), p.y, Math.round(H * 2), Math.round(H * 1.5), L.z); const shine = F.shine.some(([a, b]) => t > a && t < b); if (!eyes && !shine) return;
-        // the light in its eyes: a dot, shut when it blinks
-        if ((t + (o.seed ?? 1)) % 4.3 < 4.12) { body.joint('eye')(0, E); r.batch.style({ z: L.z - 0.006, occ: 0, emis: 190 }).rect(Math.round(E[0]), Math.round(E[1]), Math.max(1, Math.round(k)), 1, eyes ?? GLOW[3]); }
+        const up = rough && F.up.some(([a, b]) => t > a && t < b), on = up ? rough : take, B = /** @type {any} */ (up ? hair : body);
+        on.at(clamp(t, 0, T - 0.02)); const u = on.x, p = L.at(x, y, shot, r); if (!L.sees(p.x + u, H * 1.6, shot, r)) return;
+        B.draw(r, p.x + Math.round(u), p.y, L.z); plain(r); if (!d) wetOf(ctx)?.stand(p.x + Math.round(u), p.y, Math.round(H * 2), Math.round(H * 1.5), L.z); const shine = F.shine.some(([a, b]) => t > a && t < b); if ((!eyes && !shine && (!glint || d)) || !B.eye.on || B.vec[QV.EYE] > 0.5) return;
+        // the light in its eyes: a dot that is shut with the eye; a faint one always, so that a dark head has a face
+        B.joint('eye')(0, E); r.batch.style({ z: L.z - 0.006, occ: 0, emis: eyes || shine ? 190 : 42 }).rect(Math.round(E[0]), Math.round(E[1]), Math.max(1, Math.round(k)), 1, eyes ?? (shine ? GLOW[3] : glint)); plain(r);
       } };
   } };
 }

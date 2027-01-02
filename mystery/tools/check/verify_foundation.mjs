@@ -14,6 +14,7 @@
 //   film       the edit rules over 400 made-up chapters; a followed walker stands at one px of the picture; even cadence; cut dips < 0.25 s; a whip is over in nine frames
 //   emotes     every sign at every size and side: whole px, colours of its own ramps, there and gone in one frame, twice the same, inside the picture
 //   lab        every chapter of the foundation lab: planned, painted, drawn in each shot, and the same again after a seek
+//   seams      no hard vertical seam in any outdoor place (seam_check.mjs, in three shares at once: about a minute)
 //   beats      startle, dread, reveal, relief in 300 made-up chapters: the blow falls on its moment, the camera is dead before it, shakes are whole px
 //              and end, no crop leaves the picture, cues have times
 // --write-lab writes foundation_lab/film.json from the dispatch tables.
@@ -21,6 +22,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFile } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { installDomShim } from '../../pixelcore/scripts/node-run.mjs';
 
@@ -246,7 +248,17 @@ await check('film', (fail) => {
   return `${n} shots of 400 made-up chapters, longest ${longest.toFixed(1)} s`;
 });
 
-await check('beats', (fail) => {
+await check('seams', async (fail) => {
+  const run = (/** @type {number} */ i) => new Promise((done) => execFile(process.execPath, [path.join(HERE, 'seam_check.mjs'), '--part', `${i}/3`], { cwd: ROOT, maxBuffer: 1 << 24 }, (e, out, err) => done({ e, out, err })));
+  let n = 0;
+  for (const q of /** @type {any[]} */ (await Promise.all([1, 2, 3].map(run)))) {
+    const lines = q.out.split(/\r?\n/).filter(Boolean), found = lines.filter((/** @type {string} */ l) => l.startsWith('SEAM')); for (const l of found) fail(l); n += Number(/(\d+) pictures/.exec(q.out)?.[1] ?? 0);
+    if (q.e && !found.length) fail(`seam_check stopped: ${(q.err || q.e.message).trim().split('\n').slice(-3).join(' ')}`);
+  }
+  return `${n} pictures of the outdoor places`;
+});
+
+await check('beats', async (fail) => {
   const { compileShots, paragraphClock, createTrack, auditShots, BEATS, expandBeat } = dir, { evalShot, shakeAt } = film, FR = 1 / 24; let n = 0, blows = 0;
   for (const o of [2, 3, 4].map((i) => ({ amp: BEATS.startle.shake[i - 2], frames: BEATS.startle.shakeF[i - 2] }))) for (let seed = 1; seed < 40; seed++) {
     const a = Array.from({ length: o.frames + 2 }, (_, f) => shakeAt(f, o, seed)), far = a.map((q) => Math.hypot(...q));
@@ -268,9 +280,24 @@ await check('beats', (fail) => {
     for (const q of S.filter((/** @type {any} */ v) => v.black)) for (const t of [q.t0 + 0.001, (q.t0 + q.t1) / 2, q.t1 - 0.01]) if (evalShot(S, t, D, W, H, 2400, H, seed).cutFade < 1) fail(`beats ${seed}: the black is not black`);
     if (!(seed % 5 === 0) && S.some((/** @type {any} */ q) => q.shake)) fail(`beats ${seed}: a shake, and nothing struck`);
     for (const e of S.emotes) { const q = S.find((/** @type {any} */ v) => e.t0 >= v.t0 && e.t0 < v.t1); if (q?.size === 'closeup' || q?.bay || q?.black) fail(`beats ${seed}: a balloon in a ${q.size ?? q.bay}`); }
+    for (const e of S.emotes) if (!e.moves && S.some((/** @type {any} */ v) => v.part === 'react' && e.t0 >= v.t0 && e.t0 < v.t1)) fail(`beats ${seed}: who reacts stands stiff under a sign`);
     if (S.cues.filter((/** @type {any} */ c) => c.kind === 'hit').length !== 1 || S.emotes.some((/** @type {any} */ e) => e.t1 < e.t0)) fail(`beats ${seed}: cues or emotes are wrong`);
   }
-  for (const wrong of [{ p: 2, beat: 'boo', who: 'hero' }, { p: 2, beat: 'startle' }, { p: 2, beat: 'startle', who: 'nobody' }, { p: 2, beat: 'startle', who: 'hero', strength: 9 }, { p: 2, beat: 'startle', who: 'hero', treat: 'x' }]) assert.throws(() => expandBeat(wrong, paragraphClock({ duration: 20, first: 2, last: 3 }), { hero: { x: 1, y: 1 } }), `a wrong beat is taken: ${JSON.stringify(wrong)}`);
+  // what arrives: each its own, none twice in a film of six blows, the same every time, in its own tones, no larger light than it says
+  { const { HITS, STAGINGS, createHit, fitHit, hitColors, lightOf, planHits } = await from('pixelcore/sets/blows.js'), rows = Array.from({ length: 6 }, (_, i) => ({ p: i + 1, beat: 'startle', who: 'hero', threat: 'far', strength: (i % 3) + 1 })), C = { 1: { biome: { kind: 'corridor' }, marks: { window: [1, 1] }, rows } };
+    for (const seed of [0, 1, 2, 77]) { const got = [...planHits(C, seed).values()].map((/** @type {any} */ q) => q.hit); if (new Set(got).size !== 6) fail(`six blows, ${new Set(got).size} kinds: ${got}`); }
+    for (const [old, list] of Object.entries(STAGINGS)) if (!list.length || list.some((/** @type {string} */ n) => !HITS[n])) fail(`hit "${old}" leads nowhere: ${list}`);
+    const beastAt = (/** @type {string} */ id, /** @type {number} */ x) => ({ id, kind: 'goat', threat: id === 'it', x, y: 200, dir: -1, k: 1, z: 0.4, h: 40, B: { x: -20, y: -30, w: 40, h: 30, C: Int32Array.from({ length: 1200 }, (_, i) => (i % 40 > 3 && i % 40 < 36 ? 0x302820 + (i % 3) * 0x181818 : -1)) } });
+    for (const kind of Object.keys(HITS)) for (const side of [-1, 1]) for (const mood of ['navy', 'ember']) {
+      const light = lightOf(mood, [1, 0.8, 0.5]), beasts = [beastAt('it', 300), beastAt('b', 200), beastAt('c', 90)], boat = { ...beastAt('boat', 240), hull: [220, 260], line: 196, seat: 185 }, hole = (/** @type {number} */ x) => ({ id: `m${x}`, x, y: 150, w: 70, h: 96, k: 1, z: 0.5, floor: 200 }), marks = [hole(300), hole(150), hole(420)];
+      const make = () => createHit({ kind, side, lit: side, view: [480, 270], who: { role: 'guard', x: side > 0 ? 160 : 320, y: 216, size: 62, dir: side, z: 0.38 }, through: marks[0], marks, beasts, boat, mate: 'guard', light }), h = make(), dots = (/** @type {any} */ q) => q.steps.map((/** @type {any[]} */ L) => JSON.stringify(L.map((l) => [l.z, q.rectsOf(l)])));
+      const own = new Set(hitColors(kind, light, 'goat')), odd = h.colors().filter((/** @type {number} */ v) => !own.has(v)); if (odd.length) fail(`hit ${kind}: ${odd.length} colours the palette is not told of: ${odd.slice(0, 4).map((/** @type {number} */ v) => v.toString(16))}`);
+      const D = dots(h); if (!D.some((/** @type {string} */ v) => v.length > 40) && kind !== 'steps_overhead') fail(`hit ${kind}: nothing arrives`); if (JSON.stringify(D) !== JSON.stringify(dots(make()))) fail(`hit ${kind}: not the same twice`);
+      if (HITS[kind].at[0] !== 0 || HITS[kind].at.some((/** @type {number} */ v, /** @type {number} */ i) => i && v <= HITS[kind].at[i - 1])) fail(`hit ${kind}: its pictures come in no order`); if (h.stepAt(0) !== 0 || h.stepAt(999) !== Math.min(HITS[kind].at.length, h.steps.length) - 1) fail(`hit ${kind}: it does not come to rest`);
+    }
+    const bare = { kinds: ['forest'], actors: [], asked: true, near: () => [] }; for (const hit of ['beds', 'windows', 'beast', 'stern_down', 'chair_taken']) assert.throws(() => fitHit({ p: 2, who: 'hero', hit }, bare), /Possible here/, `hit "${hit}" is taken where nothing for it is`);
+    if (!HITS[fitHit({ p: 2, who: 'hero', hit: 'beds', others: [] }, { ...bare, asked: false }).hit]) fail('no scare for a place without anything'); }
+  for (const wrong of [{ p: 2, beat: 'startle', who: 'hero', hit: 'boo' }, { p: 2, beat: 'startle', who: 'hero', hit: 'glass' }, { p: 2, beat: 'dread', who: 'hero', wrong: 'boo' }, { p: 2, beat: 'narrator', who: 'hero' }, { p: 2, beat: 'boo', who: 'hero' }, { p: 2, beat: 'startle' }, { p: 2, beat: 'startle', who: 'nobody' }, { p: 2, beat: 'startle', who: 'hero', strength: 9 }, { p: 2, beat: 'startle', who: 'hero', treat: 'x' }]) assert.throws(() => expandBeat(wrong, paragraphClock({ duration: 20, first: 2, last: 3 }), { hero: { x: 1, y: 1 } }), `a wrong beat is taken: ${JSON.stringify(wrong)}`);
   return `${n} shots, ${blows} blows on their word`;
 });
 
@@ -287,7 +314,10 @@ if (ep) await check('staging', async (fail) => {
   for (const k of ['enter', 'leave']) if (!kinds.has(k)) fail(`the hero does not ${k} (does: ${[...kinds].join(' ')})`); if (kinds.size < 5) fail(`the hero does only ${[...kinds].join(' ')}`);
   for (const q of a.plan.moments) if (a.plan.shots.some((/** @type {any} */ s) => s.beat === 'startle' && ['quiet', 'hit', 'react'].includes(s.part) && q.t0 < s.t1 && q.t1 > s.t0 + 0.05)) fail(`${q.kind} at ${q.t0.toFixed(1)} s falls into the beat`);
   for (const s of a.plan.shots) if (!s.bay) { const p = a.plan.places[s.place], end = s.x0 + (s.move ? s.move.dir * s.move.total : 0); for (const x of [s.x0, end]) if (x < p.opts.x0 || x + 480 > p.opts.x1) fail(`the camera at x ${x} looks out of the place ${p.opts.kind}`); }
-  const loops = a.plan.cues.filter((/** @type {any} */ c) => c.kind === 'loop').map((/** @type {any} */ c) => c.name); if (loops.join() !== 'corridor,ward') fail(`beds: ${loops}`);
+  const loops = a.plan.cues.filter((/** @type {any} */ c) => c.kind === 'loop').map((/** @type {any} */ c) => c.name); if (loops.join() !== 'ward,corridor,ward') fail(`beds: ${loops}`);
+  // the first picture: what the film promises, for four seconds, though it comes into the story later; not when the chapter says no
+  const [d0, d1, d2] = a.plan.shots; if (d0.part !== 'dark' || d1.part !== 'cold' || d1.on !== 'still' || d1.t1 > 5 || d2.beat) fail('no cold open'); if (a.plan.present(a.plan.people[1], 0.5) || !a.plan.present(a.plan.people[1], 3)) fail('the cold open shows nobody, or does not begin empty');
+  if (make({ ...two, cold: false }).plan.cues.filter((/** @type {any} */ c) => c.kind === 'loop').map((/** @type {any} */ c) => c.name).join() !== 'corridor,ward') fail('cold: false, and it opens cold');
   if (make({ ...two, people: [{ ...hero, enter: false, exit: false, stage: false }, far] }).plan.moments.length) fail('stage: false still adds acts');
   const hit = make(two, 'hits=6:61.25').plan.shots.find((/** @type {any} */ s) => s.part === 'hit'); if (Math.abs(hit.t0 - 61.25) > 1e-6) fail(`a blow asked for at 61.25 s falls at ${hit.t0}`);
   // whose story it is is said by the film: no default figure, none at all, the one who is only a shadow, a picture through somebody's eyes
@@ -299,6 +329,67 @@ if (ep) await check('staging', async (fail) => {
   const told = make({ ...two, lead: null, people: [{ id: 'dim', role: 'shadow', x: 700, depth: 2.4, p: [1, 2] }, { ...far }], rows: [{ p: 1, type: 'hold', on: 'dim', size: 'wide' }, { p: 3, pov: 'still', on: 'bed', size: 'medium' }, { p: 5, f: 0.5, beat: 'startle', threat: 'still', strength: 2, gone: true }, { p: 7, f: 0.5, beat: 'reveal', threat: 'chair' }] });
   for (const m of judge(told.f, lib).errors) fail(`nobody carries it: ${m}`); if (told.plan.lead !== null || told.plan.moments.length) fail('lead: null, and somebody is staged');
   if (told.plan.shots.some((/** @type {any} */ s) => s.auto && s.on === 'dim')) fail('the cover shows the shadow'); if (!told.plan.shots.gates.some((/** @type {any} */ g) => g.id === 'still' && g.t0 >= 24 && g.t0 < 25)) fail('a picture through his eyes shows himself');
+  // who tells it: in a beat of his own, once, short, at a joint of the chapter, and then in no other picture
+  const teller = (/** @type {any[]} */ rows, more = {}) => make({ ...two, lead: null, people: [{ id: 'voice', role: 'shadow', pose: 'narrate', x: 300 }], rows, ...more }), tells = teller([{ p: 1, f: 0, beat: 'narrator', who: 'voice' }, { p: 2, type: 'hold', on: 'files' }]);
+  for (const m of judge(tells.f, lib).errors) fail(`who tells it: ${m}`); if (tells.plan.shots.some((/** @type {any} */ s) => s.beat !== 'narrator' && tells.plan.present(tells.plan.people[0], (s.t0 + s.t1) / 2))) fail('who tells it is in the other pictures too');
+  for (const [w, rows] of /** @type {[RegExp, any[]][]} */ ([[/shown near/, [{ p: 1, type: 'hold', on: 'voice', size: 'close' }]], [/2 times/, [{ p: 1, f: 0, beat: 'narrator', who: 'voice' }, { p: 8, f: 0.3, beat: 'narrator', who: 'voice' }]], [/beginning or the end/, [{ p: 4, beat: 'narrator', who: 'voice' }]]])) if (!judge(teller(rows).f, lib).errors.some((/** @type {string} */ m) => w.test(m))) fail(`who tells it: ${w} passes`);
+  // what is said is seen: the person is there and at it before the words, all that is named is in one picture, and the rows of the chapter give way
+  { const { spanOf, concreteOf } = await from('pixelcore/sets/says.js'), { toldIs } = await import('./film_check.mjs'), text = 'The lamp went out. Ed put his ear to the wood, and waited. Nothing.', at = spanOf(text, 'put his ear to the wood');
+    if (!at || at[0] < 0.2 || at[1] > 0.85 || at[0] >= at[1] || spanOf(text, 'his ear to the door')) fail(`spanOf: ${at}`); const c = concreteOf(text, new Set(['lamp', 'door']), []); if (c.things.join() !== 'lamp,door' || c.acts[0]?.act !== 'listen') fail(`concreteOf: ${JSON.stringify(c)}`);
+    const says = [{ p: 2, f: 0.3, f1: 0.55, who: 'hero', act: 'reach', on: 'files' }, { p: 3, f: 0.2, f1: 0.5, thing: 'phone' }, { p: 5, f: 0.5, f1: 0.8, who: 'hero', act: 'sitFloor', on: 'chair' }, { p: 6, f: 0.5, f1: 0.9, thing: 'still' }], rows = [...two.rows, { p: 2, f: 0.4, type: 'hold', on: 'phone' }], q = make({ ...two, rows, says }), { plan } = q, told = toldIs(q.f, lib, ACTIONS);
+    for (const m of [...judge(q.f, lib).errors, ...told.errors]) fail(`says: ${m}`);
+    for (const s of plan.says.slice(0, 3)) { const v = plan.shots.find((/** @type {any} */ k) => k.row?.says === s.n); if (!v || v.t0 > s.t0 - 0.29 || v.t1 < s.t1 - 1e-3) fail(`says p${s.p}: its picture is ${v?.t0} to ${v?.t1}, the words ${s.t0} to ${s.t1}`); }
+    if (!toldIs({ ...q.f, shots: make({ ...two, rows }).plan.shots, cfg: { plan } }, lib, ACTIONS).errors.length) fail('says: the pictures of a chapter without it pass');
+    for (const wrong of [{ p: 2, who: 'nobody' }, { p: 2, thing: 'cow' }, { p: 2, act: 'reach', on: 'files' }, { p: 2, who: 'hero', act: 'fly' }, { p: 2 }]) assert.throws(() => make({ ...two, says: [wrong] }), `a wrong fact is taken: ${JSON.stringify(wrong)}`);
+    const url = make({ ...two, says: says.slice(1, 2) }, 'says=0:30:33').plan.says[0]; if (url.t0 !== 30 || url.t1 !== 33) fail('the times of the page are not taken'); }
+  // a long beat late in a paragraph holds up the rows after it: the last of them stays, nothing falls on the same second
+  for (const f of [0.9, 0.94, 0.972, 0.99]) for (const more of [[{ p: 4, type: 'hold', on: 'files' }], [{ p: 4, type: 'hold', on: 'files' }, { p: 4, f: 0.08, type: 'hold', on: 'phone' }, { p: 4, f: 0.16, type: 'hold', on: 'hero', size: 'wide' }]]) {
+    const q = make({ ...two, rows: [{ p: 1, type: 'hold', on: 'hero' }, { p: 3, f, beat: 'dread', who: 'hero', threat: 'bed', strength: 3 }, ...more] }); for (const m of judge(q.f, lib).errors) fail(`rows held up by a beat (f ${f}): ${m}`);
+    for (let i = 1; i < q.plan.shots.length; i++) if (q.plan.shots[i].t0 - q.plan.shots[i - 1].t0 < 0.2) fail(`rows held up by a beat (f ${f}): two shots at ${q.plan.shots[i].t0}`); }
+  // somebody who is not there yet is not shown: something else of the place is, and a note says so
+  { const q = make({ ...two, rows: [{ p: 1, type: 'hold', on: 'hero' }, { p: 2, type: 'hold', on: 'still' }, { p: 5, type: 'hold', on: 'still' }] }); for (const m of judge(q.f, lib).errors) fail(`not there yet: ${m}`); if (!q.notes.some((m) => /not there then/.test(m))) fail('a row about somebody who is not there says nothing'); }
+  // what is said right after the blow is seen after the face, while it is said
+  { const q = make({ ...two, rows: [{ p: 1, type: 'hold', on: 'hero' }, { p: 2, f: 0.5, beat: 'startle', who: 'hero', threat: 'files', strength: 2 }], says: [{ p: 2, f: 0.58, f1: 0.75, thing: 'files' }] }), v = q.plan.shots.find((/** @type {any} */ s) => s.part === 'after'); if (v?.on !== 'files') fail(`after the blow: ${v?.on ?? 'nothing'} is shown, "files" is said`); }
+  // an animal does what is said of it
+  { const q = make({ ...two, actors: [{ id: 'dog', kind: 'dog', x: 700, depth: 0.5 }], says: [{ p: 2, f: 0.2, f1: 0.5, thing: 'dog', words: 'The dog lay with its ears flat' }, { p: 4, f: 0.2, f1: 0.5, thing: 'dog', words: 'The dog barked at the phone' }] }), dog = q.plan.actors.find((/** @type {any} */ v) => v.id === 'dog')?.opts ?? {}; if (!dog.pose || dog.acts?.[0]?.[1] !== 'barkAt') fail(`the dog does ${dog.pose} ${JSON.stringify(dog.acts)}`); }
+  // an act that needs something finds it, goes to it and faces it; the words alone say which; with nothing in reach it is an error
+  { const { toldIs } = await import('./film_check.mjs'), { readFact, partsOf } = await from('pixelcore/sets/says.js'), { ACTIONS: ACTS } = await from('pixelcore/sets/staging.js');
+    const room = [{ kind: 'door', id: 'door', x: 700, depth: 0.5 }, { kind: 'stove', id: 'stove', x: 480, depth: 0.4 }, { kind: 'table', id: 'table', x: 900, depth: 0.2 }], lying = { id: 'joe', role: 'man:4', x: 640, pose: 'lie', bed: false };
+    const scene = (/** @type {any} */ fact, objects = room, people = /** @type {any[]} */ ([]), kind = 'home_kitchen') => make({ biome: { kind }, worldW: 1200, cold: false, people: [{ id: 'ed', role: 'man', x: 600 }, { id: 'ruth', role: 'woman', x: 660 }, ...people], objects, says: [{ p: 1, f: 0.5, f1: 0.95, ...fact }], rows: [{ p: 1, type: 'hold', on: 'ruth', size: 'wide' }, { p: 2, type: 'hold', on: 'ruth' }] });
+    for (const [words, act, on, fact = {}, folk = []] of /** @type {any[]} */ ([['Ed put his ear to the wood', 'earDoor', 'door'], ['his hand on the latch', 'latch', 'door', { who: 'ed' }], ['Ed held the door shut', 'holdDoor', 'door'], ['Ed had his back against the door', 'backDoor', 'door'], ['We sat on the floor with our backs to the stove', 'sitWall', 'stove', { who: ['ruth', 'ed'] }],
+      ['Ed looked under the table', 'lookUnder', 'table'], ['Ed pulled Ruth back', 'pullBack', 'ruth'], ['Ed and Ruth carried the stretcher', 'carryEnd', undefined], ['Ruth knelt beside him', 'tend', 'joe', { who: 'ruth', on: 'joe' }, [lying]], ['Ed dragged him', 'drag', 'joe', { who: 'ed', on: 'joe' }, [lying]]])) {
+      const q = scene({ words, ...fact }, room, folk), P = q.plan, f = P.says[0]; if (f.act !== act || (f.on ?? (on ? f.whos[1] : undefined)) !== on) fail(`"${words}" reads ${f.act} on ${f.on}`);
+      const a = P.acts.find((/** @type {any} */ v) => v.said === act); if (!a?.at?.to) { fail(`"${words}": nobody does it`); continue; } const t = (a.t0 + a.t1) / 2, c = P.people.find((/** @type {any} */ v) => v.id === a.who), m = P.marks[a.at.to], gap = (m.at ? m.at(t).x : m.x) - c.track.at(t).x;
+      if (Math.abs(gap) > (m.w ?? 24) / 2 + 76 * (c.lane.size / 62)) fail(`"${words}": ${Math.round(gap)} px from it`); if (['edge', 'body', 'leaf', 'latch'].includes(ACTS[act].at) && act !== 'latch' && Math.sign(gap) !== a.set.dir) fail(`"${words}": turned away`);
+      for (const e of toldIs(q.f, lib, ACTIONS).errors) fail(`"${words}": ${e}`); }
+    for (const [words, needs] of [['Ed held the door shut', 'door'], ['Ed sat on the floor with his back to the wall', 'wall'], ['Ed looked under the table', 'table']]) if (!toldIs(scene({ words, who: 'ed' }, [], [], 'desert').f, lib, ACTIONS).errors.some((e) => e.includes(`needs a ${needs}`))) fail(`"${words}" passes in an empty room`);
+    // backwards: the face stays on the thing while he goes away from it, the floor behind him is free and in the picture, and he is found where he came to
+    for (const [words, act, fact = {}, folk = []] of /** @type {any[]} */ ([['Ed backed away from the door', 'backAway'], ['Ed fell back', 'fallBack', { on: 'door' }], ['Ed stumbled', 'fallBack'], ['Ed scrambled back', 'pushAway', { on: 'door' }], ['Ed backed away from Ruth', 'backAway'], ['Ed dragged him', 'drag', { who: 'ed', on: 'joe' }, [lying]]])) {
+      const q = scene({ words, ...fact }, room, folk), P = q.plan, c = P.people.find((/** @type {any} */ v) => v.id === 'ed'), a = P.acts.find((/** @type {any} */ v) => v.who === 'ed' && v.said === act); if (!a) { fail(`"${words}": reads ${P.says[0].act}, nobody does it`); continue; }
+      const x0 = c.track.at(a.t0 + 0.05).x, x1 = c.track.at(a.t1 + 0.02).x, far = (x0 - x1) * a.set.dir, s = c.lane.size / 62; if (far < 9 * s) fail(`"${words}": ${far} px backwards`);
+      for (let t = a.t0 + 0.1; t < a.t1; t += 0.25) { const w = c.track.at(t); if ((w.walking || w.total) && w.dir !== a.set.dir) { fail(`"${words}": he turns round at ${t.toFixed(1)} s`); break; } }
+      const [lo, hi] = [P.placeAt(x0).opts.x0, P.placeAt(x0).opts.x1]; if (x1 < lo + 14 || x1 > hi - 14) fail(`"${words}": out of the room at x ${x1}`);
+      if (act === 'fallBack' && Math.abs(far - c.lane.size * (0.14 + 0.17 * a.set.gesture.push)) > 1.5) fail(`"${words}": he falls ${far} px`); for (const e of toldIs(q.f, lib, ACTIONS).errors) fail(`"${words}": ${e}`); }
+    { const tight = make({ biome: { kind: 'corridor' }, people: [{ id: 'h', role: 'man', x: 60, path: [{ p: 1, gesture: 'fallBack' }, { p: 2, gesture: 'hug' }] }], marks: { bell: [300, 60] }, rows: [{ p: 1, type: 'hold', on: 'h' }], stage: false }).plan, a = tight.acts.find((/** @type {any} */ v) => v.set.act === 'fallBack'), h = tight.people[0].track; if (!a || tight.faults.length || h.at(a.t1 + 0.1).x < 14) fail(`a fall by the wall: ${tight.faults} ${h.at(a?.t1 + 0.1).x}`);
+      const own = make({ biome: { kind: 'corridor' }, people: [{ id: 'h', role: 'man', x: 400, dir: 1, path: [{ p: 1, f: 0.2, gesture: 'backAway', x: 340, speed: 12 }, { p: 3, gesture: 'hug', x: 300 }] }], rows: [{ p: 1, type: 'hold', on: 'h' }], stage: false }).plan, w = own.people[0].track; if (w.at(own.clock.at(1, 0.2) + 1).dir !== 1 || w.at(own.clock.at(3) + 1).dir !== -1) fail('a step with backAway turns him round'); }
+    const idle = make({ biome: { kind: 'desert' }, people: [{ id: 'h', role: 'man', x: 300, gesture: 'holdDoor' }], rows: [{ p: 1, type: 'hold', on: 'h' }] }); if (!idle.plan.faults.length) fail('a gesture holds a door shut where there is none');
+    const held = make({ biome: { kind: 'corridor' }, objects: [{ id: 'gate', kind: 'door', x: 420, depth: 0.3 }], people: [{ id: 'h', role: 'man', x: 300, gesture: 'holdDoor' }], rows: [{ p: 1, type: 'hold', on: 'h' }] }).plan; if (held.faults.length || Math.abs(held.people[0].track.at(3).x - 420) > 24) fail(`the gesture does not go to its door: ${held.faults} ${held.people[0].track.at(3).x}`); }
+  // one line sets the mood: of the film, by its number, of a chapter; a place may have its own
+  { const { moodsOf } = await from('pixelcore/sets/episode.js'), { MOODS, filmMoods } = await from('pixelcore/sets/places/moods.js'), { moodNotes } = await import('./film_check.mjs'), six = (/** @type {any} */ mood, more = {}) => moodsOf({ mood, chapters: { 1: {}, 2: {}, 3: {}, 4: {}, 5: {}, 6: {}, ...more } });
+    for (let n = 0; n < 18; n++) { const q = Object.values(six(n)), v = q.filter((m) => m === 'violet').length; if (v > 1 || new Set(q).size > 4 || moodNotes(/** @type {string[]} */ (q)).length || (filmMoods(n).main !== 'violet' && q[0] !== filmMoods(n).main)) fail(`moods of film ${n}: ${q}`); }
+    for (let n = 0; n < 9; n++) { const q = /** @type {string[]} */ (Object.values(moodsOf({ mood: n, chapters: Object.fromEntries(Array.from({ length: 20 }, (_, i) => [i + 1, { rows: i % 5 ? [{ beat: 'dread' }] : [] }])) }))); if (moodNotes(q).length) fail(`moods of 20 chapters, film ${n}: ${moodNotes(q)}`); }
+    const p = make({ ...two, mood: 'rust', biomes: two.biomes.map((/** @type {any} */ b, /** @type {number} */ i) => (i ? { ...b, mood: 'clinic' } : b)) }).plan; if (p.grade !== MOODS.rust.grade || p.places.map((/** @type {any} */ b) => b.opts.mood).join() !== 'rust,clinic' || p.moodName !== 'rust') fail(`mood of a chapter: ${p.grade} ${p.places.map((/** @type {any} */ b) => b.opts.mood)}`);
+    if (six('ember', { 3: { mood: 'rain' }, 4: { grade: 'night' } })[3] !== 'rain' || six('ember', { 4: { grade: 'night' } })[4] !== undefined || six('ember')[6] !== 'ember') fail('mood: a chapter does not win over the film');
+    assert.throws(() => six('pink')); assert.throws(() => six('rust', { 2: { mood: 'relief' } })); if (moodNotes(Array(5).fill('rust')).length !== 1 || moodNotes(['rust', 'navy', 'rain', 'ember', 'violet']).length !== 1) fail('moodNotes'); }
+  // the side of the camera changes: some pictures from low, high, or through a door, never two alike in a row, none in a beat; a row may say which, 'level' or false switches it off
+  { const { ANGLES } = await from('pixelcore/sets/angles.js'), S = a.plan.shots, used = S.filter((/** @type {any} */ s) => s.angle);
+    if (!used.length) fail('angles: every picture is level'); if (make({ ...two, angles: false }).plan.shots.some((/** @type {any} */ s) => s.angle)) fail('angles: false is not kept');
+    S.forEach((/** @type {any} */ s, /** @type {number} */ i) => { if (s.angle && (!ANGLES.includes(s.angle) || s.angle === S[i - 1]?.angle || (s.beat && !['release', 'relief'].includes(s.part)))) fail(`angles: ${s.angle} at ${s.t0.toFixed(1)} s`); });
+    const i = two.rows.findIndex((/** @type {any} */ v) => !v.beat && v.type !== 'insert'), rowsOf = (/** @type {string} */ angle) => two.rows.map((/** @type {any} */ v, /** @type {number} */ k) => (k === i ? { ...v, angle } : v));
+    if (make({ ...two, rows: rowsOf('level') }).plan.shots.some((/** @type {any} */ s) => s.row?.angle === 'level' && s.angle)) fail("angles: 'level' is not kept");
+    assert.throws(() => make({ ...two, rows: rowsOf('sideways') }), 'an unknown angle is taken'); }
+  // nobody walks for no reason, or at all while something frightening is told
+  for (const m of a.plan.moments) if (m.kind === 'walk' && !m.to) fail(`${m.who} walks at ${m.t0.toFixed(1)} s and nothing is there`);
   const nigh = make({ ...two, lead: null, people: [{ id: 'dim', role: 'shadow', x: 700, depth: 2.4 }], rows: [{ p: 1, type: 'hold', on: 'dim', size: 'close' }] }); if (!judge(nigh.f, lib).errors.some((/** @type {string} */ m) => /shadow is shown near/.test(m))) fail('the shadow near the lens passes');
   // nothing there, out of the picture, behind a pillar
   const bare = make({ biome: { kind: 'corridor' }, people: [hero], marks: { bell: [700, 20] }, rows: [{ p: 1, type: 'hold', on: 'bell', size: 'insert', keep: false }], paras: [1, 1], duration: 5, minShots: 1, stage: false, cover: ['bell'] }); bare.f.shots[0].zoom = 2.5; if (!judge(bare.f, lib).errors.some((/** @type {string} */ m) => /target not seen/.test(m))) fail('a close picture of a bare wall passes');

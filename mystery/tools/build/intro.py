@@ -2,7 +2,7 @@
 """The fixed intro, as long as its words, 28 s at most: brand/intro/intro.{mp4, wav, json, png}. render.py puts it after a paragraph of every film.
 usage: intro.py [--voice | --mix | --frames DIR n ...]      (see pixel_intro_outro.py)
 Seven pictures, hard cuts: the room, Miya behind the lit window; three short looks at what is told (a corridor, a call from a booth, a page);
-the microphone and the tape while somebody passes the door; the screen with source and licence; the room again, the light behind the window goes out.
+the microphone and the tape while somebody comes to the door and Miya draws the curtain; the screen with source and licence; the room again, the light behind the window goes out.
 Miya is a black outline, the one of the logo, and a voice. They hide and tell; they never search (owner, 2027-01-02).
 The words say source and licence aloud, the screen shows them."""
 import math
@@ -18,6 +18,7 @@ LINES = ["This is Miya's Exit Interview.", "Some of this I saw.", "Most of it, s
 HIT, TITLE, FIRST, TAIL = .3, .6, .85, .42                                           # seconds
 GAPS = (.24, .20, .30, .12, .16, .34, .16, .12, .32, .12)                            # air after each line; a slow voice gets less of it, so that the whole stays under LONGEST
 CUT = {2: (", or", .44), 7: (", under", .68)}                                        # the long lines have two captions: where the second begins, and about when
+DARK = (7, 21, 35)                                                                   # frames of the corridor: a lamp goes out with each blow of breaker_down
 signs, B = P.signs, P.box
 
 
@@ -41,11 +42,12 @@ def plan(takes):
         at += s + gap * k
     f = lambda t: round(t * FPS)  # noqa: E731
     half = {n: starts[n] + sec[n] * breath_in(takes[n], near) for n, (_, near) in CUT.items()}
-    k = dict(on=f(HIT), title=f(TITLE), saw=f(starts[1] - .08), told=f(starts[2] - .08), read=f(half[2] - .04), tape=f(starts[3] - .10), turn=f(starts[5] - .10), screen=f(starts[6] - .12), wiki=f(starts[7] - .04), site=f(starts[7] + .42 * sec[7]),
-             licence=f(half[7]), look=f(starts[8]), back=f(starts[9] - .12), off=f(at + .06), end=min(f(LONGEST), f(at + TAIL)))
+    k = dict(on=f(HIT), title=f(TITLE), saw=f(starts[1] - .08), told=f(starts[2] - .08), read=f(half[2] - .04), tape=f(starts[3] - .10), turn=f(starts[5] - .35), screen=f(starts[6] - .12), wiki=f(starts[7] - .04), site=f(starts[7] + .8),
+             licence=f(half[7] - .95), under=f(half[7]), look=f(starts[8]), back=f(starts[9] - .12), off=f(at + .06), end=min(f(LONGEST), f(at + TAIL)))
     t = {n: v / FPS for n, v in k.items()}
-    cues = [(t["on"], "two_hit", -6.5, 0, 0), (t["saw"] + .5, "breaker_down", -25, .3, 0), (t["told"] + .05, "phone_ringback", -33, .2, 0), (t["read"] + .05, "paper_slide", -25, -.1, 0),
-            (t["turn"] + .05, "step_concrete", -23, .2, 0), (t["turn"] + .48, "step_concrete", -22, .1, 1), (t["turn"] + .9, "step_concrete", -22, .05, 2),
+    cues = [(t["on"], "two_hit", -6.5, 0, 0), (t["saw"] + DARK[0] / FPS, "breaker_down", -25, .3, 0), (t["told"] + .05, "phone_ringback", -33, .2, 0), (t["read"] + .05, "paper_slide", -25, -.1, 0),
+            (t["turn"] + .05, "step_concrete", -23, .2, 0), (t["turn"] + .39, "step_concrete", -22, .1, 1), (t["turn"] + .71, "step_concrete", -23, .05, 2),   # the third one ends before the word "mine"
+            (t["turn"] + .42, "cloth", -33, -.3, 0),
             (t["screen"] + .02, "latch", -22, .2, 0), (t["wiki"], "latch", -23, .2, 1), (t["site"], "text_blip", -30, .2, 1), (t["licence"], "stamp", -24, .2, 2), (t["off"], "lamp_switch", -14, -.2, 0)]
     n = round(k["end"] / FPS * P.RATE)
     beds = [(P.room(n), P.curve(n, [(0, -62), (t["on"] - .01, -62), (t["on"] + .05, -42), (t["off"] - .02, -42), (t["off"] + .06, -54), (t["end"], -62)])),
@@ -100,8 +102,11 @@ class Wide:
         P.letters(self.names, "EXIT INTERVIEW", 196, 69, 36, 13, 5, 2)
         self.booth = P.Booth((P.W, P.H), (30, 32, 166, 178), 104, 52, 96, .88, 42, (149, 139))
         self.table = P.table(132, self.EDGE, 62)
-        self.seat, d = P.layer()
-        P.chair(d, 244, 194, .62, ("#07080c", "#0b0d13", "#1a1512"), rim="#8a5428", cold="#285062")
+        self.seat = []
+        for lit in (True, False):                                                    # its warm edge goes out with the lamp; the cold one comes from the corridor
+            im, d = P.layer()
+            P.chair(d, 244, 194, .62, ("#07080c", "#0b0d13", "#1a1512" if lit else "#0b0d13"), rim="#8a5428" if lit else None, cold="#285062")
+            self.seat.append(im)
 
     def draw(self, t, look, down, turn, n, named=True, room=0):
         on = room < 2
@@ -116,7 +121,7 @@ class Wide:
         d = ImageDraw.Draw(im)
         B(d, 157, self.EDGE - 31, 163, self.EDGE - 28, "#07090e")
         P.rec(d, 160, self.EDGE - 31, n % 24 < 16)
-        P.put(im, self.seat)
+        P.put(im, self.seat[not on])
         return im
 
 
@@ -164,17 +169,19 @@ class Saw:
         B(d, 222, 86, 258, y1, C[5])
         return im
 
-    def draw(self, u, n):
-        k = 0 if u < 9 else 1 if u < 18 else 2 if u < 28 else 3
-        im = self.steps[min(k, 2) if k < 3 else 3].copy()
+    def draw(self, u):
+        """it never walks: it stands, and when the next lamp is out it stands nearer. Foot and head follow the lines of the corridor (horizon: row 105)"""
+        k = sum(u >= q for q in DARK)
+        im = self.steps[k].copy()
         d = ImageDraw.Draw(im)
-        near = (0, 0, 7, 20 + max(0, u - 28) // 2 * 2)[k]                                                # with each lamp it is a little nearer
-        x, foot, h = 240 + (0, 1)[u // 5 % 2] * (k < 3), 166 + near, 88 + near * 2
-        s = h / 88
-        q = lambda *p: d.polygon([(x + round(a * s), foot - round(b * s)) for a, b in p], fill="#05070b")  # noqa: E731
-        q((-3, 74), (-5, 80), (-4, 87), (0, 89), (4, 87), (5, 80), (3, 74))           # a small head, bent
-        q((-3, 77), (3, 77), (10, 71), (8, 40), (6, 0), (2, 0), (1, 34), (-1, 34), (-2, 0), (-6, 0), (-8, 40), (-10, 71))
-        q((-9, 72), (-14, 60), (-15, 24), (-17, 8), (-14, 8), (-12, 24), (-10, 56)); q((9, 72), (14, 60), (15, 24), (18, 6), (14, 8), (12, 24), (10, 56))   # arms down to the knees
+        s = (1, 1.28, 1.64, 2.1)[k]
+        x, foot = 240, 105.5 + 60.5 * s
+        q = lambda *p: d.polygon([(x + round(a * s), round(foot - b * s)) for a, b in p], fill="#05070b")  # noqa: E731
+        h, l, r = ((0, 0, 0), (-3, 2, -3), (3, -4, 3), (0, -5, -5))[k]                  # head, left hand, right hand: another stance each time
+        q((h - 3, 74), (h - 5, 80), (h - 4, 87), (h, 89), (h + 4, 87), (h + 5, 80), (h + 3, 74))       # a small head, bent
+        q((h - 2, 78), (h + 2, 78), (4, 72), (10, 70), (11, 62), (8, 44), (7, 22), (7, 2), (9, 0), (3, 0), (2, 20), (1, 36), (-1, 36), (-3, 20), (-3, 0), (-9, 0), (-7, 2), (-7, 22), (-8, 44), (-11, 62), (-10, 70), (-4, 72))
+        for side, low in ((-1, l), (1, r)):                                           # arms down to the knees, long fingers
+            q(*[(side * a, b + (low if b < 50 else 0)) for a, b in ((9, 71), (14, 60), (15, 38), (18, 18), (19, 9), (17, 15), (17, 7), (15, 14), (14, 8), (13, 20), (11, 38), (9, 56))])
         return im
 
 
@@ -228,18 +235,36 @@ class Told:
     def draw(self, u, loud):
         im = self.back.copy()
         d = ImageDraw.Draw(im)
-        b, c = int(u % 13 < 5), "#0b0d12"
-        q = lambda *p, c=c, head=1: d.polygon([(214 + a, h + b * head) for a, h in p], fill=c)  # noqa: E731
-        q((-28, 186), (-30, 140), (-26, 120), (-12, 110), (10, 109), (21, 116), (28, 132), (28, 186), head=0)      # a coat with its collar up
-        q((-14, 113), (-15, 100), (-4, 96), (8, 98), (11, 112), head=0)
-        q((-11, 104), (-15, 90), (-14, 76), (-8, 68), (4, 66), (12, 72), (14, 82), (20, 90), (15, 92), (15, 98), (9, 103), (2, 106))      # a head from the side: brow, nose, chin
-        q((-16, 80), (-15, 68), (-8, 61), (4, 60), (12, 65), (15, 76), (15, 79))                   # a woollen cap
-        q((20, 134), (33, 132), (34, 123), (20, 99), (12, 97), (6, 103), (18, 119))                # the arm, bent up to the cheek
-        q((-9, 83), (-5, 81), (1, 85), (11, 97), (15, 99), (16, 104), (10, 107), (5, 103), (6, 100), (-2, 91), (-7, 91), c="#6e3616")      # the receiver
-        q((-6, 83), (1, 87), (11, 98), c="#b8702c")
+        b, c, e = int(u % 13 < 5), "#0b0d12", "#3a1c10"
+        m = -1 if 24 <= u < 42 else 1                                                # they turn round: was there somebody outside?
+        out = u in (22, 23, 42, 43)
+        q = lambda *p, c=c, x=0, y=0: d.polygon([(212 + a * m + x, h + y) for a, h in p], fill=c)  # noqa: E731
+        g = lambda p, c=c, x=0, y=0: d.polygon([(212 + round(a) * m + x, round(h) + y) for a, h in P.flat.rounded(p)], fill=c)  # noqa: E731
+        q((-14, 150), (-15, 186), (-1, 186), (0, 162), (3, 186), (16, 186), (13, 150))             # trousers
+        g("-16,154 -13,138 -18,120 -16,109 -6,103 7,103 17,109 19,121 13,138 16,154")               # a short jacket, in at the waist
+        q((-15, 109), (-21, 118), (-25, 140), (-25, 153), (-19, 155), (-18, 141), (-13, 126))        # the other arm hangs, with a bag
+        for a in (27, 15):
+            d.line((212 - 22 * m, 154, 212 - a * m, 164), fill=c, width=2)
+        q((-31, 164), (-11, 164), (-9, 186), (-33, 186))
+        d.line((212 - 30 * m, 168, 212 - 12 * m, 168), fill=e)
+        q((-5, 90), (5, 90), (6, 105), (-6, 105), y=b)
+        if out:                                                                      # from the front: hair to the jaw, no face
+            g("-13,91 -14,74 -9,63 0,59 9,63 14,74 13,91 8,91 5,95 -5,95 -8,91", x=-3)
+        else:                                                                        # from the side: hair to the jaw, brow, nose, chin
+            g("-15,92 -15,74 -10,63 -1,59 8,62 12,70", y=b)
+            q((-15, 74), (11, 66), (12, 73), (17, 80), (13, 82), (13, 87), (11, 93), (3, 96), (-3, 92), (-15, 93), y=b)
+        q((10, 110), (18, 108), (31, 127), (26, 134), (14, 128))                               # the near arm: elbow, forearm
+        q((31, 128), (24, 132), (9, 100), (17, 96), y=b)
+        q((-5, 74), (1, 71), (6, 76), (5, 80), (18, 96), (24, 96), (24, 103), (17, 105), (12, 102), (12, 99), (1, 84), (-4, 81), c="#8a4a20", y=b)      # the receiver: ear, grip, mouthpiece
+        q((-4, 74), (1, 72), (5, 76), (4, 77), (1, 74), c="#dd9c44", y=b); d.line((212 + 19 * m, 97 + b, 212 + 23 * m, 97 + b), fill="#dd9c44")
+        q((4, 84), (12, 79), (20, 87), (19, 96), (12, 100), (5, 93), c=e, y=b)                  # the fist round the middle of it
+        q((5, 85), (12, 80), (19, 88), (18, 95), (12, 99), (6, 92), y=b)
+        for a in (0, 3, 6):
+            d.line((212 + (11 + a // 2) * m, 84 + a + b, 212 + (15 + a // 2) * m, 82 + a + b), fill=e)
         for i in range(21):                                                          # its cord
-            x, y = 229 + i * 2, 107 + b * (i < 8) + i % 2 + round(20 * math.sin(i / 20 * math.pi) + i * 1.05)
-            B(d, x, y, x + 1, y + 1, "#3a1c10")
+            x = 212 + 22 * m
+            x, y = x + round(i * (270 - x) / 20), 104 + b * (i < 8) + i % 2 + round((24 if m > 0 else 14) * math.sin(i / 20 * math.pi) + i * 1.3)
+            B(d, x, y, x + 1, y + 1, "#3a1c10" if m > 0 else "#8a4a20")
         P.put(im, self.front)
         px = im.load()
         for x, y, v, col in self.rain:
@@ -260,65 +285,89 @@ class Told:
 
 # ---------------------------------------------------------------------------------------------- 4: "… or I read it when I shouldn't have."
 class Read:
-    """a page in a dark room, the round light of a small lamp goes along its lines; then a shadow falls on it"""
-    X0, Y0, X1, Y1 = 92, -8, 388, 300
+    """a page on a table, seen from above, in the small still light of a lamp; the light steps from line to line as somebody reads. Then a shadow comes up over it"""
+    X0, Y0, X1, Y1 = 104, 12, 384, 300
+    LAMP, FIRST = (236, 116, 152, 82), 2                                                # middle and half axes of the light; the line it begins with
 
     def __init__(self):
         x0, y0, x1, y1 = self.X0, self.Y0, self.X1, self.Y1
-        self.both = []
-        for lit in (0, 1):
-            paper, line, black, low, red = (("#232a38", "#161b27", "#07090e", "#1b2130", "#3a1a22"), ("#f2e6c4", "#9a8a66", "#15110f", "#d9c696", "#c8372d"))[lit]
-            im = P.desk(0, (240, 110, 900, 900) if lit else (240, 2000, 1, 1), vx=240, vy=-120, seed=12, edge=False, step=52)
-            d = ImageDraw.Draw(im)
-            B(d, x0 + 5, y0, x1 + 7, y1, "#0b0705"); B(d, x0, y0, x1, y1, paper); B(d, x1 - 2, y0, x1, y1, low)
-            w = signs.word("INCIDENT REPORT", 15, 9, 3, 2)
-            P.stamp(im, w, x0 + 22, 20, black)
-            B(d, x0 + 22, 42, x1 - 22, 43, line)
-            rng = P.random.Random(5)
-            for i, y in enumerate(range(56, 236, 14)):                                 # typed lines, and what somebody struck out
-                x = x0 + 22
-                end = x1 - 22 - (90 if i % 5 == 4 else rng.randrange(0, 30))
-                while x < end:
-                    n = min(rng.randrange(10, 34), end - x)
-                    if n < 5:
-                        break
-                    if (i * 7 + x // 9) % 5 == 0:
-                        B(d, x, y - 2, x + n + 6, y + 6, black); n += 6
-                    else:
-                        B(d, x, y + 1, x + n, y + 3, line)
-                    x += n + 5
-            s = signs.word("DO NOT COPY", 13, 8, 3, 2)                                  # stamped across
-            X, Y = x1 - s.shape[1] - 34, 156
-            B(d, X - 9, Y - 9, X + s.shape[1] + 8, Y + 21, paper)
-            for a, b in ((7, red), (5, paper)):
-                B(d, X - a, Y - a, X + s.shape[1] - 1 + a, Y + 12 + a, b)
-            P.stamp(im, s, X, Y, red)
-            self.both.append(np.asarray(im))
+        tones = (("#232a38", "#161b27", "#07090e", "#1b2130", "#3a1a22", ("#120c0c", "#1a1211", "#1f1614")),        # no light
+                 ("#c9b488", "#85744f", "#15110f", "#a8925f", "#a02822", ("#341d12", "#553017", "#7a431c")),        # the light of the lamp
+                 ("#f2e6c4", "#8a7a56", "#15110f", "#d9c696", "#c8372d", ("#341d12", "#553017", "#7a431c")),        # the line that is being read
+                 ("#7a6a4c", "#4e4230", "#0f0d0d", "#5e5038", "#6e1a1c", ("#1b100d", "#341d12", "#46270f")),        # the lamp, under the shadow
+                 ("#171c27", "#0e121a", "#07090e", "#12161f", "#26131a", ("#0d0909", "#120d0c", "#151010")))        # no light, under the shadow
+        self.all = [self.paint(*t) for t in tones]
+        yy, xx = np.mgrid[0:P.H, 0:P.W]
+        cx, cy, rx, ry = self.LAMP
+        self.lit = ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2 < 1
+        self.yy = yy
+
+    def paint(self, paper, line, black, low, red, wood):
+        x0, y0, x1, y1 = self.X0, self.Y0, self.X1, self.Y1
+        im, d = P.layer()
+        rng = P.random.Random(5)
+        for n, y in enumerate(range(-14, P.H, 38)):                                  # boards side by side: from above nothing runs away
+            B(d, 0, y, P.W, y + 37, wood[1]); B(d, 0, y, P.W, y, wood[2]); B(d, 0, y + 37, P.W, y + 37, wood[0])
+            a = (64, 430, 30, 452, 80, 410, 50, 440)[n]
+            B(d, a, y, a, y + 37, wood[0])
+            for q in range(3):
+                a, w = rng.randrange(0, 440), rng.randrange(18, 60)
+                B(d, a, y + 8 + q * 9, a + w, y + 8 + q * 9, wood[0])
+        for q, c in ((21, wood[0]), (20, low), (17, paper), (15, wood[0]), (14, black)):          # a cup, from above
+            d.ellipse((434 - q, 78 - q, 434 + q, 78 + q), fill=c)
+        B(d, 453, 76, 462, 80, low); B(d, 460, 72, 463, 84, low)
+        B(d, x0 + 6, y0 + 7, x1 + 8, y1, wood[0])                                     # the sheets under it, its shadow
+        B(d, x0 + 3, y0 + 4, x1 + 4, y1, low); B(d, x0 + 3, y0 + 4, x1 + 4, y0 + 4, line)
+        B(d, x0, y0, x1, y1, paper); B(d, x1, y0, x1, y1, line)
+        w = signs.word("INCIDENT REPORT", 15, 9, 3, 2)
+        P.stamp(im, w, x0 + 20, y0 + 12, black)
+        B(d, x0 + 20, y0 + 33, x1 - 20, y0 + 34, line)
+        rng = P.random.Random(5)
+        for i, y in enumerate(range(56, 236, 14)):                                     # typed lines, and what somebody struck out
+            x, end = x0 + 20, x1 - 20 - (90 if i % 5 == 4 else rng.randrange(0, 30))
+            while x < end:
+                n = min(rng.randrange(10, 34), end - x)
+                if n < 5:
+                    break
+                if (i * 7 + x // 9) % 5 == 0:
+                    B(d, x, y - 2, x + n + 6, y + 6, black); n += 6
+                else:
+                    B(d, x, y + 1, x + n, y + 3, line)
+                x += n + 5
+        s = signs.word("DO NOT COPY", 13, 8, 3, 2)                                      # stamped across
+        X, Y = x1 - s.shape[1] - 30, 142
+        B(d, X - 9, Y - 9, X + s.shape[1] + 8, Y + 21, paper)
+        for a, b in ((7, red), (5, paper)):
+            B(d, X - a, Y - a, X + s.shape[1] - 1 + a, Y + 12 + a, b)
+        P.stamp(im, s, X, Y, red)
+        return np.asarray(im)
 
     def draw(self, u, late):
-        yy, xx = np.mgrid[0:P.H, 0:P.W]
-        cx, cy = 158 + u * 2.9, 72 + u * 1.5 + 5 * math.sin(u * .2)
-        m = (xx - round(cx)) ** 2 + ((yy - round(cy)) * 1.15) ** 2 < 70 ** 2
-        a = np.where(m[..., None], self.both[1], self.both[0]).astype("uint8")
-        im = Image.fromarray(a)
-        if late > 0:                                                                 # somebody stands behind the reader
-            q, x = ImageDraw.Draw(im), 462 - min(late, 9) * 9 - late // 4
-            at = lambda p: [(x + round(a), round(b)) for a, b in p]  # noqa: E731
-            q.polygon(at(P.flat.rounded("-92,290 -88,222 -74,188 -40,170 -18,164 18,164 40,170 74,188 88,222 92,290")), fill="#07090e")
-            q.polygon(at(P.flat.rounded("-22,172 -25,148 -36,126 -38,98 -34,82 34,82 38,98 36,126 25,148 22,172")), fill="#07090e")
-            q.polygon(at(P.flat.rounded("-47,92 -38,86 -40,72 -50,62 -42,48 0,40 42,48 50,62 40,72 38,86 47,92 0,97")), fill="#07090e")      # a peaked cap
-        return im
+        y = 56 + 14 * (self.FIRST + min(u // 9, 5))
+        line = self.lit & (self.yy >= y - 4) & (self.yy < y + 10)
+        m = np.zeros((P.H, P.W), bool)
+        if late > 0:                                                                 # somebody stands behind the reader: a shadow on the table, never more
+            g, x, up = Image.new("1", (P.W, P.H)), 318, 250 - (38, 74, 108, 138, 160, 174, 182, 186)[min(7, (late - 1) // 2)]
+            q = ImageDraw.Draw(g)
+            at = lambda p: [(x + round(a), up + round(b)) for a, b in p]  # noqa: E731
+            q.polygon(at(P.flat.rounded("-104,300 -100,190 -84,150 -44,130 -20,122 20,122 44,130 84,150 100,190 104,300")), fill=1)
+            q.polygon(at(P.flat.rounded("-22,130 -26,108 -36,88 -37,52 37,52 36,88 26,108 22,130")), fill=1)
+            q.polygon(at(P.flat.rounded("-38,44 -52,26 -46,10 0,0 46,10 52,26 38,44")), fill=1)          # the cap: crown, band
+            q.polygon(at(P.flat.pts("-38,40 38,40 44,56 30,63 0,66 -30,63 -44,56")), fill=1)           # and its peak, one closed shape
+            m = np.asarray(g)
+        a = np.where(self.lit[..., None], self.all[1], self.all[0])
+        a = np.where(line[..., None], self.all[2], a)
+        a = np.where((m & self.lit)[..., None], self.all[3], np.where((m & ~self.lit)[..., None], self.all[4], a))
+        return Image.fromarray(a.astype("uint8"))
 
 
 # ---------------------------------------------------------------------------------------------- 5: the microphone, the tape, the door
 class Tape:
-    CX, LY = 104, 12
+    PANE = (22, 30, 140, 152)
 
     def __init__(self):
         wall, joints = brick_wall(9)
-        wall = P.cone(wall, joints, self.CX, self.LY, 190, hw=28, slope=.52)
         d = ImageDraw.Draw(wall)
-        P.lamp(d, self.CX, self.LY)
         x0, y0, x1, y1 = self.DOOR = (238, 46, 300, 190)
         P.door_frame(d, x0, y0, x1, y1)
         B(d, x0, y0, x1, y1, "#1c2735"); B(d, x0, y0, x0 + 1, y1, "#2c3b4c"); B(d, x0, y0, x1, y0, "#2c3b4c")
@@ -327,14 +376,17 @@ class Tape:
         B(d, x0 + 11, y0 + 80, x1 - 11, y1, "#16202c"); B(d, x0 + 11, y0 + 80, x1 - 11, y0 + 80, "#0b0f19")
         B(d, x1 - 7, y0 + 76, x1 - 4, y0 + 84, "#c49c58"); B(d, x1 - 12, y0 + 78, x1 - 5, y0 + 79, "#f0d08a")
         self.wall = wall
-        self.dust = P.Dust(10, self.CX, self.LY, 150, 28, .5, 8)
-        self.table = P.desk(178, (250, 200, 250, 60), vx=260, vy=70, seed=8)
-        d = ImageDraw.Draw(self.table)                                              # a card in front of it all
-        d.polygon((28, 200, 158, 200, 150, 234, 16, 234), fill=P.WOOD[0])
-        d.polygon((24, 196, 156, 196, 147, 230, 12, 230), fill="#ecd6a0")
-        d.line((12, 230, 147, 230), fill="#c9a866", width=2)
-        d.line((24, 196, 156, 196), fill="#fbf0d2")
-        P.stamp(self.table, signs.word("VOICE: AI", 18, 10, 3, 2), 41, 204, "#1b2130")
+        self.booth = P.Booth((P.W, P.H), self.PANE, 88, 51, 82, .66, 30, (125, 117), hw=24, slope=.42)
+        self.table = []                                                              # by the light of the window, and when the curtain is drawn
+        for pool in ((160, 196, 250, 58), (120, 190, 150, 24)):
+            im = P.desk(178, pool, vx=260, vy=70, seed=8)
+            d = ImageDraw.Draw(im)                                                   # a card in front of it all
+            d.polygon((28, 200, 158, 200, 150, 234, 16, 234), fill=P.WOOD[0])
+            d.polygon((24, 196, 156, 196, 147, 230, 12, 230), fill="#ecd6a0")
+            d.line((12, 230, 147, 230), fill="#c9a866", width=2)
+            d.line((24, 196, 156, 196), fill="#fbf0d2")
+            P.stamp(im, signs.word("VOICE: AI", 18, 10, 3, 2), 41, 204, "#1b2130")
+            self.table.append(im)
         self.mic, d = P.layer()
         self.big(d, 190, 92)
 
@@ -364,12 +416,11 @@ class Tape:
         x0, y0, x1, y1 = self.pane
         for a, b, c in ((0, 40, P.COLD[3]), (7, 31, P.COLD[4]), (13, 22, P.COLD[5])):    # light in the corridor behind it
             B(d, x0 + a, y0, x0 + b, y1, c)
-        if v >= 0:                                                                   # steps, and then a head stays behind the glass of the door
-            P.watcher(d, x1 + 26 - min(45, v * 3), y1, 1.0, int(v < 19), y0, x0, x1)
-        self.dust.draw(im, t)
-        hide = (0, 2, 5, 9, 13, 16, 18, 19, 20)[max(0, min(8, (v - 12) // 2))] if v >= 12 else 0    # Miya sinks into the dark and goes on, lower
-        P.miya(im, self.CX, 50, 1.12, (0, talk), hide + breath(t))
-        P.put(im, self.table)
+        if v >= 5:                                                                   # steps, and then a head stays behind the glass of the door
+            P.watcher(d, x1 + 26 - min(45, (v - 5) * 3), y1, .86, int(v < 24), y0, x0, x1)
+        pull = (0, 0, 12, 26, 32, 48, 62, 66, 78)[max(0, min(8, (v - 6) // 2))] if v >= 6 else 0        # Miya hears them and draws the curtain, in three pulls, to a slit; the voice goes on
+        self.booth.draw(im, t, True, (0, talk), breath(t), self.booth.curtain + pull)
+        P.put(im, self.table[pull > 40])
         P.put(im, self.mic)
         d = ImageDraw.Draw(im)
         x, y = 326, 92
@@ -434,25 +485,24 @@ class Screen:
         B(d, x0, y1 - 7, x1, y1, "#f2e6c4")
         return im
 
-    def draw(self, t, n, state, u, look):
-        """state: the slide; u: frames since it came"""
+    def draw(self, t, n, state, u, look, under=-1):
+        """state: the slide; u: frames since it came; under: frames since they speak of the licence"""
         x0, y0, x1, y1 = self.X0, self.Y0, self.X1, self.Y1
         im = self.slides[state].copy()
-        if state < 3 and u < 3:                                                 # a slide drops in
-            box_ = (x0, y0, x1 + 1, y1 + 1)
-            part = im.crop(box_)
-            d = ImageDraw.Draw(im)
-            B(d, x0, y0, x1, y1, "#2a3040" if u == 0 else "#f2e6c4")
-            if u:
-                dy = (0, 18, 6)[u]
-                im.paste(part.crop((0, 0, x1 - x0 + 1, y1 - y0 + 1 - dy)), (x0, y0 + dy))
+        if state in (1, 2) and u < 5:                                           # the next slide pushes the last one out, upward: the light never goes
+            w, h = x1 - x0 + 1, y1 - y0 + 1
+            dy = round(h * (.74, .42, .18, .06, .02)[u])
+            both = Image.new("RGBA", (w, 2 * h + 5), P.rgb("#c9b488") + (255,))
+            both.paste(self.slides[state - 1].crop((x0, y0, x1 + 1, y1 + 1)), (0, 0))
+            both.paste(im.crop((x0, y0, x1 + 1, y1 + 1)), (0, h + 5))
+            im.paste(both.crop((0, h + 5 - dy, w, 2 * h + 5 - dy)), (x0, y0))
         d = ImageDraw.Draw(im)
         for i, c in enumerate(("#d3c193", "#d3c193", "#b9a675")):                      # dust on the glass: a hair and a few specks that hop
             k = n // 5 * 7 + i * 31
             x, y = x0 + 14 + k * 37 % (x1 - x0 - 28), y0 + 4 + k * 53 % 12 + (i == 2) * 136
             B(d, x, y, x + (1, 0, 5)[i], y + (1, 4, 0)[i], c)
-        if state == 4 and u > 6:                                                      # a red line under the licence, drawn while they speak of it
-            B(d, 236, 121, min(372, 236 + (u - 6) * 7), 122, "#8a241f")
+        if state == 4 and under > 0:                                                      # a red line under the licence, drawn while they speak of it
+            B(d, 236, 121, min(372, 236 + under * 7), 122, "#8a241f")
         me, _ = P.layer()                                                            # Miya from behind, in the dark before the screen, its light along one side
         P.miya(me, 72, 100, 1.30, look, breath(t), collar=None)
         a = np.asarray(me).copy()
@@ -478,16 +528,17 @@ def scene(plan):
             passing = k["on"] + 40 <= n < k["on"] + 52                              # somebody goes by at the end of the corridor
             return room.draw(t, (0, talk(n)), breath(t), turn(n), n, n >= k["title"], int(passing))
         if n < k["told"]:
-            return saw.draw(n - k["saw"], n)
+            return saw.draw(n - k["saw"])
         if n < k["read"]:
             return told.draw(n - k["told"], loud[n])
         if n < k["tape"]:
-            return read.draw(n - k["read"], n - (k["tape"] - 14))
+            return read.draw(n - k["read"], n - (k["tape"] - 22))
         if n < k["screen"]:
             return tape.draw(t, n, max(loud[n], loud[n - 1] * .7), talk(n), turn(n), n - k["turn"])
         if n < k["back"]:
             state, since = (0, k["screen"]) if n < k["screen"] + 24 else (1, k["screen"] + 24) if n < k["wiki"] else (2, k["wiki"]) if n < k["site"] else (3, k["site"]) if n < k["licence"] else (4, k["licence"])
-            return screen.draw(t, n, state, n - since, (2 if n < k["look"] else 0, talk(n)))
+            q = loud[n - n % 2]                                                      # the head goes with the words, and wanders a little
+            return screen.draw(t, n, state, n - since, ((2 if n < k["look"] else 0) + round(1.5 * math.sin(t * 1.9)), -2 if q > .34 else -int(q > .12)), n - k["under"])
         if n < k["off"]:
             return room.draw(t, (0, talk(n)), breath(t), turn(n), n, True, 0)
         return room.draw(t, (0, 0), breath(t), turn(n), n, False, 2)                   # the light is out; the tape runs on

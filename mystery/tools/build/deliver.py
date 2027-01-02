@@ -80,8 +80,9 @@ def main():
         return print("deliver: thumbnail and metadata OK")
     a.voice, a.mp4, a.out = a.files
     slug = os.path.basename(os.path.abspath(a.video))
-    spans = np.load(a.voice, allow_pickle=True)["spans"]
-    cut, added, _ = (0.0, 0.0, 0) if a.no_intro else render.intro_cut(a.video, spans)
+    saved, script = np.load(a.voice, allow_pickle=True), script_txt.read(script_txt.for_video(a.video))
+    spans, cues = saved["spans"].tolist(), saved["cues"].tolist()
+    cut, added, _ = (0.0, 0.0, 0) if a.no_intro else render.intro_cut(a.video, spans, cues, render.blows_of(script, spans, cues))
     text, thumb = own_files(a.video, chapter_times(titles, spans, cut, added))
     os.makedirs(a.out, exist_ok=True)
     with open(os.path.join(a.out, slug + "_metadata.txt"), "w", encoding="utf-8", newline="\n") as f:

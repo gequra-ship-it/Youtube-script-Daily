@@ -1,14 +1,13 @@
 # Channel branding: Miya's Exit Interview
 
 Everything here is drawn in dots by code and enlarged by whole numbers. Own artwork: no SCP logo, no wiki image, no frog, no gore.
-**Miya is hidden and tells.** Most stories are things Miya heard or read, not lived through. So Miya is only a black outline (the one of `logo.png`) behind a lit window, half behind a curtain, with a microphone and a running tape, or a voice. Never a face, skin, age or gender ("they"), never somebody who investigates: no string boards, no evidence (owner, 2027-01-02).
+**Miya is hidden and tells.** Most stories are things Miya heard or read, not lived through. So Miya is only a flat black outline (the one of `logo.png`, collar V two dots thick) behind a lit window, half behind a curtain, with a microphone and a running tape, or a voice. When somebody comes to the door, they draw the curtain and go on telling. Nothing shows where the room is: no windows to the outside. Never a face, skin, age or gender ("they"), never somebody who investigates: no string boards, no evidence (owner, 2027-01-02).
 The man in the raincoat belongs to episode 1. He is not Miya and is not part of the channel art.
 
 ## Files
 | File | What | Size |
 |---|---|---|
-| `logo.png` | the avatar, live: black figure, gold disc, REDACTED. Same file as `logo_L1.png` | 1600 x 1600 (160 x 10) |
-| `logo_L2.png` | not in use (the raincoat man, turned down) | 1600 x 1600 (50 x 32) |
+| `logo.png` | the avatar, live: black figure, gold disc, REDACTED. (`logo_L1.png` was the identical file and is removed) | 1600 x 1600 (160 x 10) |
 | `banner.png` | the room; the window with Miya, the tape and the words lie inside the 1546 x 423 safe area | 2560 x 1440 (640 x 4) |
 | `watermark.png` | transparent; the logo as a badge, without the word (not readable at 40 px) | 400 x 400 (40 x 10) |
 | `playlists/<name>.png`, `<name>-square.png` | covers in the frame of the thumbnails | 2560 x 1440 and 1440 x 1440 (x 8) |
@@ -16,9 +15,9 @@ The man in the raincoat belongs to episode 1. He is not Miya and is not part of 
 | `archive/2026-12/` | the set of December 2026 | |
 
 ## Make again
-- `python -B tools/build/pixel_intro_outro.py`: banner, watermark, intro and outro (`--only banner|watermark|intro|outro`, `--voice` speaks again, `--mix` only the sound). Miya's outline is `miya()`, the window `Booth` in that file.
-- `python -B tools/brand_identity/covers.py brand/playlists`: the covers; `avatar.py`: the logos
-- Do not use `tools/brand_identity/build.py`, `banner.py`, `mark.py`, `hero.py` for banner and watermark: they still draw the raincoat man.
+- `python -B tools/build/pixel_intro_outro.py`: banner, watermark, intro and outro (`--only banner|watermark|intro|outro`, `--voice` speaks again, `--mix` only the sound). After speaking, every line's last word is heard by the local recogniser; if it is another word ("minds" for "mine"), the end of the take is cut back until it is right. Miya's outline is `miya()`, the window `Booth` in that file.
+- `python -B tools/brand_identity/build.py logo`: the logo
+- `python -B tools/brand_identity/build.py covers`: the six covers (they need `tools/thumbs/`); without a word it makes both, `--out DIR` writes somewhere else
 
 ## Description (live on the channel)
 ```

@@ -406,6 +406,8 @@ const cross = (/** @type {ArrayLike<number>} */ a, /** @type {ArrayLike<number>}
 const unit = (/** @type {ArrayLike<number>} */ a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return /** @type {V3} */ ([a[0] / l, a[1] / l, a[2] / l]); };
 
 const SPACE_KEYS = ['rig', 'worldW', 'worldH', 'ground', 'grade', 'seed', 'hero', 'f', 'horizon', 'air', 'W', 'H', 'ambient', 'outdoor'];
+/** which space drew last into a layer: the other stands of the camera (low, high, door) share one, and what one of them left there is not the picture of another */
+const OWNER = new WeakMap();
 /**
  * @param {{ rig?: string, worldW: number, worldH?: number, ground?: number, grade?: string, seed?: number, hero?: number, f?: number, horizon?: number,
  *   air?: number[], W?: number, H?: number, ambient?: number[], outdoor?: boolean }} o
@@ -1019,7 +1021,7 @@ export function createSpace(o) {
     for (const [g, k] of level) key += `;${g}${k}`;
     for (const s of stands) key += `/${s.X.toFixed(3)},${s.Z.toFixed(2)}`;
     soft = !!df; dimK = dk;
-    if (key !== lastKey) { lastKey = key; draw(cx, cy, df); (R ?? r).updateLayerRect(LNAME, cx, cy, W, H, false); }
+    if (key !== lastKey || OWNER.get(buf.albedo) !== space) { lastKey = key; OWNER.set(buf.albedo, space); draw(cx, cy, df); (R ?? r).updateLayerRect(LNAME, cx, cy, W, H, false); }
     stands.length = 0;
   }
 

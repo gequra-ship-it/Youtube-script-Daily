@@ -92,12 +92,12 @@ export function createSight(o) {
   const shot = (s, marks) => {
     const fine = { ok: true, q: 1, lost: false, why: '', seen: 1, near: 0, px: 0 };
     if (s.bay || s.black || s.type === 'follow' || !s.on || !marks[s.on] || marks[s.on].bay) return fine;
-    const m = marks[s.on], other = s.row?.toward && s.zoom < 1.4 && marks[s.row.toward] && !marks[s.row.toward].bay && ['quiet', 'look'].includes(s.part) ? marks[s.row.toward] : null;
+    const m = marks[s.on], other = s.row?.toward && s.zoom < 1.4 && marks[s.row.toward] && !marks[s.row.toward].bay && ['quiet', 'look', 'before', 'wrong'].includes(s.part) ? marks[s.row.toward] : null;
     // (who walks in is there at the end, who leaves at the beginning)
     const cams = camsOf(s).filter((q) => (s.coming ? q.k > 0.7 : s.going ? q.k < 0.3 : true)), L = (cams.length ? cams : camsOf(s)).map((q) => look(m, q.c, q.t)), part = ['hit', 'react', 'rise', 'dread', 'empty'].includes(s.part);
     const seen = L.reduce((a, q) => a + q.seen, 0) / L.length, mid = L[L.length >> 1], low = Math.min(...L.map((q) => q.seen)), near = L.reduce((a, q) => a + q.near, 0) / L.length, middle = L.reduce((a, q) => a + q.middle, 0) / L.length;
     const second = other ? look(other, camsOf(s)[0].c, s.t0).seen : 1, lost = mid.seen < SIGHT.lost || seen < SIGHT.lost || second < 0.2, bare = Boolean(m.bare && s.zoom > 1.3);
-    const halves = !part && L[L.length >> 1].halves, ok = !halves && !bare && seen >= SIGHT.seen && low >= 0.25 && near <= SIGHT.near && middle <= SIGHT.middle && second >= 0.4;
+    const halves = !part && L[L.length >> 1].halves, ok = !lost && !halves && !bare && seen >= SIGHT.seen && low >= 0.25 && near <= SIGHT.near && middle <= SIGHT.middle && second >= 0.4;
     const q = Math.min(1, seen / 0.9) * 0.6 + Math.min(1, second) * 0.1 + (1 - Math.min(1, near * 1.3)) * 0.15 + (1 - Math.min(1, middle)) * 0.15 - (halves ? 0.08 : 0) - (lost ? 0.5 : 0) - (bare ? 0.4 : 0);
     const why = bare ? 'nothing stands there' : mid.inside < 0.4 ? 'it is out of the picture' : lost ? `only ${Math.round(Math.min(mid.seen, seen, second) * 100)} % of it can be seen` : near > SIGHT.near || middle > SIGHT.middle ? `things near the lens take ${Math.round(Math.max(near, middle) * 100)} %` : seen < SIGHT.seen ? `${Math.round(seen * 100)} % of it can be seen` : low < 0.25 ? 'it goes out of the picture' : second < 0.4 ? `"${s.row.toward}" is hidden` : halves ? 'somebody is cut through by the edge' : '';
     return { ok, q: part && !lost ? Math.max(q, 0.5) : q, lost: lost || bare, why, seen, near, px: mid.px };
@@ -105,7 +105,9 @@ export function createSight(o) {
 
   // ---- what a place has: doors, windows, things
   const spot = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z, /** @type {number} */ w, /** @type {number} */ h) => { const k = f / z; return { x: X0 + x * ppm, y: hy + (eye0 - y) * k, w: w * k, h: h * k, depth: z - lane, par: lane / z }; };
-  const ways = (o.holes ?? []).map((q) => ({ kind: q.kind, ...spot(q.x, q.y + q.h / 2, q.z, q.w, q.h) })).filter((q) => q.h >= 20 && q.w >= 7 && q.x > X0 + 20 && q.x < X1 - 20 && q.depth > -lane * 0.4);
+  const beds = (o.holes ?? []).filter((q) => q.kind === 'bed').map((q) => ({ kind: 'bed', ...spot(q.x, q.y + q.h / 2, q.z, q.w, q.h) })).filter((q) => q.x > X0 - 900 && q.x < X1 + 900 && q.depth > -lane * 0.3 && q.depth < 14).filter((q, i, L) => !L.slice(0, i).some((v) => Math.abs(v.x - q.x) < 6 && Math.abs(v.depth - q.depth) < 0.6));
+  const cells = (o.holes ?? []).filter((q) => q.kind === 'cell').map((q) => ({ kind: 'cell', ...spot(q.x, q.y + q.h / 2, q.z, q.w, q.h) })).filter((q) => q.w >= 16 && q.x > X0 + 20 && q.x < X1 - 20);      // (the doors of cells: bars, no hole in a wall)
+  const ways = (o.holes ?? []).filter((q) => q.kind !== 'bed' && q.kind !== 'cell').map((q) => ({ kind: q.kind, ...spot(q.x, q.y + q.h / 2, q.z, q.w, q.h) })).filter((q) => q.h >= 20 && q.w >= 7 && q.x > X0 + 20 && q.x < X1 - 20 && q.depth > -lane * 0.4);
   /** can it be shown at all? From the middle, from the left, from the right @param {any} m */
   const openFrom = (m) => Math.max(...[0.5, 0.34, 0.66].map((k) => { const camX = clamp(Math.round(m.x - W / 2 - ((k - 0.5) * W) / (m.par ?? 1)), X0, X1 - W), sx = (m.x - camX - W / 2) * (m.par ?? 1) + W / 2; return look(m, { camX, camY: 0, zoom: 1.5, focusX: clamp(sx / W, 1 / 3, 2 / 3), focusY: clamp(m.y / H, 1 / 3, 2 / 3) }, 0).seen; }));
   /** the smallest thing of the place that a point lies on @param {any} m */
@@ -142,12 +144,12 @@ export function createSight(o) {
     for (const [id, m] of Object.entries(marks)) m.id ??= id;
     return marks;
   };
-  return { look, shot, settle, ways, openFrom };
+  return { look, shot, settle, ways, beds, cells, openFrom };
 }
 
 /** Takes down what a place cuts into its walls while it is built: call before its paint. @param {any} space @returns {any[]} the list that fills */
 export function recordHoles(space) {
-  const out = /** @type {any[]} */ ([]), wall = space.wall, box = space.box;
+  const out = /** @type {any[]} */ ([]), wall = space.wall, box = space.box, sprite = space.sprite, fence = space.fence, rails = /** @type {any[]} */ ([]);
   const along = (/** @type {number[]} */ a, /** @type {number[]} */ b, /** @type {number} */ y0, /** @type {any} */ q) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ex = (b[0] - a[0]) / L, ez = (b[1] - a[1]) / L; out.push({ kind: q.kind, x: a[0] + ex * q.at, z: a[1] + ez * q.at, y: y0 + q.y0, w: q.w * Math.abs(ex), h: q.h }); };
   space.wall = (/** @type {any} */ q) => {
     for (const h of q.holes ?? []) { const kind = h.kind ?? 'gap'; along(q.from, q.to, q.y0 ?? 0, { kind: kind === 'gap' && (h.h ?? 2.15) > 1.9 && (h.y0 ?? 0) < 0.3 && (h.w ?? 1) < 2.6 ? 'door' : kind, at: h.at, y0: h.y0 ?? (kind === 'window' ? 1 : 0), w: h.w ?? 1, h: Math.min((q.y1 ?? 3) - (q.y0 ?? 0) - (h.y0 ?? 0), h.h ?? (kind === 'window' ? 1.2 : 2.15)) }); }
@@ -156,8 +158,13 @@ export function recordHoles(space) {
   };
   space.box = (/** @type {any} */ q) => {
     const c = Math.cos(q.yaw ?? 0), s = Math.sin(q.yaw ?? 0);
+    // (a mattress, a pad: what somebody can lie on)
+    { const [a, b] = Math.abs(c) > 0.7 ? [q.w, q.d] : [q.d, q.w]; if (q.h <= 0.2 && (q.y ?? 0) >= 0.3 && (q.y ?? 0) < 1 && Math.min(q.w, q.d) > 0.6 && Math.min(q.w, q.d) < 1.15 && Math.max(q.w, q.d) > 1.7 && Math.max(q.w, q.d) < 2.2) out.push({ kind: 'bed', x: q.x, z: q.z, y: 0, w: a, h: (q.y ?? 0) + q.h, d: b }); }
     for (const d of q.decals?.front ?? []) if (d.kind === 'door' || d.kind === 'window') { const u = (d.u0 + d.u1) / 2 - q.w / 2; out.push({ kind: d.kind, x: q.x + c * u + (s * q.d) / 2, z: q.z + s * u - (c * q.d) / 2, y: (q.y ?? 0) + d.v0, w: (d.u1 - d.u0) * Math.abs(c), h: d.v1 - d.v0 }); }
     return box(q);
   };
+  // (the door of a cell: a picture of bars on the floor, or the gap between two lengths of bars as high as a room)
+  space.sprite = (/** @type {any} */ q) => { if (q.w > 1.05 && q.w < 1.16 && q.h > 2 && q.h < 2.1 && (q.y ?? 0) < 0.1) out.push({ kind: 'cell', x: q.x, z: q.z, y: 0, w: q.w, h: q.h }); return sprite(q); };
+  space.fence = (/** @type {any} */ q) => { if (q.kind === 'bars' && q.h > 2 && q.from[1] === q.to[1]) { for (const v of rails) if (v.from[1] === q.from[1]) for (const [a, b] of [[v.to[0], q.from[0]], [q.to[0], v.from[0]]]) if (b - a > 0.8 && b - a < 1.4) out.push({ kind: 'cell', x: (a + b) / 2, z: q.from[1], y: 0, w: b - a, h: 2.1 }); rails.push(q); } return fence(q); };
   return out;
 }
