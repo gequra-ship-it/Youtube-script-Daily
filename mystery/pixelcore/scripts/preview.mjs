@@ -11,12 +11,12 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 import { parseArgs, num, parseXY, runMain, UsageError, isMain, checkOutputs, pageFiles } from './lib/cli.mjs';
 import { encodePNG } from './lib/png.mjs';
 import { installDomShim, startWatchdog } from './node-run.mjs';
-import { lightModel, createPx, readPx, shadePx, ownOf, ownStep, addLamp, footOf, lampRay, rayHeight } from '../assets/engine/gfx/shade.js';
-import { lampReach } from '../assets/engine/gfx/passes/composite.js';
-import { getPaletteLUT, gradeColor, hexToLinear } from '../assets/engine/gfx/palette.js';
-import { MATERIAL_TABLE } from '../assets/engine/gfx/material.js';
-import { valueNoise } from '../assets/engine/core/rng.js';
-import { ditherThreshold } from '../assets/engine/paint/dither.js';
+import { lightModel, createPx, readPx, shadePx, ownOf, ownStep, addLamp, footOf, lampRay, rayHeight } from '../engine/gfx/shade.js';
+import { lampReach } from '../engine/gfx/passes/composite.js';
+import { getPaletteLUT, gradeColor, hexToLinear } from '../engine/gfx/palette.js';
+import { MATERIAL_TABLE } from '../engine/gfx/material.js';
+import { valueNoise } from '../engine/core/rng.js';
+import { ditherThreshold } from '../engine/paint/dither.js';
 import { FONT_H, blit, createImage, crop, drawText, resizeNearest } from './lib/image.mjs';
 import { PROBE_VIEWS, probeAt, probeFrame, probeLines, shadeViews, sunInfo } from './lib/measure.mjs';
 import { softRenderer } from './lib/softpage.mjs';
@@ -75,12 +75,12 @@ Exit codes: 0 ok · 1 the page threw or has no layers · 2 bad arguments · 137 
  * @typedef {Object} Scene
  * @property {any} px the page contract @property {number} W @property {number} H @property {any} env the light environment in use, its palette as colours
  * @property {any} depth the depth model or undefined @property {Layer[]} layers far to near @property {any[]} lights this frame's addLight() records, world px
- * @property {(import('../assets/engine/gfx/shade.js').Own | null)[]} [own] the ramps its materials keep to, by material id
+ * @property {(import('../engine/gfx/shade.js').Own | null)[]} [own] the ramps its materials keep to, by material id
  * @property {{ cols: number, rows: number, data: ArrayLike<number>, x: number, y: number, tile: number } | null} [darkMap] what the scene gave r.setDarkMap
  * @property {{ x: number, y: number }} cam @property {() => Promise<void>} stop ends the watchdog
  */
 
-const OWN = fileURLToPath(new URL('../assets/engine', import.meta.url));
+const OWN = fileURLToPath(new URL('../engine', import.meta.url));
 /** The files this script stands in for (gfx/) or drives (core/) that a project's engine copy has otherwise than the skill's own. @param {string} engine @returns {string[]} */
 export function engineDrift(engine) {
   if (fs.realpathSync(engine) === fs.realpathSync(OWN)) return [];
@@ -203,7 +203,7 @@ async function holdScene(file, o, px, engine, stop) {
   if (!layers.length) throw new Error(`${file} handed no baked layers to the renderer (app.setLayers)`);
   // the project runs its own copy of the engine: its material rows and registered palettes live there
   let env = r.environment || {};
-  /** the ramps its materials keep to, by id @type {(import('../assets/engine/gfx/shade.js').Own | null)[]} */ let own = [];
+  /** the ramps its materials keep to, by id @type {(import('../engine/gfx/shade.js').Own | null)[]} */ let own = [];
   if (engine) {
     const of = (/** @type {string} */ f) => import(pathToFileURL(path.join(/** @type {string} */ (engine), 'gfx', f)).href);
     const M = await of('material.js'), P = await of('palette.js');
@@ -221,7 +221,7 @@ const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {num
 /**
  * The frame: the nearest px of every layer at its own scroll, each in its own light, graded and snapped to the palette.
  * @param {Pick<Scene, 'W' | 'H' | 'env' | 'depth' | 'layers' | 'lights' | 'cam' | 'darkMap' | 'own'>} s @param {{ layers?: string[] }} [o] layers: only these
- * @returns {{ width: number, height: number, data: Uint8Array, model: import('../assets/engine/gfx/shade.js').LightModel, at: (x: number, y: number) => any }}
+ * @returns {{ width: number, height: number, data: Uint8Array, model: import('../engine/gfx/shade.js').LightModel, at: (x: number, y: number) => any }}
  *   at(x, y): what a px is made of
  */
 export function previewFrame(s, o = {}) {
@@ -471,7 +471,7 @@ async function main() {
   if (!many) throw new UsageError(`--view "${opt.view}" names no view`);
   if (opt.out) checkOutputs([['--out', opt.out, '.png']], [...pageFiles(pos[0]), opt.input]);
   if (opt.view) {
-    const { DEBUG_VIEW_NAMES } = await import('../assets/engine/gfx/renderer.js'), odd = shown.filter((v) => !DEBUG_VIEW_NAMES.includes(v));
+    const { DEBUG_VIEW_NAMES } = await import('../engine/gfx/renderer.js'), odd = shown.filter((v) => !DEBUG_VIEW_NAMES.includes(v));
     if (odd.length) throw new UsageError(`--view ${odd.join(', ')}: no such view. There are ${DEBUG_VIEW_NAMES.join(', ')}`);
   }
   const times = opt.at !== undefined ? String(opt.at).split(',').map((v) => num(v.trim(), 'at')) : [opt.t === undefined ? undefined : num(opt.t, 't')];

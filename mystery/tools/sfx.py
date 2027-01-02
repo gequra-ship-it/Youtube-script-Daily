@@ -1,19 +1,24 @@
 #!/usr/bin/env python3
-"""Restrained, organic sound effects and room beds for Miya's Exit Interview (synthesized, zero third-party samples).
-usage: sfx.py <out dir>   -> previews. tools/soundscape.py places and mixes them.
+"""All sounds of Miya's Exit Interview by name, synthesized here (zero third-party samples).
+usage: sfx.py <out dir> [name ...]   -> previews. tools/soundscape.py places and mixes them.
 
-Design rules:
-  - Warm low-pass air absorption (no harsh digital high-frequency fizz).
-  - RMS-aware normalization so sustained sounds never blast louder than short transients.
-  - Spoken radio/tape/intercom/phone audio is processed directly on the TTS voice in soundscape.py
-    rather than overlaying raw static noise.
+SHOTS   one-shots: the 102 effects of sfx_catalog.py (rules and levels: docs/guideline/09-audio.md), what the pictures ask for by
+        name, and the older ones below that the catalogue has nothing for. SAME: older names that are now one of the catalogue.
+ROOMS   ten older loops below and the twelve place beds of sfx_places.py
+one()   gives a sound whose loudest 21 ms step is 0 dB. How loud it is heard is LEVEL[name], in dB against the V90 of the voice (soundscape.py):
+        never a fixed gain, never the peak (a bang has 11 dB between the two, a hum 3).
+Spoken radio/tape/intercom/phone audio is made from the voice itself in soundscape.py, not by laying noise over it.
 """
+import functools
 import os
 import sys
 import zlib
 
 import numpy as np
-from scipy.signal import butter, fftconvolve, sosfiltfilt
+from scipy.signal import butter, fftconvolve, resample_poly, sosfilt, sosfiltfilt
+
+import sfx_catalog
+import sfx_places
 
 SR = 24000
 
@@ -75,36 +80,15 @@ def env(x, a, r):
 
 
 # One-shots (organic, dark-room friendly, warm low-pass rolloff) ---------
-def knock(r):  # muted wood knock
-    body = modes(.48, ((112, 1.0, .048), (198, .55, .032), (345, .25, .018)))
-    tap = .38 * noise(r, .48, 220, 1600) * np.exp(-_t(.48) / .007)
-    return room(body + tap, r, .85, .28, 2200)
 
 
 def knock_stone(r):  # deep subterranean bedrock knock (never hollow/beepy)
     body = modes(.75, ((48, 1.0, .12), (86, .75, .085), (148, .35, .045), (290, .12, .02)))
     grit = .32 * noise(r, .75, 110, 950) * np.exp(-_t(.75) / .018)
-    return room(_lp(body + grit, 1250), r, 2.2, .45, 1400)
-
-
-def door(r):  # damped heavy wooden/iron door creak and soft latch
-    t = _t(1.1)
-    f = 165 + 48 * np.sin(2 * np.pi * .6 * t) + 12 * np.sin(2 * np.pi * 6.5 * t)
-    ph = 2 * np.pi * np.cumsum(f) / SR
-    creak = _lp((np.sin(ph) + .45 * np.sin(2 * ph) + .2 * np.sin(3 * ph)) * (.45 + .55 * np.sin(2 * np.pi * 8 * t) ** 2), 1400) * np.sin(np.pi * t / 1.1) * .16
-    shut = modes(.65, ((62, 1.0, .10), (124, .55, .06), (250, .22, .025))) + .35 * noise(r, .65, 140, 1200) * np.exp(-_t(.65) / .022)
-    return room(lay(2.0, (0, creak), (1.15, shut)), r, 1.2, .35, 2200)
-
-
-def slam(r):  # distant heavy containment door thud
-    body = modes(1.3, ((42, 1.0, .24), (84, .7, .14), (178, .28, .055)))
-    air = .5 * noise(r, 1.3, 80, 1400) * np.exp(-_t(1.3) / .04)
-    return room(_lp(body + air, 1700), r, 2.2, .45, 1800)
-
-
-def lock(r):  # brass bolt sliding into seat
-    c = lambda f, a: a * (modes(.22, ((f, 1.0, .018), (f * 1.54, .5, .012))) + .35 * noise(r, .22, 900, 3800) * np.exp(-_t(.22) / .005))  # noqa: E731
-    return room(lay(.75, (0, c(680, .55)), (.14, c(940, .45)), (.42, c(480, .9))), r, .65, .25, 3200)
+    near = .5 * modes(.75, ((262, 1.0, .05), (540, .4, .025))) + .45 * noise(r, .75, 900, 5000) * np.exp(-_t(.75) / .006)  # (a phone plays nothing below 150 Hz)
+    x = room(_lp(body * r.uniform(.8, 1) + grit, 1250), r, 2.2, .45, 1400)
+    x[:len(near)] += near * r.uniform(.8, 1.2)
+    return x
 
 
 def metal(r):  # damped iron pipe / rail clank (no piercing ring)
@@ -113,31 +97,9 @@ def metal(r):  # damped iron pipe / rail clank (no piercing ring)
     return room(_lp(body + hit, 2600), r, 2.0, .38, 2400)
 
 
-def steps(r, low=82, n=5, gap=.58, bright=1100):
-    ev = [
-        (i * gap + r.uniform(-.025, .025),
-         r.uniform(.65, 1.0) * (modes(.22, ((low, 1.0, .035), (low * 1.9, .35, .022)))
-                                + .45 * noise(r, .22, 180, bright) * np.exp(-_t(.22) / .028)))
-        for i in range(n)
-    ]
-    return room(lay(n * gap, *ev), r, 1.1, .32, 1800)
-
-
-def heavy_steps(r):
-    return steps(r, 42, 4, .88, 620)
-
-
 def gravel(r):
     ev = [(i * .56, env(noise(r, .28, 650, 3200), .04, .16) * r.uniform(.45, .85)) for i in range(5)]
     return _lp(lay(2.8, *ev), 3000)
-
-
-def drip(r):  # natural cavern water drop (subtle pitch rise + wide dark reverb)
-    def one():
-        t = _t(.14)
-        f = r.uniform(760, 1220) * (1 + 1.1 * t)
-        return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / .024)
-    return room(lay(3.0, *[(x, a * one()) for x, a in ((0, .9), (1.18, .62), (2.45, .75))]), r, 2.6, .55, 2400)
 
 
 def splash(r):
@@ -153,12 +115,6 @@ def bell(r):
 
 def small_bell(r):
     return room(lay(1.5, *[(i * .14, .55 * modes(1.1, ((1660, 1.0, .24), (2640, .4, .14)))) for i in range(3)]), r, 1.1, .3, 3200)
-
-
-def phone(r):  # muffled distant rotary bell (use 'phone' vocal DSP for speech!)
-    t = _t(1.5)
-    ring = (np.sin(2 * np.pi * 1120 * t) + .7 * np.sin(2 * np.pi * 1380 * t)) * (.55 + .45 * np.sign(np.sin(2 * np.pi * 19 * t)))
-    return room(_lp(env(ring, .02, .28) * .45, 2600), r, .8, .3, 2400)
 
 
 def click(r):  # crisp mechanical switch / shutter
@@ -197,10 +153,6 @@ def thunder(r):
     return _lp(x + lay(2.8, (0, .25 * noise(r, .8, 160, 1400) * np.exp(-_t(.8) / .14)))[:len(x)], 1200)
 
 
-def shot(r):  # distant muffled report in a stone shaft
-    return room(_lp(noise(r, .55, 75, 2800) * np.exp(-_t(.55) / .035) + modes(.55, ((62, 1.0, .08),)), 2200), r, 2.5, .5, 1800)
-
-
 def crack(r):  # stone/timber stress fracture
     ev = [(r.uniform(0, .65) if i else 0, r.uniform(.3, .95) * noise(r, .18, 420, 3600) * np.exp(-_t(.18) / r.uniform(.005, .022))) for i in range(8)]
     return room(lay(.95, *ev, (0, modes(.45, ((78, .85, .08), (148, .35, .05))))), r, 1.5, .38, 2600)
@@ -210,18 +162,9 @@ def rumble(r):
     return _lp(env(noise(r, 4.2, 22, 85), 1.0, 1.7), 160)
 
 
-def glass(r):
-    ev = [(r.uniform(0, .45) if i else 0, r.uniform(.2, .75) * modes(.5, ((r.uniform(1900, 4400), 1, r.uniform(.025, .10)),))) for i in range(14)]
-    return room(lay(1.0, (0, .6 * noise(r, .25, 1600, 5600) * np.exp(-_t(.25) / .018)), *ev), r, .8, .25, 4200)
-
-
 def paper(r):
     x = noise(r, .68, 1100, 4800) * (.18 + np.abs(noise(r, .68, 2, 18)))
     return _lp(env(x, .08, .28) * .75, 4200)
-
-
-def pencil(r):
-    return _lp(lay(1.5, *[(i * .20 + r.uniform(0, .05), env(noise(r, .14, 1600, 4600), .02, .05) * r.uniform(.3, .55)) for i in range(7)]), 4200)
 
 
 def keys(r):
@@ -231,11 +174,6 @@ def keys(r):
 
 def match(r):
     return _lp(lay(1.4, (0, noise(r, .3, 950, 4800) * np.exp(-_t(.3) / .07)), (.18, env(noise(r, 1.0, 420, 2800), .15, .7) * .4)), 3800)
-
-
-def heart(r):
-    b = modes(.38, ((46, 1.0, .075), (72, .45, .05)))
-    return _lp(lay(3.2, *[(i * .95 + o, a * b) for i in range(4) for o, a in ((0, 1.0), (.27, .62))]), 260)
 
 
 def breath(r):
@@ -257,27 +195,11 @@ def hum_voice(r):
     return room(_lp(lay(3.2, *ev), 1600), r, 3.2, .85, 1800)
 
 
-def growl(r):
-    t = _t(1.9)
-    f = 54 + 8 * noise(r, 1.9, 1, 6)
-    x = np.tanh(2.2 * np.sin(2 * np.pi * np.cumsum(f) / SR)) * (.6 + .4 * np.sin(2 * np.pi * 24 * t)) + .65 * noise(r, 1.9, 80, 480)
-    return _lp(env(x, .5, .7), 620)
-
-
 def howl(r):
     t = _t(3.2)
     f = 260 + 135 * np.sin(np.pi * np.minimum(t / 2.1, 1) * .5) - 75 * np.maximum(0, t - 2.2)
     p = 2 * np.pi * np.cumsum(f + 4 * np.sin(2 * np.pi * 4.5 * t)) / SR
     return room(_lp(env(np.sin(p) + .25 * np.sin(2 * p), .55, 1.0), 1600), r, 3.6, 1.1, 1600)
-
-
-def scream(r):  # distant resonant pressure/pipe groan (organic, never a harsh FM siren)
-    t = _t(2.2)
-    f = 420 + 165 * np.sin(np.pi * t / 2.2) + 28 * noise(r, 2.2, 3, 18)
-    p = 2 * np.pi * np.cumsum(f) / SR
-    tone = np.tanh((np.sin(p) + .45 * np.sin(1.498 * p) + .25 * np.sin(2.01 * p)) * 1.4)
-    steam = .55 * noise(r, 2.2, 550, 2400)
-    return room(_lp(env((tone * .65 + steam) * .55, .28, .85), 2200), r, 3.4, .9, 2000)
 
 
 def crow(r):
@@ -298,17 +220,8 @@ def engine(r):
 
 def ears(r):  # subtle tinnitus ring (attenuated so it doesn't hurt headphones)
     t = _t(4.2)
-    return env((np.sin(2 * np.pi * 4180 * t) + .4 * np.sin(2 * np.pi * 4230 * t)) * np.exp(-t / 1.8), .08, 2.0) * .28
-
-
-def boom(r):  # deep soft sub-impact
-    t = _t(3.0)
-    return room(_lp(np.sin(2 * np.pi * np.cumsum(56 * np.exp(-t / .5) + 31) / SR) * np.exp(-t / .72), 260), r, 2.8, .3, 400)
-
-
-def rise(r):  # restrained atmospheric swell
-    t = _t(2.8)
-    return _lp((noise(r, 2.8, 95, 920) * .65 + np.sin(2 * np.pi * np.cumsum(64 + 34 * t ** 2 / 2.8) / SR)) * (t / 2.8) ** 3, 1200)
+    f = r.uniform(3900, 4400)
+    return env((np.sin(2 * np.pi * f * t) + .4 * np.sin(2 * np.pi * (f + 50) * t)) * np.exp(-t / 1.8), .08, 2.0) * .28
 
 
 def chime(r):  # three calm warm bronze notes (D4-F4-C4)
@@ -321,12 +234,53 @@ def organ(r):  # distant deep hydraulic pipe chord
     return room(_lp(env(sig, .55, 1.4) * .38, 1300), r, 3.4, .65, 1500)
 
 
-SHOTS = {f.__name__: f for f in (
-    knock, knock_stone, door, slam, lock, metal, steps, heavy_steps, gravel, drip, splash,
-    bell, small_bell, phone, click, static, beeps, siren, horn, thunder, shot, crack, rumble,
-    glass, paper, pencil, keys, match, heart, breath, whisper, hum_voice, growl, howl, scream,
-    crow, engine, ears, boom, rise, chime, organ,
-)}
+def wheel_squeak(r):  # one bad wheel of a trolley or a bucket, down a long corridor: a chirp a turn, the other wheels roll under it
+    turn, top = r.uniform(.55, .7), r.uniform(2300, 2900)
+    ev, at = [], .05
+    for i in range(int(r.integers(5, 8))):
+        d = r.uniform(.09, .16)
+        u = np.linspace(0, 1, len(_t(d)))
+        f = top * r.uniform(.95, 1.06) * (1 + .16 * np.sin(np.pi * u) - .05 * u)
+        p = 2 * np.pi * np.cumsum(f) / SR
+        ev.append((at, r.uniform(.6, 1) * env((np.sin(p) + .35 * np.sin(2.02 * p)) * (.8 + .2 * np.sin(2 * np.pi * 42 * _t(d))), .018, .05)))
+        at += turn * r.uniform(.92, 1.08)
+    roll = env(noise(r, at, 120, 300), .4, .5) * (.7 + .3 * np.sin(2 * np.pi * _t(at) / turn))[:max(64, int(at * SR))]
+    return room(lay(at, (0, .22 * roll), *ev), r, 2.6, .5, 3400)
+
+
+def brass_can(r):  # a brass can falls into a wire basket: the knock, and the wire that goes on shaking
+    hit = modes(1.1, ((310, .8, .10), (740, 1.0, .16), (1650, .6, .09), (2480, .2, .05))) + .7 * noise(r, 1.1, 300, 4200) * np.exp(-_t(1.1) / .012)
+    ev, at, k = [(0, hit)], .09, .6
+    while at < .75:
+        ev.append((at, k * r.uniform(.7, 1.1) * (modes(.2, ((740 * r.uniform(.97, 1.03), .7, .04), (2100 * r.uniform(.9, 1.1), .6, .02))) + .5 * noise(r, .2, 1200, 4600) * np.exp(-_t(.2) / .005))))
+        at, k = at + r.uniform(.05, .11), k * .78
+    return room(lay(1.2, *ev), r, .9, .22, 4200)
+
+
+def string_snap(r):  # a string that is loose and then tight: the crack of it, the desk it jerks
+    x = noise(r, .5, 1500, 5000) * np.exp(-_t(.5) / .016) + .35 * modes(.5, ((196, 1.0, .09), (392, .5, .05), (590, .3, .04)))
+    desk = .8 * modes(.5, ((118, 1.0, .07), (232, .6, .05))) + .3 * noise(r, .5, 250, 1500) * np.exp(-_t(.5) / .02)
+    return room(lay(.7, (0, x), (.02, desk)), r, .7, .2, 4600)
+
+
+OLD = {f.__name__: (f, lev, kind) for lev, kind, fs in (
+    (-3, "story", (brass_can, string_snap, knock_stone, metal, splash, bell, siren, horn, crack, howl, organ, chime, crow)),
+    (-6, "story", (thunder, rumble, engine, hum_voice, whisper, breath, small_bell, match, wheel_squeak)),
+    (-8, "small", (click, static, beeps, ears)),
+    (-12, "move", (gravel, paper, keys)),
+) for f in fs}
+# older name -> the effect of the catalogue that took its place, with what to ask of it
+SAME = {"knock": "knock_one", "shot": "gunshot", "boom": "slow_boom", "slam": "door_slam", "lock": "key_lock", "glass": "glass_break", "heart": "heartbeat", "scream": "scream_far", "phone": "phone_bell", "rise": "riser_noise", "window_break": "glass_break",
+        "thud_above": "deep_thud", "door_creak": "door_wood_open", "wind_gust": "gust", "footsteps": "steps", "ui_select": "ui_ok", "beep": "scanner_beep", "flicker": "tube_flicker", "lights_out": "breaker_down", "sting": "sting_hit", "notice": "emote_pop", "ask": "emote_q", "step": "step_concrete"}
+SHOTS = {**{k: v[0] for k, v in OLD.items()}, **{k: v.make for k, v in sfx_catalog.CATALOG.items()}}
+SHOTS.update({k: SHOTS[v] for k, v in SAME.items()})
+LEVEL = {**{k: v[1] for k, v in OLD.items()}, **{k: v.lev for k, v in sfx_catalog.CATALOG.items()}}
+LEVEL.update({k: LEVEL[v] for k, v in SAME.items()})
+KIND = {**{k: v[2] for k, v in OLD.items()}, **{k: v.kind for k, v in sfx_catalog.CATALOG.items()}}
+KIND.update({k: KIND[v] for k, v in SAME.items()})
+# the mixing table of the study, part 4: the true peak of each class (dBTP when the voice has V90 = -17), and that of the whole file
+PEAK = {"scare": -3, "act": -3, "jolt": -4, "screech": -6, "story": -6, "alert": -6, "small": -9, "move": -12, "beat": -9, "drone": -9, "rise": -6}
+V90 = -17
 
 
 # Room ambiences: 40 s loops (warmly filtered so they sit quietly under narration)
@@ -364,7 +318,7 @@ def river(r, d):
 def cave(r, d):
     x = .55 * noise(r, d, 32, 220)
     for at in np.arange(3, d - 5, 6.5):
-        s = drip(r)[:int(2.8 * SR)] * r.uniform(.18, .42)
+        s = sfx_catalog.drip(r)[:int(2.8 * SR)] * r.uniform(.18, .42)
         i = int((at + r.uniform(0, 2)) * SR)
         s = s[:len(x) - i]
         x[i:i + len(s)] += s
@@ -413,47 +367,115 @@ def hall(r, d):
     return _lp(x, 1400)
 
 
-ROOMS = {f.__name__: f for f in (rain, wind, sea, river, cave, night, machine, train, fire, hall)}
+LOOPS = {f.__name__: f for f in (rain, wind, sea, river, cave, night, machine, train, fire, hall)}
+ROOMS = {**LOOPS, **sfx_places.PLACES}
 
 
-def _norm(x, peak=0.78, max_rms=0.18):
-    """Peak + RMS bounded normalization so sustained cues never overpower short transients."""
-    x = x - x.mean()
-    mx = float(np.abs(x).max()) + 1e-9
-    x = x / mx * peak
-    rms = float(np.sqrt(np.mean(x ** 2))) + 1e-9
-    if rms > max_rms:
-        x = x * (max_rms / rms)
-    return x.astype(np.float32)
+STEP = 504  # 21 ms: every level in the study is the RMS of such a step
 
 
-def one(name, seed=0):
-    """Generate one RMS-balanced, warm-filtered one-shot SFX."""
-    x = SHOTS[name](np.random.default_rng(zlib.crc32(name.encode()) + seed))
-    nz = np.nonzero(np.abs(x) > np.abs(x).max() * .002)[0]
-    if len(nz):
-        x = x[:nz[-1] + 1].copy()
-    k = min(len(x), int(.035 * SR))
-    if k > 1:
-        x[-k:] *= np.linspace(1, 0, k)
-    return _norm(x)
+def steps_db(x):
+    """RMS in dB of every 21 ms step; stereo = both ears together"""
+    x = np.asarray(x, np.float64)
+    p = (x ** 2).mean(1) if x.ndim > 1 else x ** 2
+    p = np.pad(p, (0, -len(p) % STEP)).reshape(-1, STEP).mean(1)
+    return 10 * np.log10(p + 1e-12)
 
 
-def bed(name, n):
-    """n samples of a room bed at RMS 1, looped with a 3 s equal-power crossfade."""
-    d, f = 40, 3 * SR
-    x = ROOMS[name](np.random.default_rng(zlib.crc32(name.encode())), d)
-    ramp = np.linspace(0, 1, f)
-    loop = x[:-f].copy()
-    loop[:f] = loop[:f] * np.sqrt(ramp) + x[-f:] * np.sqrt(1 - ramp)
-    loop = loop - loop.mean()
-    return np.tile(loop / (np.sqrt(np.mean(loop ** 2)) + 1e-9), n // len(loop) + 1)[:n].astype(np.float32)
+def loudest(x):
+    """the loudest 21 ms, wherever they begin, in dB"""
+    x = np.asarray(x, np.float64)
+    p = np.cumsum(np.r_[np.zeros(STEP), (x ** 2).mean(1) if x.ndim > 1 else x ** 2, np.zeros(STEP)])
+    return 10 * np.log10(max((p[STEP:] - p[:-STEP]).max() / STEP, 1e-12))
+
+
+def kweight(x):
+    """as the ear weighs it (ITU-R BS.1770), mono or stereo (n, 2), at 24 kHz"""
+    def shelf():
+        a, w, q = 10 ** (3.99984385397 / 40), 2 * np.pi * 1681.9744509555319 / SR, .7071752369554193
+        al, c, s = np.sin(w) / (2 * q), np.cos(w), 2 * np.sqrt(a) * np.sin(w) / (2 * q)
+        b = np.array([a * ((a + 1) + (a - 1) * c + s), -2 * a * ((a - 1) + (a + 1) * c), a * ((a + 1) + (a - 1) * c - s), (a + 1) - (a - 1) * c + s, 2 * ((a - 1) - (a + 1) * c), (a + 1) - (a - 1) * c - s])
+        return b / b[3] if al else b
+    low = butter(2, 38.1, "high", fs=SR, output="sos")
+    return sosfilt(np.vstack([shelf()[None], low]), np.asarray(x, np.float64), axis=0)
+
+
+def momentary(x, step=.02):
+    """LUFS of every 400 ms (the needle of a level meter), one value each `step` s, as if mono went to both ears"""
+    y = kweight(x)
+    p = (y ** 2).sum(1) if y.ndim > 1 else 2 * y ** 2
+    n, k = int(.4 * SR), int(step * SR)
+    c = np.cumsum(np.r_[0, p, np.zeros(n)])
+    at = np.arange(0, max(1, len(p)), k)
+    return -.691 + 10 * np.log10((c[at + n] - c[at]) / n + 1e-12)
+
+
+def true_peak(x):
+    """dBTP: the peak between the samples too (4 x)"""
+    x = np.asarray(x, np.float64)
+    i = int((np.abs(x).max(1) if x.ndim > 1 else np.abs(x)).argmax())
+    near = x[max(0, i - 2000):i + 2000]
+    return 20 * np.log10(max(np.abs(resample_poly(near, 4, 1, axis=0)).max(), np.abs(x).max(), 1e-9))
+
+
+def fit(x, crest):
+    """loudest step to 0 dB with the true peak at most `crest` dB over it: the top is bent, not cut (R27)"""
+    for _ in range(12):
+        x = x / 10 ** (loudest(x) / 20)
+        over = true_peak(x) - crest
+        if over <= 0.05:
+            break
+        top = np.abs(x).max() * 10 ** (-min(over, 3) / 20)
+        knee = .6 * top
+        big = np.abs(x) > knee
+        x = np.where(big, np.sign(x) * (knee + (top - knee) * np.tanh((np.abs(x) - knee) / (top - knee))), x)
+    return x
+
+
+@functools.lru_cache(maxsize=96)
+def _one(name, seed, how):
+    real = SAME.get(name, name)
+    x = np.asarray(SHOTS[name](np.random.default_rng([zlib.crc32(real.encode()), seed]), **dict(how)), np.float64)
+    x = sosfilt(butter(2, 35, "high", fs=SR, output="sos"), np.concatenate([x, np.zeros((240, *x.shape[1:]))]), axis=0)  # no DC, nothing that only shakes a headphone
+    mono = np.abs(x).max(1) if x.ndim > 1 else np.abs(x)
+    loud = np.nonzero(mono > mono.max() * .0006)[0]
+    x = x[:loud[-1] + 1]
+    k = min(len(x) // 3, int(.03 * SR))  # never a cut tail: 30 ms at least
+    x[:12] = x[:12] * np.linspace(0, 1, 12).reshape(-1, *([1] * (x.ndim - 1)))  # half a millisecond: an edge, not a click
+    x *= np.r_[np.ones(len(x) - k), np.linspace(1, 0, k) ** 2].reshape(-1, *([1] * (x.ndim - 1)))
+    x = fit(x, PEAK[KIND[name]] - V90 - LEVEL[name]).astype(np.float32)
+    x.setflags(write=False)
+    return x
+
+
+def one(name, seed=0, **how):
+    """One take of a one-shot, mono (n,) or stereo (n, 2), loudest step 0 dB. Another seed is another take (R25); `how`: options of its maker."""
+    if name not in SHOTS:
+        raise KeyError(f"no sound '{name}' (have: {' '.join(sorted(SHOTS))})")
+    return _one(name, int(seed), tuple(sorted(how.items())))
+
+
+def bed(name, n, seed=0):
+    """n samples of a place, stereo, RMS 1: what is the same in both ears, and a little that is not (R28)"""
+    if name in LOOPS:
+        d, f = 40, 3 * SR
+        x = LOOPS[name](np.random.default_rng(zlib.crc32(name.encode())), d)
+        ramp = np.linspace(0, 1, f)
+        loop = x[:-f].copy()
+        loop[:f] = loop[:f] * np.sqrt(ramp) + x[-f:] * np.sqrt(1 - ramp)
+        loop = (loop - loop.mean()) / (np.sqrt(np.mean(loop ** 2)) + 1e-9)
+        long = np.tile(loop, n // len(loop) + 2).astype(np.float32)
+        mid, side = long[:n], long[11 * SR:11 * SR + n]
+    else:
+        mid, side = sfx_places.render(name, np.random.default_rng([zlib.crc32(name.encode()), int(seed)]), n)
+    return np.stack([mid + .45 * side, mid - .45 * side], 1)
 
 
 if __name__ == "__main__":
     import soundfile as sf
     os.makedirs(sys.argv[1], exist_ok=True)
-    for name in SHOTS:
-        sf.write(os.path.join(sys.argv[1], f"{name}.wav"), one(name) * .45, SR)
-    for name in ROOMS:
-        sf.write(os.path.join(sys.argv[1], f"room_{name}.wav"), np.clip(bed(name, 12 * SR) * .06, -1, 1), SR)
+    for name in sys.argv[2:] or [*SHOTS, *ROOMS]:
+        if name in SHOTS:
+            sf.write(os.path.join(sys.argv[1], f"{name}.wav"), np.clip(one(name) * 10 ** ((V90 + LEVEL[name]) / 20), -1, 1), SR)
+        else:
+            sf.write(os.path.join(sys.argv[1], f"room_{name}.wav"), np.clip(bed(name, 30 * SR) * .03, -1, 1), SR)

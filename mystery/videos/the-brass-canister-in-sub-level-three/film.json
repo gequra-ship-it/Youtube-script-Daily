@@ -2,12 +2,16 @@
   "engine": "pixelcore",
   "resolution": [480, 270],
   "chapters": [
-    {"id": "ch01", "page": "index.html", "extra": "ch=1", "paras": [1, 17]},
-    {"id": "ch02", "page": "index.html", "extra": "ch=2", "paras": [18, 32]},
-    {"id": "ch03", "page": "index.html", "extra": "ch=3", "paras": [33, 46]},
-    {"id": "ch04", "page": "index.html", "extra": "ch=4", "paras": [47, 65]},
-    {"id": "ch05", "page": "index.html", "extra": "ch=5", "paras": [66, 84]},
-    {"id": "ch06", "page": "index.html", "extra": "ch=6", "paras": [85, 109]},
-    {"id": "ch07", "page": "index.html", "extra": "ch=7", "paras": [110, 127]}
+    {"id": "ch01_breakfast", "title": "Breakfast", "page": "index.html", "extra": "ch=1", "paras": [1, 6]},
+    {"id": "ch02_the_sixth_rule", "title": "The Sixth Rule", "page": "index.html", "extra": "ch=2", "paras": [7, 12]},
+    {"id": "ch03_the_man_who_patted_his_pocket", "title": "The Man Who Patted His Pocket", "page": "index.html", "extra": "ch=3", "paras": [13, 18]},
+    {"id": "ch04_one_silver_plated_thimble", "title": "One Silver-Plated Thimble", "page": "index.html", "extra": "ch=4", "paras": [19, 23]},
+    {"id": "ch05_the_string", "title": "The String", "page": "index.html", "extra": "ch=5", "paras": [24, 30]},
+    {"id": "ch06_twenty_eight", "title": "Twenty-Eight", "page": "index.html", "extra": "ch=6", "paras": [31, 37]},
+    {"id": "ch07_one_tarnished_brass_hairpin", "title": "One Tarnished Brass Hairpin", "page": "index.html", "extra": "ch=7", "paras": [38, 43]},
+    {"id": "ch08_the_night_round", "title": "The Night Round", "page": "index.html", "extra": "ch=8", "paras": [44, 50]},
+    {"id": "ch09_be_nice", "title": "Be Nice", "page": "index.html", "extra": "ch=9", "paras": [51, 57]},
+    {"id": "ch10_anything_at_all", "title": "Anything at All", "page": "index.html", "extra": "ch=10", "paras": [58, 64]},
+    {"id": "ch11_nobody_at_the_gate", "title": "Nobody at the Gate", "page": "index.html", "extra": "ch=11", "paras": [65, 71]}
   ]
 }

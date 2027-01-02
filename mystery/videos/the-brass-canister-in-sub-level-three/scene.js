@@ -1,859 +1,972 @@
 // @ts-check
-// Miya's Exit Interview — Episode 2: "The Brass Canister in Sub-Level Three"
-// 100% Bespoke 7-Chapter Visual Design (ZERO recycled Ep1 monsters or cave corridors):
-//   - Distinct 1960s institutional / cognitohazard / memory-bleed visual language & palettes
-//   - Ch1: Warm yellow-lit Sub-Level Three bay + animated 2:14 AM canister drop + curled slip
-//   - Ch2: 1968 sepia TB sanatorium ward memory bleed over bolted concrete bay (iron beds, vintage nurse)
-//   - Ch3: Bright daytime institutional bay & sunlit break alcove + Arthur Bell in blue coveralls + vanishing key afterimage
-//   - Ch4: Bright rain-streaked morning cafeteria + moving tray-carrier brushing past Graham's surreal wall-through faceless void (snaps back at 8:12!)
-//   - Ch5: Floor-to-ceiling blue-cloth ledger archive -> Harlan Vance's blindingly bare sterile office + 28 drifting keepsake ghosts
-//   - Ch6: 3 AM fluorescent locker room -> 12-hour vigil -> vivid summer rain tin-roof wooden porch memory bleed with two children
-//   - Ch7: Pre-dawn tiled lobby + animated mail courier cart + sleepy guard booth -> cool misty pine-forest dawn access road escape
+// The Brass Canister in Sub-Level Three. places.js: the bay, the corridor, the ward that comes up through them; things.js: the machine, the beds, the nurse, the close-ups; kit.js draws them, roles.js dresses who is only here.
+import { runEpisode } from '../../pixelcore/sets/episode.js';
+import './roles.js';
+import { BIOMES } from './places.js';
+import { ACTORS, OBJECTS } from './things.js';
 
-import {
-  Z, bakeOcclusion, shapeRect, shapePoly, shapeEllipse,
-  formFlat, formBevel, formRelief, formRound, patternOf, paintSurface,
-  createWind, createLife,
-} from '../../pixelcore/engine/pixelcore.js';
-import { createMarks } from '../../pixelcore/engine/marks.js';
-import { falling } from '../../pixelcore/engine/marks/falling.js';
-import { createLobes } from '../../pixelcore/engine/lobes.js';
-import { rise } from '../../pixelcore/engine/lobes/rise.js';
-import { veil } from '../../pixelcore/engine/lobes/veil.js';
-import { createBody } from '../../pixelcore/engine/body.js';
-import { onTwo } from '../../pixelcore/engine/body/onTwo.js';
+const CAST = {
+  lead: { id: 'lead', role: 'archivist', lead: true }, dennis: { id: 'dennis', role: 'dennis' }, selwyn: { id: 'selwyn', role: 'selwyn' }, graham: { id: 'graham', role: 'graham' },
+  lionel: { id: 'lionel', role: 'lionel' }, lou: { id: 'lou', role: 'lou' }, sister: { id: 'sister', role: 'sister' },
+};
 
-import {
-  SLATE, BRICK, TIMBER, STONE, BRONZE, BRINE, PAPER, RED, GLOW, MIST, RAIN,
-  LIGHT_COLORS, RESEARCHER_ROW,
-} from '../../pixelcore/sets/palette.js';
-import { boxOf, makeSurfacePainter, paintArchiveDesk } from '../../pixelcore/sets/props.js';
-import { drawShotCutFade } from '../../pixelcore/sets/horror.js';
-import { createMysteryFilm } from '../../pixelcore/sets/film.js';
-
-const params = new URLSearchParams(globalThis.location?.search ?? '');
-const CH = Math.max(1, Math.min(7, Number(params.get('ch')) || 1));
-
-// ============================================================================
-// EPISODE-2 EXCLUSIVE PALETTES (1960s institutional, sepia memory, cafeteria, pine dawn)
-// ============================================================================
-const INST_CREAM = [0x26241d, 0x3f3c32, 0x625d4e, 0x8d8672, 0xbab39e];
-const HOSP_GREEN = [0x13201b, 0x1f362e, 0x315247, 0x4b7466, 0x719a8c];
-const CAFE_TILE  = [0x1d252b, 0x313e47, 0x4e606e, 0x788e9e, 0xa8becd];
-const SEPIA_MEM  = [0x1c140e, 0x382819, 0x60442a, 0x916a42, 0xc79d6c];
-const PINE_DAWN  = [0x0c161b, 0x172930, 0x26424a, 0x41666e, 0x759ba2];
-const BLUE_CLOTH = [0x141d2a, 0x223247, 0x364d6b, 0x526e91, 0x7894b8];
-const STERILE    = [0x1e2226, 0x343a40, 0x525a63, 0x79838e, 0xa8b2bd];
-
-function paintInstitutionalRoom(surf, putSurf, worldW, {
-  upperRamp = INST_CREAM, lowerRamp = HOSP_GREEN, floorRamp = SLATE,
-  floorY = 216, ceilH = 34, x0 = 0, x1 = worldW,
-} = {}) {
-  const w = Math.max(1, x1 - x0);
-  const ceil = shapeRect(x0, 0, w, ceilH);
-  putSurf(ceil, formFlat(), upperRamp, 0, 'panels', { cell: 24 }, { z: Z.SURFACE - 0.01, occ: 160 });
-  const upper = shapeRect(x0, ceilH, w, 108);
-  putSurf(upper, formFlat(), upperRamp, 2, 'panels', { cell: 28 }, { z: Z.WALL + 0.02, occ: 60 });
-  const wainscot = shapeRect(x0, ceilH + 108, w, floorY - (ceilH + 108));
-  putSurf(wainscot, formFlat(), lowerRamp, 2, 'courses', { cell: 12, bond: 'running' }, { z: Z.WALL + 0.01, occ: 80 });
-  const floor = shapeRect(x0, floorY, w, 270 - floorY);
-  putSurf(floor, formBevel(floor, { width: 1 }), floorRamp, 2, 'courses', { cell: 16, bond: 'slabs' }, { z: Z.SURFACE, occ: 180 });
-  // Chair rail molding & baseboard
-  surf.brush({ z: Z.WALL, occ: 0 })
-    .rect(x0, ceilH + 106, w, 4, upperRamp[0])
-    .rect(x0, floorY - 5, w, 5, lowerRamp[0]);
-}
-
-function paintPneumaticConsole(surf, putSurf, x, floorY = 216) {
-  // Olive-sage 1960s pneumatic console bolted to the wall
-  const body = shapeRect(x, floorY - 78, 64, 78);
-  putSurf(body, formBevel(body, { width: 2 }), HOSP_GREEN, 2, 'panels', { cell: 16 }, { z: Z.PROP, occ: 170 });
-  // Vertical brushed steel shaft rising 2m to a DEAD-END WELDED STEEL CAP
-  const pipe = shapeRect(x + 24, floorY - 156, 16, 80);
-  putSurf(pipe, formRound({ box: boxOf(pipe), of: 'cylinder', bands: 4 }), STERILE, 2, 'panels', { cell: 10 }, { z: Z.PROP - 0.01, occ: 140 });
-  const cap = shapeRect(x + 17, floorY - 164, 30, 9);
-  putSurf(cap, formBevel(cap, { width: 1 }), STERILE, 3, 'panels', { cell: 8 }, { z: Z.PROP - 0.02, occ: 150 });
-  const b = surf.brush({ z: Z.PROP - 0.03, occ: 0 });
-  // Welded flange bolts, pressure dial, sending breach, brass lever & wire basket
-  b.rect(x + 19, floorY - 161, 3, 3, BRONZE[3])
-    .rect(x + 30, floorY - 161, 3, 3, BRONZE[3])
-    .rect(x + 41, floorY - 161, 3, 3, BRONZE[3])
-    .rect(x + 12, floorY - 70, 14, 14, PAPER[3]) // pressure gauge dial
-    .rect(x + 18, floorY - 64, 4, 1, RED[3])
-    .rect(x + 10, floorY - 50, 22, 24, SLATE[0]) // sending breach
-    .rect(x + 46, floorY - 56, 4, 24, BRONZE[3]) // brass lever
-    .rect(x + 44, floorY - 58, 8, 5, BRONZE[4])
-    // Wire receiving basket
-    .rect(x + 66, floorY - 26, 28, 26, SLATE[0])
-    .line(x + 66, floorY - 26, x + 94, floorY - 26, STERILE[3], 1)
-    .line(x + 66, floorY - 14, x + 94, floorY - 14, STERILE[2], 1)
-    .line(x + 73, floorY - 26, x + 73, floorY, STERILE[2], 1)
-    .line(x + 80, floorY - 26, x + 80, floorY, STERILE[2], 1)
-    .line(x + 87, floorY - 26, x + 87, floorY, STERILE[2], 1);
-  // Wall-mounted CCTV camera aimed directly at the welded steel cap
-  b.rect(x - 56, floorY - 168, 20, 10, STERILE[3])
-    .rect(x - 36, floorY - 166, 6, 6, SLATE[1])
-    .rect(x - 53, floorY - 165, 3, 3, RED[3]);
-}
-
-function paintWallClock(surf, x, y, minAngle = 0) {
-  const b = surf.brush({ z: Z.PROP - 0.02, occ: 0 });
-  b.rect(x - 10, y - 10, 20, 20, STERILE[2])
-    .rect(x - 8, y - 8, 16, 16, PAPER[3])
-    .rect(x, y - 6, 1, 6, SLATE[0])
-    .rect(x, y, Math.round(Math.cos(minAngle) * 5) || 5, 1, SLATE[0]);
-}
-
-function drawBrassCanister(r, x, y, opts = {}) {
-  const open = opts.open ?? false;
-  const slip = opts.slip ?? false;
-  const b = r.batch.style({ z: Z.ACTOR - 0.02, occ: 0, emis: opts.glow ? 85 : 0 });
-  b.rect(x - 5, y - 13, 10, 13, BRONZE[2])
-    .rect(x - 4, y - 12, 3, 11, BRONZE[4])
-    .rect(x - 5, y - 10, 10, 1, BRONZE[1])
-    .rect(x - 5, y - 3, 10, 1, BRONZE[1]);
-  if (!open) b.rect(x - 5, y - 15, 10, 2, BRONZE[3]);
-  else b.rect(x + 7, y - 3, 8, 3, BRONZE[3]);
-  if (slip) {
-    // Curled pale typewritten request slip
-    b.rect(x - 4, y - 22, 8, 10, PAPER[3])
-      .rect(x - 3, y - 20, 6, 1, SLATE[1])
-      .rect(x - 3, y - 18, 5, 1, SLATE[1])
-      .rect(x - 3, y - 16, 4, 1, SLATE[1]);
-  }
-}
-
-// Bespoke Ep2 Cognitohazard: Optical Blind-Spot Cutout (NO monster eyes! The viewer's gaze slides straight through to the background wall!)
-function drawCognitoBlindspot(r, x, y, t, opts = {}) {
-  const active = opts.active ?? true;
-  const seated = opts.seated ?? false;
-  const coatColor = opts.coatColor ?? STERILE[2];
-  const b = r.batch.style({ z: Z.ACTOR - 0.01, occ: 0 });
-  const bodyY = seated ? y - 34 : y - 44;
-  // Completely ordinary torso, collar, sleeves & hands
-  b.rect(x - 9, bodyY, 18, seated ? 22 : 30, coatColor)
-    .rect(x - 7, bodyY + 2, 14, seated ? 18 : 26, STERILE[3])
-    .rect(x - 4, bodyY - 3, 8, 4, PAPER[3]); // crisp white collar
-  if (!seated) {
-    b.rect(x - 7, y - 14, 5, 14, SLATE[1]).rect(x + 2, y - 14, 5, 14, SLATE[1]);
-  }
-  const hx = x - 7;
-  const hy = bodyY - 19;
-  if (!active) {
-    // Normal tired human face (after 8:12 AM when the blind spot snaps back!)
-    b.rect(hx + 1, hy + 1, 12, 15, SEPIA_MEM[4])
-      .rect(hx + 1, hy, 12, 4, SLATE[1]) // hair
-      .rect(hx + 4, hy + 7, 2, 2, SLATE[0])
-      .rect(hx + 9, hy + 7, 2, 2, SLATE[0]);
-    return;
-  }
-  // SURREAL OPTICAL BLIND-SPOT: background wall tiles show through where his face should be,
-  // framed by subtle shifting translucent shimmer lines so the brain cannot lock onto features!
-  b.rect(hx, hy, 14, 16, CAFE_TILE[1]);
-  const shift = Math.floor(t * 9) % 4;
-  for (let row = 0; row < 16; row += 4) {
-    b.rect(hx, hy + ((row + shift) % 16), 14, 1, CAFE_TILE[2]);
-  }
-  const shimmer = Math.round(55 + 45 * Math.sin(t * 6.5));
-  const be = r.batch.style({ z: Z.ACTOR - 0.02, occ: 0, emis: shimmer });
-  be.rect(hx - 1, hy + 1, 1, 14, PAPER[2])
-    .rect(hx + 14, hy + 1, 1, 14, PAPER[2])
-    .rect(hx + 2, hy + ((Math.floor(t * 15)) % 14), 10, 1, PAPER[3]);
-}
-
-// Bespoke Ep2 Figure: Ordinary seated/standing coworker, Arthur in blue coveralls, or Harlan in gray cardigan
-function drawCivilian(r, x, y, opts = {}) {
-  const coat = opts.coat ?? BLUE_CLOTH[2];
-  const shirt = opts.shirt ?? PAPER[2];
-  const seated = opts.seated ?? false;
-  const dir = opts.dir ?? 1;
-  const b = r.batch.style({ z: Z.ACTOR, occ: 0 });
-  const topY = seated ? y - 34 : y - 46;
-  b.rect(x - 8, topY, 16, seated ? 20 : 28, coat)
-    .rect(x - 3, topY + 2, 6, 12, shirt)
-    .rect(x - 5, topY - 14, 10, 13, SEPIA_MEM[4]) // head
-    .rect(x - 5, topY - 15, 10, 4, opts.hair ?? SLATE[1])
-    .rect(x + (dir > 0 ? 1 : -3), topY - 9, 2, 2, SLATE[0]); // eye
-  if (!seated) {
-    b.rect(x - 6, y - 18, 5, 18, SLATE[1]).rect(x + 1, y - 18, 5, 18, SLATE[1]);
-  }
-}
-
-// Bespoke Ep2 Visual: 1968 Sanatorium Hospital Bed & Vintage Nurse Ghostly Bleed
-function drawSanatoriumBleed(r, x, y, t, alpha) {
-  if (alpha <= 0.05) return;
-  const flicker = alpha * (0.78 + 0.22 * Math.sin(t * 4.5));
-  const emis = Math.round(95 * flicker);
-  const b = r.batch.style({ z: Z.ACTOR - 0.03, occ: 0, emis });
-  // Sepia ghost iron hospital bed frame + white sheets
-  b.rect(x, y - 32, 3, 32, SEPIA_MEM[3])
-    .rect(x + 62, y - 26, 3, 26, SEPIA_MEM[3])
-    .rect(x + 2, y - 18, 61, 8, PAPER[3])
-    .rect(x + 4, y - 22, 14, 5, PAPER[2]) // pillow
-    .rect(x + 2, y - 10, 61, 3, SEPIA_MEM[2]);
-  // Hanging sepia curtain rail & vintage nurse cap silhouette
-  b.rect(x - 10, y - 92, 84, 2, SEPIA_MEM[3])
-    .rect(x + 70, y - 90, 10, 68, SEPIA_MEM[2]);
-  // Ghostly 1968 nurse standing calmly by the bed
-  const nx = x + 84;
-  b.rect(nx - 6, y - 44, 12, 30, PAPER[2]) // white uniform
-    .rect(nx - 4, y - 56, 8, 11, SEPIA_MEM[4])
-    .rect(nx - 5, y - 59, 10, 4, PAPER[3]); // starched nurse cap
-}
-
-// Bespoke Ep2 Visual: 28 Fading Keepsake Ghosts behind Dr. Harlan Vance (wristwatch, maple leaf, ticket, penny, button...)
-function drawKeepsakeGhosts(r, cx, cy, t, progress) {
-  const count = Math.max(4, Math.min(28, Math.floor(8 + progress * 20)));
-  for (let i = 0; i < count; i++) {
-    const col = i % 7;
-    const row = Math.floor(i / 7);
-    const drift = ((t * 4.5 + i * 3.7) % 24);
-    const gx = cx - 84 + col * 28 + Math.round(Math.sin(t * 0.9 + i) * 2);
-    const gy = cy - 10 - row * 22 - Math.round(drift * 0.35);
-    const pulse = 0.45 + 0.55 * Math.sin(t * 2.1 + i * 1.3);
-    const b = r.batch.style({ z: Z.WALL - 0.03, occ: 0, emis: Math.round(90 * pulse) });
-    const kind = i % 4;
-    if (kind === 0) {
-      // Wristwatch silhouette
-      b.rect(gx, gy - 5, 2, 10, BRONZE[3]).rect(gx - 2, gy - 2, 6, 4, BRONZE[4]);
-    } else if (kind === 1) {
-      // Faded train ticket
-      b.rect(gx - 4, gy - 2, 9, 5, PAPER[2]).rect(gx - 2, gy, 5, 1, SLATE[1]);
-    } else if (kind === 2) {
-      // Pressed maple leaf / cedar sprig
-      b.rect(gx - 2, gy - 2, 5, 5, SEPIA_MEM[3]).rect(gx, gy - 4, 1, 8, SEPIA_MEM[4]);
-    } else {
-      // Copper penny / collar button
-      b.rect(gx - 2, gy - 2, 5, 5, BRONZE[4]).rect(gx - 1, gy - 1, 3, 3, BRONZE[2]);
-    }
-  }
-}
-
-function poseActor(res, simT, shot) {
-  const walking = Boolean(shot && shot.walking);
-  const dir = shot ? shot.dir : 1;
-  res.heading = dir >= 0 ? 0 : Math.PI;
-  if (walking && shot.actorX !== null) {
-    const stridePx = 58;
-    const dist = dir >= 0 ? shot.actorX : -shot.actorX;
-    const stride = (((dist % stridePx) + stridePx) % stridePx) / stridePx;
-    res.set('walk', stride);
-    res.pose.bow = 0.05;
-    res.pose.nod = Math.sin(stride * Math.PI * 2) * 0.03;
-  } else {
-    res.set('stand');
-    res.pose.breath = Math.sin(simT * 1.5) * 1.1;
-    res.pose.bow = 0.06;
-    res.pose.nod = -0.03 + Math.sin(simT * 0.6) * 0.12;
-    res.pose.hands = [11, 27, 7, 24];
-  }
-  res.build();
-}
-
-// ============================================================================
-// 7 BESPOKE CHAPTERS FOR EPISODE 2
-// ============================================================================
-const CHAPTERS = {
-  // --------------------------------------------------------------------------
-  // CH 1: Two Fourteen in the Morning (paras 1..17)
-  // Warm yellow-lit 1960s Sub-Level Three bay -> animated 2:14 AM brass canister drop ->
-  // smooth close-up on curled typed slip -> walking out into the quiet institutional hall
-  // --------------------------------------------------------------------------
-  1: {
-    air: 'mist',
-    worldW: 1440,
-    worldH: 270,
-    shots: [
-      { u0: 0.00, u1: 0.22, type: 'hold',   x0: 760, y0: 0, actorX0: 840, dir: 1, zoom: 1.0 }, // Open right in the warm Sub-Level Three bay!
-      { u0: 0.22, u1: 0.44, type: 'hold',   x0: 760, y0: 0, actorX0: 840, dir: 1, zoom: 1.85, focusX: 0.60, focusY: 0.64 }, // Smooth zoom-in on animated 2:14 AM brass canister & curled slip!
-      { u0: 0.44, u1: 0.64, type: 'hold',   x0: 760, y0: 0, actorX0: 840, dir: 1, zoom: 1.0 }, // Back to wide bay as Dennis drinks coffee
-      { u0: 0.64, u1: 1.00, type: 'follow', x0: 720, y0: 0, actorX0: 800, actorX1: 160, speed: 19, dir: -1 }, // Reverse R->L walk down warm institutional hall toward freight elevator
-    ],
-    paint({ layers: L }, { seed, worldW }) {
-      const { surface: surf } = L;
-      const putSurf = makeSurfacePainter(surf, seed + 10);
-      paintInstitutionalRoom(surf, putSurf, worldW, { upperRamp: INST_CREAM, lowerRamp: HOSP_GREEN, floorRamp: SLATE });
-      // Freight elevator at far left (x: 42..116)
-      const elev = shapeRect(42, 82, 72, 134);
-      putSurf(elev, formBevel(elev, { width: 2 }), STERILE, 2, 'panels', { cell: 24 }, { z: Z.PROP, occ: 160 });
-      surf.brush({ z: Z.PROP - 0.01, occ: 0 }).line(78, 84, 78, 216, SLATE[0], 2).rect(120, 136, 8, 14, BRONZE[3]);
-      // Institutional wooden doors & notice boards along corridor
-      for (const dx of [240, 460, 650]) {
-        const door = shapeRect(dx, 92, 48, 124);
-        putSurf(door, formBevel(door, { width: 2 }), TIMBER, 2, 'boards', { cell: 8, along: 'v' }, { z: Z.PROP, occ: 140 });
-      }
-      // Sub-Level Three Bay: archive desk, wall clock (2:14), olive pneumatic console, Dennis's folding chair & space heater
-      paintArchiveDesk(surf, putSurf, { x: 856, y: 170 });
-      paintWallClock(surf, 902, 78, 0.35);
-      paintPneumaticConsole(surf, putSurf, 988, 216);
-      // Space heater with glowing orange coils & green filing cabinets
-      const heater = shapeRect(1112, 194, 24, 22);
-      putSurf(heater, formBevel(heater, { width: 1 }), STERILE, 2, 'panels', { cell: 8 }, { z: Z.PROP, occ: 130 });
-      surf.brush({ z: Z.PROP - 0.02, occ: 0, emis: 160 }).rect(1116, 199, 16, 3, RED[3]).rect(1116, 205, 16, 3, BRONZE[4]);
-      for (let i = 0; i < 3; i++) {
-        const cab = shapeRect(1160 + i * 38, 114, 34, 102);
-        putSurf(cab, formBevel(cab, { width: 2 }), HOSP_GREEN, 1, 'panels', { cell: 22 }, { z: Z.PROP, occ: 160 });
-      }
-      bakeOcclusion(surf, { reach: 4, contact: 0.42, crevice: 0.32 });
+const EPISODE = {
+  slug: 'the-brass-canister-in-sub-level-three', seed: 20214, lead: 'archivist',
+  mood: { main: 'ochre', second: 'rust', relief: 'sepia' }, motif: 'machine',
+  biomes: BIOMES, objects: OBJECTS, actors: ACTORS,
+  chapters: {
+    // ======== 1. Breakfast
+    1: {
+      paras: [1, 6], worldW: 6160, cold: false, biomes: [{ kind: 'mess', x1: 960, mood: 'sepia' }, { kind: 'passage', x0: 960, x1: 1680, out: [1] }, { kind: 'bay', x0: 1680, x1: 2640 }, { kind: 'bank', x0: 2640, x1: 3360, mood: 'sepia' }, { kind: 'bay_back', x0: 3360, x1: 3920 }, { kind: 'bay_long', x0: 3920, x1: 4480, nodesk: 1 }, { kind: 'bay_frame', x0: 4480, x1: 5040 }, { kind: 'bay_floor', x0: 5040, x1: 5600 }, { kind: 'mess_long', x0: 5600, x1: 6160, mood: 'sepia' }],
+      people: [
+        { ...CAST.lead, x: 330, dir: 1, path: [{ p: 1, x: 330, cut: true, dir: 1, pose: 'sit', gesture: 'read' }, { p: 2, f: 0.2052, dir: 1, pose: 'sit' }, { p: 3, x: 1060, cut: true, pose: 'stand' }, { p: 3, f: 0.06, x: 1420, dir: 1 }, { p: 3, f: 0.5866, x: 4700, cut: true, dir: 1, gesture: 'give' }, { p: 3, f: 0.7646, x: 4150, cut: true, dir: -1, gesture: 'watch' }, { p: 3, f: 0.8296, x: 2030, cut: true, dir: 1 }, { p: 3, f: 0.93, x: 2060, dir: 1, gesture: 'watch' },
+          { p: 4, x: 2072, dir: 1, gesture: 'watch' }, { p: 4, f: 0.4828, x: 1700, cut: true, dir: 1 }, { p: 4, f: 0.8383, x: 3610, cut: true, dir: 1, gesture: 'shrug' },
+          { p: 5, x: 3590, cut: true, dir: 1, pose: 'sit', gesture: 'think' }, { p: 5, f: 0.1642, x: 4130, cut: true, dir: 1, pose: 'sit', gesture: 'think' }, { p: 5, f: 0.2714, x: 3590, cut: true, dir: 1, pose: 'sit', gesture: 'watch' }, { p: 5, f: 0.5866, x: 2082, cut: true, dir: 1, pose: 'sit', gesture: 'listen' },
+          { p: 5, f: 0.8918, x: 1700, cut: true }, { p: 6, x: 1700, cut: true }, { p: 6, f: 0.1351, x: 3628, cut: true, dir: 1, pose: 'kneel', gesture: 'reach' }, { p: 6, f: 0.3466, x: 3612, pose: 'stand', dir: 1, gesture: 'watch' }, { p: 6, f: 0.5678, x: 4750, cut: true, dir: -1, gesture: 'watch' }, { p: 6, f: 0.7087, x: 4130, cut: true, dir: 1, gesture: 'shrug' }, { p: 6, f: 0.8546, x: 2084, cut: true, gesture: 'reach', dir: 1 }] },
+        { ...CAST.graham, x: 560, dir: -1, p: 2, path: [{ p: 2, x: 560, cut: true, dir: -1, pose: 'sit', gesture: 'talk' }, { p: 2, f: 0.4746, dir: 1, pose: 'sit', gesture: 'listen' }, { p: 2, f: 0.6833, dir: -1, pose: 'sit', gesture: 'shrug' }] },
+        { ...CAST.dennis, x: 2120, dir: -1, p: [3, 6], path: [{ p: 3, x: 4780, cut: true, dir: -1, gesture: 'give' }, { p: 3, f: 0.7646, x: 4100, cut: true, dir: -1, gesture: 'point' }, { p: 3, f: 0.8296, x: 2110, cut: true, dir: 1, gesture: 'point' }, { p: 4, x: 2226, cut: true, dir: -1, gesture: 'watch' }, { p: 4, f: 0.8383, x: 3694, cut: true, dir: -1, pose: 'sit', gesture: 'read', hold: 'newspaper' }, { p: 5, f: 0.1642, x: 4240, cut: true, dir: -1, pose: 'sit', gesture: 'read', hold: 'newspaper' }, { p: 5, f: 0.2714, x: 3694, cut: true, dir: -1, pose: 'sit', gesture: 'reach', hold: null }, { p: 5, f: 0.5866, x: 2234, cut: true, dir: -1, pose: 'sit', gesture: 'reach' },
+          { p: 6, x: 2234, dir: -1, pose: 'sit', gesture: 'type' }, { p: 6, f: 0.1351, x: 3694, cut: true, dir: -1, pose: 'sit', gesture: 'type' }, { p: 6, f: 0.3466, dir: -1, pose: 'sit', gesture: 'drink', hold: 'cup' }, { p: 6, f: 0.5678, x: 4650, cut: true, dir: 1, pose: 'stand', gesture: 'talk', hold: null }, { p: 6, f: 0.7087, x: 4240, cut: true, dir: -1, pose: 'sit', gesture: 'count' }, { p: 6, f: 0.8546, x: 2234, cut: true, dir: -1, pose: 'sit', gesture: 'point' }] },
+        { id: 'teller', role: 'woman:1', x: 2910, dir: 1, p: 4, path: [{ p: 4, x: 2910, cut: true, dir: 1, gesture: 'hold', hold: 'canister' }, { p: 4, f: 0.1724, x: 2960, dir: 1, gesture: 'reach', hold: null }, { p: 4, f: 0.258, dir: 1, gesture: 'up' }] }, { id: 'waiting', role: 'businessman:1', x: 2850, dir: 1, p: 4, gesture: 'watch' },
+        { id: 'twenty1', role: 'scientist', x: 5760, dir: 1, depth: 1.2, p: 3, pose: 'sit', gesture: 'drink' }, { id: 'twenty2', role: 'engineer', x: 5990, dir: -1, depth: 1.2, p: 3, pose: 'sit', gesture: 'talk' }, { id: 'twenty3', role: 'woman', x: 5730, dir: 1, depth: 4, p: 3, pose: 'sit', gesture: 'read' }, { id: 'twenty4', role: 'businessman:1', x: 6000, dir: -1, depth: 4.2, p: 3, pose: 'sit', gesture: 'drink' }, { id: 'tray', role: 'guard', x: 5860, dir: 1, depth: 2.4, p: 3, path: [{ p: 3, x: 5850, cut: true, dir: 1, gesture: 'hold' }, { p: 3, f: 0.2362, x: 5930, dir: 1, pace: 'slow' }] },
+        { id: 'eater1', role: 'scientist', x: 180, dir: 1, depth: 2.1, p: [1, 3], pose: 'sit', gesture: 'drink' }, { id: 'eater2', role: 'woman', x: 420, dir: -1, depth: 2.1, p: [1, 3], pose: 'sit', gesture: 'talk' }, { id: 'eater3', role: 'engineer', x: 690, dir: -1, depth: 2.4, p: [1, 3], pose: 'sit', gesture: 'read' },
+      ],
+      actors: [{ id: 'nurse', kind: 'nurse', x: 800, dir: 1, depth: 2.4, p: 2, path: [{ p: 2, x: 850, cut: true, dir: 1 }, { p: 2, f: 0.4746, x: 1000, dir: 1, pace: 'slow' }] }],
+      objects: [
+        { id: 'seat1', kind: 'chair', x: 330, depth: 0.2, dir: 1 }, { id: 'table1', kind: 'mess_table', x: 378, depth: -0.1, plates: [-22, 20] }, { id: 'seat2', kind: 'chair', x: 560, depth: 0.2, dir: -1 }, { id: 'table2', kind: 'mess_table', x: 520, depth: -0.1, plates: [-30, 8], jump: [[1, 0, 1], [1, 0.97, 0]] },
+        { id: 'screamer', kind: 'unseen', x: 560, depth: 0.15, dir: -1, p: 1, does: [[1, -0.08, { pose: 'stand', bang: 1 }], [1, 0.16, { pose: 'sit', bang: 1 }], [1, 0.6166, { pose: 'stand', gesture: 'handsUp' }]] },
+        { id: 'machine', kind: 'machine', x: 2150, depth: 1.5, drops: [[5, 0.928, 'hit']], has: [[3, 0, 0], [5, 0.928, 1, 'hit']] }, { id: 'weld', kind: 'weld', x: 2150, depth: 1.49, at: 88, p: 4 }, { id: 'climber', kind: 'on_chair', role: 'archivist', x: 2124, depth: 1.3, p: 4, dir: 1 }, { id: 'over1', kind: 'goes_over', role: 'archivist', x: 2082, depth: 0, p: [5, 6], hit: [5, 0.5], dir: 1, until: [6, 0.1351] }, { id: 'desk', kind: 'night_desk', x: 2232, depth: -0.1, cup: [[3, 0, 8], [5, 0.3401, 8], [5, 0.3644, -12, 0.8]] }, { id: 'deskb', kind: 'night_desk', x: 3708, depth: -0.1, cup: [[3, 0, 8], [5, 0.3401, 8], [5, 0.3644, -12, 0.8], [6, 0.3466, 200]] }, { id: 'seatb1', kind: 'chair', x: 3694, depth: 0.2, dir: -1 }, { id: 'seatb2', kind: 'chair', x: 3590, depth: 0.2, dir: 1, p: [5, 5] }, { id: 'deskl', kind: 'night_desk', x: 4250, depth: -0.1, p: [5, 6] }, { id: 'seatl1', kind: 'chair', x: 4130, depth: 0.2, dir: 1, p: [5, 6] }, { id: 'seatl2', kind: 'chair', x: 4240, depth: 0.2, dir: -1, p: [5, 6] }, { id: 'machinef', kind: 'machine', x: 4830, depth: 1.2, has: [[3, 0, 0], [6, 0, 1]] }, { id: 'rocking', kind: 'big_basket', x: 5370, depth: 1, p: 6, drops: [[6, 0.4238]] }, { id: 'over', kind: 'big', role: 'archivist', x: 5250, dir: 1, s: 3.5, p: 6, does: [[6, 0, { pose: 'sit', bed: false, gesture: 'watch' }]] }, { id: 'seat3', kind: 'chair', x: 2234, depth: 0.2, dir: -1 }, { id: 'tube', kind: 'bank_tube', x: 3000, depth: 0.2, p: 4, sends: [[4, 0.227]] }, { id: 'tables', kind: 'spot', x: 470, y: 180, depth: 1, w: 120, h: 60 }, { id: 'hooks', kind: 'spot', x: 1960, y: 160, depth: 2, w: 60, h: 50 },
+      ],
+      inserts: [{ id: 'clock', kind: 'clock', time: '2:13' }],
+      cues: [{ p: 5, f: 0.8525, kind: 'whoosh_fast', k: 0.4 }, { p: 1, f: -0.0929, kind: 'scream_far', k: 1 }, { p: 1, f: -0.0816, kind: 'pound', k: 1 }, { p: 1, f: -0.0505, kind: 'pound', k: 0.9 }, { p: 1, f: -0.0194, kind: 'pound', k: 0.7 }, ...[0.1863, 0.2642, 0.5923, 0.6727, 0.798].flatMap((f, i) => [{ p: 1, f: f + 0.004, kind: 'deep_thud', k: 0.45 + 0.07 * (i % 2) }, { p: 1, f: f + 0.03, kind: i % 2 ? 'scream_far' : 'deep_thud', k: 0.36 }])],
+      cover: ['lead', 'dennis', 'machine'],
+      rows: [
+        { p: 1, type: 'hand', on: 'screamer', size: 'insert', at: 'center' },
+        { p: 1, f: 0.116, type: 'push', on: 'lead', size: 'medium', at: 'right3' },
+        { p: 1, f: 0.2861, type: 'truck', on: 'table2', size: 'wide', at: 'center' },
+        { p: 1, f: 0.4339, type: 'hand', on: 'screamer', size: 'close', at: 'right3' },
+        { p: 1, f: 0.6166, type: 'push', on: 'lead', size: 'full', at: 'center' },
+        { p: 1, f: 0.7212, type: 'hand', on: 'screamer', size: 'medium', at: 'right3' },
+        { p: 1, f: 0.8238, type: 'drift', on: 'lead', size: 'close', at: 'center' },
+        { p: 2, type: 'drift', on: 'graham', size: 'medium', at: 'right3' },
+        { p: 2, f: 0.3399, type: 'drift', on: 'graham', size: 'full', at: 'center' },
+        { p: 2, f: 0.4746, type: 'push', on: 'nurse', size: 'wide', at: 'right3' },
+        { p: 2, f: 0.6833, type: 'push', on: 'graham', size: 'close', at: 'center' },
+        { p: 2, f: 0.8787, type: 'hand', on: 'lead', size: 'medium', at: 'center' },
+        { p: 3, type: 'drift', on: 'lead', size: 'wide', at: 'center' },
+        { p: 3, f: 0.1228, type: 'push', on: 'lead', size: 'medium', at: 'left3' },
+        { p: 3, f: 0.2362, type: 'truck', on: 'tray', size: 'wide', at: 'center' },
+        { p: 3, f: 0.3239, type: 'push', on: 'lead', size: 'medium', at: 'right3' },
+        { p: 3, f: 0.4605, type: 'push', on: 'lead', size: 'wide', at: 'left3' },
+        { p: 3, f: 0.5866, type: 'drift', on: 'dennis', size: 'medium', at: 'right3' },
+        { p: 3, f: 0.7646, type: 'truck', on: 'dennis', size: 'full', at: 'center' },
+        { p: 3, f: 0.8296, type: 'push', on: 'machine', size: 'wide', at: 'right3' },
+        { p: 4, type: 'truck', on: 'teller', size: 'wide', at: 'center' },
+        { p: 4, f: 0.1724, type: 'push', on: 'tube', size: 'close', at: 'right3' },
+        { p: 4, f: 0.3127, type: 'drift', on: 'machine', size: 'insert', at: 'center' },
+        { p: 4, f: 0.4828, type: 'vertical', on: 'weld', size: 'medium', at: 'right3' },
+        { p: 4, f: 0.5724, type: 'truck', on: 'climber', size: 'full', at: 'right3' },
+        { p: 4, f: 0.6701, type: 'drift', on: 'climber', size: 'medium', at: 'center' },
+        { p: 4, f: 0.8383, type: 'drift', on: 'dennis', size: 'close', at: 'center' },
+        { p: 5, type: 'truck', on: 'dennis', size: 'full', at: 'left3' },
+        { p: 5, f: 0.1642, type: 'push', on: 'lead', size: 'wide', at: 'center' },
+        { p: 5, f: 0.2714, type: 'insert', on: 'clock' },
+        { p: 5, f: 0.3401, type: 'push', on: 'dennis', size: 'close', at: 'left3' },
+        { p: 5, f: 0.5138, type: 'push', on: 'lead', size: 'medium', at: 'center' },
+        { p: 5, f: 0.6412, type: 'truck', on: 'machine', size: 'wide', at: 'center' },
+        { p: 5, f: 0.8001, type: 'push', on: 'machine', size: 'medium', at: 'center' },
+        { p: 6, type: 'push', on: 'over1', size: 'full', at: 'center' },
+        { p: 6, f: 0.1351, type: 'hand', on: 'dennis', size: 'medium', at: 'center' },
+        { p: 6, f: 0.2451, type: 'drift', on: 'dennis', size: 'wide', at: 'center' },
+        { p: 6, f: 0.3466, type: 'push', on: 'dennis', size: 'close', at: 'right3' },
+        { p: 6, f: 0.4238, type: 'truck', on: 'rocking', size: 'wide', at: 'center' },
+        { p: 6, f: 0.5678, type: 'push', on: 'dennis', size: 'medium', at: 'left3' },
+        { p: 6, f: 0.7087, type: 'push', on: 'lead', size: 'wide', at: 'center' },
+        { p: 6, f: 0.8546, type: 'drift', on: 'machine', size: 'close', at: 'right3' },
+        { p: 5, f: 0.928, beat: 'startle', who: 'over1', threat: 'machine', strength: 1, size: 'close', sound: 'brass_can', shape: 'cut', react: 'none', words: 'Something came down the pipe' },
+        { p: 6, f: 0.302, beat: 'relief', who: 'dennis', emote: 'sweat' },
+      ],
     },
-    setup({ app, stack, seed, W, H, camera }) {
-      const wind = createWind({ x: 2, gust: 2, seed });
-      const life = createLife({ wind, view: [W, H], seed, layers: stack });
-      life.add(createLobes({ moves: rise({ from: [1068, 198], dir: 0, len: 30, speed: 6, sway: 2 }), look: veil({ ramp: 'MIST' }), colors: [MIST[2], MIST[1], MIST[0]] }));
-      const res = createBody({ built: onTwo(), row: RESEARCHER_ROW, size: 62 });
-      return {
-        registerRamps: { MIST },
-        reset() { life.reset(); },
-        update(dt, simT, shot) {
-          life.update(dt, camera);
-          poseActor(res, simT, shot);
-        },
-        render(r, t, shot) {
-          app.renderer.setScreenShake(0, 0);
-          life.draw(r.batch, 0, r.camera);
-          // Shift partner Dennis seated in his folding chair sipping coffee & reading newspaper
-          drawCivilian(r, 1138, 212, { coat: SEPIA_MEM[2], shirt: PAPER[2], seated: true, dir: -1 });
-          // Animated brass canister dropping down into the wire basket in Shot 1!
-          const dropY = shot.index === 0 ? Math.min(210, 140 + Math.round(shot.localU * 220)) : 210;
-          drawBrassCanister(r, 1068, dropY, { open: shot.index >= 1, slip: shot.index >= 1, glow: shot.index === 1 });
-          if (shot.actorX !== null) {
-            res.draw(r, Math.round(shot.actorX), 216, Z.ACTOR, 'researcher');
-          }
-          life.draw(r.batch, 1); life.drawFx(r.fx); life.lights(r);
-          // Warm yellow task lamp + gentle warm institutional ceiling lights (NOT dark blue cave!)
-          r.addLight({ name: 'task_lamp', x: 904, y: 146, color: LIGHT_COLORS.lamp, intensity: 2.1, radius: 220, kind: 'spot', dir: Math.PI * 0.5, angle: 46, edge: 18, width: 12, scatter: 0.60, front: 8 });
-          r.addLight({ name: 'heater_glow', x: 1124, y: 204, color: [1.0, 0.58, 0.25], intensity: 0.85, radius: 110, kind: 'point', scatter: 0.55 });
-          for (const lx of [160, 440, 740, 1040]) {
-            r.addLight({ name: `inst_${lx}`, x: lx, y: 42, color: LIGHT_COLORS.key, intensity: 1.15, radius: 240, kind: 'spot', dir: Math.PI * 0.5, angle: 56, edge: 20, width: 16, scatter: 0.48, front: 10 });
-          }
-          drawShotCutFade(r, r.camera.x, r.camera.y, W, H, shot.cutFade);
-        },
-      };
+    // ======== 2. The Sixth Rule
+    2: {
+      paras: [7, 12], worldW: 5920, biomes: [{ kind: 'bay', x1: 960 }, { kind: 'ruin', x0: 960, x1: 1920, mood: 'sepia' }, { kind: 'bay', x0: 1920, x1: 2880, mood: 'rust', door: 0.2, bare: 1 }, { kind: 'bay_back', x0: 2880, x1: 3440 }, { kind: 'bay_long', x0: 3440, x1: 4000, nodesk: 1 }, { kind: 'bay_frame', x0: 4000, x1: 4560 }, { kind: 'passage', x0: 4560, x1: 5280, mood: 'rust', out: [0] }, { kind: 'bay_shelves', x0: 5280, x1: 5920 }],
+      people: [
+        { ...CAST.lead, x: 380, dir: 1, path: [{ p: 7, x: 424, cut: true, dir: 1, gesture: 'watch' }, { p: 7, f: 0.0449, x: 3130, cut: true, dir: 1, gesture: 'read' }, { p: 7, f: 0.5233, x: 5600, cut: true, dir: 1, gesture: 'read' }, { p: 7, f: 0.7068, x: 3130, cut: true, dir: 1, gesture: 'shrug' }, { p: 8, x: 5580, cut: true, dir: 1, gesture: 'talk' }, { p: 8, f: 0.4693, x: 3660, cut: true, dir: 1, gesture: 'read' }, { p: 8, f: 0.8162, x: 5580, cut: true, dir: 1, gesture: 'point' },
+          { p: 9, x: 3130, cut: true, dir: 1, gesture: 'read' }, { p: 9, f: 0.1593, dir: 1, gesture: 'shrug' }, { p: 9, f: 0.4558, x: 3650, cut: true, dir: 1, gesture: 'watch' }, { p: 9, f: 0.7501, x: 420, cut: true, dir: 1, gesture: 'talk' }, { p: 10, x: 3760, cut: true, dir: -1, pose: 'sit', gesture: 'read' }, { p: 12, x: 2280, cut: true, dir: 1, pose: 'stand', gesture: 'watch' }, { p: 12, f: 0.6335, x: 3210, cut: true, dir: -1, gesture: 'talk' }, { p: 12, f: 0.7944, dir: -1, gesture: 'watch' }] },
+        { ...CAST.dennis, x: 554, dir: -1, p: [7, 9], path: [{ p: 7, x: 554, cut: true, dir: -1, pose: 'sit', gesture: 'talk' }, { p: 7, f: 0.0449, x: 3210, cut: true, dir: -1, pose: 'sit', gesture: 'watch' }, { p: 7, f: 0.5233, x: 5670, cut: true, dir: -1, pose: 'stand', gesture: 'watch' }, { p: 7, f: 0.7068, x: 3210, cut: true, dir: -1, pose: 'sit', gesture: 'talk' }, { p: 7, f: 0.7693, dir: -1, pose: 'sit', gesture: 'drink', hold: 'cup' }, { p: 8, x: 5640, cut: true, dir: 1, pose: 'stand', hold: null }, { p: 8, f: 0.0619, x: 5670, dir: 1, pose: 'stand', gesture: 'pull' }, { p: 8, f: 0.4693, x: 3750, cut: true, dir: -1, gesture: 'count' }, { p: 8, f: 0.8162, x: 5660, cut: true, dir: -1, gesture: 'watch' },
+          { p: 9, x: 3210, cut: true, dir: -1, pose: 'sit', gesture: 'read' }, { p: 9, f: 0.4558, x: 3760, cut: true, dir: -1, pose: 'sit', gesture: 'talk' }, { p: 9, f: 0.7501, x: 554, cut: true, dir: -1, pose: 'sit', gesture: 'freeze' }, { p: 9, f: 0.8162, dir: -1, pose: 'sit', gesture: 'think' }, { p: 9, f: 0.9256, dir: -1, pose: 'sit', gesture: 'type' }] },
+        { id: 'mopper', role: 'lionel', x: 4800, dir: 1, p: 7, hold: 'broom', path: [{ p: 7, x: 4740, cut: true, dir: 1 }, { p: 7, f: 0.4486, x: 4800, dir: 1, gesture: 'sweep', hold: 'broom' }] },
+        { id: 'foreman', role: 'worker', x: 1160, dir: 1, p: 10, path: [{ p: 10, x: 1120, cut: true, dir: 1, gesture: 'point' }, { p: 10, f: 0.4333, x: 1240, dir: 1, gesture: 'scratchHead' }] }, { id: 'digger', role: 'worker:1', x: 1060, dir: 1, p: 10, hold: 'hammer', path: [{ p: 10, x: 1040, cut: true, dir: 1 }, { p: 10, f: 0.1, x: 1180, dir: 1, gesture: 'watch' }] },
+        { id: 'eng1', role: 'engineer', x: 2360, dir: 1, p: [10, 11], path: [{ p: 10, x: 2320, cut: true, dir: 1, gesture: 'pickUp' }, { p: 10, f: 0.6843, x: 2372, cut: true, dir: 1, pose: 'kneel', hold: 'wrench', gesture: 'type' }, { p: 10, f: 0.8924, pose: 'kneel', dir: -1, hold: null, gesture: 'freeze' }, { p: 11, x: 4240, cut: true, dir: -1, pose: 'stand', gesture: 'refuse' }, { p: 11, f: 0.1204, x: 2344, cut: true, dir: 1, gesture: 'freeze' }, { p: 11, f: 0.1816, dir: 1, gesture: 'up' }, { p: 11, f: 0.3455, x: 2580, dir: 1, gesture: 'hug' }, { p: 11, f: 0.8281, x: 2080, cut: true, dir: 1, pose: 'sit', bed: false, gesture: 'think' }] },
+        { id: 'eng2', role: 'engineer:1', x: 2470, dir: -1, p: [10, 11], path: [{ p: 10, x: 2480, cut: true, dir: -1, gesture: 'type' }, { p: 10, f: 0.8924, dir: 1, gesture: 'freeze' }, { p: 11, x: 4290, cut: true, dir: -1, gesture: 'freeze' }, { p: 11, f: 0.1204, x: 2470, cut: true, dir: 1, gesture: 'freeze' }, { p: 11, f: 0.1816, x: 2500, dir: 1, gesture: 'point' }, { p: 11, f: 0.5596, dir: -1, pose: 'sit', bed: false, gesture: 'none' }, { p: 11, f: 0.8281, x: 2130, cut: true, dir: 1, pose: 'sit', bed: false, gesture: 'think' }] },
+        { id: 'guard', role: 'guard', x: 2200, dir: 1, p: 11, path: [{ p: 11, x: 4150, cut: true, dir: 1, gesture: 'talk' }, { p: 11, f: 0.1204, x: 2200, cut: true, dir: 1, gesture: 'watch' }, { p: 11, f: 0.3455, x: 2130, dir: 1, gesture: 'scratchHead' }] },
+        { id: 'third', role: 'third_man', x: 2290, dir: 1, p: 11, path: [{ p: 11, x: 1960, cut: true, dir: 1 }, { p: 11, f: 0.624, x: 2090, cut: true, dir: 1 }, { p: 11, f: 0.7334, x: 2360, dir: 1, pose: 'kneel', gesture: 'type' }, { p: 11, f: 0.8281, x: 1960, cut: true, dir: -1 }] },
+        { ...CAST.selwyn, x: 2340, dir: 1, p: 12, path: [{ p: 12, x: 2150, cut: true, dir: 1 }, { p: 12, f: 0.05, x: 2250, dir: 1, gesture: 'watch' }, { p: 12, f: 0.2771, x: 3640, cut: true, dir: 1 }, { p: 12, f: 0.4122, x: 424, cut: true, dir: 1, gesture: 'reach' }, { p: 12, f: 0.531, x: 3090, cut: true, dir: -1, gesture: 'talk' }, { p: 12, f: 0.7144, x: 3090, dir: 1, gesture: 'think' }, { p: 12, f: 0.7944, dir: 1, gesture: 'talk' }] },
+      ],
+      objects: [
+        { id: 'machine', kind: 'machine', x: 470, depth: 1.5, has: [[7, 0, 1], [7, 0.0449, 0]] }, { id: 'desk', kind: 'night_desk', x: 552, depth: -0.1, cup: 15 }, { id: 'seat', kind: 'chair', x: 554, depth: 0.2, dir: -1 }, { id: 'can', kind: 'brass_can', x: 524, depth: -0.12, high: 30, p: [7, 8] },
+        { id: 'deskb', kind: 'night_desk', x: 3224, depth: -0.1, cup: 15 }, { id: 'seatb', kind: 'chair', x: 3210, depth: 0.2, dir: -1 }, { id: 'deskl', kind: 'night_desk', x: 3770, depth: -0.1, p: [8, 10] }, { id: 'seatl', kind: 'chair', x: 3760, depth: 0.2, dir: -1, p: [8, 10] }, { id: 'machinef', kind: 'machine', x: 4350, depth: 1.2, has: [[7, 0, 0]] }, { id: 'bucketm', kind: 'mop_bucket', x: 4850, depth: 0.2, p: 7 }, { id: 'hall', kind: 'spot', x: 4960, y: 170, depth: 1, p: [8, 9] },
+        { id: 'oldmachine', kind: 'machine', x: 1500, depth: 2, mute: 1, p: 10, has: 0, drops: [[10, 0.4915, 'soft', 'x'], [10, 0.5324, 'soft', 'x']] }, ...[0, 1, 2].map((i) => ({ id: `spat${i}`, kind: 'brass_can', x: 1400 + i * 34, depth: 0.6 - i * 0.3, p: 10 })),
+        { id: 'console', kind: 'machine', x: 2410, depth: 1.5, has: [[10, 0, 0]] }, { id: 'tiles', kind: 'tile_wall', x: 2560, depth: 2.05, w: 220, h: 92, rise: [[10, 0, 0], [10, 0.8924, 0], [10, 0.99, 0.5, 2], [11, 0.1816, 0.5], [11, 0.2654, 1, 5], [11, 0.7744, 1], [11, 0.8281, 0, 0.3]] }, { id: 'sickbed', kind: 'ward_bed', x: 2650, depth: 1.2, p: 11, who: 'sick', pipe: false }, { id: 'window', kind: 'window', x: 2720, depth: 2, p: 11 },
+        { id: 'open', kind: 'housing', x: 2410, depth: 1.42, p: [10, 11], open: [[10, 0, 0], [10, 0.8384, 0], [10, 0.8785, 1, 2.5], [11, 0.7744, 1], [11, 0.8179, 0, 1.5]], bolts: [[10, 0.8384], [10, 0.8426], [10, 0.8665], [10, 0.8924]] }, { id: 'welder', kind: 'welder', x: 2380, depth: 1.3, p: 11, px: 30, py: 104, since: [11, 0.8281] },
+        { id: 'cloth', kind: 'cloth', x: 446, depth: 1.2, high: 45, p: 12, since: [12, 0.4122] }, { id: 'dark', kind: 'blackout', x: 4560, y: 250, depth: 0.1, w: 100, look: 360, p: 8, keys: [[8, 0, 0], [8, 0.559, 1], [8, 0.5746, 2], [8, 0.6034, 3], [8, 0.6176, 4], [8, 0.6556, 5]] }, { id: 'shadow', kind: 'wall_shadow', x: 4760, depth: 1.25, p: 9, at: [[9, 0, -60], [9, 0.601, 330, 8]] },
+      ],
+      inserts: [{ id: 'slip', kind: 'slip', lines: ['LIONEL BELL', 'ONE BENT BRASS', 'HOUSE KEY'], at: [7, 0.1859], speed: 7 }, { id: 'rules', kind: 'page', title: 'RULES', lines: ['1 TUE AND FRI 2:14', '2 TWELVE HOURS', '3 THE REAL THING', '4 OR MIDNIGHT', ['5 NEVER OPEN IT', 'red'], ['6 SAY GOOD EVENING', 'pencil']], upto: [[8, 0, 1], [8, 0.3555, 2], [8, 0.4693, 3], [8, 0.559, 4], [8, 0.705, 5]] }, { id: 'six', kind: 'page', title: 'RULES', s: 4, gap: 46, top: 72, lines: [['6 SAY GOOD EVENING', 'pencil'], ['  GIVE HER NO NAME', 'pencil']], upto: [[9, 0, 1], [9, 0.1038, 2]] }],
+      cover: ['lead', 'dennis', 'selwyn'],
+      rows: [
+        { p: 7, type: 'drift', on: 'lead', size: 'medium', at: 'center' },
+        { p: 7, f: 0.0449, type: 'drift', on: 'lead', size: 'close', at: 'right3' },
+        { p: 7, f: 0.1859, type: 'insert', on: 'slip' },
+        { p: 7, f: 0.4486, type: 'drift', on: 'mopper', size: 'medium', at: 'right3' },
+        { p: 7, f: 0.5233, type: 'drift', on: 'lead', size: 'medium', at: 'left3' },
+        { p: 7, f: 0.7068, type: 'hand', on: 'lead', size: 'medium', at: 'right3' },
+        { p: 7, f: 0.7693, type: 'push', on: 'dennis', size: 'close', at: 'center' },
+        { p: 7, f: 0.8892, type: 'push', on: 'dennis', size: 'full', at: 'right3' },
+        { p: 8, type: 'truck', on: 'dennis', size: 'wide', at: 'center' },
+        { p: 8, f: 0.1313, type: 'insert', on: 'rules' },
+        { p: 8, f: 0.4693, type: 'push', on: 'lead', size: 'full', at: 'center' },
+        { p: 8, f: 0.559, type: 'truck', on: 'dark', size: 'wide', at: 'center' },
+        { p: 8, f: 0.705, type: 'insert', on: 'rules' },
+        { p: 8, f: 0.8162, type: 'push', on: 'lead', size: 'medium', at: 'center' },
+        { p: 8, f: 0.8675, type: 'drift', on: 'dennis', size: 'close', at: 'left3' },
+        { p: 9, type: 'insert', on: 'six' },
+        { p: 9, f: 0.1593, type: 'push', on: 'lead', size: 'full', at: 'left3' },
+        { p: 9, f: 0.3566, type: 'hand', on: 'dennis', size: 'close', at: 'right3' },
+        { p: 9, f: 0.4558, type: 'push', on: 'dennis', size: 'medium', at: 'center' },
+        { p: 9, f: 0.601, type: 'drift', on: 'shadow', size: 'wide', at: 'center' },
+        { p: 9, f: 0.7501, type: 'hand', on: 'lead', size: 'close', at: 'center' },
+        { p: 9, f: 0.8162, type: 'push', on: 'dennis', size: 'medium', at: 'left3' },
+        { p: 10, type: 'push', on: 'lead', size: 'wide', at: 'center' },
+        { p: 10, f: 0.1492, type: 'truck', on: 'oldmachine', size: 'wide', at: 'right3' },
+        { p: 10, f: 0.2687, type: 'drift', on: 'oldmachine', size: 'medium', at: 'center' },
+        { p: 10, f: 0.379, type: 'push', on: 'foreman', size: 'full', at: 'right3' },
+        { p: 10, f: 0.4617, type: 'drift', on: 'oldmachine', size: 'medium', at: 'left3' },
+        { p: 10, f: 0.5926, type: 'drift', on: 'console', size: 'wide', at: 'right3' },
+        { p: 10, f: 0.6843, type: 'drift', on: 'eng1', size: 'medium', at: 'center' },
+        { p: 10, f: 0.8384, type: 'hand', on: 'open', size: 'close', at: 'center' },
+        { p: 10, f: 0.8924, type: 'truck', on: 'eng2', size: 'full', at: 'center' },
+        { p: 11, type: 'push', on: 'guard', size: 'full', at: 'center' },
+        { p: 11, f: 0.1204, type: 'truck', on: 'tiles', size: 'wide', at: 'center' },
+        { p: 11, f: 0.1816, type: 'drift', on: 'tiles', size: 'medium', at: 'right3' },
+        { p: 11, f: 0.2654, type: 'push', on: 'eng2', size: 'close', at: 'center' },
+        { p: 11, f: 0.3455, type: 'drift', on: 'eng1', size: 'full', at: 'right3' },
+        { p: 11, f: 0.449, type: 'drift', on: 'sickbed', size: 'medium', at: 'center' },
+        { p: 11, f: 0.5596, type: 'push', on: 'guard', size: 'wide', at: 'right3' },
+        { p: 11, f: 0.624, type: 'truck', on: 'third', size: 'wide', at: 'center' },
+        { p: 11, f: 0.7744, type: 'drift', on: 'third', size: 'medium', at: 'right3' },
+        { p: 11, f: 0.8281, type: 'drift', on: 'welder', size: 'medium', at: 'center' },
+        { p: 12, type: 'drift', on: 'selwyn', size: 'full', at: 'right3' },
+        { p: 12, f: 0.1441, type: 'push', on: 'selwyn', size: 'close', at: 'center' },
+        { p: 12, f: 0.2771, type: 'push', on: 'selwyn', size: 'wide', at: 'center' },
+        { p: 12, f: 0.4122, type: 'hand', on: 'cloth', size: 'medium', at: 'center' },
+        { p: 12, f: 0.531, type: 'drift', on: 'selwyn', size: 'close', at: 'left3' },
+        { p: 12, f: 0.6335, type: 'drift', on: 'lead', size: 'medium', at: 'left3' },
+        { p: 12, f: 0.7944, type: 'drift', on: 'selwyn', size: 'full', at: 'center' },
+      ],
     },
-  },
-
-  // --------------------------------------------------------------------------
-  // CH 2: The Capped Pipe — 1968 Sanatorium Memory Bleed (paras 18..32)
-  // Sepia 1968 rural TB sanatorium ward on left -> bolted Sub-Level Three bay on right
-  // When bolts loosen, sepia 1968 hospital beds & vintage nurses bleed over the concrete walls!
-  // --------------------------------------------------------------------------
-  2: {
-    air: 'mist',
-    worldW: 1440,
-    worldH: 270,
-    shots: [
-      { u0: 0.00, u1: 0.34, type: 'pan',    x0: 0,   y0: 0, x1: 380, y1: 0, speed: 16 }, // Smooth pan across sepia 1968 TB sanatorium ward
-      { u0: 0.34, u1: 0.58, type: 'hold',   x0: 760, y0: 0, actorX0: 845, dir: 1, zoom: 1.0 }, // Bolted Sub-Level Three bay with two engineers & wrench cart
-      { u0: 0.58, u1: 0.82, type: 'hold',   x0: 760, y0: 0, actorX0: 845, dir: 1, zoom: 1.75, focusX: 0.62, focusY: 0.54 }, // Smooth zoom as 1968 sepia ward hallucination overtakes the room!
-      { u0: 0.82, u1: 1.00, type: 'hold',   x0: 760, y0: 0, actorX0: 845, dir: 1, zoom: 1.0 }, // Snaps back to stark concrete once third tech tightens the bolts
-    ],
-    paint({ layers: L }, { seed }) {
-      const { surface: surf } = L;
-      const putSurf = makeSurfacePainter(surf, seed + 20);
-      // Left half (x: 0..720): 1968 Rural Tuberculosis Sanatorium Ward (warm sepia plaster, tall arched windows, iron hospital beds)
-      paintInstitutionalRoom(surf, putSurf, 1440, { upperRamp: SEPIA_MEM, lowerRamp: TIMBER, floorRamp: SEPIA_MEM, x0: 0, x1: 720 });
-      for (const wx of [70, 220, 370, 520]) {
-        const win = shapeRect(wx, 52, 84, 88);
-        putSurf(win, formBevel(win, { width: 2 }), PAPER, 2, 'panels', { cell: 20 }, { z: Z.WALL - 0.01, occ: 50 });
-        surf.brush({ z: Z.WALL - 0.02, occ: 0 }).line(wx + 42, 52, wx + 42, 140, TIMBER[1], 2).line(wx, 96, wx + 84, 96, TIMBER[1], 2);
-      }
-      // Three 1968 iron hospital beds along the ward
-      for (const bx of [84, 290, 495]) {
-        surf.brush({ z: Z.PROP, occ: 0 })
-          .rect(bx, 180, 4, 36, SLATE[1])
-          .rect(bx + 76, 186, 4, 30, SLATE[1])
-          .rect(bx + 4, 196, 72, 10, PAPER[3])
-          .rect(bx + 6, 191, 18, 6, PAPER[2])
-          .rect(bx + 4, 206, 72, 4, SEPIA_MEM[1]);
-      }
-
-      // Right half (x: 720..1440): Concrete Sub-Level Three bay with pneumatic console & red socket-wrench cart
-      paintInstitutionalRoom(surf, putSurf, 1440, { upperRamp: INST_CREAM, lowerRamp: HOSP_GREEN, floorRamp: SLATE, x0: 720, x1: 1440 });
-      paintPneumaticConsole(surf, putSurf, 1050, 216);
-      const cart = shapeRect(962, 180, 44, 36);
-      putSurf(cart, formBevel(cart, { width: 1 }), RED, 2, 'panels', { cell: 12 }, { z: Z.PROP, occ: 140 });
-      bakeOcclusion(surf, { reach: 4, contact: 0.42, crevice: 0.32 });
+    // ======== 3. The Man Who Patted His Pocket
+    3: {
+      paras: [13, 18], worldW: 6320, biomes: [{ kind: 'bay', x1: 960 }, { kind: 'passage', x0: 960, x1: 1920, mood: 'rust' }, { kind: 'mess', x0: 1920, x1: 2560, mood: 'sepia' }, { kind: 'room', x0: 2560, x1: 3040, mood: 'sepia', win: 0.76 }, { kind: 'mess', x0: 3040, x1: 3520, mood: 'rust' }, { kind: 'bay_back', x0: 3520, x1: 4080 }, { kind: 'bay_long', x0: 4080, x1: 4640, papers: 1 }, { kind: 'bay_frame', x0: 4640, x1: 5200 }, { kind: 'bay_floor', x0: 5200, x1: 5760 }, { kind: 'mess_long', x0: 5760, x1: 6320, mood: 'sepia' }],
+      people: [
+        { ...CAST.lead, x: 360, dir: 1, path: [{ p: 13, x: 4180, cut: true, dir: 1, torch: true }, { p: 13, f: 0.01, x: 4400, dir: 1, torch: true }, { p: 13, f: 0.1705, x: 436, cut: true, pose: 'kneel', dir: 1, torch: true }, { p: 13, f: 0.3986, pose: 'kneel', dir: 1, gesture: 'listen', torch: true }, { p: 13, f: 0.4998, x: 3740, cut: true, pose: 'kneel', dir: 1, gesture: 'freeze', torch: true }, { p: 13, f: 0.6139, x: 436, cut: true, pose: 'kneel', dir: 1, gesture: 'freeze', torch: true }, { p: 13, f: 0.7898, x: 418, pose: 'kneel', dir: 1, torch: true }, { p: 13, f: 0.893, x: 418, pose: 'kneel', dir: -1, gesture: 'recoil', torch: true }, { p: 14, torch: false, x: 430, dir: -1, pose: 'stand', gesture: 'talk' }, { p: 14, f: 0.3743, x: 4990, cut: true, dir: -1, gesture: 'watch' }, { p: 14, f: 0.5977, x: 3900, cut: true, dir: -1, gesture: 'watch' },
+          { p: 15, x: 3900, dir: -1, gesture: 'talk' }, { p: 15, f: 0.2772, x: 4430, cut: true, dir: -1, gesture: 'watch' }, { p: 15, f: 0.4929, x: 500, cut: true, dir: -1, gesture: 'pull' }, { p: 15, f: 0.6832, dir: -1, gesture: 'listen' }, { p: 15, f: 0.8525, x: 4360, cut: true, dir: 1, gesture: 'listen' }, { p: 16, x: 1500, cut: true, dir: -1, gesture: 'watch' }, { p: 16, f: 0.4633, x: 1560, cut: true, dir: -1 }, { p: 16, f: 0.5397, x: 1420, dir: -1 }, { p: 16, f: 0.6939, dir: -1, gesture: 'watch' }, { p: 16, f: 0.8301, x: 2110, cut: true, dir: 1, pose: 'sit', gesture: 'talk' }, { p: 17, x: 2110, dir: 1, pose: 'sit', gesture: 'listen' }, { p: 17, f: 0.4956, x: 5980, cut: true, dir: 1, pose: 'sit', gesture: 'listen' }, { p: 17, f: 0.8153, dir: 1, pose: 'sit', gesture: 'freeze' },
+          { p: 18, x: 3880, cut: true, dir: -1, pose: 'sit', gesture: 'watch' }, { p: 18, f: 0.2561, x: 4330, cut: true, dir: 1, pose: 'stand', gesture: 'talk' }, { p: 18, f: 0.6098, x: 4980, cut: true, dir: -1, gesture: 'shrug' }, { p: 18, f: 0.7518, x: 3880, cut: true, dir: -1, pose: 'sit', gesture: 'think' }, { p: 18, f: 0.828, x: 552, cut: true, dir: -1, pose: 'sit', gesture: 'think' }] },
+        { ...CAST.lionel, x: 300, dir: 1, p: [13, 17], path: [{ p: 13, x: 6290, cut: true, dir: 1 }, { p: 13, f: 0.8895, x: 372, cut: true, dir: 1, gesture: 'hold', hold: 'broom' }, { p: 14, x: 366, dir: 1, gesture: 'watch', hold: 'broom' }, { p: 14, f: 0.2497, dir: 1, gesture: 'read', hold: 'broom' }, { p: 14, f: 0.3743, x: 4890, cut: true, dir: 1, gesture: 'pockets', hold: null }, { p: 14, f: 0.5977, x: 3800, cut: true, dir: 1, gesture: 'read', hold: 'notes' }, { p: 14, f: 0.676, dir: 1, gesture: 'give', hold: null },
+          { p: 15, x: 3800, dir: 1, gesture: 'hug', hold: null }, { p: 15, f: 0.2772, x: 4340, cut: true, dir: -1, gesture: 'think', hold: null }, { p: 16, x: 1120, cut: true, dir: 1, gesture: 'sweep', hold: 'broom' }, { p: 16, f: 0.1437, x: 1180, dir: 1, gesture: 'pockets', hold: null }, { p: 16, f: 0.4633, x: 1240, cut: true, dir: 1, hold: 'broom' }, { p: 16, f: 0.5397, x: 1470, dir: 1, hold: null, idle: 'hang' }, { p: 16, f: 0.7643, x: 1480, dir: 1, gesture: 'sweep', hold: 'broom' }, { p: 16, f: 0.8301, x: 2230, cut: true, dir: -1, pose: 'sit', gesture: 'drink', hold: 'cup' }, { p: 17, x: 2230, dir: -1, pose: 'sit', gesture: 'talk' }, { p: 17, f: 0.4956, x: 6100, cut: true, dir: -1, pose: 'sit', gesture: 'drink', hold: 'cup' }, { p: 17, f: 0.7626, dir: -1, pose: 'sit', gesture: 'point' }] },
+        { id: 'young', role: 'lionel', x: 2710, dir: 1, p: 17, hold: null, pose: 'sit', gesture: 'watch', depth: 0.1 },
+        { ...CAST.selwyn, x: 380, dir: 1, p: 18, path: [{ p: 18, x: 3722, cut: true, dir: 1, hold: 'cup' }, { p: 18, f: 0.04, x: 3790, dir: 1, hold: 'cup', gesture: 'give' }, { p: 18, f: 0.2561, x: 4430, cut: true, dir: -1, hold: 'cup' }, { p: 18, f: 0.3671, dir: -1, hold: 'cup', gesture: 'talk' }, { p: 18, f: 0.6098, x: 4880, cut: true, dir: 1, hold: 'cup' }, { p: 18, f: 0.6561, x: 420, cut: true, dir: 1, hold: 'cup', gesture: 'up' }, { p: 18, f: 0.7518, x: 3780, cut: true, dir: 1, hold: 'cup', gesture: 'talk' }, { p: 18, f: 0.828, x: 3722, cut: true, dir: -1, hold: 'cup' }] },
+        ...[0, 1, 2].map((i) => ({ id: `chief${i}`, role: ['businessman', 'captain', 'businessman:1'][i], x: 3190 + i * 82, dir: i > 1 ? -1 : 1, depth: 0.35, p: 18, path: [{ p: 18, x: 3190 + i * 82, cut: true, dir: i > 1 ? -1 : 1, pose: 'sit', gesture: 'listen' }, { p: 18, f: [0.481, 0.4983, 0.5361][i], pose: 'sit', gesture: 'up' }] })),
+      ],
+      objects: [
+        { id: 'machine', kind: 'machine', x: 480, depth: 1.5, has: [[13, 0, 0]], sends: [[15, 0.5736]] }, { id: 'weld', kind: 'weld', x: 480, depth: 1.49, p: [13, 18] }, { id: 'desk', kind: 'night_desk', x: 566, depth: -0.1, cup: 15 }, { id: 'seat', kind: 'chair', x: 552, depth: 0.2, dir: -1 }, { id: 'bucket', kind: 'pail', x: 336, depth: 0.1, p: [13, 15], since: [13, 0, 'hit', -0.04] }, { id: 'shut', kind: 'under_door', x: 144, depth: 2.05, leaf: 1, p: 13, at: [[13, 0, -90], [13, 0.5812, -90], [13, 0.6628, -4, 2.2]] }, { id: 'shut2', kind: 'under_door', x: 3590, depth: 2.2, leaf: 1, p: 13, at: [[13, 0, -90]] }, { id: 'lamp18', kind: 'low_lamp', x: 3272, depth: 0.1, p: 18, high: 86 }, { id: 'plan', kind: 'plan', x: 3272, depth: 1.2, high: 46, p: 18 },
+        { id: 'deskb', kind: 'night_desk', x: 3880, depth: -0.1, cup: 15 }, { id: 'seatb', kind: 'chair', x: 3880, depth: 0.2, dir: -1, p: 18 }, { id: 'machinef', kind: 'machine', x: 5060, depth: 1.2, has: [[13, 0, 0]] }, { id: 'knees', kind: 'big', role: 'archivist', x: 5410, dir: 1, s: 2.9, p: 13, does: [[13, 0, { pose: 'kneel', gesture: 'peek' }]] }, { id: 'basketb', kind: 'big_basket', x: 5570, depth: 1, p: 13, has: 0 }, { id: 'bucketf', kind: 'mop_bucket', x: 4830, depth: 0.2, p: 14 }, { id: 't5', kind: 'mess_table', x: 6040, depth: -0.1, plates: [-20, 30], p: 17 }, { id: 's5', kind: 'chair', x: 5980, depth: 0.2, dir: 1, p: 17 }, { id: 's6', kind: 'chair', x: 6100, depth: 0.2, dir: -1, p: 17 },
+        { id: 'bucket2', kind: 'mop_bucket', x: 1090, depth: 0.3, p: 16 }, { id: 'pipe', kind: 'spot', x: 1300, depth: 1, p: 16 },
+        { id: 't1', kind: 'mess_table', x: 2170, depth: -0.1, plates: [-20, 30], p: [16, 17] }, { id: 's1', kind: 'chair', x: 2110, depth: 0.2, dir: 1 }, { id: 's2', kind: 'chair', x: 2230, depth: 0.2, dir: -1 }, { id: 'wife', kind: 'ward_bed', x: 2820, depth: 0.6, p: 17, who: 'wife', pipe: false, gesture: 'listen' }, { id: 'cedarseat', kind: 'chair', x: 2710, depth: 0.2, dir: 1, p: 17 }, { id: 'cedarwin', kind: 'spot', x: 2925, y: 170, depth: 1.5, p: 17 },
+        { id: 'board', kind: 'mess_table', x: 3270, depth: -0.1, plates: [], p: 18 }, ...[0, 1, 2].map((i) => ({ id: `bs${i}`, kind: 'chair', x: 3190 + i * 82, depth: 0.45, dir: i > 1 ? -1 : 1, p: 18 })),
+      ],
+      inserts: [{ id: 'key', kind: 'bent_key' }],
+      cover: ['lead', 'lionel', 'selwyn'],
+      rows: [
+        { p: 13, type: 'drift', on: 'lead', size: 'wide', at: 'center' },
+        { p: 13, f: 0.1705, type: 'drift', on: 'knees', size: 'wide', at: 'center' },
+        { p: 13, f: 0.3495, type: 'hand', on: 'machine', size: 'insert', at: 'center' },
+        { p: 13, f: 0.3986, type: 'drift', on: 'lead', size: 'close', at: 'right3' },
+        { p: 13, f: 0.4998, type: 'push', on: 'lead', size: 'full', at: 'center' },
+        { p: 13, f: 0.5812, type: 'drift', on: 'shut', size: 'medium', at: 'center' },
+        { p: 13, f: 0.7898, type: 'push', on: 'lead', size: 'close', at: 'center' },
+        { p: 13, f: 0.8991, type: 'push', on: 'lead', size: 'full', at: 'left3' },
+        { p: 14, f: 0.1382, type: 'drift', on: 'lead', size: 'close', at: 'left3' },
+        { p: 14, f: 0.3743, type: 'push', on: 'lionel', size: 'medium', at: 'right3' },
+        { p: 14, f: 0.5977, type: 'push', on: 'lionel', size: 'close', at: 'center' },
+        { p: 14, f: 0.676, type: 'drift', on: 'lionel', size: 'full', at: 'right3' },
+        { p: 14, f: 0.8134, type: 'insert', on: 'key' },
+        { p: 15, type: 'drift', on: 'lionel', size: 'medium', at: 'center' },
+        { p: 15, f: 0.1956, type: 'drift', on: 'lead', size: 'full', at: 'right3' },
+        { p: 15, f: 0.2772, type: 'drift', on: 'lionel', size: 'medium', at: 'left3' },
+        { p: 15, f: 0.3893, type: 'push', on: 'lionel', size: 'wide', at: 'center' },
+        { p: 15, f: 0.4929, type: 'drift', on: 'machine', size: 'medium', at: 'right3' },
+        { p: 15, f: 0.6832, type: 'drift', on: 'weld', size: 'insert', at: 'center' },
+        { p: 15, f: 0.8525, type: 'push', on: 'lead', size: 'wide', at: 'center', angle: 'low' },
+        { p: 16, type: 'hand', on: 'lionel', size: 'medium', at: 'right3' },
+        { p: 16, f: 0.1437, type: 'push', on: 'lionel', size: 'close', at: 'left3' },
+        { p: 16, f: 0.3604, type: 'push', on: 'lead', size: 'wide', at: 'right3' },
+        { p: 16, f: 0.4633, type: 'drift', on: 'lionel', size: 'full', at: 'center' },
+        { p: 16, f: 0.5995, type: 'drift', on: 'lionel', size: 'close', at: 'right3' },
+        { p: 16, f: 0.6939, type: 'push', on: 'lead', size: 'medium', at: 'right3' },
+        { p: 16, f: 0.8301, type: 'truck', on: 't1', size: 'wide', at: 'center' },
+        { p: 17, type: 'drift', on: 'lionel', size: 'close', at: 'center' },
+        { p: 17, f: 0.0676, type: 'drift', on: 't1', size: 'medium', at: 'center' },
+        { p: 17, f: 0.2787, type: 'truck', on: 'wife', size: 'wide', at: 'right3' },
+        { p: 17, f: 0.3927, type: 'drift', on: 'cedarwin', size: 'medium', at: 'center' },
+        { p: 17, f: 0.4956, type: 'drift', on: 'lionel', size: 'medium', at: 'center' },
+        { p: 17, f: 0.6634, type: 'truck', on: 't5', size: 'wide', at: 'center' },
+        { p: 17, f: 0.7626, type: 'push', on: 'lionel', size: 'close', at: 'left3' },
+        { p: 17, f: 0.886, type: 'push', on: 'lionel', size: 'full', at: 'left3' },
+        { p: 18, type: 'truck', on: 'selwyn', size: 'wide', at: 'right3' },
+        { p: 18, f: 0.1332, type: 'drift', on: 'selwyn', size: 'medium', at: 'center' },
+        { p: 18, f: 0.2561, type: 'push', on: 'selwyn', size: 'medium', at: 'left3' },
+        { p: 18, f: 0.3671, type: 'truck', on: 'board', size: 'wide', at: 'center' },
+        { p: 18, f: 0.5361, type: 'drift', on: 'board', size: 'medium', at: 'right3' },
+        { p: 18, f: 0.6098, type: 'push', on: 'lead', size: 'medium', at: 'center' },
+        { p: 18, f: 0.6561, type: 'hand', on: 'weld', size: 'medium', at: 'right3' },
+        { p: 18, f: 0.7518, type: 'drift', on: 'selwyn', size: 'close', at: 'center' },
+        { p: 18, f: 0.828, type: 'push', on: 'lead', size: 'wide', at: 'center' },
+        { p: 13, f: 0.929, beat: 'startle', who: 'lead', threat: 'lionel', strength: 1, sound: 'metal', shape: 'cut', words: 'Lionel was standing right behind me', emote: '!' },
+        { p: 14, f: 0.031, beat: 'relief', who: 'lionel', emote: 'sweat' },
+      ],
     },
-    setup({ app, stack, seed, W, H, camera }) {
-      const wind = createWind({ x: 2, gust: 3, seed });
-      const life = createLife({ wind, view: [W, H], seed, layers: stack });
-      const res = createBody({ built: onTwo(), row: RESEARCHER_ROW, size: 62 });
-      return {
-        registerRamps: { MIST },
-        reset() { life.reset(); },
-        update(dt, simT, shot) {
-          life.update(dt, camera);
-          poseActor(res, simT, shot);
-        },
-        render(r, t, shot) {
-          app.renderer.setScreenShake(0, 0);
-          life.draw(r.batch, 0, r.camera);
-          // Two maintenance engineers standing dazed near the unbolted casing
-          drawCivilian(r, 1024, 216, { coat: BLUE_CLOTH[2], shirt: PAPER[2], dir: 1 });
-          drawCivilian(r, 1138, 216, { coat: BLUE_CLOTH[2], shirt: PAPER[2], dir: -1 });
-          // In Shot 2 (memory bleed!), the 1968 sepia sanatorium bed & vintage nurse materialize right inside the concrete bay!
-          if (shot.index === 2) {
-            drawSanatoriumBleed(r, 1010, 216, t, Math.min(1, shot.localU * 1.6));
-          }
-          if (shot.actorX !== null && shot.index >= 1) {
-            res.draw(r, Math.round(shot.actorX), 216, Z.ACTOR, 'researcher');
-          }
-          life.draw(r.batch, 1); life.drawFx(r.fx); life.lights(r);
-          // Warm golden-sepia sunlight pouring through 1968 sanatorium windows on the left!
-          for (const wx of [112, 262, 412, 562]) {
-            r.addLight({ name: `sun_${wx}`, x: wx, y: 78, color: [1.0, 0.86, 0.62], intensity: 1.7, radius: 220, kind: 'spot', dir: Math.PI * 0.42, angle: 44, edge: 18, width: 28, scatter: 0.62, front: 10 });
-          }
-          // Concrete bay fluorescent + sepia glow during hallucination
-          const sepiaShift = shot.index === 2 ? [1.0, 0.82, 0.56] : LIGHT_COLORS.key;
-          r.addLight({ name: 'bay_main', x: 1060, y: 46, color: sepiaShift, intensity: 1.45, radius: 270, kind: 'spot', dir: Math.PI * 0.5, angle: 56, edge: 18, width: 16, scatter: 0.52, front: 10 });
-          drawShotCutFade(r, r.camera.x, r.camera.y, W, H, shot.cutFade);
-        },
-      };
+    // ======== 4. One Silver-Plated Thimble
+    4: {
+      mood: 'rust', paras: [19, 23], worldW: 6160, biomes: [{ kind: 'bay', x1: 960, papers: 2, boxes: 0.9 }, { kind: 'mountain_pass', x0: 960, x1: 1920, weather: 'rain' }, { kind: 'gate', x0: 1920, x1: 2880, mood: 'sepia', day: true }, { kind: 'room', x0: 2880, x1: 3440, mood: 'sepia', kitchen: 1, ramp: 'YOLK', tone: 3.4 }, { kind: 'mess', x0: 3440, x1: 4480, mood: 'sepia' }, { kind: 'bay_frame', x0: 4480, x1: 5040, boxes: 0.9 }, { kind: 'bay_back', x0: 5040, x1: 5600, papers: 2 }, { kind: 'bay_long', x0: 5600, x1: 6160, papers: 2, wet: 0.5 }],
+      people: [
+        { ...CAST.lead, x: 420, dir: 1, path: [{ p: 19, x: 5870, cut: true, dir: 1, gesture: 'listen' }, { p: 19, f: 0.2262, x: 424, cut: true, dir: 1, gesture: 'read' }, { p: 19, f: 0.6585, x: 4690, cut: true, dir: 1, pose: 'phone', hold: 'phone' }, { p: 19, f: 0.849, x: 5390, cut: true, dir: -1, pose: 'stand', gesture: 'hold', hold: 'canister' }, { p: 19, f: 0.9248, x: 5880, cut: true, dir: -1, gesture: 'hold', hold: 'canister' }, { p: 20, x: 4760, cut: true, dir: -1, gesture: 'talk', hold: null }, { p: 20, f: 0.3329, x: 360, cut: true, dir: -1, gesture: 'watch' }, { p: 20, f: 0.5648, x: 5900, cut: true, dir: -1, gesture: 'fold' }, { p: 21, x: 552, cut: true, dir: -1, pose: 'sit', gesture: 'watch' }, { p: 21, f: 0.1685, x: 5370, cut: true, dir: -1, pose: 'sit', gesture: 'type' }, { p: 21, f: 0.2855, x: 552, cut: true, dir: -1, pose: 'sit', gesture: 'read' }, { p: 21, f: 0.3952, dir: -1, pose: 'sit', gesture: 'start' }, { p: 21, f: 0.4886, x: 490, dir: -1, pose: 'stand', gesture: 'reach' }, { p: 21, f: 0.5726, dir: -1, gesture: 'recoil', hold: 'canister' }, { p: 21, f: 0.6275, dir: -1, gesture: 'read', hold: null }, { p: 22, x: 3800, cut: true, dir: 1, pose: 'sit', gesture: 'read' }, { p: 22, f: 0.4262, dir: 1, pose: 'sit', gesture: 'drink' }, { p: 23, x: 4670, cut: true, dir: 1, pose: 'stand', gesture: 'listen' }, { p: 23, f: 0.3951, x: 5250, cut: true, dir: 1, gesture: 'talk' }, { p: 23, f: 0.6258, dir: 1, gesture: 'watch' }] },
+        { ...CAST.graham, x: 3960, dir: -1, p: [22, 23], path: [{ p: 22, x: 5250, cut: true, dir: 1, pose: 'stand' }, { p: 22, f: 0.3306, x: 3930, cut: true, dir: -1, pose: 'sit', gesture: 'talk' }, { p: 22, f: 0.4765, dir: -1, pose: 'sit', gesture: 'shrug' }, { p: 22, f: 0.6445, x: 3860, dir: -1, pose: 'stand', gesture: 'waveBig' }, { p: 22, f: 0.7394, x: 4070, cut: true, dir: 1 }, { p: 22, f: 0.7902, x: 4196, dir: 1, speed: 110, gesture: 'push' }, { p: 22, f: 0.8981, x: 4168, dir: 1, gesture: 'freeze' }, { p: 23, x: 4770, cut: true, dir: -1, gesture: 'talk' }, { p: 23, f: 0.1381, x: 3960, cut: true, dir: 1, gesture: 'freeze' }, { p: 23, f: 0.3951, x: 5420, cut: true, dir: -1, gesture: 'wipe' }, { p: 23, f: 0.4782, x: 3960, cut: true, dir: 1, gesture: 'give' }, { p: 23, f: 0.6258, x: 5420, cut: true, dir: -1, gesture: 'putDown' }, { p: 23, f: 0.7257, x: 3944, cut: true, dir: -1, pose: 'sit', gesture: 'freeze' }] },
+        { ...CAST.selwyn, x: 290, dir: 1, p: 20, path: [{ p: 20, x: 4680, cut: true, dir: 1, gesture: 'listen' }, { p: 20, f: 0.3329, x: 292, cut: true, dir: -1, gesture: 'reach' }, { p: 20, f: 0.3932, dir: 1, gesture: 'talk' }, { p: 20, f: 0.6226, dir: -1, gesture: 'wipe' }, { p: 20, f: 0.8185, x: 2470, cut: true, dir: -1, gesture: 'refuse' }] },
+        { id: 'washer', role: 'baker:1', x: 2600, dir: 1, p: 20, hold: 'bundle', path: [{ p: 20, x: 2560, cut: true, dir: 1 }, { p: 20, f: 0.6867, x: 2690, dir: 1 }] }, { id: 'gatewife', role: 'gate_wife', x: 2330, dir: 1, p: 20, hold: 'shoulderBag', path: [{ p: 20, x: 2330, cut: true, dir: 1, gesture: 'up' }] },
+        { id: 'gr2', role: 'graham', x: 5240, dir: 1, p: 19, path: [{ p: 19, x: 5240, cut: true, dir: 1, gesture: 'type' }, { p: 19, f: 0.458, dir: 1, gesture: 'hug', expr: 'happy' }, { p: 19, f: 0.5232, x: 4420, cut: true }] },
+        { id: 'kid', role: 'girl', x: 3130, dir: 1, p: 21, path: [{ p: 21, x: 3150, cut: true, dir: 1, gesture: 'up' }, { p: 21, f: 0.8055, x: 3190, dir: 1, gesture: 'waveBig' }] },
+        { id: 'doorman', role: 'guard', x: 4230, dir: -1, p: [22, 23], path: [{ p: 22, x: 4230, cut: true, dir: -1, gesture: 'fold' }, { p: 22, f: 0.8981, dir: -1, gesture: 'scratchHead' }] },
+        { id: 'eat1', role: 'scientist', x: 3600, dir: 1, depth: 2.1, p: [22, 23], pose: 'sit', gesture: 'drink' }, { id: 'eat2', role: 'woman', x: 4080, dir: -1, depth: 2.1, p: [22, 23], pose: 'sit', gesture: 'talk' }, { id: 'eat3', role: 'engineer', x: 4150, dir: -1, depth: 2.3, p: [22, 23], pose: 'sit', gesture: 'read' },
+      ],
+      actors: [
+        { id: 'truck', kind: 'pickup', x: 2100, dir: 1, depth: 0.6, p: 22, path: [{ p: 22, x: 1980, cut: true, dir: 1 }, { p: 22, f: 0.1, x: 2150, dir: 1 }] },
+        { id: 'nurse', kind: 'nurse', x: 4200, dir: -1, depth: 0.5, p: 23, path: [{ p: 23, x: 4300, cut: true, dir: -1 }, { p: 23, f: 0.04, x: 4130, dir: -1 }, { p: 23, f: 0.3635, x: 4066, dir: -1 }, { p: 23, f: 0.7257, x: 4180, dir: 1 }], does: [[23, 0.3635, { gesture: 'read' }], [23, 0.5978, { gesture: 'type' }]] },
+      ],
+      objects: [
+        { id: 'machine', kind: 'machine', x: 480, depth: 1.5, drops: [[19, 0.2573], [21, 0.3952]], has: [[19, 0, 0], [19, 0.2573, 1], [19, 0.849, 0], [21, 0.3952, 1], [21, 0.4886, 0]] }, { id: 'desk', kind: 'night_desk', x: 566, depth: -0.1, cup: 15 }, { id: 'seat', kind: 'chair', x: 552, depth: 0.2, dir: -1 }, { id: 'coldcan', kind: 'brass_can', x: 528, depth: -0.12, high: 30, p: 21.6 },
+        { id: 'car', kind: 'family_car', x: 1440, depth: 0.5, p: 19, wet: 2, look: 60, at: [[19, 0, -190], [19, 0.5232, 30, 8], [19, 0.7421, -60], [19, 0.7421, 150, 9]] }, { id: 'rbench', kind: 'radio_bench', x: 5300, depth: 0.1, p: 19, until: [19, 0.849] }, { id: 'wcoat', kind: 'wet_coat', x: 268, depth: 2, p: 20 }, { id: 'ring', kind: 'glint', x: 2346, depth: 0.1, high: 70, p: 20 },
+        { id: 'booth', kind: 'guard_booth', x: 2560, depth: 2, p: [20, 22] }, { id: 'sunwin', kind: 'spot', x: 3272, y: 170, depth: 1, p: 21 },
+        { id: 'tb', kind: 'mess_table', x: 3868, depth: -0.1, plates: [-40, 30], p: [22, 23] }, { id: 'c1', kind: 'chair', x: 3800, depth: 0.2, dir: 1 }, { id: 'c2', kind: 'chair', x: 3944, depth: 0.2, dir: -1 }, { id: 'label', kind: 'blank_card', x: 3961, depth: 0.1, high: 34, hung: 1, p: 23, since: [23, 0.6258] },
+{ id: 'machinef', kind: 'machine', x: 4830, depth: 1.2, has: [[19, 0, 0]] }, { id: 'deskb', kind: 'night_desk', x: 5384, depth: -0.1, cup: [[19, 0, 15], [23, 0, 200]] }, { id: 'seatb', kind: 'chair', x: 5370, depth: 0.2, dir: -1 }, { id: 'square', kind: 'blank_card', x: 5392, depth: -0.2, high: 31, p: 23, since: [23, 0.6258] },
+      ],
+      inserts: [{ id: 'quarter', kind: 'clock', time: '2:15' }, { id: 'ctag', kind: 'chair_tag', lines: ['GRAHAM REED', '', 'NO VISITORS'], at: [23, 0.8626], speed: 7 }, { id: 'slip', kind: 'slip', lines: ['GRAHAM REED', 'ONE SILVER', 'PLATED THIMBLE'], at: [19, 0.3011], speed: 9 }, { id: 'four', kind: 'slip', s: 3, lines: ['A LITTLE GIRL LAUGHING', 'IN A YELLOW KITCHEN', 'BEFORE BREAKFAST', 'SUN ON THE CURTAINS'], at: [21, 0.7078], speed: 12 }],
+      cues: [{ p: 19, f: 0.1362, kind: 'loop', name: 'rain', who: 'rain', dur: 17, k: 0.3 }, { p: 19, f: 0.5223, kind: 'loop', name: 'rain', who: 'rain', dur: 6.2, k: 0.63 }, { p: 19, f: 0.7425, kind: 'loop', name: 'rain', who: 'rain', dur: 4.9, k: 0.63 }, { p: 21, f: 0.3995 - 0.02, kind: 'whoosh_fast', k: 0.4 }],
+      cover: ['lead', 'graham', 'machine'],
+      rows: [
+        { p: 19, type: 'truck', on: 'lead', size: 'full', at: 'center' },
+        { p: 19, f: 0.1176, type: 'push', on: 'lead', size: 'close', at: 'right3' },
+        { p: 19, f: 0.2262, type: 'hand', on: 'machine', size: 'medium', at: 'center' },
+        { p: 19, f: 0.3011, type: 'insert', on: 'slip' },
+        { p: 19, f: 0.4017, type: 'drift', on: 'rbench', size: 'medium', at: 'center' },
+        { p: 19, f: 0.5232, type: 'drift', on: 'car', size: 'wide', at: 'center' },
+        { p: 19, f: 0.6585, type: 'drift', on: 'lead', size: 'medium', at: 'center' },
+        { p: 19, f: 0.7421, type: 'drift', on: 'car', size: 'medium', at: 'center' },
+        { p: 19, f: 0.849, type: 'hand', on: 'lead', size: 'close', at: 'center' },
+        { p: 19, f: 0.9248, type: 'drift', on: 'lead', size: 'wide', at: 'center' },
+        { p: 20, type: 'drift', on: 'selwyn', size: 'medium', at: 'center' },
+        { p: 20, f: 0.1479, type: 'drift', on: 'lead', size: 'close', at: 'left3' },
+        { p: 20, f: 0.3329, type: 'drift', on: 'wcoat', size: 'medium', at: 'center' },
+        { p: 20, f: 0.3932, type: 'push', on: 'selwyn', size: 'full', at: 'right3' },
+        { p: 20, f: 0.5648, type: 'hand', on: 'lead', size: 'medium', at: 'left3' },
+        { p: 20, f: 0.6867, type: 'truck', on: 'washer', size: 'full', at: 'right3' },
+        { p: 20, f: 0.8185, type: 'push', on: 'gatewife', size: 'medium', at: 'center' },
+        { p: 20, f: 0.8977, type: 'hand', on: 'selwyn', size: 'medium', at: 'left3' },
+        { p: 21, type: 'insert', on: 'quarter' },
+        { p: 21, f: 0.073, type: 'push', on: 'machine', size: 'close', at: 'center' },
+        { p: 21, f: 0.1685, type: 'truck', on: 'lead', size: 'wide', at: 'center' },
+        { p: 21, f: 0.2855, type: 'push', on: 'machine', size: 'close', at: 'center' },
+        { p: 21, f: 0.3911, type: 'push', on: 'machine', size: 'full', at: 'center' },
+        { p: 21, f: 0.4886, type: 'drift', on: 'lead', size: 'medium', at: 'right3' },
+        { p: 21, f: 0.6026, type: 'drift', on: 'lead', size: 'wide', at: 'left3' },
+        { p: 21, f: 0.7078, type: 'insert', on: 'four' },
+        { p: 21, f: 0.8055, type: 'hand', on: 'kid', size: 'medium', at: 'center' },
+        { p: 21, f: 0.8843, type: 'push', on: 'kid', size: 'close', at: 'right3' },
+        { p: 22, type: 'push', on: 'lead', size: 'medium', at: 'center' },
+        { p: 22, f: 0.1133, type: 'truck', on: 'lead', size: 'wide', at: 'right3' },
+        { p: 22, f: 0.2179, type: 'drift', on: 'truck', size: 'wide', at: 'center' },
+        { p: 22, f: 0.3306, type: 'push', on: 'graham', size: 'medium', at: 'right3' },
+        { p: 22, f: 0.4262, type: 'hand', on: 'lead', size: 'close', at: 'right3' },
+        { p: 22, f: 0.4765, type: 'drift', on: 'tb', size: 'wide', at: 'right3' },
+        { p: 22, f: 0.6445, type: 'push', on: 'graham', size: 'close', at: 'center' },
+        { p: 22, f: 0.7394, type: 'truck', on: 'doorman', size: 'wide', at: 'right3' },
+        { p: 22, f: 0.8981, type: 'drift', on: 'doorman', size: 'close', at: 'center' },
+        { p: 23, type: 'drift', on: 'graham', size: 'medium', at: 'center' },
+        { p: 23, f: 0.1381, type: 'truck', on: 'nurse', size: 'wide', at: 'center' },
+        { p: 23, f: 0.269, type: 'push', on: 'nurse', size: 'close', at: 'right3' },
+        { p: 23, f: 0.3635, type: 'push', on: 'graham', size: 'full', at: 'center' },
+        { p: 23, f: 0.3951, type: 'hand', on: 'lead', size: 'medium', at: 'left3' },
+        { p: 23, f: 0.4782, type: 'push', on: 'nurse', size: 'medium', at: 'center' },
+        { p: 23, f: 0.6258, type: 'drift', on: 'square', size: 'medium', at: 'center' },
+        { p: 23, f: 0.7489, type: 'truck', on: 'square', size: 'wide', at: 'center' },
+        { p: 23, f: 0.8626, type: 'insert', on: 'ctag' },
+        { p: 21, f: 0.592, beat: 'reveal', who: 'lead', threat: 'coldcan', appear: true, sound: 'metal', emote: '?' },
+        { p: 23, f: 0.7257, beat: 'dread', who: 'graham', threat: 'label', emote: '?', wrong: false, dur: 7.7 },
+      ],
     },
-  },
-
-  // --------------------------------------------------------------------------
-  // CH 3: The Weight of a House Key (paras 33..46)
-  // Bright daytime institutional lighting: Arthur Bell hands over his bent brass house key ->
-  // canister shoots UP the welded pipe -> sunlit third-floor break alcove where his grief is gone
-  // --------------------------------------------------------------------------
-  3: {
-    air: 'mist',
-    worldW: 1440,
-    worldH: 270,
-    shots: [
-      { u0: 0.00, u1: 0.36, type: 'follow', x0: 40,  y0: 0, actorX0: 140, actorX1: 680, speed: 19 }, // Single smooth daytime walk to the bay
-      { u0: 0.36, u1: 0.56, type: 'hold',   x0: 560, y0: 0, actorX0: 680, dir: 1, zoom: 1.0 }, // Arthur hands over bent brass key at desk
-      { u0: 0.56, u1: 0.74, type: 'hold',   x0: 560, y0: 0, actorX0: 680, dir: 1, zoom: 1.85, focusX: 0.65, focusY: 0.42 }, // Smooth zoom on welded pipe as vacuum pulls canister up!
-      { u0: 0.74, u1: 1.00, type: 'hold',   x0: 960, y0: 0, actorX0: 1070, dir: 1, zoom: 1.0 }, // Bright sunlit break alcove with Arthur smiling calmly
-    ],
-    paint({ layers: L }, { seed, worldW }) {
-      const { surface: surf } = L;
-      const putSurf = makeSurfacePainter(surf, seed + 30);
-      paintInstitutionalRoom(surf, putSurf, worldW, { upperRamp: INST_CREAM, lowerRamp: HOSP_GREEN, floorRamp: CAFE_TILE });
-      // Bright daytime bay (x: 680..940)
-      paintArchiveDesk(surf, putSurf, { x: 710, y: 170 });
-      paintPneumaticConsole(surf, putSurf, 840, 216);
-      // Third-floor break alcove (x: 1020..1420): wide sunlit window, wooden table, thermos, mugs
-      const win = shapeRect(1110, 52, 190, 86);
-      putSurf(win, formBevel(win, { width: 2 }), CAFE_TILE, 4, 'panels', { cell: 32 }, { z: Z.WALL - 0.01, occ: 40 });
-      const tbl = shapeRect(1152, 174, 96, 10);
-      putSurf(tbl, formBevel(tbl, { width: 1 }), TIMBER, 2, 'boards', { cell: 6, along: 'u' }, { z: Z.PROP, occ: 130 });
-      surf.brush({ z: Z.PROP, occ: 0 })
-        .rect(1160, 184, 5, 32, SLATE[1]).rect(1236, 184, 5, 32, SLATE[1])
-        .rect(1188, 162, 6, 12, RED[2]).rect(1204, 168, 6, 6, PAPER[3]); // thermos + paper cup
-      bakeOcclusion(surf, { reach: 4, contact: 0.40, crevice: 0.30 });
+    // ======== 5. The String
+    5: {
+      paras: [24, 30], worldW: 5920, biomes: [{ kind: 'bay', x1: 960, papers: 4, boxes: 0.85, lampY: 2.6 }, { kind: 'passage', x0: 960, x1: 2400, out: [1] }, { kind: 'mountain_pass', x0: 2400, x1: 3200, mood: 'rust', weather: 'rain' }, { kind: 'gate', x0: 3200, x1: 4240, mood: 'rust', rain: 1 }, { kind: 'bay_back', x0: 4240, x1: 4800, papers: 5 }, { kind: 'bay_floor', x0: 4800, x1: 5360, papers: 1, nomachine: 1 }, { kind: 'bay_long', x0: 5360, x1: 5920, papers: 4 }],
+      people: [
+        { ...CAST.lead, x: 430, dir: 1, path: [
+          { p: 24, x: 440, cut: true, dir: 1, gesture: 'watch' }, { p: 24, f: 0.3003, x: 4490, cut: true, dir: 1, gesture: 'read' }, { p: 24, f: 0.4423, x: 5560, cut: true, dir: -1, gesture: 'watch' }, { p: 24, f: 0.6591, x: 552, cut: true, dir: -1, pose: 'sit', gesture: 'type' }, { p: 24, f: 0.7754, x: 4570, cut: true, dir: -1, pose: 'sit', gesture: 'read' }, { p: 24, f: 0.929, x: 552, cut: true, dir: -1, pose: 'sit', gesture: 'drop' },
+          { p: 25, x: 380, cut: true, dir: -1, pose: 'stand', gesture: 'talk' }, { p: 25, f: 0.2309, dir: -1, gesture: 'give' }, { p: 25, f: 0.3983, x: 552, cut: true, dir: -1, pose: 'sit', gesture: 'read' },
+          { p: 26, x: 4570, cut: true, dir: -1, pose: 'sit', gesture: 'read' }, { p: 26, f: 0.1399, x: 5640, cut: true, dir: -1, pose: 'stand', gesture: 'lookRound' }, { p: 26, f: 0.3252, x: 4570, cut: true, dir: -1, pose: 'sit', gesture: 'type' }, { p: 26, f: 0.4479, x: 500, cut: true, dir: -1, pose: 'stand' }, { p: 26, f: 0.56, x: 420, dir: -1, pose: 'stand' }, { p: 26, f: 0.5523, dir: -1, gesture: 'reach' }, { p: 26, f: 0.6121, dir: -1, gesture: 'read' },
+          { p: 27, x: 400, dir: -1, pose: 'stand', gesture: 'pull' }, { p: 27, f: 0.1323, dir: -1, gesture: 'listen' }, { p: 27, f: 0.3108, dir: -1, gesture: 'pull' }, { p: 27, f: 0.5709, dir: -1, gesture: 'freeze' }, { p: 27, f: 0.8023, x: 372, dir: -1, pose: 'lean', gesture: 'peek' }, { p: 27, f: 0.8882, x: 2380, cut: true, dir: -1, pose: 'stand' },
+          { p: 28, x: 2380, cut: true, dir: 1 }, { p: 28, f: 0.4096, x: 1580, cut: true, dir: 1, pose: 'kneel', gesture: 'reach' }, { p: 28, f: 0.5898, x: 1580, dir: 1, pose: 'kneel', gesture: 'start' }, { p: 28, f: 0.6481, dir: 1, pose: 'sit', bed: false, gesture: 'none' }, { p: 28, f: 0.807, x: 4570, cut: true, dir: -1, pose: 'sit', bed: true, gesture: 'type' },
+          { p: 29, x: 1800, cut: true, dir: 1, pose: 'stand' }, { p: 29, f: 0.01, x: 2086, dir: 1, speed: 72 }, { p: 29, f: 0.3844, x: 2090, dir: 1, gesture: 'gasp' }, { p: 29, f: 0.5609, x: 2106, cut: true, dir: 1, pose: 'kneel', gesture: 'give' }, { p: 29, f: 0.8869, x: 2130, cut: true, dir: 1, pose: 'sit', bed: false, gesture: 'hug' },
+          { p: 30, x: 4490, cut: true, dir: 1, pose: 'stand', gesture: 'watch' }, { p: 30, f: 0.3862, x: 3880, cut: true, dir: 1, gesture: 'wave' }, { p: 30, f: 0.6555, x: 4490, cut: true, dir: 1, gesture: 'read' }, { p: 30, f: 0.8722, x: 3880, cut: true, dir: 1, gesture: 'watch' }] },
+        { ...CAST.graham, x: 660, dir: -1, p: [24, 30], path: [
+          { p: 24, x: 650, cut: true, dir: -1, pose: 'sit', gesture: 'talk' }, { p: 24, f: 0.4423, x: 5700, cut: true, dir: -1, pose: 'stand', gesture: 'wave' }, { p: 24, f: 0.6591, x: 650, cut: true, dir: -1, pose: 'sit', gesture: 'none' }, { p: 25, x: 320, cut: true, dir: 1, pose: 'stand', gesture: 'give' }, { p: 25, f: 0.3983, x: 1230, cut: true, dir: -1, pose: 'sit', bed: false, gesture: 'talk' }, { p: 25, f: 0.7026, dir: -1, pose: 'sit', bed: false, gesture: 'shrug' }, { p: 25, f: 0.755, x: 2780, cut: true, dir: 1, pose: 'crouch', gesture: 'reach' }, { p: 25, f: 0.8737, x: 1230, cut: true, dir: -1, pose: 'sit', bed: false, gesture: 'wipe' },
+          { p: 26, x: 1230, cut: true, dir: -1, pose: 'sit', bed: false, gesture: 'talk' }, { p: 26, f: 0.1399, x: 1900, cut: true, dir: 1, pose: 'stand', gesture: 'pulled' },
+          { p: 28, x: 1900, cut: true, dir: -1, pose: 'stand', gesture: 'pulled' }, { p: 29, x: 2160, cut: true, dir: -1, pose: 'sit', bed: false, gesture: 'hug' }, { p: 29, f: 0.4233, x: 1400, cut: true, dir: -1, pose: 'stand', gesture: 'pull' }, { p: 29, f: 0.5609, x: 2160, cut: true, dir: -1, pose: 'sit', bed: false, gesture: 'shiver' },
+          { p: 30, x: 2200, cut: true, dir: 1, pose: 'stand' }, { p: 30, f: 0.2501, x: 5630, cut: true, dir: 1, pose: 'stand', gesture: 'read' }, { p: 30, f: 0.3862, x: 2200, cut: true }] },
+        { id: 'gwife', role: 'graham_wife', x: 2860, dir: -1, p: 25, pose: 'kneel', gesture: 'reach' }, { id: 'ggirl', role: 'girl', x: 2700, dir: 1, p: 25, gesture: 'point' },
+      ],
+      actors: [
+        { id: 'nurse', kind: 'nurse', x: 1960, dir: 1, depth: 0.15, p: [29, 30], trolley: [[29, 0, 0], [30, 0, 1]], path: [{ p: 29, x: 2380, cut: true, dir: -1 }, { p: 29, f: 0.4233, x: 1496, cut: true, dir: -1 }, { p: 29, f: 0.5609, x: 2380, cut: true, dir: 1 }, { p: 30, x: 3290, cut: true, dir: 1 }, { p: 30, f: 0.06, x: 3400, dir: 1, pace: 'slow' }, { p: 30, f: 0.2501, x: 2380, cut: true, dir: 1 }], does: [[29, 0, { gesture: 'pull', dir: -1 }]] },
+        { id: 'car', kind: 'car', x: 2960, dir: 1, depth: 0.8, p: 25 }, { id: 'truck', kind: 'pickup', x: 3640, dir: 1, depth: 0.25, p: 30, crew: ['graham'], path: [{ p: 30, x: 3640, cut: true, dir: 1 }, { p: 30, f: 0.2501, x: 5300, cut: true }] }, { id: 'haul0', kind: 'hauled', x: 372, dir: -1, depth: 0, p: 27, pull: 300, since: [27, 0, 'hit', 0.16], path: [{ p: 27, x: 366, cut: true, dir: -1 }, { p: 27, f: 0.8889, x: 130, dir: -1, speed: 190 }] }, { id: 'haul', kind: 'hauled', x: 1000, dir: 1, depth: 0, p: [27, 28], grab: [[28, 0.2745], [28, 0.3391]], cut: [28, 0.3641], until: [28, 0.4096], path: [{ p: 27, x: 990, cut: true, dir: 1 }, { p: 27, f: 0.9237, x: 1290, dir: 1, speed: 130 }, { p: 28, f: 0, x: 1545, dir: 1, speed: 84 }] }, { id: 'steve', kind: 'hamster', x: 2826, dir: 1, p: 25 },
+      ],
+      objects: [
+        { id: 'machine', kind: 'machine', x: 480, depth: 1.5, has: [[24, 0, 0]] }, { id: 'desk', kind: 'night_desk', x: 566, depth: -0.1, cup: 15 }, { id: 'seat', kind: 'chair', x: 552, depth: 0.2, dir: -1 }, { id: 'hisseat', kind: 'chair', x: 650, depth: 0.2, dir: -1, p: 24 }, { id: 'bin', kind: 'basket', x: 498, depth: -0.05 },
+        { id: 'tie', kind: 'string', x: 320, p: 25, until: [25, 0.3983], a: 8, b: 52, ya: 34, yb: 34, slack: 0.3 }, { id: 'line', kind: 'string', x: 538, p: [25, 26], since: [25, 0.3983], until: [26, 0.4479], a: 0, b: -396, ya: 30, yb: 2, slack: 1 }, { id: 'line2', kind: 'string', x: 400, p: [26, 27], since: [26, 0.4479], until: [27, 0, 'hit', 0.16], a: [[26, 0, 88], [26, 0.56, 88], [26, 0.57, 6, 1.5], [27, 0, 6], [27, 0.003, -14, 0.5], [27, 0.8023, -14], [27, 0.8396, -44, 0.6]], b: -256, ya: 34, yb: [[26, 0, 1], [27, 0.8023, 1], [27, 0.96, 24, 'hit', 0.08]], slack: [[26, 0, 1], [27, 0.3108, 1], [27, 0.5709, 0.35], [27, 0.8023, 0.35], [27, 0.96, 0, 'hit', 0.1]] },
+        { id: 'hall', kind: 'string', x: 1240, p: [25, 26], since: [25, 0.3983], a: -14, b: -280, ya: 15, yb: 2, slack: 1 }, { id: 'taut', kind: 'string', x: 1590, p: 28, since: [28, 0.4096], a: 0, b: 520, ya: 24, yb: 30, slack: [[28, 0, 0], [28, 0.5898, 1, 0.2]], gone: [[28, 0, 0], [28, 0.5898, 0.1, 0.1], [28, 0.7133, 1, 2.5]] }, { id: 'pull', kind: 'string', x: 1390, p: 29, gone: [[29, 0, 1], [29, 0.4233, 0], [29, 0.5609, 1]], a: 0, b: -430, ya: 32, yb: 8, slack: 0 },
+        { id: 'shoes', kind: 'pair', x: 2190, depth: -0.1, p: 29 }, { id: 'deskb', kind: 'night_desk', x: 4584, depth: -0.1, cup: 15 }, { id: 'seatb', kind: 'chair', x: 4570, depth: 0.2, dir: -1 }, { id: 'lineb', kind: 'string', x: 4556, p: [25, 26], since: [25, 0.3983], until: [26, 0.4479], a: 0, b: -64, ya: 30, yb: 2, slack: 1 }, { id: 'boots', kind: 'big', role: 'archivist', x: 5170, dir: -1, s: 4.3, p: [26, 27], does: [[26, 0, { gesture: 'pull' }]] }, { id: 'bend', kind: 'spot', x: 4930, y: 212, depth: -0.3, w: 120, h: 50, p: 27 }, { id: 'linef', kind: 'string', scale: 3, x: 5150, depth: -0.3, p: [26, 27], a: -30, b: -150, ya: [[26, 0, 42]], yb: 1, slack: [[26, 0, 1], [27, 0.417, 0.8], [27, 0.5709, 0.5], [27, 0.7038, 0.5], [27, 0.7038, 0.1, 0.12], [27, 0.7292, 0.6, 0.2], [27, 0.7571, 0.1, 0.12], [27, 0.7643, 0.6, 0.2], [27, 0.7893, 0.1, 0.12], [27, 0.8023, 0.6, 0.2]] }, { id: 'booth', kind: 'guard_booth', x: 3480, depth: 2.2, p: 30 }, { id: 'away', kind: 'family_car', x: 3960, depth: 0.5, p: 30, since: [30, 0.3862], at: [[30, 0, 0], [30, 0.5651, 0], [30, 0.6555, 190, 9], [30, 0.8722, 190], [30, 0.954, 330, 5]] },
+      ],
+      inserts: [{ id: 'pairs', kind: 'two_shoes' }, { id: 'note', kind: 'page', title: 'NOTE TO MYSELF', s: 4, gap: 44, lines: ['GRAHAM', 'IS IN', 'THE CHAIR'] }, { id: 'watch', kind: 'pocket_watch', time: '7:01' }, { id: 'band', kind: 'band', name: 'GRAHAM REED', bed: '11' }],
+      cues: [{ p: 25, f: 0.754, kind: 'loop', name: 'rain', who: 'rain', dur: 4.9, k: 0.63 }, { p: 30, f: 0.0026, kind: 'loop', name: 'rain', who: 'rain', dur: 9.8, k: 0.5 }, { p: 30, f: 0.3857, kind: 'loop', name: 'rain', who: 'rain', dur: 10.5, k: 0.5 }],
+      cover: ['lead', 'graham', 'machine'],
+      rows: [
+        { p: 24, type: 'push', on: 'graham', size: 'medium', at: 'center' },
+        { p: 24, f: 0.1525, type: 'insert', on: 'watch' },
+        { p: 24, f: 0.3003, type: 'drift', on: 'lead', size: 'medium', at: 'center' },
+        { p: 24, f: 0.4423, type: 'drift', on: 'graham', size: 'wide', at: 'center' },
+        { p: 24, f: 0.5507, type: 'push', on: 'graham', size: 'close', at: 'center' },
+        { p: 24, f: 0.6591, type: 'insert', on: 'note' },
+        { p: 24, f: 0.7754, type: 'push', on: 'lead', size: 'close', at: 'center' },
+        { p: 24, f: 0.929, type: 'push', on: 'bin', size: 'close', at: 'center' },
+        { p: 25, type: 'hand', on: 'lead', size: 'medium', at: 'left3' },
+        { p: 25, f: 0.1125, type: 'drift', on: 'tie', size: 'close', at: 'right3' },
+        { p: 25, f: 0.2309, type: 'drift', on: 'tie', size: 'medium', at: 'center' },
+        { p: 25, f: 0.3983, type: 'truck', on: 'graham', size: 'wide', at: 'center' },
+        { p: 25, f: 0.4536, type: 'drift', on: 'lead', size: 'wide', at: 'center' },
+        { p: 25, f: 0.5513, type: 'drift', on: 'graham', size: 'medium', at: 'left3' },
+        { p: 25, f: 0.7026, type: 'hand', on: 'graham', size: 'close', at: 'left3' },
+        { p: 25, f: 0.755, type: 'drift', on: 'car', size: 'wide', at: 'right3' },
+        { p: 25, f: 0.8183, type: 'push', on: 'steve', size: 'close', at: 'center' },
+        { p: 25, f: 0.8737, type: 'drift', on: 'graham', size: 'full', at: 'right3' },
+        { p: 26, type: 'drift', on: 'graham', size: 'close', at: 'right3' },
+        { p: 26, f: 0.0712, type: 'push', on: 'lead', size: 'medium', at: 'right3' },
+        { p: 26, f: 0.1399, type: 'truck', on: 'lead', size: 'wide', at: 'center' },
+        { p: 26, f: 0.3252, type: 'drift', on: 'lead', size: 'close', at: 'left3' },
+        { p: 26, f: 0.4479, type: 'push', on: 'lead', size: 'full', at: 'center' },
+        { p: 26, f: 0.6121, type: 'hand', on: 'lead', size: 'close', at: 'right3' },
+        { p: 26, f: 0.7145, type: 'drift', on: 'boots', size: 'wide', at: 'center' },
+        { p: 26, f: 0.8781, type: 'push', on: 'lead', size: 'wide', at: 'right3' },
+        { p: 27, type: 'drift', on: 'lead', size: 'medium', at: 'center' },
+        { p: 27, f: 0.1323, type: 'drift', on: 'door', size: 'medium', at: 'right3' },
+        { p: 27, f: 0.2251, type: 'push', on: 'door', size: 'wide', at: 'center' },
+        { p: 27, f: 0.3108, type: 'drift', on: 'lead', size: 'close', at: 'center' },
+        { p: 27, f: 0.417, type: 'truck', on: 'boots', size: 'full', at: 'center' },
+        { p: 27, f: 0.5709, type: 'drift', on: 'lead', size: 'medium', at: 'left3' },
+        { p: 27, f: 0.7038, type: 'drift', on: 'bend', size: 'medium', at: 'center' },
+        { p: 27, f: 0.8075, type: 'drift', on: 'bend', size: 'wide', at: 'right3' },
+        { p: 27, f: 0.9032, type: 'push', on: 'haul0', size: 'wide', at: 'center' },
+        { p: 27, f: 0.9237, type: 'truck', on: 'haul', size: 'wide', at: 'right3' },
+        { p: 28, type: 'truck', on: 'haul', size: 'full', at: 'center' },
+        { p: 28, f: 0.247, type: 'truck', on: 'haul', size: 'wide', at: 'center' },
+        { p: 28, f: 0.3391, type: 'hand', on: 'haul', size: 'close', at: 'center' },
+        { p: 28, f: 0.4096, type: 'drift', on: 'taut', size: 'wide', at: 'right3' },
+        { p: 28, f: 0.6481, type: 'push', on: 'taut', size: 'full', at: 'center' },
+        { p: 28, f: 0.807, type: 'drift', on: 'lead', size: 'medium', at: 'right3' },
+        { p: 29, type: 'follow', on: 'lead', size: 'wide', at: 'center' },
+        { p: 29, f: 0.1248, type: 'push', on: 'graham', size: 'full', at: 'center' },
+        { p: 29, f: 0.2585, type: 'insert', on: 'pairs' },
+        { p: 29, f: 0.3844, type: 'drift', on: 'graham', size: 'close', at: 'center' },
+        { p: 29, f: 0.4233, type: 'push', on: 'nurse', size: 'wide', at: 'center' },
+        { p: 29, f: 0.5142, type: 'hand', on: 'graham', size: 'close', at: 'center' },
+        { p: 29, f: 0.5609, type: 'drift', on: 'lead', size: 'medium', at: 'center' },
+        { p: 29, f: 0.6502, type: 'push', on: 'lead', size: 'wide', at: 'left3' },
+        { p: 29, f: 0.7326, type: 'insert', on: 'band' },
+        { p: 29, f: 0.8869, type: 'drift', on: 'graham', size: 'wide', at: 'center' },
+        { p: 30, type: 'push', on: 'truck', size: 'wide', at: 'center' },
+        { p: 30, f: 0.1983, type: 'truck', on: 'nurse', size: 'wide', at: 'left3' },
+        { p: 30, f: 0.2501, type: 'truck', on: 'graham', size: 'full', at: 'left3' },
+        { p: 30, f: 0.3862, type: 'drift', on: 'away', size: 'medium', at: 'center' },
+        { p: 30, f: 0.5651, type: 'truck', on: 'away', size: 'wide', at: 'center' },
+        { p: 30, f: 0.6555, type: 'push', on: 'lead', size: 'medium', at: 'left3' },
+        { p: 30, f: 0.8722, type: 'push', on: 'lead', size: 'wide', at: 'center' },
+        { p: 27, f: 0.951, beat: 'startle', who: 'haul0', threat: 'line2', strength: 1, sound: 'string_snap', shape: 'cut', size: 'full', react: 'none', words: 'The string went tight' },
+        { p: 28, f: 0.618, beat: 'relief', who: 'lead', emote: 'sweat' },
+        { p: 29, f: 0.759, beat: 'reveal', who: 'lead', threat: 'graham', sound: 'boom' },
+      ],
     },
-    setup({ app, stack, seed, W, H, camera }) {
-      const wind = createWind({ x: 1, gust: 2, seed });
-      const life = createLife({ wind, view: [W, H], seed, layers: stack });
-      life.add(createLobes({ moves: rise({ from: [872, 62], dir: 0, len: 38, speed: 12, sway: 2 }), look: veil({ ramp: 'MIST' }), colors: [MIST[2], MIST[1], MIST[0]] }));
-      const res = createBody({ built: onTwo(), row: RESEARCHER_ROW, size: 62 });
-      return {
-        registerRamps: { MIST },
-        reset() { life.reset(); },
-        update(dt, simT, shot) {
-          life.update(dt, camera);
-          poseActor(res, simT, shot);
-        },
-        render(r, t, shot) {
-          app.renderer.setScreenShake(0, 0);
-          life.draw(r.batch, 0, r.camera);
-          // Arthur Bell in faded blue coveralls by the desk (Shots 1..2) and smiling calmly in the break alcove (Shot 3)
-          if (shot.index <= 2) {
-            drawCivilian(r, 814, 216, { coat: BLUE_CLOTH[3], shirt: PAPER[2], hair: STERILE[3], dir: -1 });
-            // Golden glint of the bent brass house key on the desk blotter before launch
-            if (shot.index === 1) {
-              r.batch.style({ z: Z.ACTOR - 0.02, occ: 0, emis: 120 }).rect(760, 167, 8, 3, BRONZE[4]);
-            }
-          } else {
-            drawCivilian(r, 1226, 212, { coat: BLUE_CLOTH[3], shirt: PAPER[2], hair: STERILE[3], seated: true, dir: -1 });
-            // Faint golden brass-key memory drifting up and vanishing from Arthur's empty coat pocket
-            const fade = Math.max(0, 1 - shot.localU * 1.1);
-            if (fade > 0.05) {
-              const ky = 176 - Math.round(shot.localU * 34);
-              r.batch.style({ z: Z.ACTOR - 0.02, occ: 0, emis: Math.round(130 * fade) }).rect(1214, ky, 8, 3, BRONZE[4]).rect(1212, ky - 1, 3, 5, BRONZE[3]);
-            }
-          }
-          if (shot.actorX !== null) {
-            res.draw(r, Math.round(shot.actorX), 216, Z.ACTOR, 'researcher');
-          }
-          life.draw(r.batch, 1); life.drawFx(r.fx); life.lights(r);
-          // Bright, clean daytime fluorescent lighting throughout Ch3
-          for (const lx of [160, 440, 740, 900, 1200]) {
-            r.addLight({ name: `day_${lx}`, x: lx, y: 42, color: LIGHT_COLORS.key, intensity: 1.55, radius: 260, kind: 'spot', dir: Math.PI * 0.5, angle: 60, edge: 20, width: 18, scatter: 0.45, front: 10 });
-          }
-          drawShotCutFade(r, r.camera.x, r.camera.y, W, H, shot.cutFade);
-        },
-      };
+    // ======== 6. Twenty-Eight
+    // places: bay 0..960 · back 960..1520 · long 1520..2080 · shelves 2080..2720 · corridor 2720..3440 · office 3440..4160 · office from behind 4160..4720 · gate 4720..5440
+    6: {
+      mood: 'rust', paras: [31, 37], worldW: 5440, biomes: [{ kind: 'bay', x1: 960, boxes: 0.75, lampY: 2.55, papers: 2 }, { kind: 'bay_back', x0: 960, x1: 1520, mood: 'ochre', lampY: 2.5, fg: 'pipe', fgx: 0.08 }, { kind: 'bay_long', x0: 1520, x1: 2080, nodesk: 1, papers: 3, lampY: 2.5 }, { kind: 'bay_shelves', x0: 2080, x1: 2720, boxes: 0.8 }, { kind: 'passage', x0: 2720, x1: 3440 }, { kind: 'bare_office', x0: 3440, x1: 4160, mood: 'sepia' }, { kind: 'office_back', x0: 4160, x1: 4720, mood: 'sepia' }, { kind: 'gate', x0: 4720, x1: 5440, mood: 'sepia' }],
+      people: [
+        { ...CAST.lead, x: 420, dir: 1, path: [
+          { p: 31, x: 420, cut: true, dir: 1, gesture: 'talk' }, { p: 31, f: 0.3853, x: 2330, cut: true, dir: 1, gesture: 'watch' }, { p: 31, f: 0.5174, x: 760, cut: true, dir: 1, gesture: 'pull' }, { p: 31, f: 0.5866, x: 1290, cut: true, dir: -1, pose: 'sit', gesture: 'read' },
+          { p: 32, x: 552, cut: true, dir: -1, pose: 'sit', gesture: 'read' }, { p: 32, f: 0.2801, x: 2380, cut: true, dir: 1, pose: 'stand', gesture: 'pull' }, { p: 32, f: 0.4111, x: 1840, cut: true, dir: -1, pose: 'sit', gesture: 'type' }, { p: 32, f: 0.7897, x: 1290, cut: true, dir: -1, pose: 'sit', gesture: 'gasp' },
+          { p: 33, x: 1190, cut: true, dir: 1, pose: 'stand', gesture: 'read' }, { p: 33, f: 0.2666, x: 1740, cut: true, dir: 1, gesture: 'talk' }, { p: 33, f: 0.527, x: 1190, cut: true, dir: 1, gesture: 'watch' }, { p: 33, f: 0.8878, x: 1190, dir: 1, gesture: 'point' },
+          { p: 34, x: 1190, dir: 1, gesture: 'watch' }, { p: 34, f: 0.3335, x: 1740, cut: true, dir: 1, gesture: 'watch' }, { p: 34, f: 0.5331, x: 1740, dir: 1, gesture: 'shrug' }, { p: 34, f: 0.6131, x: 3050, cut: true, dir: 1, gesture: 'wipe' }, { p: 34, f: 0.8742, x: 3050, dir: 1, gesture: 'freeze' },
+          { p: 35, x: 3540, cut: true, dir: 1 }, { p: 35, f: 0.03, x: 3620, dir: 1, gesture: 'peek' }, { p: 35, f: 0.2609, x: 3640, dir: 1, gesture: 'lookRound' }, { p: 35, f: 0.4658, x: 4500, cut: true, dir: -1, gesture: 'lookRound' }, { p: 35, f: 0.6409, x: 3740, cut: true, dir: 1, pose: 'sit' }, { p: 35, f: 0.8297, x: 4410, cut: true, dir: -1, pose: 'sit', gesture: 'shrug' },
+          { p: 36, x: 3740, cut: true, dir: 1, pose: 'sit', gesture: 'listen' }, { p: 36, f: 0.6261, x: 4410, cut: true, dir: -1, pose: 'sit', gesture: 'listen' }, { p: 36, f: 0.7883, x: 3740, cut: true, dir: 1, pose: 'sit', gesture: 'listen' },
+          { p: 37, x: 4410, cut: true, dir: -1, pose: 'sit', gesture: 'talk' }, { p: 37, f: 0.1977, x: 3740, cut: true, dir: 1, pose: 'sit', gesture: 'listen' }, { p: 37, f: 0.3909, x: 2400, cut: true, dir: 1, pose: 'stand', gesture: 'reach' }, { p: 37, f: 0.5429, x: 3740, cut: true, dir: 1, pose: 'sit', gesture: 'freeze' }, { p: 37, f: 0.7808, x: 4410, cut: true, dir: -1, pose: 'sit', gesture: 'freeze' }, { p: 37, f: 0.8766, x: 3600, cut: true, dir: -1, pose: 'stand', gesture: 'turnLook' }] },
+        { ...CAST.dennis, x: 554, dir: -1, p: [31, 34], path: [{ p: 31, x: 566, cut: true, dir: -1, pose: 'sit', gesture: 'talk' }, { p: 32, x: 2760, cut: true, pose: 'stand' }, { p: 33, x: 1290, cut: true, dir: -1, pose: 'sit', gesture: 'type' }, { p: 33, f: 0.1144, dir: -1, pose: 'sit', gesture: 'freeze' }, { p: 33, f: 0.2666, x: 1850, cut: true, dir: -1, pose: 'sit', gesture: 'think' }, { p: 33, f: 0.527, x: 1290, cut: true, dir: -1, pose: 'sit', gesture: 'drink', hold: 'cup' }, { p: 34, x: 1290, dir: -1, pose: 'sit', gesture: 'read' }, { p: 34, f: 0.2063, dir: -1, pose: 'sit', gesture: 'wipe' }, { p: 34, f: 0.3335, x: 1850, cut: true, dir: -1, pose: 'sit', gesture: 'read', hold: 'newspaper' }] },
+        { ...CAST.selwyn, x: 3900, dir: -1, p: [32, 37], path: [{ p: 32, x: 3900, cut: true, dir: -1, pose: 'sit' }, { p: 32, f: 0.4541, x: 430, cut: true, dir: 1, pose: 'stand', gesture: 'give' }, { p: 33, x: 3900, cut: true, dir: -1, pose: 'sit' }, { p: 35, x: 3900, dir: -1, pose: 'sit', gesture: 'type' }, { p: 35, f: 0.6409, dir: -1, pose: 'sit', gesture: 'give' }, { p: 35, f: 0.7015, x: 3840, dir: -1, pose: 'stand' }, { p: 35, f: 0.7662, x: 4508, cut: true, dir: 1, gesture: 'openDoor' },
+          { p: 36, x: 3640, cut: true, dir: 1, gesture: 'turnLook' }, { p: 36, f: 0.0447, x: 3700, dir: 1, gesture: 'watch' }, { p: 36, f: 0.0958, x: 3960, dir: 1, gesture: 'wipe' }, { p: 36, f: 0.1987, x: 3900, dir: -1, pose: 'sit', gesture: 'type' }, { p: 36, f: 0.7187, dir: -1, pose: 'sit', gesture: 'point' },
+          { p: 37, x: 3900, dir: -1, pose: 'sit', gesture: 'hold' }, { p: 37, f: 0.1977, dir: -1, pose: 'sit', gesture: 'watch' }, { p: 37, f: 0.3909, x: 4010, dir: 1, pose: 'stand', gesture: 'pull' }, { p: 37, f: 0.5429, x: 4010, dir: -1, gesture: 'read' }, { p: 37, f: 0.7808, x: 4480, cut: true, dir: -1, gesture: 'give' }, { p: 37, f: 0.8766, x: 3900, cut: true, dir: -1, pose: 'sit', gesture: 'type' }] },
+        ...[0, 1, 2, 3].map((i) => ({ id: `queue${i}`, role: ['scientist', 'woman:1', 'worker:1', 'engineer:1'][i], x: 2880 + i * 62, dir: 1, depth: i % 2 ? 0.5 : 0, p: 31, hold: ['box', 'folder', 'case', 'photo'][i], gesture: 'hold' })),
+        { id: 'frozen', role: 'guard', x: 3160, dir: 1, p: 36, path: [{ p: 36, x: 3060, cut: true, dir: 1 }, { p: 36, f: 0.2466, x: 3226, dir: 1, gesture: 'openDoor' }, { p: 36, f: 0.3665, dir: 1, gesture: 'reach' }] }, { id: 'goeshome', role: 'guard', x: 4960, dir: 1, p: 36, hold: 'case', path: [{ p: 36, x: 4900, cut: true, dir: 1 }, { p: 36, f: 0.5415, x: 5060, dir: 1, pace: 'slow' }] }, { id: 'runsto', role: 'child', x: 5150, dir: -1, p: 36, gesture: 'up' }, { id: 'hisboy', role: 'pale_boy', x: 3290, dir: -1, depth: 0.9, p: 36, gesture: 'wave' },
+      ],
+      actors: [{ id: 'leaving', kind: 'pickup', x: 5060, dir: 1, depth: 0.5, p: 37, crew: ['graham'], path: [{ p: 37, x: 4960, cut: true, dir: 1 }, { p: 37, f: 0.1439, x: 5220, dir: 1, speed: 46 }] }],
+      objects: [
+        { id: 'machine', kind: 'machine', x: 470, depth: 1.5, has: [[31, 0, 0]], sends: [[32, 0.6179], [32, 0.6623]] }, { id: 'desk', kind: 'night_desk', x: 566, depth: -0.1, cup: 15 }, { id: 'seat', kind: 'chair', x: 552, depth: 0.2, dir: -1 }, { id: 'books', kind: 'blue_books', x: 612, depth: -0.14, high: 30, n: 5, p: 32 }, { id: 'books2', kind: 'blue_books', x: 650, depth: 0.1, n: 8, p: 32 }, { id: 'cabinet', kind: 'filing_cabinet', x: 800, depth: 1.4 },
+        { id: 'deskb', kind: 'night_desk', x: 1304, depth: -0.1, stuff: 'bare' }, { id: 'seatb', kind: 'chair', x: 1290, depth: 0.2, dir: -1 }, { id: 'booksb', kind: 'blue_books', x: 1346, depth: -0.14, high: 30, n: 6, p: [31, 32] }, { id: 'reddoor', kind: 'under_door', x: 3262, depth: 1.25, leaf: 1, at: [[36, 0, -90]], p: 36 }, { id: 'redlamp', kind: 'red_lamp', x: 3262, depth: 1.25, p: 36 }, { id: 'booksc', kind: 'blue_books', x: 1400, depth: 0.1, n: 9, p: [31, 32] }, { id: 'thermos', kind: 'thermos', x: 1326, depth: -0.14, high: 30, p: [33, 34] },
+        { id: 'deskl', kind: 'night_desk', x: 1856, depth: -0.1, cup: 15, p: [32, 34] }, { id: 'seatl', kind: 'chair', x: 1845, depth: 0.2, dir: -1, p: [32, 34] }, { id: 'booksl', kind: 'blue_books', x: 1700, depth: -0.8, n: 7, p: 32 },
+        { id: 'sink', kind: 'scrub_sink', x: 3080, depth: 1.1, p: [34, 35] }, { id: 'glass', kind: 'mirror', x: 3080, depth: 1.6, p: [34, 35] }, { id: 'wrongdoor', kind: 'spot', x: 3260, y: 190, depth: 1, p: 36 },
+        { id: 'hisdesk', kind: 'office_desk', x: 3850, depth: -0.1 }, { id: 'hischair', kind: 'chair', x: 3900, depth: 0.2, dir: -1 }, { id: 'visitor', kind: 'chair', x: 3740, depth: 0.1, dir: 1 }, { id: 'visitor2', kind: 'chair', x: 4410, depth: 0.1, dir: -1 }, { id: 'pale_wall', kind: 'spot', x: 3700, y: 160, depth: 1.8, w: 150, h: 60 },
+        { id: 'grows', kind: 'tile_wall', x: 4030, depth: 1.96, w: 120, h: 104, rise: [[35, 0, 0], [35, 0.9, 0.12], [36, 0.5, 0.3], [37, 0.5, 0.62], [37, 1, 0.9]], p: [35, 37] },
+      ],
+      inserts: [
+        { id: 'same', kind: 'page', title: 'NO. 0417', lines: ['APRIL  A WATCH', 'JUNE   A LEAF', 'JUNE   A TICKET', 'MARCH  A TOOTH', ['28 THINGS', 'red'], ['H. SELWYN', 'pencil']], upto: [[32, 0, 1], [32, 0.2027, 2], [32, 0.2442, 3], [32, 0.4541, 4], [32, 0.6623, 5], [32, 0.8793, 6]] }, { id: 'peggy', kind: 'polish' },
+        { id: 'chart', kind: 'page', title: 'STAFF, 20 YEARS', lines: ['HIRED     212', 'DIED       31', ['RESIGNED    0', 'red']], s: 4, gap: 50 }, { id: 'form', kind: 'page', title: 'PERSONNEL', lines: ['COUNTY RECORDS', '', 'FAMILY:', ['NONE', 'pencil']], s: 4, gap: 46 },
+      ],
+      cover: ['lead', 'dennis', 'selwyn'],
+      rows: [
+        { p: 31, type: 'drift', on: 'dennis', size: 'medium', at: 'center' },
+        { p: 31, f: 0.1199, type: 'push', on: 'dennis', size: 'wide', at: 'right3' },
+        { p: 31, f: 0.2305, type: 'truck', on: 'queue1', size: 'wide', at: 'center' },
+        { p: 31, f: 0.2682, type: 'drift', on: 'queue2', size: 'medium', at: 'right3' },
+        { p: 31, f: 0.3853, type: 'push', on: 'lead', size: 'wide', at: 'center' },
+        { p: 31, f: 0.5174, type: 'drift', on: 'cabinet', size: 'full', at: 'right3' },
+        { p: 31, f: 0.5866, type: 'truck', on: 'lead', size: 'full', at: 'center' },
+        { p: 31, f: 0.7605, type: 'push', on: 'queue0', size: 'medium', at: 'right3' },
+        { p: 31, f: 0.8595, type: 'drift', on: 'queue3', size: 'close', at: 'center' },
+        { p: 32, type: 'push', on: 'lead', size: 'medium', at: 'right3' },
+        { p: 32, f: 0.1256, type: 'drift', on: 'booksb', size: 'medium', at: 'center' },
+        { p: 32, f: 0.2801, type: 'drift', on: 'lead', size: 'medium', at: 'center' },
+        { p: 32, f: 0.4111, type: 'truck', on: 'lead', size: 'full', at: 'left3' },
+        { p: 32, f: 0.4541, type: 'drift', on: 'selwyn', size: 'close', at: 'right3' },
+        { p: 32, f: 0.5624, type: 'drift', on: 'selwyn', size: 'full', at: 'center' },
+        { p: 32, f: 0.6623, type: 'drift', on: 'machine', size: 'wide', at: 'right3' },
+        { p: 32, f: 0.7897, type: 'push', on: 'lead', size: 'close', at: 'center' },
+        { p: 32, f: 0.8793, type: 'insert', on: 'same' },
+        { p: 33, type: 'drift', on: 'dennis', size: 'wide', at: 'center' },
+        { p: 33, f: 0.1144, type: 'drift', on: 'dennis', size: 'close', at: 'right3' },
+        { p: 33, f: 0.2666, type: 'hand', on: 'lead', size: 'medium', at: 'left3' },
+        { p: 33, f: 0.3125, type: 'push', on: 'dennis', size: 'close', at: 'center' },
+        { p: 33, f: 0.4241, type: 'push', on: 'dennis', size: 'full', at: 'center' },
+        { p: 33, f: 0.527, type: 'hand', on: 'dennis', size: 'medium', at: 'left3' },
+        { p: 33, f: 0.6025, type: 'push', on: 'thermos', size: 'insert', at: 'center' },
+        { p: 33, f: 0.7042, type: 'drift', on: 'thermos', size: 'medium', at: 'right3' },
+        { p: 33, f: 0.7981, type: 'insert', on: 'peggy' },
+        { p: 33, f: 0.8878, type: 'push', on: 'dennis', size: 'medium', at: 'right3' },
+        { p: 34, type: 'drift', on: 'dennis', size: 'close', at: 'left3' },
+        { p: 34, f: 0.2063, type: 'drift', on: 'dennis', size: 'full', at: 'left3' },
+        { p: 34, f: 0.3335, type: 'push', on: 'dennis', size: 'medium', at: 'center' },
+        { p: 34, f: 0.5331, type: 'push', on: 'lead', size: 'wide', at: 'center' },
+        { p: 34, f: 0.6131, type: 'drift', on: 'sink', size: 'full', at: 'center' },
+        { p: 34, f: 0.7258, type: 'push', on: 'lead', size: 'close', at: 'left3' },
+        { p: 34, f: 0.8684, type: 'push', on: 'lead', size: 'full', at: 'right3' },
+        { p: 35, type: 'truck', on: 'lead', size: 'wide', at: 'right3' },
+        { p: 35, f: 0.1738, type: 'drift', on: 'selwyn', size: 'medium', at: 'center' },
+        { p: 35, f: 0.2609, type: 'drift', on: 'pale_wall', size: 'medium', at: 'right3' },
+        { p: 35, f: 0.4658, type: 'truck', on: 'lead', size: 'wide', at: 'center' },
+        { p: 35, f: 0.6409, type: 'drift', on: 'selwyn', size: 'close', at: 'center' },
+        { p: 35, f: 0.7662, type: 'push', on: 'selwyn', size: 'medium', at: 'left3' },
+        { p: 35, f: 0.8297, type: 'drift', on: 'lead', size: 'medium', at: 'right3' },
+        { p: 36, type: 'push', on: 'selwyn', size: 'medium', at: 'right3' },
+        { p: 36, f: 0.0958, type: 'push', on: 'selwyn', size: 'full', at: 'left3' },
+        { p: 36, f: 0.1987, type: 'hand', on: 'selwyn', size: 'close', at: 'left3' },
+        { p: 36, f: 0.2466, type: 'drift', on: 'frozen', size: 'wide', at: 'right3' },
+        { p: 36, f: 0.3397, type: 'push', on: 'frozen', size: 'medium', at: 'center' },
+        { p: 36, f: 0.4256, type: 'hand', on: 'hisboy', size: 'close', at: 'center' },
+        { p: 36, f: 0.4812, type: 'drift', on: 'frozen', size: 'medium', at: 'left3' },
+        { p: 36, f: 0.5415, type: 'push', on: 'goeshome', size: 'medium', at: 'right3' },
+        { p: 36, f: 0.6261, type: 'drift', on: 'lead', size: 'full', at: 'center' },
+        { p: 36, f: 0.7883, type: 'insert', on: 'chart' },
+        { p: 37, type: 'push', on: 'lead', size: 'medium', at: 'center' },
+        { p: 37, f: 0.1026, type: 'truck', on: 'leaving', size: 'wide', at: 'right3' },
+        { p: 37, f: 0.1977, type: 'push', on: 'selwyn', size: 'medium', at: 'center' },
+        { p: 37, f: 0.3909, type: 'push', on: 'lead', size: 'wide', at: 'left3' },
+        { p: 37, f: 0.5429, type: 'drift', on: 'selwyn', size: 'close', at: 'right3' },
+        { p: 37, f: 0.6625, type: 'insert', on: 'form' },
+        { p: 37, f: 0.7808, type: 'push', on: 'selwyn', size: 'medium', at: 'left3' },
+        { p: 37, f: 0.822, type: 'hand', on: 'lead', size: 'close', at: 'right3' },
+        { p: 37, f: 0.8766, type: 'drift', on: 'selwyn', size: 'wide', at: 'center' },
+        { p: 32, f: 0.877, beat: 'reveal', who: 'lead', threat: 'same', sound: 'paper', emote: '!' },
+        { p: 33, f: 0.785, beat: 'reveal', who: 'dennis', threat: 'peggy', emote: '...' },
+        { p: 36, f: 0.926, beat: 'reveal', who: 'lead', threat: 'selwyn', emote: '...' },
+      ],
     },
-  },
-
-  // --------------------------------------------------------------------------
-  // CH 4: The Missed Window — 7:12 AM Cafeteria Cognitohazard (paras 47..65)
-  // Bright rain-streaked wing cafeteria packed with normal workers + moving coworker brushing past
-  // Graham's elbow while Graham sits with a surreal wall-through optical blind-spot (snaps back at 8:12!)
-  // --------------------------------------------------------------------------
-  4: {
-    air: 'rain',
-    worldW: 1440,
-    worldH: 270,
-    shots: [
-      { u0: 0.00, u1: 0.22, type: 'hold',   x0: 40,  y0: 0, actorX0: 140, dir: 1, zoom: 1.0 }, // Midnight bay with cold unscheduled canister
-      { u0: 0.22, u1: 0.50, type: 'pan',    x0: 560, y0: 0, x1: 820, y1: 0, speed: 15 }, // Smooth pan across bright rain-streaked cafeteria as coworkers ignore Graham
-      { u0: 0.50, u1: 0.72, type: 'hold',   x0: 820, y0: 0, actorX0: 910, dir: 1, zoom: 1.0 }, // Seated across the aisle from Graham
-      { u0: 0.72, u1: 1.00, type: 'hold',   x0: 820, y0: 0, actorX0: 910, dir: 1, zoom: 2.0, focusX: 0.54, focusY: 0.54 }, // Smooth zoom on Graham's surreal faceless void -> snaps back to normal face at 8:12!
-    ],
-    paint({ layers: L }, { seed, worldW }) {
-      const { surface: surf } = L;
-      const putSurf = makeSurfacePainter(surf, seed + 40);
-      // Left (x: 0..540): Midnight bay
-      paintInstitutionalRoom(surf, putSurf, worldW, { upperRamp: INST_CREAM, lowerRamp: HOSP_GREEN, floorRamp: SLATE, x0: 0, x1: 540 });
-      paintArchiveDesk(surf, putSurf, { x: 170, y: 170 });
-      paintPneumaticConsole(surf, putSurf, 300, 216);
-      paintWallClock(surf, 215, 78, -Math.PI * 0.5);
-
-      // Right (x: 540..1440): Bright Institutional Wing Cafeteria (pale blue-gray tile, high frosted rain windows, long tables, coffee urn)
-      paintInstitutionalRoom(surf, putSurf, worldW, { upperRamp: CAFE_TILE, lowerRamp: STERILE, floorRamp: CAFE_TILE, x0: 540, x1: 1440 });
-      for (const wx of [640, 820, 1000, 1180]) {
-        const win = shapeRect(wx, 46, 136, 56);
-        putSurf(win, formBevel(win, { width: 2 }), CAFE_TILE, 4, 'panels', { cell: 24 }, { z: Z.WALL - 0.01, occ: 40 });
-      }
-      // Double cafeteria doors + security badge reader
-      const dd = shapeRect(566, 90, 56, 126);
-      putSurf(dd, formBevel(dd, { width: 2 }), STERILE, 2, 'panels', { cell: 22 }, { z: Z.PROP, occ: 140 });
-      surf.brush({ z: Z.PROP - 0.02, occ: 0 }).rect(626, 138, 6, 10, RED[3]);
-      // Coffee urn counter & long cafeteria tables with breakfast plates
-      const urn = shapeRect(686, 160, 48, 56);
-      putSurf(urn, formBevel(urn, { width: 1 }), STERILE, 3, 'panels', { cell: 16 }, { z: Z.PROP, occ: 130 });
-      for (const tx of [790, 990, 1190]) {
-        const top = shapeRect(tx, 174, 118, 10);
-        putSurf(top, formBevel(top, { width: 1 }), PAPER, 2, 'panels', { cell: 20 }, { z: Z.PROP, occ: 120 });
-        surf.brush({ z: Z.PROP, occ: 0 })
-          .rect(tx + 8, 184, 5, 32, SLATE[1]).rect(tx + 105, 184, 5, 32, SLATE[1])
-          .rect(tx + 24, 167, 18, 7, PAPER[3]).rect(tx + 78, 167, 16, 7, PAPER[3]);
-      }
-      bakeOcclusion(surf, { reach: 4, contact: 0.40, crevice: 0.30 });
+    // ======== 7. One Tarnished Brass Hairpin
+    // places: bay (front) 0..960 · back 960..1520 · long 1520..2080 · her room 2080..2880 · porch 2880..3840 · frame 3840..4400 · corridor 4400..5120 · floor 5120..5680
+    7: {
+      paras: [38, 43], worldW: 5680, biomes: [{ kind: 'bay', x1: 960, papers: 5, boxes: 0.5, lampY: 2.35 }, { kind: 'bay_back', x0: 960, x1: 1520, papers: 4, lampY: 2.3, bare: 1, fg: 'coats', fgx: 0.06 }, { kind: 'bay_long', x0: 1520, x1: 2080, papers: 6, lampY: 2.2, bare: 1 }, { kind: 'room', x0: 2080, x1: 2880, mood: 'sepia', ramp: 'CLOTH', win: 0.74 }, { kind: 'porch', x0: 2880, x1: 3840, mood: 'sepia', day: true }, { kind: 'bay_frame', x0: 3840, x1: 4400, boxes: 0.5, lampY: 2.3, papers: 3 }, { kind: 'passage', x0: 4400, x1: 5120, mood: 'rust' }, { kind: 'bay_floor', x0: 5120, x1: 5680, papers: 2 }],
+      people: [
+        { ...CAST.lead, x: 1760, dir: 1, path: [
+          { p: 38, x: 1640, cut: true, dir: 1 }, { p: 38, f: 0.005, x: 1800, dir: 1, gesture: 'lookRound' }, { p: 38, f: 0.1875, x: 552, cut: true, dir: -1, pose: 'sit', gesture: 'reach' }, { p: 38, f: 0.4, x: 1290, cut: true, dir: -1, pose: 'sit', gesture: 'watch' }, { p: 38, f: 0.5036, x: 424, cut: true, dir: 1, pose: 'stand', gesture: 'knock' }, { p: 38, f: 0.5485, x: 5650, cut: true, dir: 1, gesture: 'listen' },
+          { p: 39, f: 0.2327, x: 1290, cut: true, dir: -1, pose: 'stand', gesture: 'hold', hold: 'canister' }, { p: 39, f: 0.3614, x: 552, cut: true, dir: -1, pose: 'sit', bed: true, gesture: 'type', hold: null }, { p: 39, f: 0.4862, x: 4120, cut: true, dir: -1, pose: 'stand', gesture: 'read' }, { p: 39, f: 0.9, x: 1800, cut: true, dir: 1, gesture: 'gasp' },
+          { p: 40, x: 4500, cut: true, dir: 1 }, { p: 40, f: 0.02, x: 4650, dir: 1, gesture: 'lookRound' }, { p: 40, f: 0.199, x: 4650, cut: true, dir: 1, gesture: 'reach' }, { p: 40, f: 0.7891, x: 1290, cut: true, dir: -1, pose: 'sit', gesture: 'type' },
+          { p: 41, x: 4110, cut: true, dir: -1, pose: 'sit', gesture: 'read' }, { p: 41, f: 0.7521, x: 430, cut: true, dir: 1, pose: 'stand', gesture: 'think' },
+          { p: 42, x: 1290, cut: true, dir: -1, pose: 'stand', gesture: 'hold', hold: 'canister' }, { p: 42, f: 0.1868, x: 500, cut: true, dir: -1, pose: 'stand', gesture: 'reach', hold: null }, { p: 42, f: 0.3053, x: 1790, cut: true, dir: 1, gesture: 'hips' }, { p: 42, f: 0.4797, x: 1800, dir: 1, gesture: 'freeze' }, { p: 42, f: 0.5789, x: 1290, cut: true, dir: -1, gesture: 'watch' }, { p: 42, f: 0.6941, x: 4150, cut: true, dir: 1, gesture: 'pull', hold: 'canister' }, { p: 42, f: 0.8398, x: 1790, cut: true, dir: 1, pose: 'sit', bed: false, gesture: 'hug', hold: null },
+          { p: 43, x: 1330, cut: true, dir: -1, pose: 'sit', bed: true, gesture: 'hug' }, { p: 43, f: 0.2361, x: 4060, cut: true, dir: 1, pose: 'sit', gesture: 'hug' }, { p: 43, f: 0.3332, x: 1790, cut: true, dir: 1, pose: 'sit', bed: true, gesture: 'watch' }, { p: 43, f: 0.5245, x: 1290, cut: true, dir: 1, pose: 'stand', gesture: 'talk' }] },
+        { id: 'then', role: 'archivist_coat', x: 2360, dir: 1, p: 40, path: [{ p: 40, x: 2120, cut: true, dir: 1 }, { p: 40, f: 0.5215, x: 2180, dir: 1, gesture: 'lookRound' }, { p: 40, f: 0.5847, x: 2280, cut: true, dir: 1 }, { p: 40, f: 0.6028, x: 2346, dir: 1, gesture: 'watch' }, { p: 40, f: 0.7478, x: 2352, dir: 1, gesture: 'reach' }, { p: 40, f: 0.7766, x: 2346, dir: -1, gesture: 'pockets' }] },
+        { ...CAST.sister, x: 3170, dir: -1, p: [40, 41], role: 'sister_young', path: [{ p: 40, x: 3120, cut: true, dir: -1, gesture: 'read' }, { p: 41, x: 2440, cut: true, dir: -1, gesture: 'smoke' }, { p: 41, f: 0.5376, x: 3180, cut: true, dir: -1 }, { p: 41, f: 0.5521, x: 3110, dir: -1, gesture: 'reach' }] },
+        { ...CAST.selwyn, x: 1120, dir: 1, p: 43, path: [{ p: 43, x: 1306, cut: true, dir: -1 }, { p: 43, f: 0.02, x: 1246, dir: 1, gesture: 'watch' }, { p: 43, f: 0.2361, x: 4150, cut: true, dir: 1, gesture: 'wipe' }, { p: 43, f: 0.3332, x: 1870, cut: true, dir: -1, gesture: 'talk' }, { p: 43, f: 0.5787, x: 4200, cut: true, dir: -1, gesture: 'type' }, { p: 43, f: 0.6454, x: 4200, dir: -1, gesture: 'hold' }] },
+        { id: 'once', role: 'selwyn_tieless', x: 4800, dir: 1, p: 43, path: [{ p: 43, x: 4560, cut: true, dir: 1 }, { p: 43, f: 0.7585, x: 4740, dir: 1, pace: 'slow' }, { p: 43, f: 0.8909, x: 4880, cut: true, dir: 1, gesture: 'pray' }] },
+      ],
+      objects: [
+        { id: 'machine', kind: 'machine', x: 480, depth: 1.5, drops: [[38, 0.962, 'hit']], has: [[38, 0, 0], [38, 0.962, 1, 'hit'], [39, 0.2327, 0]], typing: [[38, 0, 0], [38, 0.6092, 1], [38, 0.7685, 0]] }, { id: 'desk', kind: 'night_desk', x: 566, depth: -0.1, cup: [[38, 0, -4], [38, 0.962, 200, 'hit']] }, { id: 'seat', kind: 'chair', x: 552, depth: 0.2, dir: -1 },
+        { id: 'deskb', kind: 'night_desk', x: 1304, depth: -0.1, cup: [[38, 0, -4], [39, 0, 200]] }, { id: 'seatb', kind: 'chair', x: 1290, depth: 0.2, dir: -1 }, { id: 'peggy', kind: 'spot', x: 1339, y: 172, depth: -0.1, p: 42 },
+        { id: 'flies', kind: 'flies', x: 494, depth: -0.6, hit: [38, 0.9072], p: 38 }, { id: 'machinef', kind: 'machine', x: 4190, depth: 1.2, has: [[38, 0, 0], [42, 0, 1], [43, 0, 0]], open: 0 }, { id: 'deskf', kind: 'night_desk', x: 4040, depth: -0.1, p: [41, 43], stuff: 'bare' }, { id: 'seatf', kind: 'chair', x: 4050, depth: 0.2, p: [41, 43] }, { id: 'seatl', kind: 'chair', x: 1790, depth: 0.2, p: 43 }, { id: 'spill', kind: 'spilt', x: 470, depth: -0.5, p: [38, 39], since: [38, 0, 'hit', 0.3] }, { id: 'climber', kind: 'on_chair', role: 'archivist', x: 446, depth: 0.9, gesture: 'listen', p: 38, since: [38, 0.5485], until: [38, 0, 'hit', 0] }, { id: 'over2', kind: 'goes_over', role: 'archivist', x: 446, depth: 0.6, p: [38, 39], hit: [38, 0], dir: 1, until: [39, 0.2327], since: [38, 0, 'hit', 0] }, { id: 'dish', kind: 'glint', x: 2384, depth: 0.4, high: 38, p: 40, dish: [40, 0.7556] },
+        { id: 'vanity', kind: 'dresser', x: 2388, depth: 0.5, p: [40, 41] }, { id: 'sunwin', kind: 'spot', x: 2672, y: 170, depth: 1, p: 40 }, { id: 'box', kind: 'mailbox', x: 3070, depth: 0.15, p: [40, 41] }, { id: 'locker', kind: 'steel_lockers', x: 4695, depth: 0.9, p: 40 }, { id: 'machine3', kind: 'machine', x: 4930, depth: 1, has: [[43, 0, 0]], p: 43 },
+        { id: 'soles', kind: 'big', role: 'selwyn', x: 5450, dir: -1, s: 4.5, p: 43 }, { id: 'feet', kind: 'big', role: 'archivist_socks', x: 5330, dir: 1, s: 4.5, p: 43 },
+      ],
+      inserts: [{ id: 'clock', kind: 'clock', time: '2:15' }, { id: 'mine', kind: 'slip', lines: ['NO. 0688', 'ONE TARNISHED', 'BRASS HAIRPIN'], at: [39, 0.767], speed: 9 }, { id: 'pin', kind: 'pin', on: 'paper' }],
+      cues: [{ p: 38, f: 0.8874, kind: 'whoosh_fast', k: 0.4 }, { p: 40, f: 0.9009, kind: 'loop', name: 'rain', who: 'rain', dur: 4.1, k: 0.63 }, { p: 41, f: 0.5362, kind: 'loop', name: 'rain', who: 'rain', dur: 3.7, k: 0.63 }],
+      cover: ['lead', 'machine', 'selwyn'],
+      rows: [
+        { p: 38, type: 'drift', on: 'lead', size: 'wide', at: 'center' },
+        { p: 38, f: 0.0975, type: 'push', on: 'lead', size: 'medium', at: 'right3' },
+        { p: 38, f: 0.1875, type: 'drift', on: 'lead', size: 'medium', at: 'center' },
+        { p: 38, f: 0.3602, type: 'insert', on: 'clock' },
+        { p: 38, f: 0.4, type: 'push', on: 'lead', size: 'full', at: 'center' },
+        { p: 38, f: 0.5036, type: 'hand', on: 'lead', size: 'close', at: 'right3' },
+        { p: 38, f: 0.5485, type: 'truck', on: 'climber', size: 'full', at: 'center' },
+        { p: 38, f: 0.6092, type: 'push', on: 'climber', size: 'close', at: 'center' },
+        { p: 38, f: 0.7039, type: 'drift', on: 'machine', size: 'close', at: 'center' },
+        { p: 38, f: 0.8475, type: 'push', on: 'climber', size: 'medium', at: 'center' },
+        { p: 39, type: 'drift', on: 'over2', size: 'medium', at: 'center' },
+        { p: 39, f: 0.2327, type: 'hand', on: 'lead', size: 'close', at: 'center' },
+        { p: 39, f: 0.3614, type: 'drift', on: 'desk', size: 'medium', at: 'center' },
+        { p: 39, f: 0.4862, type: 'drift', on: 'lead', size: 'medium', at: 'left3' },
+        { p: 39, f: 0.6322, type: 'truck', on: 'lead', size: 'wide', at: 'left3' },
+        { p: 39, f: 0.767, type: 'insert', on: 'mine' },
+        { p: 40, type: 'push', on: 'lead', size: 'wide', at: 'right3' },
+        { p: 40, f: 0.199, type: 'drift', on: 'lead', size: 'close', at: 'left3' },
+        { p: 40, f: 0.3233, type: 'truck', on: 'lead', size: 'full', at: 'left3' },
+        { p: 40, f: 0.438, type: 'push', on: 'then', size: 'wide', at: 'right3' },
+        { p: 40, f: 0.5847, type: 'hand', on: 'vanity', size: 'medium', at: 'center' },
+        { p: 40, f: 0.6882, type: 'drift', on: 'dish', size: 'close', at: 'center' },
+        { p: 40, f: 0.7891, type: 'push', on: 'lead', size: 'medium', at: 'right3' },
+        { p: 40, f: 0.8997, type: 'hand', on: 'sister', size: 'medium', at: 'right3' },
+        { p: 41, type: 'drift', on: 'lead', size: 'wide', at: 'center' },
+        { p: 41, f: 0.1513, type: 'insert', on: 'pin' },
+        { p: 41, f: 0.3347, type: 'drift', on: 'sister', size: 'close', at: 'center' },
+        { p: 41, f: 0.5376, type: 'truck', on: 'sister', size: 'full', at: 'right3' },
+        { p: 41, f: 0.6604, type: 'push', on: 'lead', size: 'close', at: 'right3' },
+        { p: 41, f: 0.7521, type: 'drift', on: 'machine', size: 'medium', at: 'right3' },
+        { p: 42, type: 'push', on: 'lead', size: 'medium', at: 'center' },
+        { p: 42, f: 0.1868, type: 'push', on: 'machine', size: 'close', at: 'left3' },
+        { p: 42, f: 0.3053, type: 'truck', on: 'lead', size: 'wide', at: 'left3' },
+        { p: 42, f: 0.4797, type: 'drift', on: 'lead', size: 'close', at: 'center' },
+        { p: 42, f: 0.5789, type: 'push', on: 'peggy', size: 'insert', at: 'center' },
+        { p: 42, f: 0.6941, type: 'drift', on: 'lead', size: 'medium', at: 'left3' },
+        { p: 42, f: 0.8398, type: 'truck', on: 'lead', size: 'full', at: 'right3' },
+        { p: 43, type: 'push', on: 'selwyn', size: 'wide', at: 'right3' },
+        { p: 43, f: 0.1228, type: 'drift', on: 'selwyn', size: 'medium', at: 'center' },
+        { p: 43, f: 0.2361, type: 'drift', on: 'selwyn', size: 'medium', at: 'left3' },
+        { p: 43, f: 0.3332, type: 'push', on: 'selwyn', size: 'full', at: 'center' },
+        { p: 43, f: 0.4313, type: 'truck', on: 'soles', size: 'wide', at: 'right3' },
+        { p: 43, f: 0.5245, type: 'drift', on: 'lead', size: 'close', at: 'left3' },
+        { p: 43, f: 0.5787, type: 'drift', on: 'selwyn', size: 'close', at: 'right3' },
+        { p: 43, f: 0.7585, type: 'truck', on: 'once', size: 'wide', at: 'center' },
+        { p: 43, f: 0.8909, type: 'drift', on: 'machine3', size: 'medium', at: 'right3' },
+        { p: 38, f: 0.951, beat: 'startle', who: 'climber', threat: 'machine', strength: 1, sound: 'brass_can', shape: 'cut', size: 'close', react: 'none', physical: true, words: 'the can came down' },
+        { p: 39, f: 0.798, beat: 'reveal', who: 'lead', threat: 'mine', sound: 'paper' },
+      ],
     },
-    setup({ app, stack, seed, W, H, camera }) {
-      const wind = createWind({ x: -8, gust: 6, seed });
-      const life = createLife({ wind, view: [W, H], seed, layers: stack });
-      life.add(createMarks({ go: falling({ count: 65, speed: [180, 240], angle: 96, len: [5, 9], wind: 12, zones: [{ box: [0, 0, 620, 270], alpha: 0.0 }, { box: [620, 104, 820, 166], alpha: 0.0 }] }), look: 'streak', colors: RAIN, alpha: 0.52, air: 'rain' }));
-      const res = createBody({ built: onTwo(), row: RESEARCHER_ROW, size: 62 });
-      return {
-        registerRamps: { MIST },
-        reset() { life.reset(); },
-        update(dt, simT, shot) {
-          life.update(dt, camera);
-          poseActor(res, simT, shot);
-        },
-        render(r, t, shot) {
-          app.renderer.setScreenShake(0, 0);
-          life.draw(r.batch, 0, r.camera);
-          drawBrassCanister(r, 380, 210, { open: true, slip: true, glow: true });
-          // Normal cafeteria patrons & security officer by the doors
-          drawCivilian(r, 646, 216, { coat: BLUE_CLOTH[1], shirt: PAPER[2], dir: 1 }); // security guard
-          drawCivilian(r, 830, 212, { coat: HOSP_GREEN[2], shirt: PAPER[2], seated: true, dir: 1 });
-          drawCivilian(r, 1230, 212, { coat: SEPIA_MEM[2], shirt: PAPER[2], seated: true, dir: -1 });
-          // Moving technician carrying a breakfast tray walking right past Graham's elbow without slowing down!
-          const passerX = 760 + Math.round(((t * 22) % 520));
-          drawCivilian(r, passerX, 216, { coat: STERILE[2], shirt: PAPER[3], dir: 1 });
-          r.batch.style({ z: Z.ACTOR - 0.01, occ: 0 }).rect(passerX + 6, 186, 14, 3, PAPER[3]); // tray
-          // GRAHAM REED seated at center table (x=1078): surreal wall-through optical blind-spot until 8:12 AM (end of Shot 3)!
-          const blindActive = !(shot.index === 3 && shot.localU > 0.78);
-          drawCognitoBlindspot(r, 1078, 210, t, { active: blindActive, seated: true, coatColor: STERILE[2] });
-          if (shot.actorX !== null) {
-            res.draw(r, Math.round(shot.actorX), 216, Z.ACTOR, 'researcher');
-          }
-          life.draw(r.batch, 1); life.drawFx(r.fx); life.lights(r);
-          // Warm midnight desk lamp on left + bright cool fluorescent morning cafeteria on right
-          r.addLight({ name: 'mid_lamp', x: 215, y: 146, color: LIGHT_COLORS.lamp, intensity: 1.8, radius: 200, kind: 'spot', dir: Math.PI * 0.5, angle: 44, edge: 16, width: 10, scatter: 0.58, front: 8 });
-          for (const lx of [720, 940, 1140, 1320]) {
-            r.addLight({ name: `caf_${lx}`, x: lx, y: 42, color: [0.92, 0.96, 1.0], intensity: 1.65, radius: 260, kind: 'spot', dir: Math.PI * 0.5, angle: 62, edge: 20, width: 18, scatter: 0.44, front: 10 });
-          }
-          drawShotCutFade(r, r.camera.x, r.camera.y, W, H, shot.cutFade);
-        },
-      };
+    // ======== 8. The Night Round
+    8: {
+      paras: [44, 50], worldW: 6640, biomes: [{ kind: 'bay', x1: 960, papers: 6, boxes: 0.5, lampY: 2.3 }, { kind: 'porch', x0: 960, x1: 1920, mood: 'sepia', old: 1, day: true }, { kind: 'bay', x0: 1920, x1: 2880, turned: 1, night: 1, k: 0.75 }, { kind: 'aisle', x0: 2880, x1: 3440 }, { kind: 'ward', x0: 3440, x1: 4400 }, { kind: 'underdesk', x0: 4400, x1: 4960 }, { kind: 'mess', x0: 4960, x1: 5520, mood: 'rust' }, { kind: 'bay_back', x0: 5520, x1: 6080, turned: 1, ward: 1, shut: 1, k: 0.6, lampY: 2.1, tiles: 0.1 }, { kind: 'bay_frame', x0: 6080, x1: 6640, boxes: 0.5, lampY: 2.3, gap: 4.4 }],
+      people: [
+        { ...CAST.lead, x: 430, dir: 1, path: [
+          { p: 44, x: 430, cut: true, dir: 1, gesture: 'read' }, { p: 44, f: 0.537, x: 6340, cut: true, dir: 1, gesture: 'hug' }, { p: 44, f: 0.8762, x: 430, cut: true, dir: 1, gesture: 'hug' }, { p: 45, x: 270, dir: -1, gesture: 'wave' }, { p: 45, f: 0.2352, x: 6400, cut: true, dir: -1, gesture: 'up' }, { p: 45, f: 0.3452, x: 220, cut: true, dir: -1, gesture: 'up' }, { p: 45, f: 0.3942, x: 6400, cut: true, dir: -1, gesture: 'up' }, { p: 45, f: 0.5411, x: 220, cut: true, dir: -1, gesture: 'call' }, { p: 45, f: 0.6625, x: 6360, cut: true, dir: 1, gesture: 'text', hold: 'phone' }, { p: 45, f: 0.8215, dir: 1, gesture: 'freeze', hold: 'phone' },
+          { p: 46, x: 2270, cut: true, dir: -1, hold: null }, { p: 46, f: 0.1039, x: 2170, dir: -1, pace: 'slow' }, { p: 46, f: 0.1692, dir: -1, gesture: 'freeze' }, { p: 46, f: 0.3589, dir: -1, gesture: 'cover' }, { p: 46, f: 0.4239, x: 3160, cut: true, dir: 1, gesture: 'freeze' },
+          { p: 47, x: 2240, cut: true, dir: -1, gesture: 'peek' }, { p: 47, f: 0.4284, x: 2440, dir: 1, pose: 'crouch', pace: 'run' }, { p: 47, f: 0.4904, x: 6620, cut: true, dir: 1 }, { p: 48, x: 6620, cut: true, dir: 1 }, { p: 50, x: 470, cut: true, dir: 1, pose: 'lie', bed: false }, { p: 50, f: 0.93, dir: 1, pose: 'sit', bed: false, gesture: 'none' }] },
+        { ...CAST.lou, x: 130, dir: 1, p: 45, path: [{ p: 45, x: 100, cut: true, dir: 1, gesture: 'knock' }, { p: 45, f: 0.2352, x: 156, dir: 1, gesture: 'shade' }, { p: 45, f: 0.4803, dir: 1, gesture: 'type', hold: 'clipboard' }, { p: 45, f: 0.6166, x: 30, dir: -1 }] },
+        { ...CAST.dennis, x: 5100, dir: 1, p: [45, 50], path: [{ p: 45, x: 5100, cut: true, dir: -1, hold: 'phone', gesture: 'text' }, { p: 50, x: 6620, cut: true, dir: -1 }, { p: 50, f: 0.6501, x: 5060, cut: true, dir: -1, hold: 'phone', gesture: 'text' }] },
+        { id: 'gra', role: 'graham', x: 5290, dir: 1, p: 50, path: [{ p: 50, x: 5290, cut: true, dir: 1, pose: 'sit', gesture: 'talk' }, { p: 50, f: 0.2082, x: 6600, cut: true, dir: 1, pose: 'stand' }] },
+        { id: 'boyme', role: 'child', x: 1446, dir: 1, p: 44, depth: 0, pose: 'sit', gesture: 'point' }, { id: 'girlsis', role: 'girl', x: 1476, dir: 1, p: 44, depth: 0.02, pose: 'sit', gesture: 'up' },
+      ],
+      actors: [{ id: 'hers', kind: 'nurse', x: 5380, dir: -1, depth: 0.2, p: 50, trolley: [[50, 0, 0]], path: [{ p: 50, x: 5380, cut: true, dir: -1 }, { p: 50, f: 0.2082, x: 6540, cut: true, dir: -1 }], does: [[50, 0, { gesture: 'type' }]] }, { id: 'nurse', kind: 'nurse', x: 3150, dir: -1, depth: 9, p: 46, path: [{ p: 46, x: 3204, cut: true, dir: -1 }, { p: 46, f: 0.8, x: 3190, dir: -1, pace: 'slow' }] },
+        { id: 'goes', kind: 'nurse', x: 2420, dir: -1, depth: 0.3, p: 50, trolley: [[50, 0, 0]], path: [{ p: 50, x: 3060, cut: true, dir: -1 }, { p: 50, f: 0.5409, x: 2540, cut: true, dir: -1 }, { p: 50, f: 0.6091, x: 2200, dir: -1 }] }, { id: 'round', kind: 'nurse', x: 3600, dir: 1, depth: 0.5, p: 47, path: [{ p: 47, x: 3540, cut: true, dir: 1 }, { p: 47, f: 0.04, x: 3650, dir: 1 }, { p: 47, f: 0.3105, x: 3830, dir: 1 }, { p: 47, f: 0.6888, x: 4060, dir: 1 }], does: [[47, 0.2146, { gesture: 'give' }], [47, 0.265, { gesture: 'type' }]] }],
+      objects: [
+        { id: 'machine', kind: 'machine', x: 480, depth: 1.5, drops: [[44, 0.02]], has: [[44, 0, 0], [44, 0.02, 1], [44, 0.1, 0]] }, { id: 'desk', kind: 'night_desk', x: 600, depth: 0.1, cup: 15 }, { id: 'phone', kind: 'telephone', x: 560, depth: 0, y: 186, p: [45, 50] },
+        { id: 'loubig', kind: 'big', role: 'lou', x: 6332, depth: -2.4, dir: 1, s: 1.45, look: 90, p: 45, at: [[45, 0, 0], [45, 0.5411, 0], [45, 0.6166, -260]], does: [[45, 0, { gesture: 'shade' }], [45, 0.4803, { gesture: 'type' }]] }, { id: 'machinef', kind: 'machine', x: 6430, depth: 1.2, has: [[44, 0, 0]] }, { id: 'phonef', kind: 'telephone', x: 6425, depth: 0, y: 186, p: 50.5 }, { id: 'deskn', kind: 'night_desk', x: 5874, depth: -0.1, cup: 15, p: [47, 48] }, { id: 'pane', kind: 'shade', x: 5867, depth: 2.56, p: [47, 48], at: [[47, 0, -90], [47, 0.6888, -60], [47, 0.7547, -14], [47, 0.7963, -14], [47, 0.838, 0], [48, 0, 0], [48, 0.2125, 0], [48, 0.3153, 80]] },
+        { id: 'sole1', kind: 'pair', x: 2566, depth: -0.2, white: 1, p: [49, 50], until: [50, 0.5409] },
+        { id: 'step', kind: 'top_step', x: 1460, depth: 0.05, p: 44 }, { id: 'over', kind: 'gutter', x: 1460, depth: -0.9, w: 420, h: 104, p: 44 }, { id: 'machineT', kind: 'machine', x: 2400, depth: 1.5, has: [[46, 0, 0]], p: [46, 47] }, { id: 'deskT', kind: 'night_desk', x: 2490, depth: -0.1, cup: 15, p: [46, 50] }, { id: 'seatT', kind: 'chair', x: 2510, depth: 0.2, dir: -1, p: [46, 50] },
+        ...[[3560, 'sick', 0], [3720, 'sick_woman', 1], [3880, 'sick_beard', 2], [4040, 'sick_boy', 3], [4200, 'sick_girl', 4]].map(([x, who, i]) => ({ id: `bed${i}`, kind: 'ward_bed', x, depth: 1.5, who, wool: [undefined, 'SEPIA', undefined, 'OXBLOOD', undefined][Number(i)], p: [46, 47] })),
+        { id: 'hide', kind: 'hiding', x: 4740, look: -14, depth: 0.1, p: [47, 50], nurse: [[47, 0, 0], [48, 0.985, 0], [48, 0.99, 1]], near: [[49, 0, 0], [49, 0.8782, 0], [49, 0.9193, 1, 1.2]], leaves: [[49, 0, 0], [50, 0.5409, 0], [50, 0.6091, 1, 1.6]], fear: [[48, 0, 0], [48, 0.985, 1]] }, { id: 'tucked', kind: 'knee_hole', x: 5874, depth: -0.14, p: [47, 48] }, { id: 'tuckedT', kind: 'knee_hole', x: 2490, depth: -0.14, p: [47, 50], since: [47, 0.4904], until: [50, 0.5409] }, { id: 'herhead', kind: 'spot', x: 4706, y: 190, depth: 0.1, w: 50, h: 40, p: [49, 50] }, { id: 'herfeet', kind: 'spot', x: 4868, y: 196, depth: 0.1, w: 50, h: 30, p: [49, 50] }, { id: 'chairin', kind: 'chair', x: 5902, depth: -0.3, dir: -1, p: [47, 48] }, { id: 'feet', kind: 'shoes', x: 4551, depth: 4.2, p: [47, 48], seen: [[47, 0, 0], [47, 0.838, 1]], turn: [[47, 0, 0], [48, 0.2125, 0], [48, 0.3982, 1]] }, { id: 'gseat', kind: 'chair', x: 5290, depth: 0.2, dir: 1, p: 50 }, { id: 'she', kind: 'spot', x: 4758, y: 190, depth: 0.1, w: 60, h: 30, p: [49, 50] }, { id: 'gapspot', kind: 'spot', x: 4551, depth: 4, w: 90, h: 40, p: [47, 48] },
+      ],
+      effects: [{ id: 'flash', kind: 'lightning', x: 1100, p: 44 }],
+      inserts: [{ id: 'beside', kind: 'beside', at: 49 }, { id: 'four', kind: 'slip', s: 3, lines: ['TWO KIDS ON THE TOP STEP', 'RAIN OVER THE GUTTER', 'THE SMELL OF CEDAR', 'THEIR SHOULDERS TOUCHING'], at: [44, 0.06], speed: 12 }, { id: 'band', kind: 'band', name: 'NOBODY', bed: '28', green: 1 }],
+      cues: [{ p: 44, f: 0.1288, kind: 'loop', name: 'rain', who: 'rain', dur: 15, k: 0.63 }, { p: 44, f: 0.002, kind: 'whoosh_fast', k: 0.3 }],
+      cover: ['lead', 'machine'],
+      rows: [
+        { p: 44, type: 'drift', on: 'machine', size: 'medium', at: 'center' },
+        { p: 44, f: 0.0836, type: 'insert', on: 'four' },
+        { p: 44, f: 0.1299, type: 'truck', on: 'step', size: 'wide', at: 'center' },
+        { p: 44, f: 0.2088, type: 'drift', on: 'over', size: 'medium', at: 'right3' },
+        { p: 44, f: 0.3885, type: 'push', on: 'boyme', size: 'close', at: 'center' },
+        { p: 44, f: 0.4542, type: 'drift', on: 'step', size: 'full', at: 'right3' },
+        { p: 44, f: 0.537, type: 'push', on: 'lead', size: 'medium', at: 'center' },
+        { p: 44, f: 0.7121, type: 'push', on: 'machine', size: 'wide', at: 'right3' },
+        { p: 44, f: 0.8762, type: 'hand', on: 'lead', size: 'close', at: 'center' },
+        { p: 45, type: 'drift', on: 'lou', size: 'wide', at: 'right3' },
+        { p: 45, f: 0.11, type: 'drift', on: 'lou', size: 'medium', at: 'center' },
+        { p: 45, f: 0.2352, type: 'truck', on: 'lead', size: 'wide', at: 'center', angle: 'level' },
+        { p: 45, f: 0.3452, type: 'drift', on: 'lead', size: 'medium', at: 'left3' },
+        { p: 45, f: 0.3942, type: 'push', on: 'lead', size: 'full', at: 'center', angle: 'level' },
+        { p: 45, f: 0.5411, type: 'drift', on: 'lead', size: 'full', at: 'center' },
+        { p: 45, f: 0.6166, type: 'drift', on: 'lou', size: 'wide', at: 'center' },
+        { p: 45, f: 0.6625, type: 'drift', on: 'lead', size: 'medium', at: 'right3' },
+        { p: 45, f: 0.8109, type: 'drift', on: 'dennis', size: 'medium', at: 'right3' },
+        { p: 45, f: 0.9515, type: 'drift', on: 'lead', size: 'wide', at: 'center' },
+        { p: 46, type: 'push', on: 'lead', size: 'wide', at: 'left3' },
+        { p: 46, f: 0.1039, type: 'drift', on: 'lead', size: 'medium', at: 'center' },
+        { p: 46, f: 0.2033, type: 'drift', on: 'lead', size: 'wide', at: 'right3' },
+        { p: 46, f: 0.3589, type: 'push', on: 'lead', size: 'close', at: 'left3' },
+        { p: 46, f: 0.4239, type: 'truck', on: 'lead', size: 'wide', at: 'center', angle: 'level' },
+        { p: 46, f: 0.7235, type: 'push', on: 'lead', size: 'medium', at: 'left3' },
+        { p: 47, type: 'push', on: 'round', size: 'wide', at: 'right3' },
+        { p: 47, f: 0.1773, type: 'hand', on: 'round', size: 'medium', at: 'center' },
+        { p: 47, f: 0.265, type: 'drift', on: 'round', size: 'close', at: 'right3' },
+        { p: 47, f: 0.3754, type: 'push', on: 'bed2', size: 'medium', at: 'center' },
+        { p: 47, f: 0.4284, type: 'hand', on: 'lead', size: 'medium', at: 'right3' },
+        { p: 47, f: 0.4904, type: 'drift', on: 'tuckedT', size: 'medium', at: 'center' },
+        { p: 47, f: 0.5745, type: 'push', on: 'tucked', size: 'full', at: 'center' },
+        { p: 47, f: 0.6186, type: 'hand', on: 'gapspot', size: 'medium', at: 'center' },
+        { p: 47, f: 0.6888, type: 'drift', on: 'round', size: 'wide', at: 'center' },
+        { p: 47, f: 0.7547, type: 'push', on: 'pane', size: 'medium', at: 'center' },
+        { p: 47, f: 0.838, type: 'drift', on: 'feet', size: 'insert', at: 'center' },
+        { p: 48, type: 'drift', on: 'hide', size: 'wide', at: 'center' },
+        { p: 48, f: 0.0888, type: 'push', on: 'pane', size: 'wide', at: 'center' },
+        { p: 48, f: 0.1456, type: 'hand', on: 'tucked', size: 'close', at: 'center' },
+        { p: 48, f: 0.2125, type: 'drift', on: 'feet', size: 'medium', at: 'right3' },
+        { p: 48, f: 0.3153, type: 'push', on: 'pane', size: 'wide', at: 'center' },
+        { p: 48, f: 0.4504, type: 'drift', on: 'hide', size: 'full', at: 'right3' },
+        { p: 48, f: 0.5654, type: 'drift', on: 'pane', size: 'medium', at: 'left3' },
+        { p: 48, f: 0.6494, type: 'drift', on: 'hide', size: 'wide', at: 'center' },
+        { p: 49, f: 0.0568, type: 'drift', on: 'hide', size: 'full', at: 'center' },
+        { p: 49, f: 0.2129, type: 'push', on: 'herhead', size: 'close', at: 'center' },
+        { p: 49, f: 0.3662, type: 'drift', on: 'herfeet', size: 'close', at: 'center' },
+        { p: 49, f: 0.5082, type: 'drift', on: 'herfeet', size: 'full', at: 'right3' },
+        { p: 49, f: 0.6393, type: 'push', on: 'sole1', size: 'medium', at: 'center' },
+        { p: 49, f: 0.764, type: 'push', on: 'herhead', size: 'medium', at: 'center' },
+        { p: 49, f: 0.8227, type: 'truck', on: 'hide', size: 'wide', at: 'center' },
+        { p: 50, type: 'drift', on: 'gra', size: 'medium', at: 'left3', angle: 'level' },
+        { p: 50, f: 0.0912, type: 'drift', on: 'hide', size: 'close', at: 'center' },
+        { p: 50, f: 0.2082, type: 'drift', on: 'sole1', size: 'close', at: 'center' },
+        { p: 50, f: 0.3706, type: 'drift', on: 'hide', size: 'wide', at: 'center' },
+        { p: 50, f: 0.4342, type: 'insert', on: 'band' },
+        { p: 50, f: 0.5409, type: 'truck', on: 'goes', size: 'wide', at: 'center' },
+        { p: 50, f: 0.6501, type: 'push', on: 'lead', size: 'medium', at: 'center' },
+        { p: 50, f: 0.8029, type: 'drift', on: 'dennis', size: 'medium', at: 'center' },
+        { p: 50, f: 0.9054, type: 'truck', on: 'dennis', size: 'wide', at: 'right3' },
+        { p: 46, f: 0.4621, beat: 'dread', who: 'lead', threat: 'nurse', emote: '?', dur: 8.6 },
+        { p: 49, beat: 'startle', who: 'hide', threat: 'beside', strength: 3, sound: 'boom', shape: 'cut', react: 'none', words: 'She was lying next to me' },
+        { p: 49, f: 0.4135, beat: 'dread', who: 'hide', threat: 'she', at: 'center', wrong: false, dur: 9 },
+        { p: 50, f: 0.2433, beat: 'relief', who: 'hide' },
+      ],
     },
-  },
-
-  // --------------------------------------------------------------------------
-  // CH 5: Harlan's Ledger — 28 Trades & The Empty Room (paras 66..84)
-  // Floor-to-ceiling blue-cloth ledger archive -> Dr. Harlan Vance's blindingly bare sterile office
-  // Behind Harlan, 28 faint translucent keepsake ghosts drift upward and dissolve into emptiness
-  // --------------------------------------------------------------------------
-  5: {
-    air: 'mist',
-    worldW: 1440,
-    worldH: 270,
-    shots: [
-      { u0: 0.00, u1: 0.28, type: 'pan',    x0: 0,   y0: 0, x1: 320, y1: 0, speed: 15 }, // Pan across 20 years of blue-cloth ledgers
-      { u0: 0.28, u1: 0.56, type: 'follow', x0: 320, y0: 0, actorX0: 420, actorX1: 980, speed: 20 }, // Single midnight walk to Harlan's ajar glowing door
-      { u0: 0.56, u1: 0.78, type: 'hold',   x0: 960, y0: 0, actorX0: 1050, dir: 1, zoom: 1.0 }, // Stark, completely bare office — "an empty room with all the furniture removed"
-      { u0: 0.78, u1: 1.00, type: 'hold',   x0: 960, y0: 0, actorX0: 1050, dir: 1, zoom: 1.85, focusX: 0.58, focusY: 0.48 }, // Smooth zoom on Harlan & 28 vanishing keepsake ghosts
-    ],
-    paint({ layers: L }, { seed, worldW }) {
-      const { surface: surf } = L;
-      const putSurf = makeSurfacePainter(surf, seed + 50);
-      // Left (x: 0..940): Archive room & low-lit midnight corridor
-      paintInstitutionalRoom(surf, putSurf, worldW, { upperRamp: INST_CREAM, lowerRamp: BLUE_CLOTH, floorRamp: SLATE, x0: 0, x1: 940 });
-      // Towering shelves of 20 years of faded blue-cloth ledgers!
-      for (let i = 0; i < 6; i++) {
-        const sx = 46 + i * 74;
-        const shelf = shapeRect(sx, 62, 62, 154);
-        putSurf(shelf, formBevel(shelf, { width: 2 }), TIMBER, 1, 'boards', { cell: 12, along: 'u' }, { z: Z.PROP, occ: 160 });
-        for (let row = 0; row < 4; row++) {
-          for (let b = 0; b < 6; b++) {
-            surf.brush({ z: Z.PROP - 0.01, occ: 0 }).rect(sx + 6 + b * 8, 72 + row * 34, 6, 24, BLUE_CLOTH[(b + row) % 3 + 1]);
-          }
-        }
-      }
-      // Low floor strip lights along midnight corridor
-      for (let lx = 540; lx < 900; lx += 84) {
-        surf.brush({ z: Z.WALL - 0.02, occ: 0, emis: 120 }).rect(lx, 206, 28, 3, GLOW[2]);
-      }
-
-      // Right (x: 940..1440): Dr. Harlan Vance's STARK, BLINDINGLY BARE STERILE OFFICE (zero pictures, zero calendar, pure gray minimalism)
-      paintInstitutionalRoom(surf, putSurf, worldW, { upperRamp: STERILE, lowerRamp: STERILE, floorRamp: STERILE, x0: 940, x1: 1440 });
-      const desk = shapeRect(1148, 170, 128, 46);
-      putSurf(desk, formBevel(desk, { width: 2 }), STERILE, 1, 'panels', { cell: 24 }, { z: Z.PROP, occ: 150 });
-      surf.brush({ z: Z.PROP - 0.01, occ: 0 }).rect(1176, 169, 64, 3, HOSP_GREEN[2]); // single clean blotter
-      bakeOcclusion(surf, { reach: 4, contact: 0.40, crevice: 0.30 });
+    // ======== 9. Be Nice
+    9: {
+      paras: [51, 57], worldW: 6240, biomes: [{ kind: 'bay_back', x1: 560, papers: 8, lampY: 2.2, bare: 1 }, { kind: 'bay_frame', x0: 560, x1: 1120, boxes: 0.35, lampY: 2.2, papers: 5 }, { kind: 'dock', x0: 1120, x1: 2080, mood: 'rust' }, { kind: 'mess', x0: 2080, x1: 2800, mood: 'sepia' }, { kind: 'aisle', x0: 2800, x1: 3280 }, { kind: 'ward', x0: 3280, x1: 4240 }, { kind: 'room', x0: 4240, x1: 4720, mood: 'sepia', win: 0.76 }, { kind: 'mess', x0: 4720, x1: 5200, mood: 'sepia', diner: 1 }, { kind: 'ward_behind', x0: 5200, x1: 5760 }, { kind: 'bay_long', x0: 5760, x1: 6240, nodesk: 1, papers: 8, lampY: 2.1, bare: 1 }],
+      people: [
+        { ...CAST.lead, x: 430, dir: -1, p: [51, 53], path: [
+          { p: 51, x: 190, cut: true, dir: 1, gesture: 'give' }, { p: 51, f: 0.5864, x: 830, cut: true, dir: 1, gesture: 'watch' }, { p: 51, f: 0.7699, x: 5950, cut: true, dir: 1, gesture: 'watch' }, { p: 52, x: 330, cut: true, dir: -1, pose: 'sit', gesture: 'none' }, { p: 52, f: 0.3315, x: 5930, cut: true, dir: 1, pose: 'sit', gesture: 'watch' }, { p: 52, f: 0.7606, x: 330, cut: true, dir: -1, pose: 'sit', gesture: 'wipe' }, { p: 52, f: 0.8194, x: 790, cut: true, dir: 1, pose: 'stand', gesture: 'call' },
+          { p: 53, x: 1300, cut: true, dir: 1, pose: 'stand' }, { p: 53, f: 0.03, x: 1480, dir: 1 }, { p: 53, f: 0.1788, dir: 1, gesture: 'freeze' }, { p: 53, f: 0.2598, x: 1366, dir: -1, pace: 'run' }, { p: 53, f: 0.3148, x: 1350, dir: -1, pose: 'crouch', pace: 'run', gesture: 'cover' }, { p: 53, f: 0.4083, x: 1960, cut: true, dir: 1, pose: 'stand', gesture: 'tieShoe' }, { p: 53, f: 0.5809, x: 2382, cut: true, dir: 1, pose: 'sit', gesture: 'drink' }, { p: 53, f: 0.6648, dir: 1, pose: 'sit', gesture: 'handsUp' }, { p: 53, f: 0.7226, x: 2336, cut: true, dir: 1, pose: 'stand', gesture: 'recoil' }] },
+        { id: 'socks', role: 'archivist_socks', x: 3020, dir: 1, p: [54, 57], path: [
+          { p: 54, x: 3020, cut: true, dir: 1, pose: 'stand', gesture: 'lookRound' }, { p: 54, f: 0.282, x: 3330, cut: true, dir: 1 }, { p: 54, f: 0.3022, x: 3440, dir: 1 }, { p: 54, f: 0.4102, x: 5400, cut: true, dir: 1 }, { p: 54, f: 0.4817, x: 5490, dir: 1, pace: 'slow' }, { p: 54, f: 0.7013, x: 3860, cut: true, dir: 1, gesture: 'watch' },
+          { p: 55, x: 3920, dir: 1, gesture: 'listen' }, { p: 55, f: 0.2579, dir: 1, gesture: 'cover' }, { p: 55, f: 0.4717, x: 3310, cut: true, dir: 1, gesture: 'lookRound' }, { p: 55, f: 0.6786, x: 5500, cut: true, dir: -1, gesture: 'watch' }, { p: 55, f: 0.867, x: 5480, cut: true, dir: 1, gesture: 'watch' }, { p: 56, x: 3810, cut: true, dir: -1, gesture: 'read' }, { p: 56, f: 0.3564, x: 3040, cut: true, dir: -1, gesture: 'think' }, { p: 56, f: 0.573, x: 5460, cut: true, dir: -1, gesture: 'think' }, { p: 56, f: 0.7797, x: 3800, cut: true, dir: -1, gesture: 'pray' }, { p: 56, f: 0.9096, dir: -1, gesture: 'freeze' },
+          { p: 57, x: 3800, dir: 1, gesture: 'none' }, { p: 57, f: 0.4114, x: 3720, dir: 1, gesture: 'backAway' }, { p: 57, f: 0.7336, x: 3720, dir: 1, gesture: 'read' }] },
+        { ...CAST.dennis, x: 360, dir: 1, p: [51, 52], path: [{ p: 51, x: 330, cut: true, dir: -1 }, { p: 51, f: 0.03, x: 246, dir: -1, gesture: 'reach' }, { p: 51, f: 0.2287, dir: -1, gesture: 'read' }, { p: 51, f: 0.5864, x: 890, cut: true, dir: -1, gesture: 'think' }, { p: 51, f: 0.662, dir: -1, gesture: 'type' }, { p: 51, f: 0.7699, x: 6030, cut: true, dir: -1, gesture: 'salute' }, { p: 52, x: 230, cut: true, dir: 1, gesture: 'lookRound' }, { p: 52, f: 0.1713, dir: 1, gesture: 'read' }, { p: 52, f: 0.2309, dir: 1, gesture: 'wave' }, { p: 52, f: 0.3315, x: 6060, cut: true, dir: -1, gesture: 'pull' }, { p: 52, f: 0.3861, x: 6050, dir: -1, gesture: 'give' }, { p: 52, f: 0.5618, x: 6050, dir: -1, pose: 'sit', gesture: 'talk' }, { p: 52, f: 0.6861, dir: -1, pose: 'sit', gesture: 'read', hold: 'newspaper' }, { p: 52, f: 0.8194, x: 860, cut: true, dir: 1, pose: 'sit', gesture: 'read', hold: 'newspaper' }] },
+        { id: 'guard2', role: 'guard', x: 2040, dir: -1, p: 53, path: [{ p: 53, x: 2030, cut: true, dir: -1, gesture: 'none' }, { p: 53, f: 0.4083, dir: -1, gesture: 'openDoor' }, { p: 53, f: 0.499, dir: -1, gesture: 'wave' }] },
+        { id: 'payroll', role: 'payroll', x: 2580, dir: -1, p: 53, path: [{ p: 53, x: 2580, cut: true, dir: -1 }, { p: 53, f: 0.5809, x: 2500, cut: true, dir: -1, hold: 'tray' }, { p: 53, f: 0.6359, x: 2400, dir: -1, hold: 'tray' }, { p: 53, f: 0.6648, x: 2394, cut: true, dir: 1, pose: 'sit', gesture: 'drink', hold: null }, { p: 53, f: 0.7226, x: 2400, dir: -1, pose: 'lean', gesture: 'reach' }, { p: 53, f: 0.8229, x: 2540, dir: 1, pose: 'stand', gesture: 'point' }] }, { id: 'told', role: 'engineer:2', x: 2592, dir: -1, p: 53, gesture: 'shrug' },
+        { id: 'cold', role: 'child', x: 4460, dir: 1, p: 56, path: [{ p: 56, x: 4380, cut: true, dir: 1 }, { p: 56, f: 0.6572, x: 4456, dir: 1, gesture: 'up' }] }, { id: 'dad', role: 'man:3', x: 4482, dir: 1, p: 56, pose: 'sit', gesture: 'read' },
+        { id: 'toast1', role: 'woman:3', x: 4876, dir: 1, p: 56, pose: 'sit', gesture: 'drink' }, { id: 'toast2', role: 'man:5', x: 5004, dir: -1, p: 56, pose: 'sit', gesture: 'talk' },
+      ],
+      actors: [{ id: 'nurse0', kind: 'nurse', x: 3560, dir: 1, depth: 0.5, p: 56, trolley: [[56, 0, 1]], does: [[56, 0, { gesture: 'type' }], [56, 0.3001, { gesture: 'up' }]], path: [{ p: 56, x: 3560, cut: true, dir: 1 }, { p: 56, f: 0.3564, x: 3200, cut: true, dir: -1 }] }, { id: 'nurse', kind: 'nurse', x: 3400, dir: 1, depth: 0.5, p: [56.8, 57], trolley: [[56, 0, 1], [57, 0, 0]], path: [{ p: 56, x: 3460, cut: true, dir: 1 }, { p: 56, f: 0.9096, x: 3600, dir: 1 }, { p: 57, x: 4110, cut: true, dir: -1 }, { p: 57, f: 0.0992, x: 4086, dir: 1 }], does: [[57, 0.0992, { gesture: 'type', dir: 1 }], [57, 0.3549, { gesture: 'give', dir: 1 }], [57, 0.6356, { gesture: 'pull', dir: 1 }]] }],
+      objects: [
+{ id: 'machine', kind: 'machine', x: 930, depth: 1.2, has: [[51, 0, 0]] }, { id: 'deskb', kind: 'night_desk', x: 344, depth: -0.1, cup: 15 }, { id: 'seatb', kind: 'chair', x: 330, depth: 0.2, dir: -1 }, { id: 'desk', kind: 'night_desk', x: 5990, depth: -0.1, p: 52, cup: [[52, 0, 30], [52, 0.3861, -28]] }, { id: 'seat', kind: 'chair', x: 5930, depth: 0.2, dir: 1, p: 52 }, { id: 'seat9', kind: 'chair', x: 6050, depth: 0.2, dir: -1, p: 52 }, { id: 'seatf', kind: 'chair', x: 860, depth: 0.2, dir: 1, p: 52 },
+        { id: 'fork', kind: 'forklift', x: 1720, depth: 0.2, dir: -1, p: 53, drive: [[53, 0, 0], [53, 0.2049, -110, 2], [53, 0.3324, -180, 2.4]] }, { id: 'stack', kind: 'boxes', x: 1356, depth: 0.3, p: 53, fall: [[53, 0, 0], [53, 0.3256, 1, 0.9]] }, { id: 'steel', kind: 'steel_lockers', x: 2002, depth: 1, p: 53 },
+        { id: 'lunch', kind: 'mess_table', x: 2450, depth: -0.1, plates: [-34, 30], p: 53 }, { id: 'lseat', kind: 'chair', x: 2382, depth: 0.2, dir: 1, p: 53 }, { id: 'diner', kind: 'mess_table', x: 4940, depth: -0.1, plates: [-30, 30], p: 56 }, { id: 'd1', kind: 'chair', x: 4876, depth: 0.2, dir: 1, p: 56 }, { id: 'd2', kind: 'chair', x: 5004, depth: 0.2, dir: -1, p: 56 }, { id: 'dadseat', kind: 'chair', x: 4482, depth: 0.2, dir: 1, p: 56 },
+        { id: 'bed0', kind: 'ward_bed', x: 3390, depth: 1.5, who: 'sick_woman', p: [54, 57], item: 'collar', card: 'HOME' }, { id: 'bed1', kind: 'ward_bed', x: 3550, depth: 1.5, who: 'sick_beard', wool: 'SEPIA', p: [54, 57] }, { id: 'bed2', kind: 'ward_bed', x: 3710, depth: 1.5, who: 'sick_boy', p: [54, 57], item: 'watch', card: 'HOME' }, { id: 'bed3', kind: 'ward_bed', x: 3870, depth: 1.5, who: 'sick_bun', wool: 'OXBLOOD', p: [54, 56] }, { id: 'oldman', kind: 'ward_bed', x: 4020, depth: 1, who: 'sick', item: 'key', show: 1, face: -1, p: [54, 56] },
+        { id: 'visitor', kind: 'visitor', x: 3632, depth: 1.3, p: [55, 56] }, { id: 'empty', kind: 'ward_bed', x: 4140, depth: 1.2, p: 57 }, { id: 'hung', kind: 'hung_card', text: 'SELWYN', x: 4076, depth: 1, high: 26, p: 57, from: [57, 0.8481] }, { id: 'blankc', kind: 'blank_card', x: 4076, depth: 1, high: 39, hung: 1, p: 57, until: [57, 0.8481] },
+      ],
+      inserts: [{ id: 'band', kind: 'band', name: 'NEBODY', bed: '28' }, { id: 'hand', kind: 'inked', cuff: 'grey', lines: ['SOMEBODY', 'IS HERE', 'BE NICE'], at: [51, 0.9167], speed: 9 }, { id: 'key', kind: 'bent_key', green: 1 }, { id: 'card', kind: 'tag', green: 1, lines: ['DR. HARLAN', 'SELWYN', 'NO VISITORS'] }],
+      cover: ['lead', 'dennis', 'nurse'],
+      rows: [
+        { p: 51, type: 'push', on: 'dennis', size: 'medium', at: 'center' },
+        { p: 51, f: 0.1189, type: 'push', on: 'dennis', size: 'wide', at: 'right3' },
+        { p: 51, f: 0.2287, type: 'insert', on: 'band' },
+        { p: 51, f: 0.4954, type: 'drift', on: 'lead', size: 'medium', at: 'right3' },
+        { p: 51, f: 0.5864, type: 'push', on: 'dennis', size: 'close', at: 'center' },
+        { p: 51, f: 0.662, type: 'hand', on: 'dennis', size: 'medium', at: 'left3' },
+        { p: 51, f: 0.7699, type: 'push', on: 'lead', size: 'medium', at: 'center' },
+        { p: 51, f: 0.9167, type: 'insert', on: 'hand' },
+        { p: 52, type: 'truck', on: 'dennis', size: 'wide', at: 'center' },
+        { p: 52, f: 0.1713, type: 'drift', on: 'dennis', size: 'close', at: 'left3' },
+        { p: 52, f: 0.2309, type: 'push', on: 'dennis', size: 'full', at: 'center' },
+        { p: 52, f: 0.3315, type: 'hand', on: 'dennis', size: 'medium', at: 'right3' },
+        { p: 52, f: 0.3861, type: 'drift', on: 'desk', size: 'close', at: 'center' },
+        { p: 52, f: 0.5618, type: 'push', on: 'dennis', size: 'medium', at: 'center' },
+        { p: 52, f: 0.6861, type: 'truck', on: 'desk', size: 'wide', at: 'center' },
+        { p: 52, f: 0.7606, type: 'drift', on: 'lead', size: 'close', at: 'right3' },
+        { p: 52, f: 0.8194, type: 'drift', on: 'lead', size: 'medium', at: 'left3' },
+        { p: 53, type: 'truck', on: 'lead', size: 'wide', at: 'right3' },
+        { p: 53, f: 0.1788, type: 'drift', on: 'fork', size: 'wide', at: 'center' },
+        { p: 53, f: 0.3148, type: 'push', on: 'stack', size: 'medium', at: 'right3' },
+        { p: 53, f: 0.4083, type: 'drift', on: 'guard2', size: 'medium', at: 'center' },
+        { p: 53, f: 0.5809, type: 'drift', on: 'lead', size: 'medium', at: 'right3' },
+        { p: 53, f: 0.6648, type: 'push', on: 'lead', size: 'close', at: 'center' },
+        { p: 53, f: 0.7226, type: 'hand', on: 'payroll', size: 'close', at: 'right3' },
+        { p: 53, f: 0.8229, type: 'drift', on: 'told', size: 'wide', at: 'center' },
+        { p: 54, type: 'push', on: 'socks', size: 'wide', at: 'right3' },
+        { p: 54, f: 0.1129, type: 'drift', on: 'socks', size: 'medium', at: 'center' },
+        { p: 54, f: 0.282, type: 'drift', on: 'socks', size: 'wide', at: 'center' },
+        { p: 54, f: 0.4102, type: 'push', on: 'socks', size: 'wide', at: 'center' },
+        { p: 54, f: 0.5351, type: 'truck', on: 'bed2', size: 'wide', at: 'right3' },
+        { p: 54, f: 0.7013, type: 'push', on: 'oldman', size: 'medium', at: 'center' },
+        { p: 54, f: 0.8338, type: 'drift', on: 'oldman', size: 'close', at: 'right3' },
+        { p: 55, type: 'drift', on: 'oldman', size: 'medium', at: 'left3' },
+        { p: 55, f: 0.1646, type: 'drift', on: 'oldman', size: 'wide', at: 'right3' },
+        { p: 55, f: 0.3166, type: 'drift', on: 'oldman', size: 'close', at: 'center' },
+        { p: 55, f: 0.4717, type: 'truck', on: 'bed0', size: 'wide', at: 'center' },
+        { p: 55, f: 0.5217, type: 'drift', on: 'bed0', size: 'medium', at: 'center' },
+        { p: 55, f: 0.603, type: 'push', on: 'bed2', size: 'medium', at: 'right3' },
+        { p: 55, f: 0.6786, type: 'drift', on: 'visitor', size: 'medium', at: 'center' },
+        { p: 55, f: 0.8054, type: 'drift', on: 'visitor', size: 'close', at: 'center' },
+        { p: 55, f: 0.867, type: 'drift', on: 'socks', size: 'close', at: 'center' },
+        { p: 56, type: 'drift', on: 'bed2', size: 'medium', at: 'center' },
+        { p: 56, f: 0.1113, type: 'drift', on: 'bed2', size: 'wide', at: 'center' },
+        { p: 56, f: 0.2141, type: 'drift', on: 'nurse0', size: 'medium', at: 'right3' },
+        { p: 56, f: 0.3564, type: 'truck', on: 'socks', size: 'wide', at: 'right3' },
+        { p: 56, f: 0.5197, type: 'drift', on: 'toast1', size: 'medium', at: 'right3' },
+        { p: 56, f: 0.573, type: 'push', on: 'socks', size: 'close', at: 'left3' },
+        { p: 56, f: 0.6572, type: 'drift', on: 'cold', size: 'medium', at: 'right3' },
+        { p: 56, f: 0.7797, type: 'push', on: 'socks', size: 'close', at: 'right3' },
+        { p: 56, f: 0.9096, type: 'push', on: 'nurse', size: 'wide', at: 'right3' },
+        { p: 57, type: 'drift', on: 'nurse', size: 'medium', at: 'center' },
+        { p: 57, f: 0.154, type: 'drift', on: 'empty', size: 'wide', at: 'right3' },
+        { p: 57, f: 0.3549, type: 'push', on: 'nurse', size: 'close', at: 'center' },
+        { p: 57, f: 0.4114, type: 'drift', on: 'socks', size: 'medium', at: 'left3' },
+        { p: 57, f: 0.5816, type: 'push', on: 'nurse', size: 'medium', at: 'left3' },
+        { p: 57, f: 0.7336, type: 'push', on: 'blankc', size: 'close', at: 'right3' },
+        { p: 57, f: 0.8481, type: 'insert', on: 'card' },
+        { p: 55, f: 0.211, beat: 'reveal', who: 'socks', threat: 'key', sound: 'chime', emote: '!' },
+      ],
     },
-    setup({ app, stack, seed, W, H, camera }) {
-      const wind = createWind({ x: 1, gust: 1, seed });
-      const life = createLife({ wind, view: [W, H], seed, layers: stack });
-      const res = createBody({ built: onTwo(), row: RESEARCHER_ROW, size: 62 });
-      return {
-        registerRamps: { MIST },
-        reset() { life.reset(); },
-        update(dt, simT, shot) {
-          life.update(dt, camera);
-          poseActor(res, simT, shot);
-        },
-        render(r, t, shot) {
-          app.renderer.setScreenShake(0, 0);
-          life.draw(r.batch, 0, r.camera);
-          // Dr. Harlan Vance seated calmly behind his bare metal desk (neat gray cardigan, wire glasses)
-          drawCivilian(r, 1228, 208, { coat: STERILE[2], shirt: PAPER[3], hair: STERILE[4], seated: true, dir: -1 });
-          // 28 faint ghostly keepsake silhouettes drifting upward & vanishing behind Harlan!
-          if (shot.index >= 2) {
-            drawKeepsakeGhosts(r, 1228, 150, t, shot.index === 3 ? 0.5 + shot.localU * 0.5 : shot.localU * 0.5);
-          }
-          if (shot.actorX !== null) {
-            res.draw(r, Math.round(shot.actorX), 216, Z.ACTOR, 'researcher');
-          }
-          life.draw(r.batch, 1); life.drawFx(r.fx); life.lights(r);
-          r.addLight({ name: 'arch_warm', x: 240, y: 46, color: LIGHT_COLORS.lamp, intensity: 1.4, radius: 260, kind: 'spot', dir: Math.PI * 0.5, angle: 56, edge: 20, width: 14, scatter: 0.52, front: 10 });
-          // Stark, flat, blindingly clean white overhead light in Harlan's empty office
-          const buzz = Math.sin(t * 24) > 0.94 ? 0.72 : 1.0;
-          r.addLight({ name: 'harlan_flat', x: 1200, y: 42, color: [0.95, 0.98, 1.0], intensity: 1.95 * buzz, radius: 280, kind: 'spot', dir: Math.PI * 0.5, angle: 64, edge: 20, width: 20, scatter: 0.42, front: 10 });
-          drawShotCutFade(r, r.camera.x, r.camera.y, W, H, shot.cutFade);
-        },
-      };
+    // ======== 10. Anything at All
+    10: {
+      paras: [58, 64], worldW: 6720, biomes: [{ kind: 'bare_office', x1: 720, mood: 'sepia' }, { kind: 'bay', x0: 720, x1: 1680, papers: 8, boxes: 0.2, lampY: 2.1 }, { kind: 'ward', x0: 1680, x1: 2640 }, { kind: 'mess', x0: 2640, x1: 3120, mood: 'rust' }, { kind: 'aisle', x0: 3120, x1: 3600 }, { kind: 'office_back', x0: 3600, x1: 4080, mood: 'sepia' }, { kind: 'bay_back', x0: 4080, x1: 4640, papers: 8, lampY: 2.1, bare: 1 }, { kind: 'bay_long', x0: 4640, x1: 5200, nodesk: 1, papers: 9, lampY: 2, bare: 1 }, { kind: 'bay_frame', x0: 5200, x1: 5760, boxes: 0.2, lampY: 2.1, papers: 7 }, { kind: 'bay_floor', x0: 5760, x1: 6240, papers: 4, nodesk: 1 }, { kind: 'bay_long', x0: 6240, x1: 6720, nodesk: 1, papers: 6, lampY: 1.9, bare: 1, tiles: 0.7, wet: 1, k: 0.8 }],
+      people: [
+        { ...CAST.lead, x: 250, dir: 1, path: [
+          { p: 58, x: 150, cut: true, dir: 1 }, { p: 58, f: 0.03, x: 260, dir: 1, gesture: 'talk' }, { p: 58, f: 0.3916, x: 3810, cut: true, dir: -1, gesture: 'listen' }, { p: 58, f: 0.692, x: 260, cut: true, dir: 1, gesture: 'lookRound' }, { p: 58, f: 0.7544, dir: 1, gesture: 'give' },
+          { p: 59, x: 4330, cut: true, dir: 1, gesture: 'watch' }, { p: 59, f: 0.2811, x: 1130, cut: true, dir: 1, gesture: 'watch' }, { p: 59, f: 0.459, x: 1150, dir: 1, gesture: 'type' }, { p: 59, f: 0.5542, dir: 1, gesture: 'read', hold: 'canister' },
+          { p: 60, x: 1110, dir: 1, gesture: 'watch', hold: null }, { p: 60, f: 0.1633, x: 4890, cut: true, dir: 1, gesture: 'up' }, { p: 60, f: 0.2611, x: 5380, cut: true, dir: 1, gesture: 'watch' }, { p: 60, f: 0.7919, x: 4260, cut: true, dir: 1, gesture: 'watch' },
+          { p: 61, x: 4830, cut: true, dir: 1, gesture: 'listen' }, { p: 61, f: 0.3067, x: 1120, cut: true, dir: 1, gesture: 'watch' }, { p: 61, f: 0.5627, dir: 1, gesture: 'shrug' }, { p: 61, f: 0.7839, x: 4260, cut: true, dir: 1, gesture: 'cover' }, { p: 61, f: 0.8801, x: 5380, cut: true, dir: 1, gesture: 'listen' },
+          { p: 62, x: 1110, cut: true, dir: 1, gesture: 'listen' }, { p: 62, f: 0.08, x: 4826, cut: true, dir: 1, gesture: 'listen' }, { p: 62, f: 0.3573, x: 4300, cut: true, dir: 1, gesture: 'watch' }, { p: 62, f: 0.555, x: 5470, cut: true, dir: -1 }, { p: 62, f: 0.5726, x: 5420, dir: -1, pace: 'slow' }, { p: 62, f: 0.6552, x: 5420, dir: 1, gesture: 'wave' }, { p: 62, f: 0.7361, x: 1000, cut: true, dir: 1, gesture: 'none' }, { p: 62, f: 0.8599, dir: 1, gesture: 'freeze' },
+          { p: 63, x: 1010, dir: 1, gesture: 'call' }, { p: 63, f: 0.164, dir: 1, gesture: 'freeze' }, { p: 63, f: 0.5053, x: 6400, cut: true, dir: 1, gesture: 'freeze' }, { p: 63, f: 0.6637, x: 1010, cut: true, dir: 1, gesture: 'freeze' }, { p: 64, x: 1000, dir: 1, gesture: 'recoil' }, { p: 64, f: 0.1555, x: 6400, cut: true, dir: 1, gesture: 'cover' }, { p: 64, f: 0.4375, x: 1000, cut: true, dir: 1, gesture: 'cover' }, { p: 64, f: 0.7215, x: 4330, cut: true, dir: 1, gesture: 'none' }, { p: 64, f: 0.8776, x: 5400, cut: true, dir: 1, gesture: 'none' }] },
+        { ...CAST.dennis, x: 1420, dir: -1, p: [59, 64], path: [{ p: 59, x: 4410, cut: true, dir: -1, pose: 'sit', gesture: 'read', hold: 'newspaper' }, { p: 59, f: 0.2133, dir: -1, pose: 'sit', gesture: 'cover', hold: null }, { p: 59, f: 0.2811, x: 1410, cut: true, dir: -1, pose: 'sit', gesture: 'cover' }, { p: 60, x: 1410, dir: -1, pose: 'sit', gesture: 'read', hold: 'newspaper' }, { p: 60, f: 0.1633, x: 4960, cut: true, dir: -1, pose: 'sit', gesture: 'up', hold: null }, { p: 60, f: 0.2611, x: 1410, cut: true, dir: -1, pose: 'sit', gesture: 'hold' }, { p: 60, f: 0.7919, x: 4410, cut: true, dir: -1, pose: 'sit', gesture: 'hold' },
+          { p: 61, x: 4960, cut: true, dir: -1, pose: 'sit', gesture: 'talk' }, { p: 61, f: 0.3067, x: 1410, cut: true, dir: -1, pose: 'sit', gesture: 'none' }, { p: 61, f: 0.7839, x: 4410, cut: true, dir: -1, pose: 'sit', gesture: 'none' }, { p: 61, f: 0.8801, x: 1410, cut: true, dir: -1, pose: 'sit', gesture: 'none' }, { p: 62, x: 1430, dir: -1, pose: 'stand', gesture: 'none' }, { p: 62, f: 0.08, x: 5030, cut: true, dir: -1, pose: 'stand', gesture: 'listen' }, { p: 62, f: 0.3573, x: 1450, cut: true, dir: 1, pose: 'sit', bed: false, gesture: 'none' }, { p: 64, x: 1450, dir: -1, pose: 'sit', bed: false }, { p: 64, f: 0.7215, x: 4450, cut: true, dir: -1, pose: 'stand', gesture: 'reach' }, { p: 64, f: 0.8303, dir: -1, gesture: 'read' }, { p: 64, f: 0.8776, x: 5470, cut: true, dir: -1, gesture: 'none' }] },
+        { ...CAST.selwyn, x: 430, dir: -1, p: [58, 60 + 0.422], path: [
+          { p: 58, x: 460, cut: true, dir: -1, pose: 'sit', gesture: 'type' }, { p: 58, f: 0.3916, x: 3880, cut: true, dir: -1, pose: 'stand', gesture: 'point' }, { p: 58, f: 0.692, x: 460, cut: true, dir: -1, pose: 'sit', gesture: 'type' }, { p: 58, f: 0.8332, dir: -1, pose: 'sit', gesture: 'think' }, { p: 59, x: 4270, cut: true, dir: 1, pose: 'stand', gesture: 'wipe' }, { p: 59, f: 0.2811, x: 1060, cut: true, dir: 1, gesture: 'wipe' }, { p: 59, f: 0.8092, dir: 1, gesture: 'none' },
+          { p: 60, x: 1240, cut: true, dir: -1, gesture: 'type' }, { p: 60, f: 0.1225, dir: -1, gesture: 'pull' }, { p: 60, f: 0.1633, x: 4840, cut: true, dir: 1, gesture: 'up' }, { p: 60, f: 0.2611, x: 5490, cut: true, dir: 1, gesture: 'reach' }, { p: 60, f: 0.422, x: 24, cut: true }] },
+        { id: 'sel2', role: 'selwyn_tieless', x: 1184, dir: 1, p: [60 + 0.422, 61 + 0.8801], path: [{ p: 60, f: 0.422, x: 5490, cut: true, dir: 1, gesture: 'pull' }, { p: 60, f: 0.7193, dir: 1, gesture: 'shrug' }, { p: 60, f: 0.7919, x: 4320, cut: true, dir: 1, gesture: 'give' },
+          { p: 61, x: 4890, cut: true, dir: 1, gesture: 'hips' }, { p: 61, f: 0.3067, x: 1190, cut: true, dir: 1, gesture: 'pockets' }, { p: 61, f: 0.4386, dir: 1, gesture: 'shrug' }, { p: 61, f: 0.7839, x: 4320, cut: true, dir: 1, gesture: 'shade' }, { p: 61, f: 0.8801, x: 24, cut: true }] },
+        { id: 'sel3', role: 'selwyn_bare', x: 1196, dir: 1, p: [61 + 0.8801, 64], path: [{ p: 61, f: 0.8801, x: 5490, cut: true, dir: 1, gesture: 'pull' },
+          { p: 62, x: 1190, cut: true, dir: 1, gesture: 'up' }, { p: 62, f: 0.08, x: 4906, cut: true, dir: -1, gesture: 'up' }, { p: 62, f: 0.1778, dir: -1, gesture: 'talk' }, { p: 62, f: 0.3573, x: 4410, cut: true, dir: -1, pose: 'sit', gesture: 'talk' }, { p: 62, f: 0.555, x: 1280, cut: true, dir: -1, pose: 'sit', gesture: 'type' }, { p: 63, x: 1280, dir: -1, pose: 'sit', gesture: 'type' }, { p: 63, f: 0.457, dir: -1, pose: 'sit', gesture: 'freeze' }, { p: 63, f: 0.5053, x: 6520, cut: true, dir: -1, pose: 'sit', gesture: 'freeze' }, { p: 63, f: 0.6637, x: 1280, cut: true, dir: -1, pose: 'sit', gesture: 'freeze' },
+          { p: 64, x: 1280, dir: -1, pose: 'sit', gesture: 'none' }, { p: 64, f: 0.1555, x: 6520, cut: true, dir: -1, pose: 'sit', gesture: 'talk' }, { p: 64, f: 0.3452, dir: -1, pose: 'sit', gesture: 'think' }, { p: 64, f: 0.4375, x: 1280, cut: true, dir: -1, pose: 'sit', gesture: 'none' }, { p: 64, f: 0.5764, x: 2180, cut: true, dir: 1, pose: 'stand' }, { p: 64, f: 0.5933, x: 2220, dir: 1, pace: 'slow' }, { p: 64, f: 0.7215, x: 2300, dir: 1, pace: 'slow' }] },
+        { id: 'v1', role: 'businessman', x: 2760, dir: 1, p: 61, depth: 0.3, pose: 'sit', gesture: 'up' }, { id: 'v2', role: 'captain', x: 2842, dir: 1, p: 61, depth: 0.3, pose: 'sit', gesture: 'up' }, { id: 'v3', role: 'businessman:1', x: 2924, dir: -1, p: 61, depth: 0.3, pose: 'sit', gesture: 'up' },
+      ],
+      actors: [{ id: 'nurse', kind: 'nurse', x: 1330, dir: -1, depth: 0.3, p: [63.2, 64], trolley: [[63, 0, 0]], specs: [[63, 0, 0], [63, 0.9, 1]], path: [{ p: 63, x: 1299, cut: true, dir: -1 }, { p: 63, f: 0.5053, x: 6539, cut: true, dir: -1 }, { p: 63, f: 0.6637, x: 1299, cut: true, dir: -1 }, { p: 64, x: 1299, cut: true, dir: -1 }, { p: 64, f: 0.1555, x: 6539, cut: true, dir: -1 }, { p: 64, f: 0.4375, x: 1299, cut: true, dir: -1 }, { p: 64, f: 0.5764, x: 2196, cut: true, dir: 1 }, { p: 64, f: 0.5933, x: 2236, dir: 1, pace: 'slow' }, { p: 64, f: 0.7215, x: 2316, dir: 1, pace: 'slow' }], does: [[63, 0, { gesture: 'give' }], [63, 0.3147, { gesture: 'watch' }], [63, 0.5053, { pose: 'lean', gesture: 'none' }], [64, 0, { pose: 'stand', gesture: 'none' }], [64, 0.4375, { gesture: 'give' }], [64, 0.5764, { gesture: 'point', dir: 1 }]] }],
+      objects: [
+        { id: 'hisdesk', kind: 'office_desk', x: 410, depth: -0.1, p: 58 }, { id: 'hischair', kind: 'chair', x: 460, depth: 0.2, dir: -1, p: 58 }, { id: 'pale_wall', kind: 'spot', x: 260, y: 160, depth: 1.8, w: 150, h: 60, p: 58 },
+        { id: 'machine', kind: 'machine', x: 1210, depth: 1.5, drops: [[59, 0.2811, undefined, 'soft'], [60, 0.3033], [60, 0.4584], [60, 0.7029], [60, 0.7159]], sends: [[60, 0.1225], [61, 0.9179]], has: [[59, 0, 0], [59, 0.2811, 1], [59, 0.5108, 0], [60, 0.3033, 1], [60, 0.422, 0], [60, 0.7029, 1], [61, 0, 0]] },
+        { id: 'machinef', kind: 'machine', x: 5550, depth: 1.2, drops: [[59, 0.2811, undefined, 'soft'], [60, 0.3033], [60, 0.4584], [60, 0.7029], [60, 0.7159]], sends: [[60, 0.1225], [61, 0.9179]], has: [[59, 0, 0], [59, 0.2811, 1], [59, 0.5108, 0], [60, 0.3033, 1], [60, 0.422, 0], [60, 0.7029, 1], [61, 0, 0]] }, { id: 'deskb', kind: 'night_desk', x: 4424, depth: -0.1, cup: 15, things: [['pen', 60, 0.3496], ['tie', 60, 0.4584], ['watch', 60, 0.5001], ['keys', 60, 0.55], ['belt', 60, 0.5874], ['button', 60, 0.6353]] }, { id: 'seatb', kind: 'chair', x: 4410, depth: 0.2, dir: -1 }, { id: 'deskl', kind: 'night_desk', x: 4970, depth: -0.1, cup: 15, things: [['pen', 60, 0.3496], ['tie', 60, 0.4584], ['watch', 60, 0.5001], ['keys', 60, 0.55], ['belt', 60, 0.5874], ['button', 60, 0.6353]] }, { id: 'seatl', kind: 'chair', x: 4960, depth: 0.2, dir: -1, p: [59, 62] }, { id: 'deskt', kind: 'night_desk', x: 6530, depth: -0.1, cup: 15, p: [63, 64], things: [['pen', 60, 0.3496], ['tie', 60, 0.4584], ['watch', 60, 0.5001], ['keys', 60, 0.55], ['belt', 60, 0.5874], ['button', 60, 0.6353]] }, { id: 'seatt', kind: 'chair', x: 6520, depth: 0.2, dir: -1, p: [63, 64] },
+        { id: 'insocks', kind: 'big', role: 'selwyn_tieless', x: 6010, dir: 1, s: 3.2, p: 61, does: [[61, 0, { gesture: 'hips' }]] },
+        { id: 'desk', kind: 'night_desk', x: 1294, depth: -0.1, cup: 15, p: [59, 64], things: [['pen', 60, 0.3496], ['tie', 60, 0.4584], ['watch', 60, 0.5001], ['keys', 60, 0.55], ['belt', 60, 0.5874], ['button', 60, 0.6353]] }, { id: 'seat', kind: 'chair', x: 1280, depth: 0.2, dir: -1 }, { id: 'dseat', kind: 'chair', x: 1410, depth: 0.2, dir: -1, p: [59, 61] },
+        { id: 'cold', kind: 'cold_light', x: 1304, depth: 0.1, r: 62, k: 2.6, p: [63, 64] }, { id: 'coldt', kind: 'cold_light', x: 6545, depth: 0.1, r: 62, k: 2.6, p: [63, 64] }, { id: 'tiles', kind: 'tile_wall', x: 1290, depth: 1.45, w: 420, h: 150, p: [62, 64], rise: [[62, 0, 0], [62, 0.8941, 0.3, 3], [63, 0.0442, 1, 6]] },
+        { id: 'board', kind: 'mess_table', x: 2840, depth: -0.1, plates: [], p: 61 }, ...[2760, 2842, 2924].map((x, i) => ({ id: `bs${i}`, kind: 'chair', x, depth: 0.4, dir: i > 1 ? -1 : 1, p: 61 })),
+        { id: 'bedA', kind: 'ward_bed', x: 1900, depth: 1.5, who: 'sick', p: [61, 64], item: 'collar' }, { id: 'bedB', kind: 'ward_bed', x: 2060, depth: 1.5, who: 'sick_woman', p: [61, 64] }, { id: 'hisbed', kind: 'ward_bed', x: 2400, depth: 1.2, p: 64 }, { id: 'hung', kind: 'hung_card', text: 'SELWYN', x: 2336, depth: 1, high: 26, p: 64 },
+      ],
+      inserts: [{ id: 'ask', kind: 'slip', green: 1, s: 4, lines: ['NO. 0417', '', 'SOMETHING FROM', 'HOME, PLEASE.', 'ANYTHING AT ALL'], at: [59, 0.8092], speed: 9 }, { id: 'face', kind: 'nobody_face', up: [63, 0.7237] }],
+      cues: [{ p: 60, f: 0.3033 - 0.02, kind: 'whoosh_fast', k: 0.4 }, { p: 60, f: 0.7029 - 0.02, kind: 'whoosh_fast', k: 0.4 }],
+      cover: ['lead', 'selwyn', 'nurse'],
+      rows: [
+        { p: 58, type: 'drift', on: 'lead', size: 'wide', at: 'center' },
+        { p: 58, f: 0.12, type: 'drift', on: 'lead', size: 'medium', at: 'right3' },
+        { p: 58, f: 0.2308, type: 'drift', on: 'selwyn', size: 'close', at: 'center' },
+        { p: 58, f: 0.3916, type: 'push', on: 'selwyn', size: 'medium', at: 'right3' },
+        { p: 58, f: 0.5644, type: 'drift', on: 'lead', size: 'close', at: 'center' },
+        { p: 58, f: 0.692, type: 'truck', on: 'pale_wall', size: 'wide', at: 'right3' },
+        { p: 58, f: 0.7544, type: 'drift', on: 'lead', size: 'close', at: 'left3' },
+        { p: 58, f: 0.8332, type: 'drift', on: 'selwyn', size: 'medium', at: 'center' },
+        { p: 59, type: 'truck', on: 'deskb', size: 'wide', at: 'center' },
+        { p: 59, f: 0.1109, type: 'drift', on: 'deskb', size: 'medium', at: 'right3' },
+        { p: 59, f: 0.2133, type: 'push', on: 'dennis', size: 'close', at: 'center' },
+        { p: 59, f: 0.2811, type: 'drift', on: 'machine', size: 'medium', at: 'right3' },
+        { p: 59, f: 0.459, type: 'drift', on: 'lead', size: 'close', at: 'right3' },
+        { p: 59, f: 0.5542, type: 'push', on: 'lead', size: 'insert', at: 'center' },
+        { p: 59, f: 0.646, type: 'drift', on: 'selwyn', size: 'close', at: 'left3' },
+        { p: 59, f: 0.8301, type: 'truck', on: 'selwyn', size: 'full', at: 'right3' },
+        { p: 60, type: 'drift', on: 'selwyn', size: 'medium', at: 'left3' },
+        { p: 60, f: 0.1633, type: 'truck', on: 'selwyn', size: 'wide', at: 'right3' },
+        { p: 60, f: 0.2611, type: 'drift', on: 'machinef', size: 'close', at: 'center' },
+        { p: 60, f: 0.3496, type: 'drift', on: 'desk', size: 'close', at: 'right3' },
+        { p: 60, f: 0.422, type: 'truck', on: 'sel2', size: 'wide', at: 'center' },
+        { p: 60, f: 0.5001, type: 'push', on: 'sel2', size: 'close', at: 'right3' },
+        { p: 60, f: 0.6353, type: 'drift', on: 'desk', size: 'insert', at: 'center' },
+        { p: 60, f: 0.7919, type: 'drift', on: 'sel2', size: 'medium', at: 'right3' },
+        { p: 60, f: 0.9089, type: 'drift', on: 'dennis', size: 'close', at: 'left3' },
+        { p: 61, type: 'push', on: 'dennis', size: 'medium', at: 'right3' },
+        { p: 61, f: 0.0931, type: 'truck', on: 'insocks', size: 'wide', at: 'center' },
+        { p: 61, f: 0.2041, type: 'push', on: 'insocks', size: 'medium', at: 'right3' },
+        { p: 61, f: 0.3067, type: 'drift', on: 'sel2', size: 'close', at: 'center' },
+        { p: 61, f: 0.4783, type: 'truck', on: 'sel2', size: 'wide', at: 'left3' },
+        { p: 61, f: 0.5627, type: 'push', on: 'v2', size: 'medium', at: 'center' },
+        { p: 61, f: 0.6771, type: 'drift', on: 'bedA', size: 'medium', at: 'right3' },
+        { p: 61, f: 0.7839, type: 'hand', on: 'sel2', size: 'close', at: 'left3' },
+        { p: 61, f: 0.8801, type: 'drift', on: 'machinef', size: 'wide', at: 'right3' },
+        { p: 62, type: 'push', on: 'machine', size: 'close', at: 'center' },
+        { p: 62, f: 0.08, type: 'drift', on: 'lead', size: 'medium', at: 'center' },
+        { p: 62, f: 0.2348, type: 'push', on: 'sel3', size: 'close', at: 'center' },
+        { p: 62, f: 0.3573, type: 'push', on: 'sel3', size: 'medium', at: 'right3' },
+        { p: 62, f: 0.4601, type: 'truck', on: 'sel3', size: 'wide', at: 'center' },
+        { p: 62, f: 0.555, type: 'drift', on: 'lead', size: 'medium', at: 'left3' },
+        { p: 62, f: 0.6552, type: 'push', on: 'lead', size: 'wide', at: 'left3' },
+        { p: 62, f: 0.7361, type: 'drift', on: 'sel3', size: 'close', at: 'left3' },
+        { p: 62, f: 0.8599, type: 'drift', on: 'tiles', size: 'wide', at: 'center' },
+        { p: 63, type: 'push', on: 'lead', size: 'medium', at: 'right3' },
+        { p: 63, f: 0.0442, type: 'drift', on: 'tiles', size: 'medium', at: 'center' },
+        { p: 63, f: 0.164, type: 'push', on: 'nurse', size: 'medium', at: 'right3' },
+        { p: 63, f: 0.3147, type: 'drift', on: 'nurse', size: 'close', at: 'center' },
+        { p: 63, f: 0.457, type: 'hand', on: 'sel3', size: 'insert', at: 'center' },
+        { p: 63, f: 0.5053, type: 'drift', on: 'nurse', size: 'wide', at: 'center' },
+        { p: 63, f: 0.6637, type: 'push', on: 'lead', size: 'medium', at: 'center' },
+        { p: 63, f: 0.7237, type: 'truck', on: 'tiles', size: 'wide', at: 'left3' },
+        { p: 63, f: 0.8655, type: 'insert', on: 'face' },
+        { p: 63, f: 0.9276, type: 'insert', on: 'face' },
+        { p: 64, type: 'hand', on: 'lead', size: 'close', at: 'center' },
+        { p: 64, f: 0.0435, type: 'push', on: 'nurse', size: 'insert', at: 'center' },
+        { p: 64, f: 0.1555, type: 'drift', on: 'sel3', size: 'close', at: 'right3' },
+        { p: 64, f: 0.2873, type: 'truck', on: 'sel3', size: 'wide', at: 'left3' },
+        { p: 64, f: 0.4375, type: 'drift', on: 'nurse', size: 'wide', at: 'left3' },
+        { p: 64, f: 0.5764, type: 'push', on: 'sel3', size: 'wide', at: 'right3' },
+        { p: 64, f: 0.6585, type: 'hand', on: 'hisbed', size: 'medium', at: 'right3' },
+        { p: 64, f: 0.7215, type: 'push', on: 'dennis', size: 'medium', at: 'center' },
+        { p: 64, f: 0.8303, type: 'push', on: 'dennis', size: 'close', at: 'right3' },
+        { p: 64, f: 0.8776, type: 'truck', on: 'dennis', size: 'wide', at: 'center' },
+        { p: 59, f: 0.969, beat: 'reveal', who: 'selwyn', threat: 'ask', sound: 'metal', emote: '!' },
+        { p: 63, f: 0.953, beat: 'startle', who: 'lead', threat: 'face', strength: 1, sound: 'scream', words: 'She was wearing his glasses', react: 'none' },
+        { p: 64, f: 0.41, beat: 'relief', who: 'sel3', emote: '...' },
+      ],
     },
-  },
-
-  // --------------------------------------------------------------------------
-  // CH 6: The Brass Hairpin — 3 AM Locker Room -> 12-Hour Vigil -> Summer Rain Porch Memory Bleed (paras 85..109)
-  // Refusing to send his sister's brass hairpin -> midnight second canister opens a hauntingly
-  // vivid summer rain cedar porch memory with two children sitting side by side on the top step!
-  // --------------------------------------------------------------------------
-  6: {
-    air: 'rain',
-    worldW: 1440,
-    worldH: 270,
-    shots: [
-      { u0: 0.00, u1: 0.30, type: 'follow', x0: 0,   y0: 0, actorX0: 110, actorX1: 560, speed: 19 }, // 3 AM empty locker room walk
-      { u0: 0.30, u1: 0.54, type: 'hold',   x0: 460, y0: 0, actorX0: 560, dir: 1, zoom: 1.0 }, // 12-hour vigil at desk with brass hairpin & open canister
-      { u0: 0.54, u1: 0.76, type: 'hold',   x0: 960, y0: 0, zoom: 1.0 }, // Midnight second slip opens the forgotten Summer Rain Wooden Porch!
-      { u0: 0.76, u1: 1.00, type: 'hold',   x0: 960, y0: 0, zoom: 1.65, focusX: 0.54, focusY: 0.62 }, // Smooth zoom on the two children on the wet cedar porch steps
-    ],
-    paint({ layers: L }, { seed, worldW }) {
-      const { surface: surf } = L;
-      const putSurf = makeSurfacePainter(surf, seed + 60);
-      // Left-to-center (x: 0..920): 3 AM staff locker room + Sub-Level Three vigil desk
-      paintInstitutionalRoom(surf, putSurf, worldW, { upperRamp: INST_CREAM, lowerRamp: HOSP_GREEN, floorRamp: SLATE, x0: 0, x1: 920 });
-      for (let i = 0; i < 8; i++) {
-        const lkr = shapeRect(56 + i * 44, 94, 38, 122);
-        putSurf(lkr, formBevel(lkr, { width: 1 }), BLUE_CLOTH, 2, 'panels', { cell: 18 }, { z: Z.PROP, occ: 150 });
-        surf.brush({ z: Z.PROP - 0.01, occ: 0 }).rect(64 + i * 44, 108, 22, 3, SLATE[0]).rect(86 + i * 44, 150, 4, 8, BRONZE[3]);
-      }
-      paintArchiveDesk(surf, putSurf, { x: 590, y: 170 });
-      paintWallClock(surf, 640, 78, -Math.PI * 0.5);
-      paintPneumaticConsole(surf, putSurf, 740, 216);
-
-      // Right (x: 920..1440): VIVID SUMMER RAIN WOODEN PORCH MEMORY (tin roof, wet cedar boards, garden edge, warm porch bulb!)
-      const sky = shapeRect(920, 0, 520, 270);
-      putSurf(sky, formFlat(), PINE_DAWN, 1, 'panels', { cell: 40 }, { z: Z.WALL + 0.04, occ: 0 });
-      // Slanted tin porch roof & gutter
-      const roof = shapePoly([[940, 36], [1420, 56], [1420, 72], [940, 52]]);
-      putSurf(roof, formBevel(roof, { width: 2 }), STERILE, 2, 'panels', { cell: 18 }, { z: Z.SURFACE - 0.01, occ: 160 });
-      // Wooden porch posts & cedar wall clapboards
-      const houseWall = shapeRect(940, 52, 160, 164);
-      putSurf(houseWall, formFlat(), SEPIA_MEM, 2, 'boards', { cell: 8, along: 'u' }, { z: Z.WALL, occ: 110 });
-      // Warm glowing porch window
-      surf.brush({ z: Z.WALL - 0.01, occ: 0, emis: 120 }).rect(984, 92, 54, 62, BRONZE[4]).rect(1010, 92, 2, 62, TIMBER[1]).rect(984, 122, 54, 2, TIMBER[1]);
-      // Wet cedar porch deck & top steps
-      const deck = shapeRect(940, 198, 290, 22);
-      putSurf(deck, formBevel(deck, { width: 1 }), TIMBER, 2, 'boards', { cell: 6, along: 'u' }, { z: Z.SURFACE, occ: 160 });
-      const step2 = shapeRect(1210, 218, 60, 18);
-      putSurf(step2, formBevel(step2, { width: 1 }), TIMBER, 1, 'boards', { cell: 6, along: 'u' }, { z: Z.SURFACE, occ: 160 });
-      const garden = shapeRect(920, 236, 520, 34);
-      putSurf(garden, formFlat(), HOSP_GREEN, 1, 'courses', { cell: 12 }, { z: Z.SURFACE, occ: 170 });
-      // Porch pillar
-      const post = shapeRect(1212, 62, 10, 136);
-      putSurf(post, formBevel(post, { width: 1 }), TIMBER, 2, 'boards', { cell: 6, along: 'v' }, { z: Z.PROP, occ: 130 });
-      bakeOcclusion(surf, { reach: 4, contact: 0.40, crevice: 0.30 });
-    },
-    setup({ app, stack, seed, W, H, camera }) {
-      const wind = createWind({ x: -12, gust: 10, seed });
-      const life = createLife({ wind, view: [W, H], seed, layers: stack });
-      // Silver summer rain drumming off the tin roof on the porch side only!
-      life.add(createMarks({ go: falling({ count: 130, speed: [230, 300], angle: 98, len: [7, 12], wind: 18, zones: [{ box: [0, 0, 920, 270], alpha: 0.0 }, { box: [940, 56, 278, 144], alpha: 0.0 }] }), look: 'streak', colors: RAIN, alpha: 0.78, air: 'rain' }));
-      const res = createBody({ built: onTwo(), row: RESEARCHER_ROW, size: 62 });
-      return {
-        registerRamps: { MIST },
-        reset() { life.reset(); },
-        update(dt, simT, shot) {
-          life.update(dt, camera);
-          poseActor(res, simT, shot);
-        },
-        render(r, t, shot) {
-          app.renderer.setScreenShake(0, 0);
-          life.draw(r.batch, 0, r.camera);
-          // Open empty canister + glinting tarnished brass hairpin on desk
-          drawBrassCanister(r, 650, 170, { open: true, slip: false });
-          r.batch.style({ z: Z.ACTOR - 0.02, occ: 0, emis: 140 }).rect(632, 168, 8, 2, BRONZE[4]);
-          // Two small children sitting side by side on the top cedar porch step with knees tucked, watching the summer rain!
-          const b = r.batch.style({ z: Z.ACTOR, occ: 0 });
-          // Child 1 (left)
-          b.rect(1168, 178, 11, 20, BLUE_CLOTH[3]).rect(1170, 168, 8, 10, SEPIA_MEM[4]).rect(1170, 166, 8, 4, TIMBER[1]);
-          // Child 2 (sister, shoulders brushing close)
-          b.rect(1181, 180, 11, 18, RED[2]).rect(1183, 170, 8, 10, SEPIA_MEM[4]).rect(1182, 168, 10, 5, TIMBER[0]);
-          // Silver rainwater threads spilling from the clogged gutter!
-          const dripB = r.batch.style({ z: Z.PROP - 0.02, occ: 0, emis: 80 });
-          for (let i = 0; i < 4; i++) {
-            const dy = (Math.floor(t * 95 + i * 44) % 168);
-            dripB.rect(1234 + i * 4, 68 + dy, 1, 10, RAIN[2]);
-          }
-          if (shot.actorX !== null && shot.index <= 1) {
-            res.draw(r, Math.round(shot.actorX), 216, Z.ACTOR, 'researcher');
-          }
-          life.draw(r.batch, 1); life.drawFx(r.fx); life.lights(r);
-          r.addLight({ name: 'lkr_fl', x: 240, y: 42, color: LIGHT_COLORS.cold, intensity: 1.4, radius: 260, kind: 'spot', dir: Math.PI * 0.5, angle: 56, edge: 18, width: 16, scatter: 0.48, front: 10 });
-          r.addLight({ name: 'vigil_lamp', x: 640, y: 146, color: LIGHT_COLORS.lamp, intensity: 1.9, radius: 210, kind: 'spot', dir: Math.PI * 0.5, angle: 44, edge: 16, width: 10, scatter: 0.58, front: 8 });
-          // Warm golden-amber porch light illuminating the two children against the cool blue summer rain!
-          r.addLight({ name: 'porch_bulb', x: 1120, y: 78, color: [1.0, 0.84, 0.55], intensity: 2.2, radius: 240, kind: 'spot', dir: Math.PI * 0.46, angle: 58, edge: 20, width: 14, scatter: 0.62, front: 10 });
-          drawShotCutFade(r, r.camera.x, r.camera.y, W, H, shot.cutFade);
-        },
-      };
-    },
-  },
-
-  // --------------------------------------------------------------------------
-  // CH 7: The Hour Nobody Looks — 4:00 AM Invisible Exit -> Pine-Forest Dawn Road (paras 110..127)
-  // Dimmed tiled lobby with glass security booth & animated mail courier cart passing straight by ->
-  // pushing open the steel exit door into a cool misty pine-forest dawn access road!
-  // --------------------------------------------------------------------------
-  7: {
-    air: 'mist',
-    worldW: 1440,
-    worldH: 270,
-    shots: [
-      { u0: 0.00, u1: 0.34, type: 'follow', x0: 40,  y0: 0, actorX0: 120, actorX1: 620, speed: 19 }, // 4:00 AM calm walk through dimmed lobby past mail courier cart
-      { u0: 0.34, u1: 0.54, type: 'hold',   x0: 420, y0: 0, actorX0: 620, dir: 1, zoom: 1.0 }, // Passing glass security booth — sleepy guard's eyes sweep right past him
-      { u0: 0.54, u1: 0.72, type: 'hold',   x0: 420, y0: 0, actorX0: 620, dir: 1, zoom: 1.7, focusX: 0.46, focusY: 0.52 }, // Smooth zoom on guard & narrator's unseen optical blind-spot
-      { u0: 0.72, u1: 1.00, type: 'follow', x0: 880, y0: 0, actorX0: 940, actorX1: 1340, speed: 17 }, // Stepping outside onto the cool misty pine-forest pre-dawn access road!
-    ],
-    paint({ layers: L }, { seed, worldW }) {
-      const { surface: surf } = L;
-      const putSurf = makeSurfacePainter(surf, seed + 70);
-      // Left-to-center (x: 0..880): Dimmed pre-dawn tiled ground-floor lobby & glass security booth
-      paintInstitutionalRoom(surf, putSurf, worldW, { upperRamp: STERILE, lowerRamp: CAFE_TILE, floorRamp: CAFE_TILE, x0: 0, x1: 880 });
-      // Glass security booth (x: 520..680)
-      const boothBase = shapeRect(520, 152, 160, 64);
-      putSurf(boothBase, formBevel(boothBase, { width: 2 }), STERILE, 2, 'panels', { cell: 20 }, { z: Z.PROP, occ: 150 });
-      const boothGlass = shapeRect(526, 84, 148, 68);
-      putSurf(boothGlass, formFlat(), CAFE_TILE, 3, 'panels', { cell: 28 }, { z: Z.PROP + 0.02, occ: 30 });
-      // Push-bar glass/steel main exit door (x: 806..872)
-      const exitDoor = shapeRect(808, 90, 62, 126);
-      putSurf(exitDoor, formBevel(exitDoor, { width: 2 }), STERILE, 2, 'panels', { cell: 20 }, { z: Z.PROP, occ: 150 });
-      surf.brush({ z: Z.PROP - 0.02, occ: 0, emis: 120 }).rect(820, 74, 34, 10, RED[3]); // glowing EXIT sign
-      surf.brush({ z: Z.PROP - 0.02, occ: 0 }).rect(816, 154, 46, 5, BRONZE[4]); // push-bar
-
-      // Right (x: 880..1440): COOL MISTY PINE-FOREST PRE-DAWN ACCESS ROAD (brand-new outdoor biome — NO Ep1 city!)
-      const dawnSky = shapeRect(880, 0, 560, 210);
-      putSurf(dawnSky, formFlat(), PINE_DAWN, 3, 'panels', { cell: 48 }, { z: Z.WALL + 0.05, occ: 0 });
-      // Pale pre-dawn horizon band
-      surf.brush({ z: Z.WALL + 0.04, occ: 0 }).rect(880, 138, 560, 72, PINE_DAWN[4]);
-      // Layered pine-tree silhouettes along the valley access road
-      for (let tx = 910; tx < 1420; tx += 36) {
-        const th = 78 + ((tx * 17) % 44);
-        const tri = shapePoly([[tx, 208 - th], [tx - 18, 208], [tx + 18, 208]]);
-        putSurf(tri, formFlat(), PINE_DAWN, 0, 'panels', { cell: 12 }, { z: Z.WALL + 0.01, occ: 80 });
-      }
-      // Open chain-link service gate post & wet gravel/asphalt access road
-      const road = shapeRect(880, 208, 560, 62);
-      putSurf(road, formBevel(road, { width: 1 }), SLATE, 2, 'courses', { cell: 16, bond: 'slabs' }, { z: Z.SURFACE, occ: 170 });
-      // Simple yellow fence lamp posts (different from Ep1 city streetlamps)
-      for (const lx of [1040, 1280]) {
-        surf.brush({ z: Z.PROP, occ: 0 }).rect(lx, 86, 4, 122, STERILE[2]).rect(lx - 4, 82, 12, 5, BRONZE[3]);
-      }
-      bakeOcclusion(surf, { reach: 4, contact: 0.40, crevice: 0.30 });
-    },
-    setup({ app, stack, seed, W, H, camera }) {
-      const wind = createWind({ x: -6, gust: 4, seed });
-      const life = createLife({ wind, view: [W, H], seed, layers: stack });
-      life.add(createLobes({ moves: rise({ from: [1150, 206], dir: 0, len: 56, speed: 5, sway: 4 }), look: veil({ ramp: 'MIST' }), colors: [MIST[2], MIST[1], MIST[0]] }));
-      const res = createBody({ built: onTwo(), row: RESEARCHER_ROW, size: 62 });
-      return {
-        registerRamps: { MIST },
-        reset() { life.reset(); },
-        update(dt, simT, shot) {
-          life.update(dt, camera);
-          poseActor(res, simT, shot);
-        },
-        render(r, t, shot) {
-          app.renderer.setScreenShake(0, 0);
-          life.draw(r.batch, 0, r.camera);
-          // Sleepy gate guard inside glass booth resting chin on hand + tiny desk fan
-          drawCivilian(r, 600, 164, { coat: BLUE_CLOTH[1], shirt: PAPER[2], seated: true, dir: 1 });
-          r.batch.style({ z: Z.PROP - 0.02, occ: 0 }).rect(632, 142, 8, 10, STERILE[3]);
-          // Animated night courier pushing a mail cart right past the narrator in the lobby!
-          const cartX = 480 - Math.round(((t * 24) % 420));
-          drawCivilian(r, cartX, 216, { coat: HOSP_GREEN[2], shirt: PAPER[2], dir: -1 });
-          r.batch.style({ z: Z.ACTOR - 0.01, occ: 0 }).rect(cartX - 24, 188, 20, 24, STERILE[3]).rect(cartX - 22, 192, 16, 6, PAPER[3]);
-          if (shot.index === 1 || shot.index === 2) {
-            // Unseen optical blind-spot right in front of the sleepy security guard!
-            drawCognitoBlindspot(r, Math.round(shot.actorX ?? 620), 216, t, { active: true, seated: false, coatColor: SLATE[2] });
-          } else if (shot.actorX !== null) {
-            const gy = shot.actorX < 880 ? 216 : 208;
-            res.draw(r, Math.round(shot.actorX), gy, Z.ACTOR, 'researcher');
-          }
-          life.draw(r.batch, 1); life.drawFx(r.fx); life.lights(r);
-          r.addLight({ name: 'lobby_1', x: 240, y: 42, color: LIGHT_COLORS.cold, intensity: 1.25, radius: 260, kind: 'spot', dir: Math.PI * 0.5, angle: 58, edge: 18, width: 16, scatter: 0.46, front: 10 });
-          r.addLight({ name: 'booth_l', x: 600, y: 92, color: LIGHT_COLORS.key, intensity: 1.55, radius: 230, kind: 'point', scatter: 0.52 });
-          // Pre-dawn cool teal sky glow + warm yellow fence lamps along the pine access road
-          r.addLight({ name: 'fence_a', x: 1042, y: 90, color: [1.0, 0.88, 0.58], intensity: 1.75, radius: 250, kind: 'spot', dir: Math.PI * 0.5, angle: 44, edge: 18, width: 12, scatter: 0.62, front: 10 });
-          r.addLight({ name: 'fence_b', x: 1282, y: 90, color: [1.0, 0.88, 0.58], intensity: 1.75, radius: 250, kind: 'spot', dir: Math.PI * 0.5, angle: 44, edge: 18, width: 12, scatter: 0.62, front: 10 });
-          drawShotCutFade(r, r.camera.x, r.camera.y, W, H, shot.cutFade);
-        },
-      };
+    // ======== 11. Visiting Hours
+    11: {
+      mood: 'sepia', paras: [65, 71], worldW: 6720, biomes: [{ kind: 'bay', x1: 960, mood: 'ochre', turned: 1, night: 1, k: 0.75, papers: 4, boxes: 0.1, lampY: 1.9 }, { kind: 'lobby', x0: 960, x1: 1920, mood: 'ochre' }, { kind: 'lobby', x0: 1920, x1: 2640, mood: 'ochre', open: 1 }, { kind: 'gate', x0: 2640, x1: 3360, mood: 'sepia', day: 1, rain: 1 }, { kind: 'porch', x0: 3360, x1: 4320, day: true }, { kind: 'mess', x0: 4320, x1: 4800, diner: 1 }, { kind: 'bay', x0: 4800, x1: 5280, mood: 'ochre', boxes: 0 }, { kind: 'bay_long', x0: 5280, x1: 5760, mood: 'ochre', turned: 1, nodesk: 1, bare: 1, papers: 5, lampY: 1.9, tiles: 0.8, wet: 1 }, { kind: 'porch_back', x0: 5760, x1: 6240, day: true }, { kind: 'lobby_out', x0: 6240, x1: 6720, mood: 'ochre' }],
+      people: [
+        { id: 'shirt', role: 'archivist', x: 430, dir: 1, p: [65, 65 + 0.8887], path: [
+          { p: 65, x: 420, cut: true, dir: 1, gesture: 'none' }, { p: 65, f: 0.2438, x: 5430, cut: true, dir: 1, gesture: 'think' }, { p: 65, f: 0.407, x: 500, cut: true, dir: 1, gesture: 'type' }, { p: 65, f: 0.4573, x: 500, dir: 1, gesture: 'give' }, { p: 65, f: 0.5427, x: 5444, cut: true, dir: 1, gesture: 'type' }, { p: 65, f: 0.8887, x: 2700, cut: true }] },
+        { ...CAST.lead, role: 'archivist_coat', x: 300, dir: -1, p: [65 + 0.8887, 71], path: [{ p: 65, f: 0.8887, x: 300, cut: true, dir: -1, gesture: 'none' }, { p: 65, f: 0.9313, x: 210, dir: -1 },
+          { p: 66, x: 1180, cut: true, dir: 1, gesture: 'lookRound' }, { p: 66, f: 0.1555, dir: 1, gesture: 'lookRound' }, { p: 66, f: 0.5255, x: 1560, cut: true, dir: 1 }, { p: 66, f: 0.5572, x: 1660, dir: 1 }, { p: 66, f: 0.6468, x: 1720, dir: 1, gesture: 'reach' }, { p: 66, f: 0.7542, dir: 1, gesture: 'freeze' },
+          { p: 67, x: 1690, dir: 1, gesture: 'none' }, { p: 67, f: 0.5766, x: 6432, cut: true, dir: 1, gesture: 'none' }, { p: 67, f: 0.657, dir: 1, gesture: 'pockets' }, { p: 67, f: 0.7961, x: 1690, cut: true, dir: 1, gesture: 'pockets' }, { p: 68, x: 6432, cut: true, dir: 1, gesture: 'pockets' }, { p: 68, f: 0.1293, x: 1690, cut: true, dir: 1, gesture: 'shrug' }, { p: 68, f: 0.2422, x: 6432, cut: true, dir: 1, gesture: 'none' }, { p: 68, f: 0.3627, x: 1754, cut: true, dir: 1, gesture: 'give' }, { p: 68, f: 0.5034, dir: 1, gesture: 'hold' }, { p: 68, f: 0.6042, x: 2480, cut: true, dir: 1, gesture: 'none' }, { p: 68, f: 0.7919, x: 2500, dir: 1, gesture: 'wave' },
+          { p: 69, x: 2900, cut: true, dir: 1, gesture: 'shiver' }, { p: 69, f: 0.0541, x: 3400, cut: true, dir: 1 }, { p: 69, f: 0.2288, x: 3850, cut: true, dir: -1, pose: 'sit', gesture: 'hug' }, { p: 69, f: 0.6558, x: 5976, cut: true, dir: -1, pose: 'sit', gesture: 'turnLook' }, { p: 69, f: 0.7919, dir: -1, pose: 'sit', gesture: 'watch' }, { p: 69, f: 0.8736, x: 3850, cut: true, dir: -1, pose: 'sit', gesture: 'watch' },
+          { p: 70, x: 3850, dir: 1, pose: 'sit', gesture: 'talk' }, { p: 70, f: 0.242, x: 5976, cut: true, dir: 1, pose: 'sit', gesture: 'pray' }, { p: 70, f: 0.3874, x: 3850, cut: true, dir: 1, pose: 'sit', gesture: 'give' }, { p: 70, f: 0.5093, dir: -1, pose: 'sit', gesture: 'watch' }, { p: 70, f: 0.6991, dir: 1, pose: 'sit', gesture: 'handsUp' }, { p: 70, f: 0.8564, dir: 1, pose: 'sit', gesture: 'cower' }, { p: 70, f: 0.9103, dir: 1, pose: 'sit', gesture: 'hug' },
+          { p: 71, x: 4536, cut: true, dir: 1, pose: 'sit', gesture: 'talk' }, { p: 71, f: 0.6565, x: 4536, dir: -1, pose: 'sit', gesture: 'wave' }, { p: 71, f: 0.7423, dir: 1, pose: 'sit', gesture: 'shrug' }, { p: 71, f: 0.8102, dir: -1, pose: 'sit', gesture: 'freeze' }] },
+        { ...CAST.dennis, x: 690, dir: -1, p: [65, 71], path: [{ p: 65, x: 690, cut: true, dir: -1, gesture: 'none' }, { p: 65, f: 0.2438, x: 5620, cut: true, dir: -1, gesture: 'read' }, { p: 65, f: 0.407, x: 690, cut: true, dir: -1, gesture: 'watch' }, { p: 65, f: 0.5427, x: 5490, cut: true, dir: -1, gesture: 'give' }, { p: 65, f: 0.6887, dir: -1, gesture: 'read' }, { p: 66, x: 200, cut: true, dir: 1 }, { p: 71, x: 5100, cut: true, dir: -1, pose: 'sit', gesture: 'read' }, { p: 71, f: 0.1261, dir: -1, pose: 'sit', gesture: 'type', hold: 'newspaper' }] },
+        { ...CAST.lou, x: 1500, dir: 1, p: [66, 67], depth: 0.9, path: [{ p: 66, x: 1478, cut: true, dir: 1, pose: 'sit', gesture: 'think' }, { p: 66, f: 0.94, dir: 1, pose: 'sit', gesture: 'freeze' }, { p: 67, dir: 1, pose: 'sit', gesture: 'gasp' }, { p: 67, f: 0.05, dir: 1, pose: 'sit', gesture: 'watch' }, { p: 67, f: 0.12, dir: 1, pose: 'sit', gesture: 'think' }] },
+        { id: 'mailboy', role: 'child', x: 1050, dir: 1, p: 66, depth: 0.4, hold: 'box', path: [{ p: 66, x: 1010, cut: true, dir: 1, hold: 'box' }, { p: 66, f: 0.5, x: 1130, dir: 1, pace: 'slow', hold: 'box' }] },
+        { ...CAST.sister, x: 4040, dir: -1, p: [69, 70], path: [{ p: 69, x: 4300, cut: true, dir: 1, gesture: 'none' }, { p: 69, f: 0.6558, x: 6004, cut: true, dir: -1, pose: 'sit', gesture: 'hold', hold: 'cup' }, { p: 69, f: 0.7919, dir: -1, pose: 'sit', gesture: 'drink', hold: 'cup' }, { p: 69, f: 0.8736, x: 3876, cut: true, dir: -1, pose: 'sit', gesture: 'drink', hold: 'cup' }, { p: 70, x: 3876, dir: -1, pose: 'sit', gesture: 'hold', hold: 'cup' }, { p: 70, f: 0.242, x: 6004, cut: true, dir: -1, pose: 'sit', gesture: 'drink', hold: 'cup' }, { p: 70, f: 0.3874, x: 3876, cut: true, dir: -1, pose: 'sit', gesture: 'drink', hold: 'cup' }, { p: 70, f: 0.6991, x: 3892, cut: true, dir: -1, pose: 'stand', gesture: 'recoil', hold: 'cup' }, { p: 70, f: 0.7841, dir: -1, pose: 'stand', gesture: 'reach', hold: 'cup' }, { p: 70, f: 0.8564, x: 3876, dir: -1, pose: 'lean', gesture: 'up', hold: 'cup' }, { p: 70, f: 0.8648, dir: -1, pose: 'lean', gesture: 'knock', hold: 'cup' }, { p: 70, f: 0.8793, dir: -1, pose: 'lean', gesture: 'up', hold: 'cup' }, { p: 70, f: 0.8909, dir: -1, pose: 'lean', gesture: 'knock', hold: 'cup' }, { p: 70, f: 0.9103, x: 3868, dir: -1, pose: 'kneel', gesture: 'hug', hold: null }] },
+        { ...CAST.lead, id: 'ringer', role: 'archivist_coat', x: 3962, dir: 1, p: [69, 69 + 0.2288], depth: 1, dy: -15, path: [{ p: 69, x: 3962, cut: true, dir: 1, gesture: 'none' }, { p: 69, f: 0.1628, dir: 1, gesture: 'knock' }, { p: 69, f: 0.2288, x: 3390, cut: true, dir: 1, gesture: 'none' }] },
+        { id: 'atdoor', role: 'sister', x: 3994, dir: -1, p: [69 + 0.4245, 69 + 0.6558], depth: 1, dy: -15, path: [{ p: 69, x: 3390, cut: true, dir: 1 }, { p: 69, f: 0.4245, x: 3994, cut: true, dir: -1, hold: 'cup' }, { p: 69, f: 0.586, x: 3916, dir: -1, pace: 'slow', hold: 'cup', gesture: 'drink' }, { p: 69, f: 0.6558, x: 3390, cut: true, dir: 1, gesture: 'none', hold: null }] },
+        { id: 'sis2', role: 'sister_out', x: 4664, dir: -1, p: 71, path: [{ p: 71, x: 4664, cut: true, dir: -1, pose: 'sit', gesture: 'drink', hold: 'cup' }, { p: 71, f: 0.7423, dir: -1, pose: 'sit', gesture: 'point', hold: null }] },
+      ],
+      actors: [
+        { id: 'nurse', kind: 'nurse', x: 1790, dir: -1, depth: 0.2, p: [66.95, 68], trolley: [[66, 0, 1], [68, 0.3627, 0]], specs: [[66, 0, 0]], path: [{ p: 66, x: 1460, cut: true, dir: 1 }, { p: 67, x: 1810, cut: true, dir: -1 }, { p: 67, f: 0.5766, x: 6540, cut: true, dir: -1 }, { p: 67, f: 0.7961, x: 1800, cut: true, dir: -1 }, { p: 68, x: 6540, cut: true, dir: -1 }, { p: 68, f: 0.1293, x: 1790, cut: true, dir: -1 }, { p: 68, f: 0.2422, x: 6540, cut: true, dir: -1 }, { p: 68, f: 0.3627, x: 1782, cut: true, dir: -1 }, { p: 68, f: 0.6042, x: 2590, cut: true, dir: -1 }], does: [[67, 0.7961, { gesture: 'watch' }], [68, 0.3627, { gesture: 'reach' }], [68, 0.4446, { gesture: 'pockets' }], [68, 0.6042, { pose: 'lean', gesture: 'openDoor' }], [68, 0.8745, { pose: 'stand', gesture: 'wave' }]] },
+        { id: 'bus', kind: 'bus', x: 3060, dir: 1, depth: 0.9, p: 69 },
+      ],
+      objects: [
+        { id: 'deskl', kind: 'night_desk', x: 5570, depth: -0.1, cup: 15, p: 65 }, { id: 'machine', kind: 'machine', x: 480, depth: 1.5, has: [[65, 0, 0]], p: 65 }, { id: 'desk', kind: 'night_desk', x: 570, depth: -0.1, cup: 15, p: 65 }, { id: 'seat', kind: 'chair', x: 552, depth: 0.2, dir: -1, p: 65 }, { id: 'booth', kind: 'guard_booth', x: 1478, depth: 1, p: [66, 67] }, { id: 'bseat', kind: 'chair', x: 1478, depth: 0.95, dir: 1, p: [66, 67] }, { id: 'rowbed', kind: 'ward_bed', x: 1330, depth: 1.1, who: 'sick', p: 66 }, { id: 'rowbed2', kind: 'ward_bed', x: 1240, depth: 1.4, who: 'sick_woman', p: 66 }, { id: 'bar', kind: 'spot', x: 1806, y: 170, depth: 0.8, w: 60, h: 90, p: 66 },
+        { id: 'step', kind: 'top_step', x: 3860, depth: 0.05, p: [69, 70], pin: [[69, 0, 0], [70, 0.3874, 1]] }, { id: 'over', kind: 'gutter', x: 3860, depth: -0.9, w: 420, h: 104, p: [69, 70] },
+        { id: 'cut', kind: 'cut_band', x: 1767, depth: 0.1, p: 68, at: [68, 0.4016], into: [68, 0.4446] }, { id: 'coffee', kind: 'coffee_arc', x: 3890, depth: 0, dx: -32, p: 70, at: [70, 0.7841] }, { id: 'table', kind: 'mess_table', x: 4600, depth: -0.1, plates: [-20, 24], p: 71 }, { id: 'a1', kind: 'chair', x: 4536, depth: 0.2, dir: 1, p: 71 }, { id: 'a2', kind: 'chair', x: 4664, depth: 0.2, dir: -1, p: 71 }, { id: 'next', kind: 'mess_table', x: 4430, depth: -0.1, plates: [], p: 71 }, { id: 'plate', kind: 'breakfast', x: 4434, depth: -0.14, p: 71, bite: [[71, 0, 0], [71, 0.7423, 1]] }, { id: 'nextchair', kind: 'chair', x: 4370, depth: 0.2, dir: 1, p: 71 },
+        { id: 'machine7', kind: 'machine', x: 5030, depth: 1.5, has: [[71, 0, 0]], p: 71 }, { id: 'desk7', kind: 'night_desk', x: 5086, depth: -0.1, stuff: 'bare', cup: 18, p: 71 }, { id: 'seat7', kind: 'chair', x: 5100, depth: 0.2, dir: -1, p: 71 }, { id: 'thermos', kind: 'thermos', x: 5058, depth: -0.14, high: 30, p: 71 },
+      ],
+      inserts: [{ id: 'peg', kind: 'inked', cuff: 'grey', s: 4, lines: ['PEGGY', 'SHES REAL', 'GO AND ASK'], at: [65, 0.5427], speed: 5 }, { id: 'tray', kind: 'tray' }, { id: 'toast', kind: 'toast' }],
+      cues: [{ p: 68, f: 0.6769, kind: 'loop', name: 'rain', who: 'rain', dur: 12.7, k: 0.35 }, { p: 69, f: 0.0025, kind: 'loop', name: 'rain', who: 'rain', dur: 64.1, k: 0.63 }, { p: 69, f: 0.0573, kind: 'loop', name: 'river', who: 'gutter', dur: 62, k: 0.25 }],
+      cover: ['lead', 'nurse', 'sister'],
+      rows: [
+        { p: 65, type: 'drift', on: 'shirt', size: 'wide', at: 'center' },
+        { p: 65, f: 0.1393, type: 'push', on: 'shirt', size: 'medium', at: 'right3' },
+        { p: 65, f: 0.2438, type: 'drift', on: 'shirt', size: 'wide', at: 'left3' },
+        { p: 65, f: 0.3151, type: 'drift', on: 'shirt', size: 'medium', at: 'center' },
+        { p: 65, f: 0.407, type: 'drift', on: 'desk', size: 'close', at: 'center' },
+        { p: 65, f: 0.5427, type: 'drift', on: 'shirt', size: 'medium', at: 'left3' },
+        { p: 65, f: 0.6887, type: 'insert', on: 'peg' },
+        { p: 65, f: 0.8887, type: 'push', on: 'lead', size: 'wide', at: 'right3' },
+        { p: 66, type: 'truck', on: 'lead', size: 'wide', at: 'center' },
+        { p: 66, f: 0.1555, type: 'drift', on: 'mailboy', size: 'medium', at: 'right3' },
+        { p: 66, f: 0.2722, type: 'push', on: 'rowbed', size: 'medium', at: 'center' },
+        { p: 66, f: 0.363, type: 'drift', on: 'lou', size: 'medium', at: 'right3' },
+        { p: 66, f: 0.5255, type: 'drift', on: 'lead', size: 'wide', at: 'left3' },
+        { p: 66, f: 0.6468, type: 'drift', on: 'bar', size: 'close', at: 'right3' },
+        { p: 66, f: 0.7542, type: 'drift', on: 'lead', size: 'medium', at: 'center' },
+        { p: 67, f: 0.1653, type: 'drift', on: 'nurse', size: 'wide', at: 'right3' },
+        { p: 67, f: 0.2711, type: 'insert', on: 'tray' },
+        { p: 67, f: 0.5094, type: 'hand', on: 'nurse', size: 'close', at: 'right3' },
+        { p: 67, f: 0.5766, type: 'truck', on: 'lead', size: 'full', at: 'center', angle: 'level' },
+        { p: 67, f: 0.7961, type: 'push', on: 'nurse', size: 'medium', at: 'right3' },
+        { p: 67, f: 0.9058, type: 'hand', on: 'lead', size: 'close', at: 'center' },
+        { p: 68, type: 'drift', on: 'nurse', size: 'wide', at: 'center' },
+        { p: 68, f: 0.1293, type: 'push', on: 'lead', size: 'close', at: 'left3' },
+        { p: 68, f: 0.2422, type: 'hand', on: 'nurse', size: 'close', at: 'center' },
+        { p: 68, f: 0.3627, type: 'push', on: 'cut', size: 'close', at: 'center' },
+        { p: 68, f: 0.5034, type: 'push', on: 'nurse', size: 'wide', at: 'left3' },
+        { p: 68, f: 0.6042, type: 'drift', on: 'nurse', size: 'medium', at: 'center' },
+        { p: 68, f: 0.7919, type: 'drift', on: 'lead', size: 'wide', at: 'right3' },
+        { p: 68, f: 0.8745, type: 'drift', on: 'nurse', size: 'close', at: 'left3' },
+        { p: 69, type: 'truck', on: 'bus', size: 'wide', at: 'right3' },
+        { p: 69, f: 0.0541, type: 'push', on: 'ringer', size: 'medium', at: 'center' },
+        { p: 69, f: 0.2288, type: 'push', on: 'step', size: 'wide', at: 'right3' },
+        { p: 69, f: 0.4245, type: 'drift', on: 'atdoor', size: 'medium', at: 'center' },
+        { p: 69, f: 0.586, type: 'drift', on: 'atdoor', size: 'close', at: 'right3' },
+        { p: 69, f: 0.6558, type: 'push', on: 'sister', size: 'wide', at: 'center' },
+        { p: 69, f: 0.7919, type: 'hand', on: 'lead', size: 'medium', at: 'left3' },
+        { p: 69, f: 0.8736, type: 'drift', on: 'over', size: 'wide', at: 'center' },
+        { p: 70, type: 'drift', on: 'lead', size: 'medium', at: 'right3' },
+        { p: 70, f: 0.242, type: 'truck', on: 'lead', size: 'wide', at: 'center' },
+        { p: 70, f: 0.3874, type: 'drift', on: 'step', size: 'insert', at: 'center' },
+        { p: 70, f: 0.5093, type: 'push', on: 'step', size: 'wide', at: 'center' },
+        { p: 70, f: 0.6991, type: 'drift', on: 'sister', size: 'close', at: 'right3' },
+        { p: 70, f: 0.8564, type: 'push', on: 'sister', size: 'insert', at: 'center' },
+        { p: 71, type: 'drift', on: 'dennis', size: 'medium', at: 'right3' },
+        { p: 71, f: 0.1261, type: 'hand', on: 'dennis', size: 'close', at: 'center' },
+        { p: 71, f: 0.222, type: 'drift', on: 'machine7', size: 'wide', at: 'right3' },
+        { p: 71, f: 0.3002, type: 'push', on: 'lead', size: 'close', at: 'right3' },
+        { p: 71, f: 0.4044, type: 'truck', on: 'table', size: 'wide', at: 'right3' },
+        { p: 71, f: 0.4972, type: 'drift', on: 'plate', size: 'close', at: 'center' },
+        { p: 71, f: 0.5918, type: 'push', on: 'lead', size: 'close', at: 'center' },
+        { p: 71, f: 0.6565, type: 'hand', on: 'lead', size: 'medium', at: 'center' },
+        { p: 71, f: 0.7423, type: 'drift', on: 'sis2', size: 'medium', at: 'right3' },
+        { p: 71, f: 0.8102, type: 'insert', on: 'toast' },
+        { p: 67, beat: 'relief', who: 'lou', emote: 'sweat' },
+        { p: 70, f: 0.9103, beat: 'relief', who: 'sister', threat: 'lead' },
+      ],
     },
   },
 };
-
-const spec = CHAPTERS[CH];
-await createMysteryFilm({
-  width: 480,
-  height: 270,
-  worldW: spec.worldW ?? 1440,
-  worldH: spec.worldH ?? 270,
-  duration: 42,
-  seed: 8200 + CH * 101,
-  envOverrides: { air: spec.air, bloom: { intensity: 0.34, radius: 14, threshold: 0.68 } },
-  shots: spec.shots,
-  paintWorld: spec.paint,
-  setupScene: spec.setup,
-});
+await runEpisode(EPISODE);

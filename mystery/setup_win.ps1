@@ -1,11 +1,13 @@
-# One-Time Windows PC Setup for Miya's Exit Interview (Pixelcore Plan B)
-# Run once from mystery/:  .\setup_win.ps1
+# One-time setup of a Windows PC for Miya's Exit Interview (docs/guideline/15-render.md)
+# Run once from mystery/:  .\setup_win.ps1 [-Models folder] [-SkipPip]
+# Models go where tools/store.py says: D:\Mystery-Work\models when there is a drive D:, else the home folder.
 param(
-    [string]$Models = (Join-Path $env:USERPROFILE "tts"),
+    [string]$Models = "",
     [switch]$SkipPip
 )
 
 $ErrorActionPreference = "Stop"
+Set-Location $PSScriptRoot
 Write-Host "=== Miya's Exit Interview — Windows PC Setup ===" -ForegroundColor Cyan
 
 # 1. Verify required CLIs (Node.js, ffmpeg, Python, rclone)
@@ -18,6 +20,10 @@ if ($missing.Count -gt 0) {
     Write-Host "`nMissing required tools:" -ForegroundColor Red
     $missing | ForEach-Object { Write-Host "  - $_" -ForegroundColor Yellow }
     throw "Install the missing tools above, reopen PowerShell, and run .\setup_win.ps1 again."
+}
+
+if (-not $Models) {
+    $Models = if ($env:MYSTERY_MODELS) { $env:MYSTERY_MODELS } elseif (Test-Path "D:\") { "D:\Mystery-Work\models" } else { "$(& python tools/store.py models)".Trim() }
 }
 
 # 2. Install Python TTS & audio dependencies
@@ -42,7 +48,14 @@ foreach ($file in @("kokoro-v1.0.onnx", "voices-v1.0.bin")) {
     }
 }
 
-# 4. Check rclone for Google Drive auto-upload (-Upload)
+# The speech recogniser that hears left out and doubled words (voice_check.py); fetched by hand, see docs/guideline/15-render.md 15-1
+if ((Test-Path (Join-Path $Models "asr\small.en")) -and (Test-Path (Join-Path $Models "asr\venv"))) {
+    Write-Host "  [OK] speech recogniser" -ForegroundColor Green
+} else {
+    Write-Host "  [INFO] no speech recogniser in $Models\asr: the voice is checked without it (docs/guideline/15-render.md 15-1)" -ForegroundColor Yellow
+}
+
+# 4. Check rclone for Google Drive (-Upload)
 Write-Host "`n[3/4] Checking rclone (Google Drive upload)..." -ForegroundColor Cyan
 if (Get-Command rclone -ErrorAction SilentlyContinue) {
     $remotes = (& rclone listremotes 2>$null) -join " "
@@ -60,5 +73,4 @@ if (Get-Command rclone -ErrorAction SilentlyContinue) {
 Write-Host "`n[4/4] Verifying Chrome Hardware WebGL2 GPU..." -ForegroundColor Cyan
 & .\check_gpu.ps1 -Models $Models
 
-Write-Host "`n=== Setup complete! Next command to render & upload Episode 1 ===" -ForegroundColor Green
-Write-Host "  .\render_win.ps1 what-knocked-beneath-seventh-street -Upload" -ForegroundColor White
+Write-Host "`n=== Setup complete. How a film is made: tools/briefs/episode_build.md ===" -ForegroundColor Green

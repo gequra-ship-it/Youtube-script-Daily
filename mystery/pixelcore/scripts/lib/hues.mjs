@@ -5,7 +5,7 @@
 //   2  the light's colour over everything, another reading of the same hour
 //   3  against both: a pair nobody expects of the subject, still with its key
 // Orange light on blue shade is left out unless it is all the words allow, and then it says so. Rows of numbers, no pictures.
-import { HUE_PAIRS, hueGap, hueMix, hueScheme } from '../../assets/engine/paint/hues.js';
+import { HUE_PAIRS, hueGap, hueMix, hueScheme } from '../../engine/paint/hues.js';
 import { drawLabel, createImage, fillRect, saveImage } from './image.mjs';
 import { mulberry32 } from './quant.mjs';
 

@@ -1,10 +1,12 @@
-# Windows Local GPU Environment Check for Miya's Exit Interview (Pixelcore Plan B)
-# Run from mystery/:  .\check_gpu.ps1
+# Is this PC ready to make films of Miya's Exit Interview? Changes nothing.
+# Run from mystery/:  .\check_gpu.ps1 [-Models folder]      (default: where tools/store.py finds them)
 param(
-    [string]$Models = (Join-Path $env:USERPROFILE "tts")
+    [string]$Models = ""
 )
 
 $ErrorActionPreference = "Continue"
+Set-Location $PSScriptRoot
+if (-not $Models) { $Models = "$(& python tools/store.py models)".Trim() }
 
 Write-Host "=== Miya's Exit Interview — Windows Pixelcore GPU Check ===" -ForegroundColor Cyan
 
@@ -42,7 +44,7 @@ $voices = Join-Path $Models "voices-v1.0.bin"
 if ((Test-Path $onnx) -and (Test-Path $voices)) {
     Write-Host "[OK] Kokoro models: $Models" -ForegroundColor Green
 } else {
-    Write-Host "[INFO] Kokoro models not in $Models yet (auto-downloaded by setup_win.ps1 / render_win.ps1)" -ForegroundColor Yellow
+    Write-Host "[INFO] Kokoro models not in $Models yet (setup_win.ps1 fetches them)" -ForegroundColor Yellow
 }
 
 # 5. rclone (optional, for -Upload)
@@ -57,11 +59,11 @@ if (Get-Command rclone -ErrorAction SilentlyContinue) {
     Write-Host "[INFO] rclone not installed (optional for -Upload) -> winget install Rclone.Rclone" -ForegroundColor Yellow
 }
 
-# 6. Chrome + Hardware WebGL2 (D3D11 ANGLE)
+# 6. Chrome with hardware WebGL2 (Vulkan, else Direct3D 11: tools/build/browser.mjs)
 Write-Host "`nChecking Chrome Hardware WebGL2 GPU..." -ForegroundColor Cyan
 & node tools/build/capture_pixelcore.mjs --check-gpu
 if ($LASTEXITCODE -eq 0) {
-    Write-Host "`nREADY: Hardware GPU acceleration is active for fast 1080p Pixelcore rendering!" -ForegroundColor Green
+    Write-Host "`nREADY: Hardware GPU acceleration is active." -ForegroundColor Green
 } else {
-    Write-Host "`n[WARN] Hardware WebGL2 check failed (exit $LASTEXITCODE). Update GPU drivers or try --gpu vulkan." -ForegroundColor Yellow
+    Write-Host "`n[WARN] Hardware WebGL2 check failed (exit $LASTEXITCODE). Update GPU drivers or try: node tools/build/capture_pixelcore.mjs --check-gpu --gpu d3d11" -ForegroundColor Yellow
 }

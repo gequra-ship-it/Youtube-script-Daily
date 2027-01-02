@@ -1059,7 +1059,7 @@ async function record(tmp) {
   /** @type {ReturnType<typeof figureClip> | null} */ let figs = null;
   if (opt.motion && clip.actors && clip.actors.length) {
     try {
-      const rd = await import(pathToFileURL(path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'assets', 'engine', 'anim', 'readable.js')).href);
+      const rd = await import(pathToFileURL(path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'engine', 'anim', 'readable.js')).href);
       figs = figureClip(clip.actors.map((/** @type {any} */ a) => ({ frame: decodePNG(fs.readFileSync(path.join(dir, `f_${String(a.i).padStart(5, '0')}.png`))), boxes: a.boxes, states: a.states, page: a.figs, t: a.i / fps })), rd);
     } catch (e) { say(`record: figures over the clip not checked (${/** @type {any} */ (e).message})`); }
   }

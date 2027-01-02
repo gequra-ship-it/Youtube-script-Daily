@@ -1,0 +1,106 @@
+# paragraph | words | action   (tools/soundscape.py says what there is)
+# No `room` lines: every place of scene.js brings its own bed and floor. The blows strike with `sound:` of their rows in scene.js.
+# This film's own sound: the army bell, the crank, water. What comes down a wire is spoken through the telephone.
+
+# ---- 1
+1 | Three of us | breath_pant @0.4
+2 | Put your hand on the left wall | breath_behind L @0.4
+3 | on a cassette | tape_start
+4 | calling names | whisper R @0.4
+5 | the fridge | xray_hum @0.2
+6 | It was dead | hole 0.8
+7 | I heard the frame crack | crack
+7 | It breathed | breath_behind @0.6
+
+# ---- 2
+8 | and he hummed | hum_voice @0.5
+9 | a hand | metal R @0.3
+10 | he put his cup down | object_drop @0.3
+10 | the kid was already running | step_run @0.6
+10 | We didn't hear a thing | hole 1
+11 | he said | metal R @0.3
+13 | he walked in between those hoppers | step_gravel x4 @0.6
+14 | locked the doors | lock
+15 | Something was leaning | wood_creak
+16 | steel | metal @0.4
+
+# ---- 3
+18 | he was humming | hum_voice @0.5
+20 | write them down | pencil
+21 | on the lid of my lunch pail | pencil
+22 | down at the step | step_wood @0.5
+
+# ---- 4
+23 | the phone rang | phone_bell
+24 | flat boats | splash @0.3
+26 | wind the handle | machine_dial @0.6
+26 | Four brass screws | metal @0.3
+27 | It's in the air | breath @0.4
+29 | We just watched his lamp | hole 0.8
+29 | through the air | whoosh_fast @0.6
+31 | in chalk | pencil
+31 | put his hammer down | metal @0.5
+
+# ---- 5
+32 | along the wall | hum_voice L @0.5
+33 | gave a little ring | small_bell
+34 | I'm just hoping | phone
+34 | breathing through their mouth | breath_behind R @0.5
+35 | I stopped | hole 0.8
+36 | I could hear the rain | thunder @0.2
+36 | I'm having a sit-down | phone
+36 | how wet its mouth was | wet_move
+37 | I hung up | phone_pickup
+37 | winding a handle | machine_dial @0.5
+
+# ---- 6
+39 | So we ran for that | step_run
+40 | hardly more than a crack | wind_gust L @0.3
+41 | it was breath | breath @0.6
+42 | one foot at a time | step_gravel x3 @0.4
+44 | So we held it | hole 0.8
+44 | she let out hers | breath_behind L @0.6
+
+# ---- 7
+45 | Fry's ankle went | crack @0.5
+46 | it began to whine | rev_swell @0.4
+47 | It took a step | heavy_steps
+47 | I grabbed that handle | machine_dial
+48 | It ran at us | heavy_steps
+48 | the whole place went white | static @0.5
+48 | and it screamed | scream_far
+49 | That's two | hole 0.8
+50 | a coal sack | cloth
+
+# ---- 8
+51 | took the pencil | cloth @0.4
+52 | when we drove up | engine @0.4
+53 | pick up the telephone | phone_pickup @0.6
+54 | I went and ran the tap | splash @0.3
+56 | down in a row | glass x3 @0.4
+57 | I could hear a tap dripping | drip x3
+57 | I knocked | knock_door @0.6
+57 | it was perfectly still | hole 1
+58 | half the water came too | splash
+
+# ---- 9
+59 | she went under | splash @0.5
+60 | nothing happened | hole 0.8
+60 | the water stood up | rumble
+61 | left a light on | lamp_switch
+62 | She calls me up | phone_ringback @0.6
+62 | I never ate anybody | phone
+62 | So I learned it | phone
+63 | I've been thinking | phone
+63 | what are you | phone
+64 | only needed a wipe | cloth
+64 | Whoever gets this tape | tape
+
+# ---- 10
+65 | down the sink | splash @0.4
+65 | Four brass screws | metal @0.3
+65 | He picked it up | phone_pickup
+66 | There's a drawer | drawer_open_steel
+66 | put a tick on each | pen_tick
+66 | I had the reel | tape_stop
+66 | Now you know why | hole 1

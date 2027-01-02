@@ -1,4 +1,4 @@
-"""Reads a script file (docs/guideline/14-script-txt.md): narration paragraphs, chapters, description, where it lives."""
+"""Reads a script file (docs/guideline/14-script-txt.md): narration paragraphs, chapters, description, beats, where it lives."""
 import glob
 import json
 import os
@@ -32,6 +32,41 @@ def paragraphs(text):
 def chapters(text):
     """[(first paragraph number, title)]"""
     return [(int(m[1]), m[2].strip()) for m in re.finditer(r"^(\d+)\s*\|\s*(.+)$", section(text, P3), re.M)]
+
+
+def header(text, name):
+    """The value of a line like '제목: ...' or '[영상 제목]: ...'; '' when there is none."""
+    m = re.search("^" + re.escape(name) + r":[ \t]*(.+)$", text, re.M)
+    return m[1].strip() if m else ""
+
+
+def title(text):
+    return header(text, "[영상 제목]") or header(text, "제목")
+
+
+def turns(text):
+    """{paragraph: (kind, what changes)} from the 전환 lines of part 5"""
+    return {int(m[1]): (m[2], m[3].strip()) for m in re.finditer(r"^전환 \| (\d+) \| (\S+) \|(.*)$", section(text, P5), re.M)}
+
+
+BEATS = ("startle", "dread", "reveal", "relief")  # BEATS of pixelcore/sets/director.js
+
+
+def beats(text):
+    """The scares of a script, part 5, one line each (qa/study/SCRIPT.md, "How a scare reaches the screen"):
+      비트 | paragraph | exact words of the hit | startle 1-3 / dread / reveal / relief | who | threat | emote | sound        '-' = nothing
+    -> [{p, words, beat, strength, who, threat, emote, sound}] in the order of the film. One line makes the row of the scene and the line of sound.txt."""
+    out = []
+    for line in section(text, P5).splitlines():
+        if not line.startswith("비트"):
+            continue
+        c = [x.strip() for x in line.split("|")]
+        if len(c) != 8 or not c[1].isdigit():
+            raise SystemExit(f"비트 line with {len(c)} fields, expected 비트 | paragraph | words | beat | who | threat | emote | sound: {line}")
+        kind, _, k = c[3].partition(" ")
+        none = [None if x in ("", "-") else x for x in c]
+        out.append({"p": int(c[1]), "words": c[2], "beat": kind, "strength": int(k) if k.strip().isdigit() else None, "who": none[4], "threat": none[5], "emote": none[6], "sound": none[7]})
+    return sorted(out, key=lambda b: b["p"])
 
 
 def used(slug):

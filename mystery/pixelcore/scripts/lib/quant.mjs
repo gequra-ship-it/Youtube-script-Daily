@@ -3,7 +3,7 @@
 // nearest-colour search, ordered dithering, luminance statistics.
 
 import { rgbToOklab, oklabToRgb, toHex, parseColor } from './pixels.mjs';
-import { getPaletteLUT } from '../../assets/engine/gfx/palette.js';
+import { getPaletteLUT } from '../../engine/gfx/palette.js';
 
 export function mulberry32(seed) {
   let a = seed >>> 0;
@@ -241,7 +241,7 @@ export function smoothGradients(frames) {
   const colors = Uint32Array.from(index.keys());
 
   const steps = (/** @type {ArrayLike<number>} */ palette) => {
-    const { size: N, data } = /** @type {import('../../assets/engine/gfx/palette.js').PaletteLUT} */ (getPaletteLUT(palette)), at = (/** @type {number} */ v) => Math.min(N - 1, ((v * N) / 255) | 0);
+    const { size: N, data } = /** @type {import('../../engine/gfx/palette.js').PaletteLUT} */ (getPaletteLUT(palette)), at = (/** @type {number} */ v) => Math.min(N - 1, ((v * N) / 255) | 0);
     const entry = Uint8Array.from(colors, (k) => data[(at(k >> 16) + N * (at((k >> 8) & 255) + N * at(k & 255))) * 4]);
     const P = palette.length, own = Array.from(palette, (k) => rgbToOklab(k >> 16, (k >> 8) & 255, k & 255)), apart = new Float32Array(P * P);
     for (let a = 0; a < P; a++) for (let b = 0; b < P; b++) apart[a * P + b] = 100 * Math.hypot(own[a][0] - own[b][0], own[a][1] - own[b][1], own[a][2] - own[b][2]);
@@ -376,7 +376,7 @@ export const PATCH = 12;
  *   from → shows: the pair of colours most of them have · d: how far that is (Oklab x 100); null: nothing moves that far
  */
 export function worstPatch(frames, palette, moves) {
-  const lut = /** @type {import('../../assets/engine/gfx/palette.js').PaletteLUT} */ (getPaletteLUT(palette)), N = lut.size, at = (/** @type {number} */ v) => Math.min(N - 1, ((v * N) / 255) | 0);
+  const lut = /** @type {import('../../engine/gfx/palette.js').PaletteLUT} */ (getPaletteLUT(palette)), N = lut.size, at = (/** @type {number} */ v) => Math.min(N - 1, ((v * N) / 255) | 0);
   /** colour → [its entry, how far (Oklab x 100), what it counts] @type {Map<number, [number, number, number]>} */ const memo = new Map();
   const snap = (/** @type {number} */ k) => {
     let e = memo.get(k);
@@ -408,7 +408,7 @@ const SEEN = 2;
  * @returns {{ mean: number, p95: number, px: number }}
  */
 export function snapError(frames, palette) {
-  const { count, px } = countColors(frames), lut = /** @type {import('../../assets/engine/gfx/palette.js').PaletteLUT} */ (getPaletteLUT(palette)), N = lut.size;
+  const { count, px } = countColors(frames), lut = /** @type {import('../../engine/gfx/palette.js').PaletteLUT} */ (getPaletteLUT(palette)), N = lut.size;
   const at = (/** @type {number} */ v) => Math.min(N - 1, ((v * N) / 255) | 0), bins = new Float64Array(2001);
   let sum = 0;
   for (let k = 0; k < count.length; k++) {

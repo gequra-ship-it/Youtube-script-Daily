@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
-"""Put one finished video on the Miya's Exit Interview channel: private + scheduled, one a day (guideline 22).
-usage: yt_upload.py <slug> <folder with <slug>.mp4, .srt, _thumbnail.png, _metadata.txt> [--dry-run]
-       yt_upload.py --check          only sign in and show the channel and the next free slot
-env: LAB_YT_CLIENT_ID, LAB_YT_CLIENT_SECRET, LAB_YT_REFRESH_TOKEN (never printed). A title already on the channel is not uploaded again.
+"""Put one finished video on the Miya's Exit Interview channel: private + scheduled, one on each weekday (guideline 22).
+usage: yt_upload.py --check                    only sign in and show the channel and the next free slot
+       yt_upload.py <slug> <folder> --dry-run  everything except the upload: files, metadata, same title on the channel, slot
+       yt_upload.py <slug> <folder> --upload   the same, and uploads. Without one of the two nothing happens
+folder: with <slug>.mp4, .srt, _thumbnail.png, _metadata.txt
+env: LAB_YT_CLIENT_ID, LAB_YT_CLIENT_SECRET, LAB_YT_REFRESH_TOKEN (never printed)
+exit: 0 done; 1 refused before anything went up (a title that is on the channel already, a bad file, a wrong channel);
+      3 the day's quota or the upload limit is used up, nothing went up, try again tomorrow; 4 the video is up but the playlist or thumbnail is not
+It never deletes and never changes a video that is on the channel. That is done by hand in Studio.
 """
 import datetime as dt
 import json
@@ -10,34 +15,76 @@ import os
 import re
 import sys
 import time
-from zoneinfo import ZoneInfo
 
 HANDLE = "@miyasexitinterview"  # refuses any other channel, so a mixed-up key cannot post to Miya's Note
-ET, HOUR = ZoneInfo("America/New_York"), 18  # 6 PM Eastern as on the banner = 08:00 KST (07:00 while US daylight time is on)
+
+
+class Eastern(dt.tzinfo):
+    """New York since 2007, summer time from the second Sunday of March to the first of November (Windows has no zone table of its own)"""
+    def dst(self, t):
+        sunday = lambda month, n: (d := dt.datetime(t.year, month, 1, 2)) + dt.timedelta(days=(6 - d.weekday()) % 7 + 7 * (n - 1))  # noqa: E731
+        return dt.timedelta(hours=int(sunday(3, 2) <= t.replace(tzinfo=None) < sunday(11, 1)))
+
+    def utcoffset(self, t):
+        return dt.timedelta(hours=-5) + self.dst(t)
+
+    def tzname(self, t):
+        return "EDT" if self.dst(t) else "EST"
+
+
+ET, HOUR, WEEKDAYS = Eastern(), 18, range(5)  # Monday to Friday, 6 PM Eastern as on the banner = 08:00 KST (07:00 while US daylight time is on)
 KST = dt.timezone(dt.timedelta(hours=9))
 
 
 def next_slot(taken, now):
-    """First 6 PM Eastern at least 2 hours away on a day without a video. taken: aware datetimes."""
+    """First 6 PM Eastern at least 2 hours away, Monday to Friday, on a day without a video. taken: aware datetimes."""
     days = {t.astimezone(ET).date() for t in taken}
     day = now.astimezone(ET).date()
     while True:
         slot = dt.datetime(day.year, day.month, day.day, HOUR, tzinfo=ET)
-        if slot - now >= dt.timedelta(hours=2) and day not in days:
+        if slot - now >= dt.timedelta(hours=2) and day.weekday() in WEEKDAYS and day not in days:
             return slot
         day += dt.timedelta(days=1)
 
 
-def metadata(path):
-    text = open(path, encoding="utf-8").read()
+def parts(text):
+    """(title, description) of a metadata file, None when it is not one"""
     m = re.search(r"=== TITLE ===\s*(.+?)\s*=== DESCRIPTION ===\s*(.*)", text, re.S)
-    if not m or "[[" in text:
-        sys.exit("metadata: title or description missing, or a placeholder left")
-    title, desc = m[1].strip(), m[2].strip().replace("<", "").replace(">", "")
-    if len(title) > 100 or len(desc.encode()) > 4900:
-        sys.exit("metadata: title over 100 characters or description over 4900 bytes")
-    if "CC BY-SA 3.0" not in desc:
-        sys.exit("metadata: the CC BY-SA 3.0 credit is missing (guideline 17-4)")
+    return (m[1].strip(), m[2].strip()) if m else None
+
+
+def metadata_problems(text, final=True):
+    """what is wrong with it; final=False: before the render, when the chapter times are still to come"""
+    if not parts(text):
+        return ["title or description missing (=== TITLE ===, === DESCRIPTION ===)"]
+    title, desc = parts(text)
+    out = []
+    left = re.findall(r"\[\[.*?\]\]|TODO", text)
+    if final and left or not final and left != ["[[CHAPTERS]]"]:
+        out.append(f"placeholders: {left or 'none'}" + ("" if final else ", wanted exactly one [[CHAPTERS]]"))
+    if "\n" in title or len(title) > 100:  # (script_check.py wants 60; this is where YouTube stops)
+        out.append(f"the title must be one line of at most 100 characters, it has {len(title)}")
+    if re.search(r"[<>]", title + desc):
+        out.append("YouTube takes no < or > in a title or description")
+    if len(desc.encode()) > 4900:
+        out.append(f"the description has {len(desc.encode())} bytes, 4900 at most")
+    if "CC BY-SA 3.0" not in desc or "scp-wiki.wikidot.com" not in desc:
+        out.append("the SCP wiki and CC BY-SA 3.0 credit is missing (guideline 17-4)")
+    if "AI voice" not in desc:
+        out.append("the line about the synthetic narration (AI voice) is missing")
+    tags = re.findall(r"#\w+", desc)
+    if not tags or tags[0] != "#MiyasExitInterview":
+        out.append("the hashtags must begin with #MiyasExitInterview")
+    return out
+
+
+def metadata(path):
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    bad = metadata_problems(text)
+    if bad:
+        sys.exit("metadata: " + "; ".join(bad))
+    title, desc = parts(text)
     return title, desc, ["Miya's Exit Interview"] + re.findall(r"#(\w+)", desc)[:7]
 
 
@@ -84,6 +131,14 @@ def channel_videos(yt, uploads):
     return out
 
 
+LIMITS = {"quotaExceeded": "the API quota of today", "uploadLimitExceeded": "the number of videos the channel may upload a day", "rateLimitExceeded": "the API rate"}
+
+
+def limit(e):
+    """what is used up, or None when the error is another one"""
+    return next((why for key, why in LIMITS.items() if key in str(getattr(e, "content", "")) + str(e)), None)
+
+
 def upload(yt, path, body):
     from googleapiclient.errors import HttpError
     from googleapiclient.http import MediaFileUpload
@@ -101,75 +156,88 @@ def upload(yt, path, body):
     return res["id"]
 
 
-def main():
-    from googleapiclient.http import MediaFileUpload
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    yt, uploads = connect()
+def same_title(videos, title):
+    """ids of the videos that have it: capitals, spaces and the kind of apostrophe do not count"""
+    plain = lambda t: re.sub(r"\W+", " ", re.sub(r"['\u2018\u2019]", "", t.lower())).strip()  # noqa: E731
+    return [v for v, t, _ in videos if plain(t) == plain(title)]
+
+
+def files_of(slug, folder):
+    """{end: path}; stops when one is missing or cannot be right"""
+    out = {end: os.path.join(folder, slug + end) for end in (".mp4", ".srt", "_thumbnail.png", "_metadata.txt")}
+    bad = [os.path.basename(p) for p in out.values() if not os.path.exists(p) or not os.path.getsize(p)]
+    if bad:
+        sys.exit(f"missing or empty: {', '.join(bad)}")
+    if os.path.getsize(out["_thumbnail.png"]) >= 2 * 10 ** 6:
+        sys.exit("the thumbnail has 2 MB or more: YouTube refuses it")
+    cfg = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "videos", slug, "video.json")
+    if os.path.exists(cfg):
+        with open(cfg, encoding="utf-8") as f:
+            about = json.load(f)
+            if about.get("short"):
+                sys.exit("a short piece made to try the tools with (video.json short): it is not for the channel")
+            if about.get("replaces"):
+                sys.exit('video.json "replaces" is no longer done here: nothing is deleted by a program. Take the old video down in Studio, remove the line, upload again')
+    return out
+
+
+def run(yt, uploads, slug=None, folder=None, really=False, now=None):
+    """the whole thing for a signed-in channel; the exit code"""
+    now = now or dt.datetime.now(dt.timezone.utc)
+    if slug:
+        f = files_of(slug, folder)
+        title, desc, tags = metadata(f["_metadata.txt"])
     videos = channel_videos(yt, uploads)
-    slot = next_slot([t for _, _, t in videos if t], dt.datetime.now(dt.timezone.utc))
-    print(f"channel OK, {len(videos)} videos, next free slot {slot:%Y-%m-%d %H:%M} ET = {slot.astimezone(KST):%Y-%m-%d %H:%M} KST")
-    if "--check" in sys.argv:
-        return
-    slug, folder = args
-    f = lambda end: os.path.join(folder, slug + end)  # noqa: E731
-    title, desc, tags = metadata(f("_metadata.txt"))
-    for end in (".mp4", ".srt", "_thumbnail.png"):
-        if not os.path.getsize(f(end)):
-            sys.exit(f"empty file: {slug}{end}")
-    old = replaced(yt, slug, title)
-    if old:
-        slot = old["slot"]
-        print(f"replaces https://youtu.be/{old['id']}, same time {slot.astimezone(KST):%Y-%m-%d %H:%M} KST")
-    same = [v for v, t, _ in videos if t.strip().lower() == title.lower() and not (old and v == old["id"])]
+    slot = next_slot([t for _, _, t in videos if t], now)
+    print(f"channel OK, {len(videos)} videos, next free slot {slot:%a %Y-%m-%d %H:%M} ET = {slot.astimezone(KST):%Y-%m-%d %H:%M} KST")
+    if not slug:
+        return 0
+    same = same_title(videos, title)
     if same:
-        return print(f"already on the channel, nothing uploaded: {title} https://youtu.be/{same[0]}")
-    if "--dry-run" in sys.argv:
-        return print(f"dry run: {title}")
-    vid = upload(yt, f(".mp4"), {
-        "snippet": {"title": title, "description": desc, "tags": tags, "categoryId": "24", "defaultLanguage": "en", "defaultAudioLanguage": "en"},
-        "status": {"privacyStatus": "private", "publishAt": slot.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                   "selfDeclaredMadeForKids": False, "embeddable": True, "license": "youtube"}})
+        print(f"::error::ALREADY ON THE CHANNEL, nothing uploaded: {title} https://youtu.be/{same[0]} (a new version: take the old one down in Studio first)")
+        return 1
+    if not really:
+        print(f"dry run, nothing uploaded: {title}")
+        return 0
+    try:
+        vid = upload(yt, f[".mp4"], {
+            "snippet": {"title": title, "description": desc, "tags": tags, "categoryId": "24", "defaultLanguage": "en", "defaultAudioLanguage": "en"},
+            "status": {"privacyStatus": "private", "publishAt": slot.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                       "selfDeclaredMadeForKids": False, "embeddable": True, "license": "youtube"}})
+    except Exception as e:
+        if not limit(e):
+            raise
+        print(f"::error::NOT UPLOADED, used up: {limit(e)}. {title} is not on the channel; run the same line again tomorrow")
+        return 3
     print(f"uploaded: {title} https://youtu.be/{vid} scheduled {slot.astimezone(KST):%Y-%m-%d %H:%M} KST")
+    print(f"for docs/upload-log.md: | {slot.astimezone(KST):%Y-%m-%d} | {slug} | [{title}](https://youtu.be/{vid}) | | |")
     bad = 0
-    steps = {
-        "captions": lambda: yt.captions().insert(part="snippet", body={"snippet": {"videoId": vid, "language": "en", "name": ""}}, media_body=MediaFileUpload(f(".srt"), mimetype="application/octet-stream")).execute(),
-        "playlist": lambda: add_to_playlist(yt, vid),
-        "thumbnail": lambda: thumbnail(yt, vid, f("_thumbnail.png"))}
+    steps = {"captions": lambda: captions(yt, vid, f[".srt"]), "playlist": lambda: add_to_playlist(yt, vid), "thumbnail": lambda: thumbnail(yt, vid, f["_thumbnail.png"])}
     for name, step in steps.items():  # the video is already up; a failure here is reported and fixed by hand
         try:
             step()
             print(f"{name}: OK")
         except Exception as e:
             bad += name != "captions"  # subtitles are burned in anyway; the key may lack the caption permission
-            print(f"::warning::{name} failed: {type(e).__name__} {str(e)[:200]}")
-    if old:
-        remove_old(yt, old["id"], vid)
-    sys.exit(bool(bad))
+            print(f"::warning::{name} failed: {type(e).__name__} {limit(e) or str(e)[:200]}")
+    return 4 if bad else 0
 
 
-def replaced(yt, slug, title):
-    """video.json "replaces": an earlier upload of this video that is still private and waiting. The new one takes its time, then the old one is deleted (only with miya's OK, guideline 22-3)."""
-    cfg = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "videos", slug, "video.json")
-    vid = json.load(open(cfg, encoding="utf-8")).get("replaces") if os.path.exists(cfg) else None
-    found = yt.videos().list(part="snippet,status", id=vid).execute()["items"] if vid else []
-    if not found:
-        return None
-    v = found[0]
-    when = v["status"].get("publishAt")
-    slot = dt.datetime.fromisoformat(when.replace("Z", "+00:00")) if when else None
-    if v["snippet"]["title"].strip().lower() != title.lower() or v["status"]["privacyStatus"] != "private" or not slot or slot - dt.datetime.now(dt.timezone.utc) < dt.timedelta(minutes=30):
-        sys.exit(f"{vid} cannot be replaced: other title, already public, or less than 30 minutes left")
-    return {"id": vid, "slot": slot}
+def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    args, flags = [a for a in sys.argv[1:] if not a.startswith("--")], {a for a in sys.argv[1:] if a.startswith("--")}
+    if flags == {"--check"} and not args:
+        sys.exit(run(*connect()))
+    if len(args) != 2 or flags not in ({"--dry-run"}, {"--upload"}):
+        sys.exit(__doc__)
+    files_of(*args), metadata(os.path.join(args[1], args[0] + "_metadata.txt"))  # before anybody signs in
+    sys.exit(run(*connect(), *args, really=flags == {"--upload"}))
 
 
-def remove_old(yt, old, new):
-    """Deletes the old one only when the new one is processed and scheduled."""
-    v = yt.videos().list(part="status,processingDetails", id=new).execute()["items"]
-    done = v and v[0]["status"].get("publishAt") and v[0].get("processingDetails", {}).get("processingStatus") == "succeeded"
-    if not done:
-        return print(f"::warning::{old} kept: the new video is not ready, delete the old one by hand")
-    yt.videos().delete(id=old).execute()
-    print(f"deleted the old video {old}")
+def captions(yt, vid, srt):
+    from googleapiclient.http import MediaFileUpload
+    yt.captions().insert(part="snippet", body={"snippet": {"videoId": vid, "language": "en", "name": ""}}, media_body=MediaFileUpload(srt, mimetype="application/octet-stream")).execute()
 
 
 def add_to_playlist(yt, vid, name="Incident Logs"):

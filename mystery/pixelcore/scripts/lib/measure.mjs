@@ -22,8 +22,8 @@ import { buildRamps, colorEntry } from './quant.mjs';
 import { LOOK, ROUTES, kindFor, lookLine } from './routes.mjs';
 import { figureRead, shapeBox, shapePx } from './region.mjs';
 import { LONE, PLANE_LIGHT, bandMap, bandsFromDepth, bandsFromLayers, depthZ, lightValues, loneKinds, seenThrough, unlitMask } from '../look.mjs';
-import { LIGHT_VIEW_STOPS, LIGHT_VIEW_TOP } from '../../assets/engine/gfx/shaders/lut.glsl.js';
-import { getPaletteLUT } from '../../assets/engine/gfx/palette.js';
+import { LIGHT_VIEW_STOPS, LIGHT_VIEW_TOP } from '../../engine/gfx/shaders/lut.glsl.js';
+import { getPaletteLUT } from '../../engine/gfx/palette.js';
 
 /** @typedef {{ width: number, height: number, data: Uint8Array | Uint8ClampedArray }} Img */
 
@@ -1210,7 +1210,7 @@ export function probeFrame(views, info = {}) {
 function snapIn(F, pre, fin) {
   const key = pre * 0x1000000 + fin, had = F.snaps.get(key);
   if (had) return had;
-  const { size: N, data } = /** @type {import('../../assets/engine/gfx/palette.js').PaletteLUT} */ (F.lut), pal = /** @type {number[]} */ (F.colors);
+  const { size: N, data } = /** @type {import('../../engine/gfx/palette.js').PaletteLUT} */ (F.lut), pal = /** @type {number[]} */ (F.colors);
   const cell = (/** @type {number} */ v) => Math.max(0, Math.min(N - 1, Math.floor((v / 255) * N))), ch = [pre >> 16, (pre >> 8) & 255, pre & 255];
   const at = (/** @type {number} */ r, /** @type {number} */ g, /** @type {number} */ b) => (r + N * (g + N * b)) * 4;
   let index = data[at(cell(ch[0]), cell(ch[1]), cell(ch[2]))], shown = false, partner = false;

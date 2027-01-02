@@ -1,0 +1,85 @@
+{
+ "seconds": 21.0,
+ "fps": 24,
+ "music": true,
+ "end_screen": {
+  "seconds": 20,
+  "percent_x_y_w": {
+   "film_left": [
+    5.0,
+    32.6,
+    32.5
+   ],
+   "playlist_right": [
+    62.7,
+    32.6,
+    32.5
+   ],
+   "subscribe": [
+    42.3,
+    13.3,
+    15.6
+   ]
+  }
+ },
+ "cues": [
+  [
+   1.5,
+   3.408,
+   "That's it for tonight."
+  ],
+  [
+   4.3,
+   8.011,
+   "If you're still awake, there's another one on the left."
+  ],
+  [
+   8.711,
+   11.088,
+   "Subscribe if you want the rest."
+  ],
+  [
+   12.2,
+   13.221,
+   "Goodnight."
+  ]
+ ],
+ "sounds": [
+  [
+   0.5,
+   "lamp_switch"
+  ],
+  [
+   0.8,
+   "tape_start"
+  ],
+  [
+   13.792,
+   "tape_stop"
+  ],
+  [
+   14.458,
+   "cloth"
+  ],
+  [
+   15.158,
+   "cloth"
+  ],
+  [
+   16.542,
+   "lamp_switch"
+  ],
+  [
+   17.442,
+   "step_wood"
+  ],
+  [
+   18.142,
+   "step_wood"
+  ],
+  [
+   18.892,
+   "step_wood"
+  ]
+ ]
+}
