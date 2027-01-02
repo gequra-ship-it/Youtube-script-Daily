@@ -1,0 +1,129 @@
+# paragraph | words | action   (tools/soundscape.py says what there is)
+# No `room` lines: every place of scene.js brings its own bed and floor. The blows strike with `sound:` of their rows in scene.js.
+# This film's own sounds are small: the shop bell, the clunk of a row of lamps going out, good leather shoes, a bad whistle, buttons in a jar.
+
+# ---- 1
+1 | The lights were going out behind me | lamp_clunk x3 @0.5
+1 | and walking after me | steps @0.5
+2 | looked up from her ironing | cloth @0.5
+3 | go round in the dark | footsteps @0.4
+4 | I still got six | pencil @0.5
+5 | but it was already moving | wood_creak @0.6
+5 | I'm sorry | hole 0.5
+6 | So I walked in | step_carpet x3 @0.5
+6 | I ate it | glass @0.3
+7 | folding pullovers | cloth @0.5
+7 | not one front | hole 0.8
+8 | a little bell went | small_bell @0.9
+8 | In the last of the light | lamp_clunk x2 @0.6
+8 | I ran | step_run @0.7
+8 | something big and soft | body_fall @0.6
+
+# ---- 2
+9 | he hauled me up in the air | cloth @0.7
+9 | good leather shoes going by | steps L @0.6
+10 | a big black book | page_flip
+10 | I signed it in full | pencil @0.7
+11 | through Kitchenware | glass @0.25
+12 | there were two eggs | small_bell @0.3
+13 | It was rocking a little bit | wood_creak R @0.5
+15 | I told her I must have made a mistake | page_flip @0.6
+16 | I did it with buttons | pen_tick x3 @0.5
+16 | already in with us | hole 0.8
+
+# ---- 3
+17 | he was always up a ladder | wood_creak @0.5
+18 | I went from bed to bed | step_carpet x3 @0.5
+18 | I trod on a toy train | object_drop @0.6
+18 | he snored | breath @0.4
+18 | I did | hole 0.8
+19 | at a run in his vest | step_run @0.7
+19 | Gwyn hit it with a flat iron | metal
+19 | with a puff of air | suck_out @0.6
+20 | She turned back three pages | page_flip x3 @0.7
+21 | measuring a curtain | cloth @0.5
+22 | do it again | hole 0.6
+
+# ---- 4
+23 | hundreds of voices all saying sizes | crowd_murmur @0.5
+23 | I dialed our number | machine_dial @0.6
+23 | It rang four times | phone_ringback @0.6
+24 | I could hear water running | splash @0.25
+24 | Then the pips went | beeps @0.5
+25 | sixty-nine in the room | pen_tick @0.6
+26 | bare feet on the carpet | step_carpet x3 R @0.6
+26 | I could hear it whispering | whisper L @0.5
+26 | The feet stopped | hole 1.0
+28 | over the wall | chain @0.3
+29 | in a plastic sleeve | paper_slide
+30 | till the pen went through the paper | pencil @0.7
+
+# ---- 5
+31 | on the back of a carpet ticket | pencil
+32 | and the chair creaked | wood_creak
+33 | Mrs. Tate asked for hands | cloth @0.5
+34 | did up all the buttons | cloth @0.4
+34 | walking up and down | steps R @0.4
+34 | The bell went | small_bell @0.7
+34 | After a little while the whistling stopped | hole 1.0
+35 | I ruled him out in ink | pen_tick @0.7
+36 | He folded a cardigan | cloth @0.5
+37 | Leeds is sixty miles from the sea | hole 0.7
+
+# ---- 6
+38 | And he stopped laughing | hole 0.7
+40 | I put one in | object_drop @0.5
+40 | It rang for a long time | phone_ringback @0.6
+40 | was him breathing | breath_hold @0.5
+41 | typed them up in the morning | typewriter @0.3
+41 | sit down on the stairs | wood_creak @0.5
+43 | Then the pips were going | beeps @0.5
+43 | folding things away | cloth @0.5
+44 | It was a shop | crowd_murmur @0.5
+44 | I hung up | phone_pickup @0.7
+
+# ---- 7
+45 | I gave her the book to sign | page_flip
+45 | two of them lifted their heads | hole 0.8
+47 | I worked it back, with the buttons | pen_tick x3 @0.5
+47 | I shut it | paper_drop @0.6
+48 | They just stood all round the outside | whisper_mass @0.5
+48 | turned down the lamps herself | lamp_switch @0.5
+49 | Then it all went quiet | hole 1.0
+49 | the blankets were on the floor | cloth @0.5
+
+# ---- 8
+50 | and the carpet came out | rumble
+50 | It all came down around us | boom @0.5
+50 | Then it settled | hole 0.8
+51 | they were standing in rows | whisper_mass @0.4
+52 | he let go | cloth @0.5
+53 | I'll never forget the noise | glass_fall @0.6
+53 | We ran through Glassware | step_run @0.7
+54 | so I pressed it | click @0.7
+54 | It went down for a day and a half | elevator @0.5
+55 | a brass bell on it | small_bell @0.5
+
+# ---- 9
+56 | May I see your ledger | page_flip
+58 | and then every one of us signed | pencil @0.6
+59 | and found the page | page_flip @0.7
+60 | he wrote something on the back of his hand | pen_tick @0.6
+62 | Arthur turned his lamp down | lamp_switch @0.5
+62 | A car went by | engine @0.3
+62 | until I'd signed | pencil @0.7
+
+# ---- 10
+63 | coming round the other side of the door | wood_creak @0.6
+64 | My key turned | key_lock
+64 | I lay in it | splash @0.3
+65 | That night I went up in the dark | step_carpet x3 @0.5
+65 | Your whole stomach goes | breath
+66 | I scratched it out | pencil @0.7
+67 | I counted the forms myself | paper x2 @0.6
+68 | that same night | phone_bell @0.7
+69 | like a shop | crowd_murmur L @0.4
+69 | then the pips went | beeps @0.5
+70 | as far as the typing goes | typewriter @0.4
+71 | Ten, eleven, twelve | wood_creak x3 @0.4
+71 | on the one that was in my own house | hole 1.0
