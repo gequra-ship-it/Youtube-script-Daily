@@ -66,7 +66,12 @@ class Target:
     def run(self, *args, quiet=False):
         own = ["--config", self.conf] if self.conf else [] if self.drive else ["--config", ""]
         own += ["--drive-root-folder-id", ROOT_ID, "--drive-chunk-size", "64M", *PATIENT] if self.drive else []
-        code = subprocess.run([rclone(), *args, *own], stdout=subprocess.DEVNULL if quiet else None).returncode
+        for wait in (60, 120, 300, 0):  # --retries does not cover a listing: one busy minute of Google must not lose a film
+            code = subprocess.run([rclone(), *args, *own], stdout=subprocess.DEVNULL if quiet else None).returncode
+            if not code or not self.drive or args[0] not in ("lsf", "lsl") or not wait:
+                break
+            print(f"rclone {args[0]}: Drive is busy, again in {wait} s", flush=True)
+            time.sleep(wait)
         if code:
             sys.exit(f"rclone {args[0]}: exit {code}")
 
