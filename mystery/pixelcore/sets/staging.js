@@ -31,9 +31,9 @@ export const ACTIONS = /** @type {Record<string, { clip: string, dur: number[], 
   listen:    { clip: 'listen', dur: [3, 4.2], near: 34, touch: 9, way: true, set: { clip: 'listen', lookAt: 'to', dir: 'to' } },
   knock:     { clip: 'knock', dur: [2, 3], said: true, near: 30, touch: 12, set: { gesture: 'knock', lookAt: 'to', dir: 'to' } },
   sitFloor:  { clip: 'sitFloor', dur: [5, 9], said: true, near: 52, touch: 52, stay: true, set: { clip: 'sitFloor', dir: 'away' } },
-  earDoor:   { clip: 'earDoor', dur: [4, 7], said: true, stay: true, needs: 'door', at: 'mid', gap: 0, set: { gesture: 'earDoor' } },
+  earDoor:   { clip: 'earDoor', dur: [4, 7], said: true, stay: true, needs: 'door', at: 'edge', gap: 8, set: { gesture: 'earWall' } },
   earWall:   { clip: 'earWall', dur: [4, 7], said: true, stay: true, needs: 'wall', at: 'edge', gap: 12, set: { gesture: 'earWall' } },
-  latch:     { clip: 'latch', dur: [3, 5], said: true, stay: true, needs: 'door', at: 'latch', gap: 18, set: { gesture: 'latch' } },
+  latch:     { clip: 'latch', dur: [3, 5], said: true, stay: true, needs: 'door', at: 'latch', gap: 14, set: { gesture: { name: 'latch', aim: 'to' } } },
   holdDoor:  { clip: 'holdDoor', dur: [4, 8], said: true, stay: true, needs: 'door', at: 'leaf', gap: 18, set: { gesture: 'holdDoor' } },
   backDoor:  { clip: 'backDoor', dur: [4, 8], said: true, stay: true, needs: 'door', at: 'back', gap: 16, set: { gesture: 'backDoor' } },
   sitWall:   { clip: 'sitWall', dur: [6, 12], said: true, stay: true, needs: 'wall', at: 'back', gap: 13, set: { gesture: 'sitWall' } },
@@ -63,6 +63,8 @@ export const ACTIONS = /** @type {Record<string, { clip: string, dur: number[], 
   talk:      { clip: 'talk', dur: [3, 5], said: true, set: { gesture: 'talk', dir: 'to', lookAt: 'to' } },
 }));
 /** what the thing may be that an act needs */
+/** where the hand finds the latch of a door, in px from the middle of its mark @param {any} m */
+export const latchOf = (m) => [(m.turn ?? 1) * (m.real?.[0] ?? m.w ?? 40) * 0.32, (m.real?.[1] ?? m.h ?? 80) * 0.08];
 const WAYS = /^(door|gate|hatch)|door$|_door|gate$/i, TABLES = /table|desk|bed|bench|counter|sofa|couch|cot|cart|gurney|shelf|cabinet|car$|van$|truck/i;
 /** does this mark serve? @param {string} need @param {string} id @param {any} m @param {number} size @param {number} [depth] his own, m */
 export function serves(need, id, m, size, depth = 0) {
@@ -111,10 +113,10 @@ export function stagePerson(who, o) {
     if (to && !serves(need, to, marks[to], size, rec.depth ?? 0)) { fault(`${what}: ${name} needs a ${need}, and "${to}" is none that ${id} can reach (${marks[to]?.depth - (rec.depth ?? 0) > 1.75 ? `${marks[to].depth.toFixed(1)} m behind the lane` : marks[to]?.h < size * 0.42 ? 'too low' : 'another kind of thing'})`); return null; }
     to ??= Object.entries(marks).filter(([k, m]) => k !== id && serves(need, k, m, size, rec.depth ?? 0) && m.x >= lo && m.x < hi && (!m.window || (t >= m.window[0] && t < m.window[1]))).map(([k]) => ({ k, d: Math.abs(xOf(k, t) - x) })).filter((q) => q.d < 320).sort((a, b) => a.d - b.d)[0]?.k ?? null;
     if (!to) { fault(`${what}: ${name} needs a ${need}, and ${id} at x ${Math.round(x)} has none within reach: put one there, or name it (on / to)`); return null; }
-    const m = marks[to], mx = xOf(to, t), half = (m.w ?? 24) / 2, gap = /** @type {number} */ (A.gap) * s, way = WAYS.test(to) || WAYS.test(m.kind ?? ''), from = Math.sign(x - mx) || -track.at(t).dir || 1;
+    const m = marks[to], mx = xOf(to, t), half = (m.real?.[0] ?? m.w ?? 24) / 2, gap = /** @type {number} */ (A.gap) * s, way = WAYS.test(to) || WAYS.test(m.kind ?? ''), from = Math.sign(x - mx) || -track.at(t).dir || 1;
     /** he stands on this side of it, and looks that way: [px from its middle, dir] @param {number} d */
     const on = (d) => (A.at === 'mid' ? [-(track.at(t).dir || 1) * 9 * s, track.at(t).dir || 1] : A.at === 'latch' ? [(m.turn ?? 1) * half * 0.58 + d * gap, -d] : A.at === 'leaf' ? [d * gap, -d] : A.at === 'body' ? [d * gap, -d] : A.at === 'back' ? (way ? [d * (gap - half * 0.75), d] : [d * (half + gap), d]) : [d * (half + gap), -d]);
-    const sides = A.at === 'latch' ? [m.turn ?? 1, -(m.turn ?? 1)] : [from, -from], fits = (/** @type {number} */ d) => { const v = mx + on(d)[0]; return v > lo + 20 && v < hi - 20 && !taken(v, t, to ?? ''); }, d = sides.find(fits) ?? sides[0], [dx, dir] = on(d);
+    const sides = [from, -from], fits = (/** @type {number} */ d) => { const v = mx + on(d)[0]; return v > lo + 20 && v < hi - 20 && !taken(v, t, to ?? ''); }, d = sides.find(fits) ?? sides[0], [dx, dir] = on(d);
     return { to, x: (mx + dx) * par, dx, dir };
   };
   /** the act, its thing and its side, for acts.push @param {any} q @param {string} [said] */
@@ -158,7 +160,8 @@ export function stagePerson(who, o) {
     if (A === null) throw new Error(`says p${q.p} "${q.words}": no act "${q.act}" (have: ${Object.keys(ACTIONS).join(' ')})`);
     if (A && (A.needs || q.mate)) {
       const until = A.stay ? Math.max(q.t1 + 0.4, Math.min(next, clock.at(Math.floor(q.p) + 1))) : Math.min(Math.max(next, q.t1), q.t1 + 1.2), B = q.mate ? ACTIONS[q.mate] : A, v = (B.walks ?? 0) * (size / 62), name = `says p${q.p} "${q.words ?? ''}"`;
-      const put = (/** @type {number} */ x) => { const d = Math.abs(x - track.at(t0).x), a = t0 - d / PACE.walk - 0.1, clear = a > was && !busy.some((b) => b[0] < t0 && b[1] > a); if (d > 3) track.go(clear ? a : Math.max(0, t0 - 0.02), x, clear ? PACE.walk : 0); return d > 3 && clear ? a : t0; };
+      // (he has arrived, and the hand lies where it belongs, before the first word of it: 0.9 s, where there is time)
+      let s0 = t0; const put = (/** @type {number} */ x) => { const d = Math.abs(x - track.at(t0).x); for (const at of v ? [t0] : [Math.max(0, q.t0 - 0.9), t0]) { const a = at - d / PACE.walk - 0.1; if (a > was && !busy.some((b) => b[0] < at && b[1] > a)) { if (d > 3) track.go(a, x, PACE.walk); s0 = at; return d > 3 ? a : at; } } if (d > 3) track.go(Math.max(0, t0 - 0.02), x, 0); return t0; };
       // (two who walk together: the one in front stands where he is when it begins, and both know which way there is room)
       if (q.mate) { const x = track.at(t0).x, dir = q.way(x / par, edges(x / par)); if (v) { const far = Math.sign(v) * dir * Math.min(real(v) * (until - t0), 130); track.go(t0, x + far, Math.abs(v), v < 0); went(q, x, far); } act(q.act, null, t0, until - t0, { said: q.act, set: { ...q.set, ...(q.act === 'dragged' ? {} : { dir: q.act === 'pulled' ? dir : dir }) } }); busy.push([t0 - 0.6, until + 0.4]); was = until; return; }
       const to = q.on ?? q.thing ?? null, at = standFor(q.act, to, t0, name); if (!at) { was = until; return; }
@@ -166,7 +169,7 @@ export function stagePerson(who, o) {
       if (q.act === 'drag' && marks[at.to].pose !== 'lie') fault(`${name}: drag: ${at.to} does not lie (pose: 'lie', bed: false)`);
       if (q.way) { const mx = xOf(at.to, t0), dir = q.way(mx, edges(mx)); at.dx = -dir * /** @type {number} */ (A.gap) * (size / 62); at.dir = dir; at.x = (mx + at.dx) * par; }
       const began = put(at.x); if (v) { const far = Math.sign(v) * at.dir * Math.min(real(v) * (until - t0), 130); track.go(t0, at.x + far, Math.abs(v), v < 0); went(q, at.x, far); }
-      act(q.act, at.to, t0, until - t0, { ...doing(at, q.act), set: { dir: at.dir, ...q.set } }); busy.push([Math.min(began, t0) - 0.6, until + 0.4]); was = until; return;
+      act(q.act, at.to, s0, until - s0, { ...doing(at, q.act), set: { dir: at.dir, ...q.set } }); busy.push([Math.min(began, t0) - 0.6, until + 0.4]); was = until; return;
     }
     if (A?.back) {
       const on = q.on ?? q.thing ?? null, to = on && marks[on] && !marks[on].bay ? on : null, until = A.stay ? said[i + 1]?.act === 'pushAway' ? next : Math.max(q.t1 + 0.4, Math.min(next, clock.at(Math.floor(q.p) + 1))) : Math.min(Math.max(next, q.t1), q.t1 + 1.2), sits = q.act === 'pushAway' && /^(fallBack|pushAway|sit|lie)/.test(said[i - 1]?.act ?? rec.pose ?? '');

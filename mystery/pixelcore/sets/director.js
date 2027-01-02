@@ -113,7 +113,7 @@ export const BEATS = Object.freeze({
   narrator: { dur: 7, most: 12, dim: 0.13 },
   relief: { wait: 0.6, emote: 1.35, gesture: 2.4 },
 });
-const BEAT_KEYS = new Set('p f to beat who threat strength size at dir emote gesture appear gone sound tag dur shape physical react empty mode hit through wrong tells'.split(' '));
+const BEAT_KEYS = new Set('p f to beat who threat strength size at dir emote gesture appear gone sound tag dur shape physical react empty mode hit through by words wrong tells'.split(' '));
 /** the same beat takes the same place in the picture before the blow and after it: where `who` stands so that the threat is in the other third */
 const FAR = 400;
 
@@ -160,15 +160,15 @@ export function expandBeat(r, clock, marks) {
     const xOf = (/** @type {string} */ id) => (marks[id].at ? /** @type {any} */ (marks[id]).at(T).x : marks[id].x), away = !who ? 0 : it && !marks[it].bay ? Math.abs(xOf(it) - xOf(who)) : Infinity;
     const shape = r.shape ?? (it ? B.shape[k] : 'cut'); if (!['cut', 'lunge', 'tear', 'black'].includes(shape)) throw new Error(`beat p${r.p}: no shape "${shape}" (have: cut lunge tear black)`);
     const react = !who ? 'none' : r.react ?? (portrait ? 'face' : 'figure'); if (!['face', 'figure', 'none'].includes(react) && !marks[react]?.bay) throw new Error(`beat p${r.p}: react "${react}" is no insert (or: face figure none)`);
-    const face = react === 'face' && portrait, figure = react === 'figure' || (react === 'face' && !portrait), gone = Boolean(it) && (r.gone ?? (k === 2 && !marks[it].bay)), H = hit ? HITS[hit] : null;
-    const shake = r.physical && !H ? { shake: { amp: B.shake[k], frames: B.shakeF[k] } } : {}, tag = r.tag ?? '';
+    const face = react === 'face' && portrait, figure = react === 'figure' || (react === 'face' && !portrait), gone = Boolean(it) && (r.gone ?? (k === 2 && !marks[it].bay && !(hit && HITS[hit].stays))), H = hit ? HITS[hit] : null, struck = Boolean(H?.stays);
+    const shake = H?.shake ? { shake: { amp: H.shake[k], frames: 5 } } : r.physical && !H ? { shake: { amp: B.shake[k], frames: B.shakeF[k] } } : {}, tag = r.tag ?? '';
     // both in one picture, the threat in the third away from who does not know; too far apart: the threat first, by itself
     const from = it && who && !marks[it].bay ? Math.sign(xOf(it) - xOf(who)) || side : side, way = H && r.through ? r.through : null; if (way && !marks[way]) throw new Error(`beat p${r.p}: through "${way}", and there is no such thing (have: ${list(Object.keys(marks))})`);
-    const { gap, before } = hitView(H, { who, it, way, xOf, side, bay: Boolean(it && marks[it].bay) });
+    const by = struck ? r.by ?? who : who, { gap, before } = hitView(H, { who: by, it, way, xOf, side, bay: Boolean(it && marks[it].bay) });
     const a = Math.max(0, T - B.quiet[k]), shown = it && !r.appear && !marks[it].bay, first = shown && away > FAR && T - a > B.seen[k] + 0.6 ? a + B.seen[k] : a;
     if (first > a) part(a, first, { part: 'seen', type: 'hold', on: it, size: 'wide', at: side > 0 ? 'right3' : 'left3' });
     // (a scare keeps the light of the room: it is what falls on it. What of it can be seen before stands in the quiet already)
-    const low = B.dim[k].map((/** @type {number} */ v) => (H ? Math.max(0.75, v) : v)), blow = { kind: hit, side: way && gap >= 24 ? Math.sign(xOf(way) - xOf(/** @type {string} */ (who))) || from : from, who: who ?? null, it, through: way, T };
+    const low = B.dim[k].map((/** @type {number} */ v) => (H ? Math.max(0.75, v) : v)), blow = { kind: hit, side: way && gap >= 24 ? Math.sign(xOf(way) - xOf(/** @type {string} */ (who))) || from : from, who: by ?? null, it, through: way, T };
     if (T - first > 0.3) { part(first, T, { part: 'quiet', ...before, ...(low.length > 1 ? { dim: low } : {}), ...(H ? { blow: { ...blow, quiet: true } } : {}) }); if (H?.hides && who) gates.push({ id: who, t0: first, t1: T }); }
     if (H) for (const [dt, name, q] of H.cues ?? []) if (T + dt > first && T + dt < D) cue(T + dt, name, { k: q ?? 0.5 });
     cue(a, 'quiet', { dur: T - a }); cue(T - B.hole[k], 'hole', { dur: Math.min(T, B.hole[k]) }); cue(T, 'hit', { name: r.sound ?? H?.sound ?? (r.physical ? 'slam' : B.sound[k]), who: it ?? who, shape: hit ?? shape, ...(H?.loud === false ? { soft: true } : {}) });
@@ -177,16 +177,16 @@ export function expandBeat(r, clock, marks) {
     const on = it ?? who, size = r.size ?? (marks[on]?.bay ? undefined : B.size[k]);
     if (H) {                                                                                // what arrives, over a picture that stands: blows.js
       const last = low[low.length - 1], dark = H.dim && H.dim(0) === 0 ? H.at.find((/** @type {number} */ f) => f > 0) ?? 0 : 0, from2 = T + dark * fr, about = way ?? (H.boat ? who : null), near = H.then && about ? T + H.then : 0, end = Math.min(D, T + (H.hold ?? B.arrive[k])), n = Math.max(1, Math.round((end - from2) * FPS));
-      const lit = (/** @type {number} */ q) => Math.round(Math.min(1, (H.dim ? H.dim(q) : 1) * (k ? last : 1)) * 8) / 8, dims = H.dim ? Array.from({ length: n }, (_, i) => lit(dark + i)) : [lit(0)];
+      const steady = struck && way && /car|van|truck|jeep|pickup|bus|boat|canoe|ferry/.test(marks[way].kind ?? way), lit = (/** @type {number} */ q) => Math.round(Math.min(1, (H.dim && !steady ? H.dim(q) : 1) * (k ? last : 1)) * 8) / 8, dims = H.dim ? Array.from({ length: n }, (_, i) => lit(dark + i)) : [lit(0)];
       if (dark) t = part(T, from2, { part: 'hit', ...before, cut: 'hard', black: true, blow });
       if (near) { t = part(t, near, { part: 'hit', ...before, cut: 'hard', dim: dims, blow, tag }); t = part(t, end, { part: 'hit', on: about, size: 'close', type: 'hold', at: 'center', tries: [], cut: 'hard', dim: [1], blow: { ...blow }, tag }); }
-      else t = part(t, end, { part: 'hit', ...before, cut: 'hard', dim: dims, blow, tag });
-      if (it && H.is !== 'alarm') gates.push({ id: it, t0: T, t1: t + B.black[k] + B.react[k] + 4 }); if (H.hides && who) gates.push({ id: who, t0: T, t1: t });
+      else t = part(t, end, { part: 'hit', ...before, cut: struck ? undefined : 'hard', dim: dims, blow, tag, ...(struck ? shake : {}) });
+      if (it && H.is !== 'alarm' && !struck) gates.push({ id: it, t0: T, t1: t + B.black[k] + B.react[k] + 4 }); if (H.hides && who) gates.push({ id: who, t0: T, t1: t });
     } else if (shape !== 'black' && (it || shape !== 'cut')) {
       const len = shape === 'lunge' ? 3 * B.lungeF * fr : shape === 'tear' ? 0.3 + B.tearF * fr : B.hit[k];
       t = part(T, T + len, { part: 'hit', type: 'hold', on, size, at: r.at ?? 'center', cut: 'hard', ...shake, ...(shape === 'lunge' ? { crash: B.lunge, crashF: B.lungeF } : shape === 'tear' ? { tear: B.tearF } : {}), tag });
     }
-    const hitEnds = t, dark = H ? (H.loud === false ? 0 : B.black[k]) : shape === 'black' ? Math.max(B.blind, B.black[k]) : shape === 'tear' ? Math.max(0.8, B.black[k]) : it ? B.black[k] : 0;
+    const hitEnds = t, dark = H ? (H.loud === false || struck ? 0 : B.black[k]) : shape === 'black' ? Math.max(B.blind, B.black[k]) : shape === 'tear' ? Math.max(0.8, B.black[k]) : it ? B.black[k] : 0;
     if (dark) { t = part(t, t + dark, { part: 'black', type: 'hold', on: who, size: 'wide', black: true, cut: 'hard', ...(shape === 'black' ? { tag } : {}) }); cue(hitEnds, 'hole', { dur: t - hitEnds, after: true }); }
     // who saw it: frozen for some frames, then one act
     const seenAt = t, stun = seenAt + B.stunF * fr;
@@ -201,8 +201,10 @@ export function expandBeat(r, clock, marks) {
     if (named && (figure || T - a > 1)) say(over, named, long, k === 2 || !figure, figure); // (after a blow the body moves under its sign: nobody stands stiff below a "!")
     // stiff while it is there; then the whole body: a start that opens the hand, away from it, and a breath that is held
     const free = who && marks[who].free !== false, look = it ? { lookAt: it, ...(free ? { dir: 'toward' } : {}) } : {}, go = seenAt + B.coilF * fr, next = k && free && !r.gesture ? go + B.dropF * fr : go;
-    if (who) {
-      if (H && free && it && T - first > 0.3) acts.push({ who, t0: first, t1: T, set: { dir: 'away', threat: it } });                 // (he does not see what we see)
+    // (who stands at the thing that is hit: thrown one step back by it, and there he stays)
+    if (struck && by && way && marks[by].free !== false) { const d = Math.sign(xOf(way) - xOf(by)) || side; acts.push({ who: by, t0: T + fr, t1: t, set: { gesture: { name: 'start', kind: 1 }, expr: 'wide', lookAt: way, dir: d }, hop: 1, at: T + 2 * fr, slide: { from: way, side: d, px: 0.18 + 0.04 * k, f: 4 } }); }
+    if (who && !(struck && by === who)) {
+      if (!struck && H && free && it && T - first > 0.3) acts.push({ who, t0: first, t1: T, set: { dir: 'away', threat: it } });                 // (he does not see what we see)
       acts.push({ who, t0: T, t1: go, set: H && T - first > 0.3 ? { ...(free && it ? { dir: 'away', threat: it } : {}) } : { gesture: 'freeze', expr: 'wide', ...(H ? {} : look) }, hop: B.hop[k], at: T + 2 * fr });
       if (next > go) acts.push({ who, t0: go, t1: next, set: { gesture: 'drop', expr: 'wide', ...look } });
       acts.push({ who, t0: next, t1: t, set: { gesture: r.gesture ?? B.gesture[k], expr: 'wide', ...look }, ...(free && !r.gesture && B.back[k] ? { slide: { from: it, side: from, px: B.back[k], f: B.backF[k] } } : {}) });

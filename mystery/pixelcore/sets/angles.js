@@ -6,6 +6,8 @@
 // (past the shoulder of who looks: switched off. The figures of the film are made to be small; as large as that they read as a chess pawn. A row that asks for it is shown level, with a note.)
 // pickAngles marks the shots of a chapter (shot.angle); the rest is drawn by episode.js. A row may ask: angle: 'low' | 'high' | 'door' | 'level'.
 
+import { materialId } from '../engine/gfx/material.js';
+
 export const ANGLES = Object.freeze(['low', 'high', 'door']);
 /** height of the lens in metres */
 export const EYES_AT = Object.freeze({ low: 0.62, high: 3.5 });
@@ -42,13 +44,15 @@ export function pickAngles(shots, o) {
 }
 
 /** dark wood in four tones, its worn edge the only thing that catches light */
-const WOOD = [0x070a10, 0x0c111a, 0x151d2a, 0x31415a];
-/** The frame of a door, seen from the dark of the next room. @param {any} r @param {number} x0 the corner of the picture in world px @param {number} y0 @param {number} w @param {number} h @param {number} side where the light comes from */
-export function drawDoor(r, x0, y0, w, h, side) {
-  const b = r.batch.style({ z: 0.05, occ: 0, emis: 26 }), a = Math.round(w * 0.135), c = Math.round(w * 0.105), L = side > 0 ? a : c, R = side > 0 ? c : a, top = Math.round(h * 0.085);
-  for (const [x, n, d] of [[0, L, 1], [w - R, R, -1]]) {
-    const e = d > 0 ? x + n : x, bar = (/** @type {number} */ u, /** @type {number} */ k, /** @type {number} */ t) => b.rect(x0 + (d > 0 ? e - u - k : e + u), y0, k, h, WOOD[t]);
-    bar(0, n, 0); bar(1, Math.max(3, Math.round(n * 0.2)), 1); bar(Math.round(n * 0.2) + 3, 1, 2); bar(Math.round(n * 0.2) + 5, Math.round(n * 0.3), 1); bar(0, 1, 3);
-  }
-  b.rect(x0 + L, y0, w - L - R, top, WOOD[0]); b.rect(x0 + L, y0 + top - 3, w - L - R, 2, WOOD[1]); b.rect(x0 + L, y0 + top - 1, w - L - R, 1, WOOD[2]);
+/** flat: no lamp and no edge of light on it */
+const FLAT = materialId({ receive: 0, lamps: 0, key: 0, rim: false, cast: false, shafts: false });
+/** the tones of the jamb: the dark of its own room, no black and no line of light @param {number[]} shade 0..255 each, of the mood */
+export const doorTones = (shade) => [0.13, 0.18, 0.235].map((k) => shade.reduce((n, c) => (n << 8) | Math.round(c * k), 0));
+/** The jamb we look past: on one side and above, as dark as the wall it belongs to. @param {any} r @param {number} x0 @param {number} y0 @param {number} w @param {number} h @param {number} side 1: on the left @param {number[]} tones of doorTones() */
+export function drawDoor(r, x0, y0, w, h, side, tones) {
+  const b = r.batch.style({ z: 0.05, occ: 0, emis: 64, noGI: true, mat: FLAT }), n = Math.round(w * 0.14), top = Math.round(h * 0.075);
+  const bar = (/** @type {number} */ u, /** @type {number} */ k, /** @type {number} */ c, v = 0) => b.rect(x0 + (side > 0 ? n - u - k : w - n + u), y0 + v, k, h - v, tones[c]);
+  b.rect(x0, y0, w, top, tones[0]); b.rect(side > 0 ? x0 + n - 3 : x0, y0 + top - 3, w - n + 3, 3, tones[1]);
+  // (the board, its moulding and the rebate the door falls into: broad steps, each a little lighter toward the room)
+  bar(0, n, 0); bar(0, 3, 2, top - 3); bar(3, 4, 1, top); bar(Math.round(n * 0.55), 4, 1);
 }

@@ -31,7 +31,7 @@ import { PixelBuf, Z, bakeOcclusion, createLife, createWind, createOffsetBatch, 
 import * as P from './palette.js';
 import { makeSurfacePainter } from './props.js';
 import { createSight, recordHoles } from './sight.js';
-import { ACTIONS, FREE, stagePerson } from './staging.js';
+import { ACTIONS, FREE, latchOf, stagePerson } from './staging.js';
 import { createMysteryFilm, evalShot, frameOf } from './film.js';
 import { filmMoods, moodOfGrade, MOODS } from './places/moods.js';
 import { openAir, takeTurns } from './places/light.js';
@@ -39,7 +39,7 @@ import { camOf, clockFromUrl, compileShots, createTrack, expandBeat, hitView, OP
 import { EMOTES, EMOTE_RAMPS, REST } from './emotes.js';
 import { bindSays, partsOf, shotsOf } from './says.js';
 import { actSaid, CREATURE_ACTS } from './creatures.js';
-import { drawDoor, horizonOf, pickAngles } from './angles.js';
+import { doorTones, drawDoor, horizonOf, pickAngles } from './angles.js';
 import { BEAST, BLOW_RAMP, BOAT, EYES, HITS, bringHits, createHit, fitHit, hairAt, hitColors, lightOf, planHits } from './blows.js';
 import { BACKWARDS, createPerson, PEOPLE_RAMPS, ROLES } from './people.js';
 import { dotsOf, drawShotCutFade } from './horror.js';
@@ -262,7 +262,9 @@ export function planChapter(EP, ch, o = {}) {
   const named = /** @type {Record<string, number>} */ ({}), idOf = (/** @type {any} */ q, /** @type {string} */ name) => { if (q.id) return q.id; named[name] = (named[name] ?? 0) + 1; const id = named[name] === 1 ? name : `${name}${named[name]}`; return marks[id] && marks[id].place0 === undefined ? `${id}_` : id; };      // (what the chapter names comes before what the place names)
   const objects = (C.objects ?? []).map((/** @type {any} */ q, /** @type {number} */ i) => {
     // (a door that a blow comes through does not fall shut behind it: it stays in by an inch)
-    if (!q.steps && !q.state && /door/.test(q.kind) && look(objectsOf, q.kind, 'object').states?.includes('ajar')) { const r = (C.rows ?? []).find((/** @type {any} */ v) => v.beat === 'startle' && (v.through ?? v.threat) === (q.id ?? q.kind)); if (r) q = { ...q, steps: [{ p: r.p, f: r.f ?? 0, state: 'ajar', open: 0.42 }] }; }
+    if (!q.steps && !q.state && /door/.test(q.kind) && look(objectsOf, q.kind, 'object').states?.includes('ajar')) { const r = (C.rows ?? []).find((/** @type {any} */ v) => v.beat === 'startle' && (v.through ?? v.threat) === (q.id ?? q.kind)); if (r) q = { ...q, steps: r.hit === 'struck' ? blownOpen(r, clock) : [{ p: r.p, f: r.f ?? 0, state: 'ajar', open: 0.42 }] }; }
+    // (what else is hit is drawn alive, so that it can jump; a pane that bursts is broken from then on)
+    if (!q.steps && !/door/.test(q.kind)) { const r = (C.rows ?? []).find((/** @type {any} */ v) => v.hit === 'struck' && (v.through ?? v.threat) === (q.id ?? q.kind)); if (r) { const had = look(objectsOf, q.kind, 'object').states ?? [], burst = had.includes('broken') && (C.says ?? []).some((/** @type {any} */ v) => Math.floor(v.p) === Math.floor(r.p) && /burst|broke|shatter|smash/i.test(v.words ?? '')); q = { ...q, steps: [{ p: r.p, f: r.f ?? 0, ...(burst ? { state: 'broken' } : q.state ? { state: q.state } : {}) }] }; } }
     const def = look(objectsOf, q.kind, 'object'), l = laneOf(q.depth ?? 0), id = idOf(q, q.kind), size = def.size ?? [40, 40];
     const at = { seed: nameSeed(`${q.kind}:${id}`), ...q, id, x: num(q.x, `object ${id}: x`), y: num(q.y ?? l.y, `object ${id}: y`), lane: l }, m = def.mark?.(at, l) ?? [at.x, at.y - (size[1] * l.scale) / 2], big = (l.size / 62) * (q.scale ?? 1);      // (big: px it is really drawn with for each of its own, where people are larger than 62)
     mark(id, { kind: q.kind, turn: q.dir ?? 1, x: m[0], y: m[1], w: (q.w ?? size[0]) * l.scale, h: (q.h ?? size[1]) * l.scale, real: [(q.w ?? size[0]) * big, (q.h ?? size[1]) * big, big], par: l.p, depth: l.depth, window: q.p === undefined ? null : windowOf(q.p, clock), closeup: null });
@@ -348,17 +350,20 @@ export function planChapter(EP, ch, o = {}) {
     // (every bed of the place, not only the one that has a name)
     if (r.hit === 'all_doors') (sight?.cells ?? []).forEach((/** @type {any} */ w, /** @type {number} */ i) => { marks[`door_cell${i + 1}`] ??= { id: `door_cell${i + 1}`, x: w.x, y: w.y, w: w.w, h: w.h, depth: w.depth, par: w.par, closeup: null, found: true }; });
     if (r.hit === 'beds') for (const w of sight?.beds ?? []) if (!Object.entries(marks).some(([id, m]) => /^bed|gurney/i.test(id) && Math.abs(m.x - w.x) < 14 && Math.abs((m.depth ?? 0) - w.depth) < 0.9)) { let i = 1; while (marks[`bed${i}`]) i++; marks[`bed${i}`] = { id: `bed${i}`, x: w.x, y: w.y, w: w.w, h: w.h, depth: w.depth, par: w.par, closeup: null, found: true }; }
-    const T = clock.at(r.p, r.f ?? 0), me = marks[r.who ?? r.threat ?? r.through], x = me?.at ? me.at(T).x : me?.x ?? 0, b = placeAt(x), { asked, ...row } = r;
+    const T = clock.at(r.p, r.f ?? 0), hitOn = r.hit === 'struck' ? r.through ?? r.threat : null, me = marks[marks[hitOn] ? hitOn : r.who ?? r.threat ?? r.through], x = me?.at ? me.at(T).x : me?.x ?? 0, b = placeAt(x), { asked, ...row } = r;
     // (within one picture: px of the lane it stands in)
     const near = (/** @type {RegExp} */ re, /** @type {number} */ px) => Object.entries(marks).filter(([id, m]) => !m.bay && !m.person && id !== r.who && (re.test(id) || re.test(m.kind ?? '')) && (m.w ?? 40) >= px && placeAt(m.x).i === b.i && Math.abs(m.x - x) * m.par < 330).map(([id, m]) => ({ id, d: Math.abs(m.x - x) * m.par })).sort((p, q) => p.d - q.d);
     // (and really in it: the camera is set up as the blow will set it, and looked through. So many of its marks whole, open to the eye and large enough)
     const sees = (/** @type {string} */ n, /** @type {string} */ id, /** @type {boolean} */ plain) => {
-      const H2 = HITS[n], who = r.who ?? null, it = r.threat && marks[r.threat] && !marks[r.threat].bay ? r.threat : null, xOf = (/** @type {string} */ v) => (marks[v].at ? marks[v].at(T).x : marks[v].x), { before } = hitView(H2, { who, it, way: id, xOf, side: r.dir ?? 1 });
+      const H2 = HITS[n], who = (n === 'struck' ? atIt(id) : r.who) ?? null, it = r.threat && marks[r.threat] && !marks[r.threat].bay ? r.threat : null, xOf = (/** @type {string} */ v) => (marks[v].at ? marks[v].at(T).x : marks[v].x), { before } = hitView(H2, { who, it, way: id, xOf, side: r.dir ?? 1 });
       const cam = camOf(before, { m: marks[before.on], far: before.toward ? marks[before.toward] : null, t: T, lo: b.opts.x0, hi: Math.max(b.opts.x0, b.opts.x1 - W), W, H, worldH }), [mw, mh] = H2.min ?? [14, 14];
       const good = (/** @type {any} */ m0) => { const m = m0.real ? { ...m0, w: m0.real[0], h: m0.real[1] } : m0; const g = (m.w ?? 40) * cam.zoom >= mw && (m.h ?? 40) * cam.zoom >= mh, q = g ? (sight ? sight.look({ ...m, person: false }, cam, T) : { inside: 1, seen: 1 }) : null; return Boolean(q && q.inside >= 0.8 && (plain || q.seen >= q.inside * 0.7)); };
       return good(marks[id]) && near(/** @type {RegExp} */ (H2.needs), H2.near ?? 0).filter((q) => good(marks[q.id])).length >= (H2.least ?? 1);
     };
+    /** whoever stands at the thing that is hit: he gets it, not who stands in the next room */
+    const at3 = (/** @type {string} */ v) => (marks[v].at ? marks[v].at(T).x : marks[v].x), atIt = (/** @type {string} */ id) => { const all = people.filter((/** @type {any} */ c) => !marks[c.id].narrates && !c.rec.shadow && (c.lane.depth ?? 0) < 1 && (!c.window || (T >= c.window[0] && T < c.window[1]))).map((/** @type {any} */ c) => ({ id: c.id, d: Math.abs(at3(c.id) - marks[id].x) })).sort((/** @type {any} */ a, /** @type {any} */ b) => a.d - b.d), own = all.find((/** @type {any} */ v) => v.id === r.who); return own && own.d < 150 ? own.id : all[0]?.d < 210 ? all[0].id : r.who; };
     const got = fitHit(row, { kinds: [b.opts.kind], actors: (C.actors ?? []).map((/** @type {any} */ q) => ({ ...q, id: q.id ?? q.kind })), asked, near, sees, ...(HITS[r.hit].boat || (r.others ?? []).some((/** @type {string} */ n) => HITS[n].boat) ? { seated: people.some((/** @type {any} */ q) => q.id === r.who && ['row', 'sit'].includes(q.rec.pose) && (C.actors ?? []).some((/** @type {any} */ v) => BOAT.test(v.kind) && Math.abs((marks[v.id ?? v.kind]?.at?.(T).x ?? v.x) - x) < 70)) } : {}) }); if (got.hit !== r.hit) warn(`startle p${r.p}: "${r.hit}" has not what it needs near ${r.who ?? r.threat}: ${got.hit} instead`);
+    if (got.hit === 'struck') { const by = atIt(got.through); if (by && by !== got.who) got.by = by; }
     // (nothing says from where: from the side whose wall the lamps reach, so that it stands before something light)
     if (got.dir === undefined && !got.through && !(r.threat && marks[r.threat] && !marks[r.threat].bay) && r.who && space?.lampsList) { const glow = (/** @type {number} */ d) => space.lampsList.reduce((/** @type {number} */ n, /** @type {any} */ l) => { const q = l.x * space.ppm - x - d * 110; return n + (l.kind === 'sun' ? 0 : (l.k ?? 1) * Math.exp(-(q * q) / 7000)); }, 0), e = glow(1) - glow(-1); if (Math.abs(e) > 0.15) got.dir = Math.sign(e); }
     // (several of a kind: the picture goes to the side where more of them are)
@@ -542,6 +547,11 @@ function over(a, b) {
   for (const q of [a, b]) for (let v = 0; v < q.h; v++) for (let u = 0; u < q.w; u++) { const c = q.C[v * q.w + u]; if (c >= 0) C[(q.y - y + v) * w + q.x - x + u] = c; }
   return { x, y, w, h, C, mat: a.mat };
 }
+/** A door that is hit: it is in by a hand on the very frame, springs back and stays in by less. No way from shut to there: small steps at one moment. @param {any} r @param {any} clock */
+function blownOpen(r, clock) {
+  const f = r.f ?? 0, T = clock.at(r.p, f), end = clock.at(Math.min(r.p + 1, clock.last + 1)), g = (1 - f) * Math.min(0.9, 1 / 6 / Math.max(0.3, end - T));
+  return [...[0.09, 0.18, 0.27, 0.36, 0.45, 0.54].map((open) => ({ p: r.p, f, state: 'ajar', open })), { p: r.p, f: f + g, state: 'ajar', open: 0.46 }, { p: r.p, f: f + g * 2, state: 'ajar', open: 0.4 }];
+}
 /** the light that falls on what arrives: the hue of the mood, and the lamp nearest to where it stands; lit: its side @param {any} plan @param {any} s the shot @param {any} B its blow */
 function hitLight(plan, s, B, cw = Math.round(W / s.zoom)) {
   const x0 = Math.round(s.x0 + s.focusX * W - cw / 2), m = B.through ? plan.marks[B.through] : null, l = m ? plan.laneOf(m.depth ?? 0) : null, he = B.kind === 'hair' && B.who ? plan.marks[B.who] : null, hl = he ? plan.laneOf(he.depth ?? 0) : null, at = x0 + (m && l ? m.x * l.p + l.shift(s.x0, s.y0)[0] - x0 : B.kind === 'hair' ? hairAt(B.side, cw, he && hl ? (he.at ? he.at(B.T).x : he.x) * hl.p + hl.shift(s.x0, s.y0)[0] - x0 : undefined) : cw * (B.side > 0 ? 0.72 : 0.28)), L = plan.space?.lampsList ?? [];
@@ -684,6 +694,13 @@ function sceneOf(plan) {
       }
       return px;
     };
+    /** what is hit jumps in and comes back; what stands near it hops once: [px, px] @param {string} id @param {number} t */
+    const joltOf = (id, t) => {
+      for (const s of shots) { const B = s.blow; if (!B || B.quiet || B.kind !== 'struck' || t < B.T - 1e-4 || t > B.T + 0.6) continue; const n = frameOf(t - B.T), m = marks[id], w = marks[B.through]; if (!m || !w || m.person) continue;
+        const d = Math.sign(w.x - (marks[B.who]?.at?.(B.T).x ?? marks[B.who]?.x ?? w.x - 1)) || 1; if (id === B.through) return /door|gate|hatch/.test(m.kind ?? id) ? [0, 0] : [[-3, -3, 2, 2, -1, -1][n] * d || 0, n < 2 ? -1 : 0];
+        if ((m.h ?? 99) < 56 && Math.abs(m.x - w.x) < 130) return [0, -([1, 2, 2, 1, 0, 1][n] ?? 0)]; }
+      return [0, 0];
+    };
     /** a sign over the head: nothing of the body moves, from its first frame to three after it (VISUAL.md B5) */
     const stunned = (/** @type {string} */ id, /** @type {number} */ t) => emotes.some((q) => q.who === id && !q.moves && !EMOTES[q.kind].free && t >= q.t0 && t < q.t1 + REST / 24);
     // lamps that things of a place turn up and down (space.level while they draw) go back to where they began: coming again to a moment shows the same picture
@@ -709,7 +726,7 @@ function sceneOf(plan) {
       if (w.walking && (!st.pose || !['carry', 'row', 'drive', 'climb', 'lie', 'sleep'].includes(st.pose))) st.pose = 'walk';
       const [sx, sy] = c.lane.shift(shot.camX, shot.camY);
       for (const k of ['lookAt', 'aimAt']) if (st[k]) { const q = spot(st[k], shot, t); st[k] = [q[0] - sx, q[1] - sy]; if (k === 'lookAt' && !w.walking && !st.dir) st.dir = Math.sign(st[k][0] - w.x) || 1; }
-      if (st.gesture && typeof st.gesture === 'object' && typeof st.gesture.aim === 'string') { const q = spot(st.gesture.aim, shot, t); st.gesture = { ...st.gesture, aim: [q[0] - sx, q[1] - sy] }; }
+      if (st.gesture && typeof st.gesture === 'object' && typeof st.gesture.aim === 'string') { const q = spot(st.gesture.aim, shot, t), m = marks[st.gesture.aim], on = st.gesture.name === 'latch' ? latchOf(m) : [0, 0]; st.gesture = { ...st.gesture, aim: [q[0] - sx + Math.round(on[0]), q[1] - sy + Math.round(on[1])] }; }
       return { ...st, x: w.x, groundY: c.lane.y + (c.rec.dy ?? 0), walking: w.walking, t, z: c.lane.z, ...(['lie', 'sleep'].includes(st.pose) ? { walking: false, dir: c.base.dir ?? st.dir } : {}) };
     };
     const inView = (/** @type {Lane} */ l, /** @type {number} */ x, /** @type {any} */ shot, /** @type {number} */ room = 90) => { const sx = x + l.shift(shot.camX, shot.camY)[0] - shot.camX; return sx > -room && sx < W + room; };
@@ -764,7 +781,7 @@ function sceneOf(plan) {
           calls(shot.shot, t); life.draw(r.batch, 0, r.camera);
           for (const q of objects) if (q.def.draw && q.home === at && inside(q.o.p === undefined ? null : windowOf(q.o.p, clock), t)) { const [sx, sy] = q.lane.shift(camX, camY), n0 = r.batch.count; q.def.draw(laneR(r, sx + q.off, sy), t, q.local); const m = marks[q.id]; if (m) shone(r, n0, q.lane, q.id, m.x * q.lane.p + sx, m.y + sy); }
           /** far to near */
-          const all = [...made.filter((q) => !(shot.shot.beat === 'narrator' && (q.actor || /^mover/.test(q.id))) && !(other && (/^mover/.test(q.id) || q.lane.depth)) && (q.home === undefined || q.home === at.i) && (q.actor ? there(q, shot) : inside(q.window, t) && there({ id: q.id, window: null }, shot))).map((q) => ({ d: q.lane.depth, go: () => { const r2 = laneR(r, creepOf(q.id, t), 0), n0 = r.batch.count; q.kit.draw(r2, t, shot); if (q.actor && marks[q.id]) { const m = marks[q.id], [sx, sy] = q.lane.shift(camX, camY); shone(r, n0, q.lane, q.id, (m.at ? m.at(t).x : m.x) * q.lane.p + sx, m.y + sy); } q.kit.lights?.(r2, t); } })),
+          const all = [...made.filter((q) => !(shot.shot.beat === 'narrator' && (q.actor || /^mover/.test(q.id))) && !(other && (/^mover/.test(q.id) || q.lane.depth)) && (q.home === undefined || q.home === at.i) && (q.actor ? there(q, shot) : inside(q.window, t) && there({ id: q.id, window: null }, shot))).map((q) => ({ d: q.lane.depth, go: () => { const jolt = joltOf(q.id, t), r2 = laneR(r, creepOf(q.id, t) + jolt[0], jolt[1]), n0 = r.batch.count; q.kit.draw(r2, t, shot); if (q.actor && marks[q.id]) { const m = marks[q.id], [sx, sy] = q.lane.shift(camX, camY); shone(r, n0, q.lane, q.id, (m.at ? m.at(t).x : m.x) * q.lane.p + sx, m.y + sy); } q.kit.lights?.(r2, t); } })),
             ...cast.filter((c) => c.on).map((c) => ({ d: c.lane.depth, go: () => { const [lx, oy1] = c.lane.shift(camX, camY), oy = oy1 + lift(c.lane), ox = lx + creepOf(c.id, t) + slideOf(c.id, t), up = oy - hopOf(c.id, t); const n0 = r.batch.count; c.body.draw(r, { ox, oy: up, z: c.lane.z, name: c.id }); shone(r, n0, c.lane, c.id, c.state.x + ox, c.lane.y + oy - c.lane.size / 2); hushed(r, n0, c.id, t, shot); signs(r, t, c, ox, up, shot); if (wet) wet.stand(Math.round(c.state.x) + ox, c.lane.y + oy, Math.round(c.lane.size * 0.4), Math.round(c.lane.size), c.lane.z); } }))].sort((a, b) => b.d - a.d);
           for (const q of all) q.go();
           life.draw(r.batch, 1); if (r.fx) life.drawFx(r.fx); life.lights(r); life.areas?.(app.env);
@@ -774,7 +791,7 @@ function sceneOf(plan) {
           if (shot.type === 'reveal') jamb(r, shot);
           if (shot.shot.angle === 'door') {
             const s = shot.shot, cw = Math.round(W / shot.zoom), ch = Math.round(H / shot.zoom), x0 = Math.round(camX + shot.focusX * W - cw / 2), y0 = Math.round(camY + shot.focusY * H - ch / 2);
-            drawDoor(r, x0, y0, cw, ch, (s.p + seed) % 2 ? 1 : -1);
+            drawDoor(r, x0, y0, cw, ch, (s.p + seed) % 2 ? 1 : -1, doorTones(lightOf(plan.moodName, null).shade));
           }
           if (shot.shot.blow) blow(r, t, shot);
           if (shot.shot.out) darker(r, shot);
@@ -831,7 +848,7 @@ function sceneOf(plan) {
         let boat = null; if (need.boat) { const q = made.find((/** @type {any} */ v) => v.actor && BOAT.test(v.opts.kind)); if (q) { const b = /** @type {any} */ (body(q)), hull = [b.x + b.B.x, b.x + b.B.x + b.B.w]; if (c) { if (!c.on) { const st = stateOf(c, B.T, shot); c.body.reset(st.x, st.groundY); c.body.update(1 / 24, st); } const [sx, sy] = shift(c.lane), P2 = dotsOf((/** @type {any} */ pen) => c.body.draw(pen, { ox: 0, oy: 0, z: c.lane.z, name: c.id }), true); b.rider = { ...P2, x: P2.x + sx - x0 - b.x, y: P2.y + sy - y0 - b.y }; } boat = { ...b, hull, line: b.y + b.B.y + b.B.h - 3, seat: b.y - Math.round(b.h * 0.45) }; } }
         const mate = people.find((/** @type {any} */ q) => q.id !== B.who && !q.rec.shadow)?.role ?? null;
         const skin = c ? dotsOf((/** @type {any} */ pen) => c.body.draw(pen, { ox: 0, oy: 0, z: c.lane.z, name: c.id }), true).mat : 0;
-        B.made = createHit({ kind: B.kind, skin, side: B.side, view: [cw, ch], who: me, through: B.through ? seen(B.through, marks[B.through]) : null, marks: list, beasts, boat, mate, light, lit, ground: ground - y0 - s.y0, place: places[here].opts.kind, outdoor: Boolean(places[here].def.outdoor && !(places[here].def.indoor ?? []).includes(places[here].opts.layout)) });
+        B.made = createHit({ kind: B.kind, skin, side: B.side, view: [cw, ch], who: me, through: B.through ? { ...seen(B.through, marks[B.through]), kind: marks[B.through].kind ?? B.through, side: marks[B.through].turn ?? 1 } : null, marks: list, beasts, boat, mate, light, lit, ground: ground - y0 - s.y0, place: places[here].opts.kind, outdoor: Boolean(places[here].def.outdoor && !(places[here].def.indoor ?? []).includes(places[here].opts.layout)) });
       }
       // (somebody of the film in it stands in the light of the lamps, like everybody)
       B.made.draw(r, x0, y0, Math.floor((t - B.T + 1e-4) * 24), (/** @type {number} */ n0, /** @type {any} */ l) => shone(r, n0, { z: l.z }, '', x0 + l.at[0], y0 + l.at[1]));
@@ -964,7 +981,7 @@ function sceneOf(plan) {
     const live = [...ramps, ...(C.ramps ?? []), ...(actors.length || effects.length ? PEOPLE_RAMPS.slice(0, 2) : []), ...[...actors, ...effects, ...objects].flatMap((q) => q.def.ramps ?? []), ...inserts.flatMap((/** @type {any} */ q) => (typeof q.def.ramps === 'function' ? q.def.ramps(q) : q.def.ramps ?? [])), ...places.flatMap((/** @type {any} */ b) => b.space?.ramps?.() ?? [])];
     const sl = space?.colors ? baked.layers.find((/** @type {any} */ l) => l.name === 'space') : null;
     if (sl) for (const b of places) hook(b, { updateLayerRect() {} }, sl);
-    return P.fitMysteryPalette(env, { layers: baked.layers, ramps: live, lights, dims, exact: [P.BRINE, [...held], ...(blown.length || shots.some((/** @type {any} */ q) => q.eyes) ? [BLOW_RAMP] : []), ...blown.map((/** @type {any} */ q) => hitColors(q.blow.kind, hitLight(plan, q, q.blow).light, actors.find((/** @type {any} */ v) => v.id === q.blow.it)?.opts.kind)), ...(emotes.length ? EMOTE_RAMPS : []), ...(greyIn(plan) ? [P.ASH] : []), ...(sl ? places.flatMap((/** @type {any} */ b) => Object.values(b.other ?? {}).map((/** @type {any} */ q) => q.colors(env, { dims: dark, max: Math.round(28 / places.length) }))) : []), ...(sl ? places.map((/** @type {any} */ b) => b.space.colors(env, { dims: dark, max: Math.round(Math.min((places.length > 1 ? 150 : 120) - 14 * places.filter((/** @type {any} */ b) => b.other).length, 190 - held.size) / places.length), defocus: shots.some((/** @type {any} */ q) => q.bay || q.type === 'rack') })) : [])] });
+    return P.fitMysteryPalette(env, { layers: baked.layers, ramps: live, lights, dims, exact: [P.BRINE, [...held], ...(blown.length || shots.some((/** @type {any} */ q) => q.eyes) ? [BLOW_RAMP] : []), ...(shots.some((/** @type {any} */ q) => q.angle === 'door') ? [doorTones(lightOf(plan.moodName, null).shade)] : []), ...blown.map((/** @type {any} */ q) => hitColors(q.blow.kind, hitLight(plan, q, q.blow).light, actors.find((/** @type {any} */ v) => v.id === q.blow.it)?.opts.kind)), ...(emotes.length ? EMOTE_RAMPS : []), ...(greyIn(plan) ? [P.ASH] : []), ...(sl ? places.flatMap((/** @type {any} */ b) => Object.values(b.other ?? {}).map((/** @type {any} */ q) => q.colors(env, { dims: dark, max: Math.round(28 / places.length) }))) : []), ...(sl ? places.map((/** @type {any} */ b) => b.space.colors(env, { dims: dark, max: Math.round(Math.min((places.length > 1 ? 150 : 120) - 14 * places.filter((/** @type {any} */ b) => b.other).length, 190 - held.size) / places.length), defocus: shots.some((/** @type {any} */ q) => q.bay || q.type === 'rack') })) : [])] });
   }
   return { paintWorld, setupScene, buildPalette };
 }

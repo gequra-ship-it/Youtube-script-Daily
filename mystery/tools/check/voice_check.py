@@ -340,7 +340,8 @@ def compare(text, heard, sure=()):  # heard may also be the whole reply of liste
     def split(t):
         return re.findall(r"[a-z']+", say.spoken(t).lower().replace("-", " "))
     a = split(text)
-    clock = [heard, re.sub(r"\b(\d{1,2})\.(\d\d)\b", r"\1:\2", heard), re.sub(r"\b(\d{1,2}?)([0-5]\d)\b", r"\1:\2", heard)]  # two fourteen is written 2:14, 2.14 or 214
+    clock = [heard, re.sub(r"\b(\d{1,2})\.(\d\d)\b", r"\1:\2", heard), re.sub(r"\b(\d{1,2}?)([0-5]\d)\b", r"\1:\2", heard),
+             re.sub(r"\d{2,}", lambda m: " ".join(m[0]), heard)]  # two fourteen is written 2:14, 2.14 or 214; SS-114 is one one four
     b = max(map(split, clock), key=lambda q: difflib.SequenceMatcher(None, a, q, autojunk=False).ratio())
     fit = [(w, p) for word, p in sure for w in re.findall(r"[a-z']+", word.lower())]
     fit = [p for _, p in fit] if [w for w, _ in fit] == a else None
@@ -349,6 +350,8 @@ def compare(text, heard, sure=()):  # heard may also be the whole reply of liste
     out = []
     for tag, i, j, k, n in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
         if tag == "equal":
+            continue
+        if {*a[i:j]} | {*b[k:n]} == {"a", "one"} and j - i == n - k == 1 and a[j:j + 1] and re.match(r"(?:hundred|thousand|million|billion|dozen)$", a[j]):  # a hundred is written 100 and read back as one hundred
             continue
         x, y = sound(a[i:j]) if j > i else "", sound(b[k:n]) if n > k else ""
         like = difflib.SequenceMatcher(None, x, y, autojunk=False).ratio() if x and y else 0

@@ -22,12 +22,14 @@ const WARDS = ['ward', 'morgue', 'operating_room'], HALLS = ['corridor', 'archiv
 
 /**
  * @typedef {{ is: 'figure' | 'creature' | 'room' | 'sound' | 'alarm', size: 'large' | 'middle' | 'small', at: number[], about: string, places: string[] | null, needs?: RegExp, least?: number, brings?: { kind: string, places: string[] }, hold?: number, dim?: (f: number) => number, loud?: boolean, sound?: string,
- *   cues?: [number, string, number?][], look?: string, face?: boolean, apart?: string, hides?: boolean, mid?: boolean, min?: number[], high?: number, physical?: boolean, beast?: boolean | 'herd', boat?: boolean, near?: number, view?: string, then?: number }} Scare
+ *   cues?: [number, string, number?][], look?: string, face?: boolean, apart?: string, hides?: boolean, mid?: boolean, min?: number[], high?: number, physical?: boolean, beast?: boolean | 'herd', boat?: boolean, near?: number, view?: string, then?: number, stays?: boolean, shake?: number[] }} Scare
  *   at: the film frame each picture stands from · places: null = everywhere · needs: a mark that must be in the picture, least: how many · brings: things put into the chapter when it has none, so that they are seen long before · hold: seconds from the blow to the end of its shot ·
  *   dim: light of the place by frame (1 as it was) · loud: false = no sting, and no black after it · face: eyes or part of a face, one in a film · apart: not with another of the same word in a film · hides: a picture through somebody's eyes, `who` is not in it ·
  *   beast: an animal of the chapter · boat: somebody in a boat · view: size of the picture (wide) · mid: what it is about stands in the middle of it, he at its edge · min: w h that a mark must have at least in the picture, whole · then: seconds after the blow when the picture goes near to the thing
  */
 /** @type {Readonly<Record<string, Scare>>} */
+/** what can be hit from the other side */
+export const STRIKE = /^(door|hatch|window|gate|wall|shutter|lid|car|van|truck|jeep|pickup|bus|boat|canoe|rowboat|ferry|hull|tent|fence|cabin|shed|coffin|crate)\d*$|_(door|window|gate|hatch|car|truck|wall|lid)\d*$/i;
 export const HITS = Object.freeze(/** @type {Record<string, Scare>} */ ({
   // large: one or two in a film
   beds: { is: 'figure', size: 'large', at: [0, 2, 4], places: ['ward', 'morgue', 'bedroom'], needs: /^bed|gurney|bunk|cot/i, min: [16, 14], face: true, about: 'somebody sits up under every sheet, and the one right before the lens turns to us: a mouth under cloth' },
@@ -56,6 +58,7 @@ export const HITS = Object.freeze(/** @type {Record<string, Scare>} */ ({
   crow: { is: 'alarm', size: 'small', at: [0, 2, 5, 8, 11, 14], places: null, loud: false, sound: 'jolt', hold: 2.4, about: 'a bird breaks out of what we were watching and is gone; two feathers' },
   own_glass: { is: 'alarm', size: 'small', at: [0, 26], places: null, needs: /^window|observation_window/i, near: 20, min: [30, 36], mid: true, view: 'medium', loud: false, sound: 'jolt', hold: 2.4, dim: (f) => (f < 0 ? 0.875 : f < 26 ? 0.625 : 1), about: 'somebody stands in the dark pane; the lamp goes on, and it is himself' },
   colleague: { is: 'alarm', size: 'small', at: [0, 2, 24], places: null, loud: false, sound: 'jolt', hold: 2.6, dim: (f) => (f < 0 ? 1 : f < 24 ? 0.75 : 1), about: 'a hand on his shoulder; then the light: a colleague with two cups' },
+  struck: { is: 'room', size: 'small', at: [0, 2, 5, 9, 14], dim: (f) => (f < 0 ? 1 : f < 3 ? 0.75 : f < 6 ? 0.875 : 1), places: null, needs: STRIKE, mid: true, min: [20, 30], view: 'medium', physical: true, shake: [1, 2, 2], stays: true, hold: 2.4, sound: 'slam', about: 'the thing itself is hit: door, hatch, window, wall, lid, car, hull jumps in by an inch, its frame gives, and then it stands crooked' },
 }));
 /** how a blow may still be asked for by where it comes from: the first of these that the place has and the film has not used. ('glass': through a window or a door) */
 export const STAGINGS = Object.freeze({
@@ -99,6 +102,18 @@ export function bringHits(C, warn) {
   }
   return more ? { ...C, objects } : C;
 }
+/** the words that say that something is hit, and those that an unasked scare must find in its paragraph: a sound of steps belongs to steps, and to nothing else */
+const BLOWN = /\b(?:hit|struck|slam\w*|bang\w*|push\w*|shov\w*|kick\w*|pound\w*|knock\w*|burst\w*|broke|crack\w*|splinter\w*|(?:came|come|caved|bowed|bent|gave|flew|swung|blew) (?:in|open|off|way|inward)\w*|jump\w*|shook|rattl\w*|thump\w*|thud\w*|ramm?\w*|smash\w*|shatter\w*|buckl\w*|lean\w*|heav\w*|rock(?:ed|ing))\b/i,
+  TOPIC = /** @type {Record<string, RegExp>} */ ({ steps_overhead: /\bsteps?\b|footstep|upstairs|overhead|ceiling|attic|above (?:us|me|him|her|them)/i, knock_inside: /\binside\b|from within|lid|wardrobe|closet|locker|drawer|crate|coffin|trunk|fridge/i, dead_phone: /phone|\brang\b|ringing|receiver|dial/i, all_doors: /\bdoors\b|every door/i, stern_down: /boat|canoe|stern|hull|raft|bow\b/i, coat_feet: /coat|jacket|\bfeet\b|shoes|boots/i, chair_taken: /chair|seat|stool/i, windows: /window|glass|pane/i, glass_grown: /mirror|window|glass|reflection/i }),
+  BODY = /\b(?:faces?|eyes?|hands?|fingers?|mouth|hair|someone|somebody|man|woman|child|figure|shape|stood|standing|looking|looked)\b/i, WORDY = /** @type {Record<string, RegExp>} */ ({ door: /\bdoor|latch|hinge|\bbolt\b|doorframe|\bframe\b/i, window: /window|pane|glass/i, wall: /\bwalls?\b|plaster/i, car: /\bcar\b|windshield|hood|roof/i, truck: /truck|pickup|windshield/i, hatch: /hatch/i, boat: /boat|hull/i, canoe: /canoe|hull/i, gate: /\bgate/i });
+const bareName = (/** @type {string} */ v) => v.replace(/\d+$/, '').split('_').pop()?.toLowerCase() ?? '';
+/** the thing that is hit in the words at a beat, if they say so. @param {any} C @param {any} r @param {string[]} things @returns {{ text: string, thing: string | null, hit: boolean }} */
+export function wordsAt(C, r, things) {
+  const says = (C.says ?? []).filter((/** @type {any} */ q) => Math.floor(q.p) === Math.floor(r.p)).sort((/** @type {any} */ a, /** @type {any} */ b) => Math.abs((a.f ?? 0) - (r.f ?? 0)) - Math.abs((b.f ?? 0) - (r.f ?? 0))), here = says.filter((/** @type {any} */ q) => Math.abs((q.f ?? 0) - (r.f ?? 0)) <= 0.15), text = [r.words ?? '', ...says.map((/** @type {any} */ q) => q.words ?? '')].join(' . ');
+  const kindOf = (/** @type {string} */ id) => (C.objects ?? []).concat(C.actors ?? []).find((/** @type {any} */ q) => (q.id ?? q.kind) === id)?.kind ?? id, hard = (/** @type {string | undefined} */ id) => (id && (STRIKE.test(id) || STRIKE.test(kindOf(id))) ? id : null), named = (/** @type {string} */ w) => things.find((n) => STRIKE.test(n) && (WORDY[bareName(n)] ?? new RegExp(`\\b${bareName(n)}`, 'i')).test(w));
+  for (const q of [...(r.words ? [{ words: r.words }] : []), ...here]) { const w = q.words ?? '', thing = hard(q.thing) ?? hard(q.on) ?? named(w); if (thing && BLOWN.test(w)) return { text, thing, hit: true }; }
+  return { text, thing: hard(r.through) ?? hard(r.threat) ?? null, hit: false };
+}
 /** the order in which a film would take them @param {string[]} names @param {string[]} used the film so far @param {{ seed: number, threat: string, k: number }} o */
 function ranked(names, used, o) {
   const had = (/** @type {string} */ n) => used.lastIndexOf(n), same = (/** @type {'face' | 'apart'} */ key, /** @type {string} */ n) => HITS[n][key] && used.some((u) => u !== n && HITS[u]?.[key] === HITS[n][key]), last = HITS[used[used.length - 1]];
@@ -124,11 +139,14 @@ export function planHits(chapters, seed = 0) {
     const C = chapters[ch], bays = new Set((C.inserts ?? []).map((/** @type {any} */ q) => q.id)), { kinds, things, actors, rows } = offers(C), way = things.find((n) => /^(window|door|glass|gate|hatch)/i.test(n));
     for (const r of rows) {
       if (HITS[r.hit]) { used.push(r.hit); continue; }
-      if (!r.hit && (r.shape || !r.threat || bays.has(r.threat))) continue;
+      const told = r.hit || r.shape ? null : wordsAt(C, r, things); if (!r.hit && (r.shape || (!r.threat && !told?.hit) || bays.has(r.threat))) continue;
       const k = Math.max(0, Math.min(2, Math.round(r.strength ?? 2) - 1)), who = r.who ?? null, threat = actors.some((/** @type {any} */ a) => (a.id ?? a.kind) === r.threat && BEAST.test(a.kind)) ? 'creature' : (C.people ?? []).some((/** @type {any} */ p) => p.id === r.threat) ? 'figure' : '', q = { kinds, things, actors, who, threat: r.threat };
+      // (the words say what is hit: then that is the blow. And nothing comes that its paragraph knows nothing of)
+      const blown = Boolean(told?.hit && suits('struck', q));
+      const dead = !threat && (things.includes(r.threat) || actors.some((/** @type {any} */ a) => (a.id ?? a.kind) === r.threat && STRIKE.test(a.kind))), fits = (/** @type {string} */ n) => !told || ((HITS[n].is !== 'sound' || Boolean(TOPIC[n]?.test(told.text))) && (!dead || Boolean((TOPIC[n] ?? BODY).test(told.text)) || Boolean(HITS[n].is !== 'sound' && HITS[n].needs?.test(r.threat))));
       const asked = /** @type {any} */ (STAGINGS)[r.hit]; if (r.hit && !asked) continue;
-      const ok = [...(asked ?? []), ...(asked ? [] : SUITS[k])].filter((n) => suits(n, q)), rest = [...SUITS[k], ...SUITS.flat()].filter((n, i, a) => a.indexOf(n) === i && !ok.includes(n) && suits(n, q)), past = [...used, ...named, ...(bare.size && !bare.has(r) ? ['post'] : [])];
-      const order = [...ranked(ok, past, { seed, threat, k }), ...ranked(rest, past, { seed, threat, k })], first = order.find((n) => !past.includes(n)) ?? order[0] ?? 'post', through = r.through ?? (HITS[first].needs?.test(r.threat ?? '') ? r.threat : undefined) ?? (asked && r.hit === 'glass' ? way : undefined);
+      const ok = [...(asked ?? []), ...(asked ? [] : SUITS[k])].filter((n) => suits(n, q) && fits(n)), last = dead && told ? [...(told.thing ? ['struck'] : []), ...STAGINGS.near, ...SUITS.flat().filter((n) => !TOPIC[n])].filter((n) => suits(n, q)) : null, rest = [...SUITS[k], ...SUITS.flat()].filter((n, i, a) => a.indexOf(n) === i && !ok.includes(n) && suits(n, q) && fits(n)), past = [...used, ...named, ...(bare.size && !bare.has(r) ? ['post'] : [])];
+      const order = [...(blown ? ['struck'] : []), ...ranked(ok, past, { seed, threat, k }), ...ranked(rest, past, { seed, threat, k }), ...(last ?? [])].filter((n, i, a) => a.indexOf(n) === i), first = (blown ? 'struck' : null) ?? order.find((n) => !past.includes(n)) ?? [...order].sort((a, b) => used.lastIndexOf(a) - used.lastIndexOf(b))[0] ?? 'post', through = r.through ?? (first === 'struck' ? told?.thing : undefined) ?? (HITS[first].needs?.test(r.threat ?? '') ? r.threat : undefined) ?? (asked && r.hit === 'glass' ? way : undefined);
       used.push(first); out.set(r, { hit: first, ...(through ? { through } : {}), others: order.filter((n) => n !== first) });
     }
   }
@@ -180,7 +198,7 @@ const common = (/** @type {any} */ T) => ({ ...stuff(T, 'KABCDEW', LINEN), ...st
 /**
  * What a drawing knows. s: the side it comes from, 1 right · lit: the side its lamp is on · who: feet, height · P(w, h): an empty sheet · X(u): px from the left edge, mirrored with s ·
  * through, marks: what it needs, in px of the picture: x y of the middle, w h, floor, k (1 in the hero's lane), z · beasts: [{ id, kind, B dots, x, y, dir, z, h, threat }] · boat: { B, x, y, z }
- * @typedef {{ kind: string, s: number, lit: number, who: any, w: number, h: number, ground: number, P: (w: number, h: number) => any, X: (u: number) => number, T: any, through: any, marks: any[], beasts: any[], boat: any, seed: number, z: number, still: (role: string, size: number) => any, mate: string, skin: number, place: string, outdoor: boolean }} Ctx
+ * @typedef {{ kind: string, s: number, lit: number, who: any, w: number, h: number, ground: number, P: (w: number, h: number) => any, X: (u: number) => number, T: any, G?: any, through: any, marks: any[], beasts: any[], boat: any, seed: number, z: number, still: (role: string, size: number) => any, mate: string, skin: number, place: string, outdoor: boolean }} Ctx
  * @typedef {{ p?: any, rects?: number[][], z: number, x?: number, y?: number, a?: number, raw?: boolean, mat?: number }} Layer      raw: colours of somebody, in the light of the place; a: only a shade
  */
 /** the near bed: its sheet, and its foot of iron tube that stands before everything */
@@ -564,6 +582,17 @@ const DRAW = {
       S.box('K', x - 8, y - 4, 17, 5).box('C', x - 7, y - 4, 15, 3).box('D', x - 7, y - 4, 15, 1); const q = Math.round(d / 2); S.box('D', x - 2 + q, y, 1, 4).box('C', x + 2 + q, y, 1, 4); for (let j = 0; j < 7; j++) { const o = Math.round(d * (0.55 + j * 0.075)); S.box('K', x - 5 + o, y + 4 + j, 11, 1).box('D', x - 4 + o, y + 4 + j, 9, 1).box(j === 0 ? 'E' : c.lit > 0 ? 'E' : 'D', x + 3 + o, y + 4 + j, 2, 1); if (j > 1 && j < 5) S.box('K', x + o, y + 4 + j, 1, 1); } return [{ p: S, z: m.z - 0.005 }]; };
     return { before: lock(0, 0), steps: [lock(5, 2), lock(-5, 1), lock(4, 0), lock(-3, 0), lock(2, 0), lock(0, 0)], zl: m.z - 0.006, live: (f) => (f < 0 ? [] : dust(x, y - h * 0.6, m.y + m.h / 2, f, 3, [T[4], T[5]], 14)) };
   },
+  struck(c) {
+    // the thing moves by itself (episode.js); here is what comes off it: splinters out of the frame by the latch, dust out of its upper edge, and what then lies there
+    const m = c.through, T = c.T(), d = m.side ?? 1, soft = /window|glass/.test(m.kind ?? m.id ?? ''), car = /car|van|truck|jeep|pickup|bus|boat|canoe|ferry|hull/.test(m.kind ?? m.id ?? ''), x0 = Math.round(m.x - m.w / 2), x1 = Math.round(m.x + m.w / 2), top = Math.round(m.y - m.h / 2), fl = Math.round(Math.max(m.floor ?? 0, m.y + m.h / 2)), ex = d > 0 ? x1 - 3 : x0 + 2, ly = Math.round(m.y + m.h * 0.08), k = Math.max(1, Math.min(2, Math.round(m.k ?? 1)));
+    const crack = (/** @type {number} */ n) => { const S = c.P(c.w, c.h); if (car || !n) return []; if (soft) { const cx = Math.round(m.x + d * m.w * 0.08), cy = Math.round(m.y - m.h * 0.04); for (const [a, l] of [[0.4, 0.42], [1.7, 0.3], [2.6, 0.44], [3.9, 0.3], [5.1, 0.4]]) { const r = Math.min(m.w, m.h) * l * Math.min(1, n / 2); S.poly('E', [cx, cy, cx + Math.cos(a) * r * 0.55 + 1, cy + Math.sin(a) * r * 0.55, cx + Math.cos(a + 0.16) * r, cy + Math.sin(a + 0.16) * r, cx + Math.cos(a) * r * 0.5, cy + Math.sin(a) * r * 0.5 + 2], null, 0); } S.box('K', cx - 2, cy - 2, 4, 4); return [{ p: S, z: m.z - 0.004 }]; }
+      // (the frame splits at the strike plate: pale wood, a dark split, the plate hangs by one screw)
+      const h = [0, 9, 17, 21, 21][n] * k; S.poly('K', [ex, ly - h * 0.7, ex + d * 3, ly - h * 0.2, ex + d * 2, ly + h * 0.5, ex - d, ly + h * 0.6, ex, ly], null, 0); S.box('y', Math.min(ex + d, ex + d * 2), ly - Math.round(h * 0.5), 2, Math.round(h * 0.45)).box('z', ex + d * 2, ly - Math.round(h * 0.2), 1, Math.round(h * 0.5)).box('y', ex, ly + Math.round(h * 0.3), 1, Math.round(h * 0.25)); if (n > 1) S.box('K', ex - d * 3 - 1, ly + 2, 4, 6).box('D', ex - d * 3 - 1, ly + 1 + (n > 2 ? 2 : 0), 3, 5); return [{ p: S, z: m.z - 0.004 }]; };
+    // chips and dust: flat dots that fly, fall, and stay where they fell
+    const rnd = (/** @type {number} */ i, /** @type {number} */ q) => hand(i, q, 41), pal = soft ? [T[6], T[5], T[4]] : car ? [T[3], T[4]] : [c.G.y, c.G.z, c.G.x], chips = Array.from({ length: car ? 6 : 13 }, (_, i) => ({ x: soft ? m.x + (rnd(i, 1) - 0.5) * m.w * 0.6 : ex, y: soft ? m.y + (rnd(i, 2) - 0.5) * m.h * 0.4 : car ? fl - 8 : ly + (rnd(i, 2) - 0.5) * 24 * k, vx: (soft || car ? (rnd(i, 3) - 0.5) * 5 : -d * (1 + rnd(i, 3) * 3.6)), vy: -1 - rnd(i, 4) * 2.4, w: rnd(i, 5) > 0.5 ? 3 : 2, h: rnd(i, 6) > 0.75 ? 2 : 1, c: pal[i % pal.length], f: fl + 2 + Math.round(rnd(i, 7) * 10) }));
+    const live = (/** @type {number} */ f) => (f < 0 ? [] : [...chips.map((q) => { const land = (-q.vy + Math.sqrt(q.vy * q.vy + 2 * 0.42 * Math.max(0, q.f - q.y))) / 0.42, t = Math.min(f + 1, land); return [Math.round(q.x + q.vx * t), Math.round(t < land ? q.y + q.vy * t + 0.21 * t * t : q.f), q.w * (k > 1 ? 2 : 1), q.h * (k > 1 ? 2 : 1), q.c]; }), ...[0.16, 0.5, 0.82].flatMap((u, i) => dust(x0 + (x1 - x0) * u, top + 2, fl, f - i, i * 3 + 2, [T[5], T[4]], [9, 14, 8][i]))]);
+    return { steps: [crack(1), crack(2), crack(3), crack(4), crack(4)], zl: Math.max(0.02, m.z - 0.008), live };
+  },
   dead_phone(c) {
     const m = c.through, e = c.lit, k = Math.max(0.8, m.k), x = Math.round(m.x + e * m.w * 0.3), y = Math.round(m.y + m.h * 0.4), fl = Math.round(Math.max(c.ground - 17, m.y + m.h / 2)), S = c.P(c.w, c.h);
     // the cord comes down from it in curls and ends in the air, cut slantwise; what it belonged to lies on the floor under it
@@ -610,12 +639,13 @@ function frontal(S, q, T, lit) {
 /** the letters of each, and what they are: the colours that have to be in the palette @type {Record<string, (T: any, c?: any) => Record<string, number>>} */
 const STUFF = {
   quilt: (T) => ({ ...common(T), ...pick(stuff(T, '_abcd__', 0xe8e0cc, 0.8), 'abcd'), ...pick(stuff(T, '_mnop__', 0xb87868, 0.8), 'mnop'), ...pick(stuff(T, '____xyz', 0xf4e8d0), 'xyz') }),
+  struck: (T) => ({ ...common(T), ...pick(stuff(T, '____xyz', 0xe0b47c), 'xyz') }),
   trunks: (T) => ({ ...common(T), ...pick(stuff(T, 'fghijkl', 0xb08a60), 'fghij') }),
   beast: (T, fur) => ({ ...common(T), ...pick(stuff(T, '_pqrst_', fur ?? 0xa08468, 1.55), 'pqrst') }),
 };
 const pick = (/** @type {Record<string, number>} */ P, /** @type {string} */ keys) => Object.fromEntries([...keys].map((k) => [k, P[k]]));
 /** the letters that a drawing uses */
-const USED = /** @type {Record<string, string>} */ ({ beds: 'KABCDE', quilt: 'KABabcdmnopyz134W', post: 'KABW0123456', windows: 'KB012345', trunks: 'KACghij', hair: 'KABCW0123456', backbend: 'KC0123456', glass_grown: 'KA134', beast: 'Kpqrst', same_one: 'K', stands_up: 'E', herd: 'ECDBK', coat_feet: 'KA2345', chair_taken: 'KABCD', all_doors: 'KBCDE0123', stern_down: 'KCDE', knock_inside: 'KCDE', dead_phone: 'KB56', steps_overhead: 'CDE', crow: 'KABCDE', own_glass: 'KAC', colleague: 'ABCDE1345' });
+const USED = /** @type {Record<string, string>} */ ({ beds: 'KABCDE', quilt: 'KABabcdmnopyz134W', post: 'KABW0123456', windows: 'KB012345', trunks: 'KACghij', hair: 'KABCW0123456', backbend: 'KC0123456', glass_grown: 'KA134', beast: 'Kpqrst', same_one: 'K', stands_up: 'E', herd: 'ECDBK', coat_feet: 'KA2345', chair_taken: 'KABCD', all_doors: 'KBCDE0123', stern_down: 'KCDE', knock_inside: 'KCDE', struck: 'KCDExyz', dead_phone: 'KB56', steps_overhead: 'CDE', crow: 'KABCDE', own_glass: 'KAC', colleague: 'ABCDE1345' });
 const palOf = (/** @type {string} */ kind, /** @type {any} */ light, /** @type {any} */ fur) => (STUFF[kind] ?? common)(roomTones(light), fur);
 /** the colours of a scare under this light, for the palette @param {string} kind @param {{ shade: number[], lamp: number[], k?: number }} light @param {string} [animal] */
 export const hitColors = (kind, light, animal) => { const P = palOf(kind, light, FUR[animal ?? '']); return [...new Set([...USED[kind].replace(/ /g, '')].map((k) => P[k]))]; };
@@ -631,7 +661,7 @@ export function createHit(o) {
   const H = HITS[o.kind]; if (!H) throw new Error(`hit: no kind "${o.kind}" (have: ${Object.keys(HITS).join(' ')})`);
   const [w, h] = o.view, s = Math.sign(o.side) || 1, who = { z: Z.ACTOR, role: 'figure', ...(o.who ?? { x: w * (s > 0 ? 0.33 : 0.67), y: h * 0.8, size: 62, dir: -s }) }, marks = (o.marks ?? []).map((m) => ({ k: 1, z: 0.6, ...m })), T = roomTones(o.light), stills = new Map();
   /** @type {Ctx} */ const c = { kind: o.kind, s, lit: Math.sign(o.lit ?? 1) || 1, who, w, h, ground: o.ground ?? who.y, seed: o.seed ?? 1, z: 0.05, P: createPaper, X: (u) => Math.round(w * (s > 0 ? u : 1 - u)), T, through: o.through ? { k: 1, z: 0.6, ...o.through } : marks[0] ?? null, marks: marks.length ? marks : o.through ? [{ k: 1, z: 0.6, ...o.through }] : [], beasts: o.beasts ?? [], place: o.place ?? '', outdoor: Boolean(o.outdoor), boat: o.boat ?? null, mate: o.mate ?? (STAFF[o.place ?? ''] === (o.who?.role ?? '') ? 'man' : STAFF[o.place ?? '']) ?? 'guard', skin: o.skin ?? 0, still: (role, size) => { const k = `${role}${size}`; if (!stills.has(k)) stills.set(k, createStill({ role, size })); return stills.get(k); } };
-  const fur = FUR[(c.beasts.find((b) => b.threat) ?? c.beasts[0])?.kind ?? ''], pal = palOf(o.kind, o.light, fur), D = DRAW[o.kind](c), ready = new Map(), rectsOf = (/** @type {Layer} */ l) => { if (!l.rects) { l.rects = ready.get(l.p) ?? l.p.rects(pal); ready.set(l.p, l.rects); } return l.rects; };
+  const fur = FUR[(c.beasts.find((b) => b.threat) ?? c.beasts[0])?.kind ?? ''], pal = palOf(o.kind, o.light, fur); c.G = pal; const D = DRAW[o.kind](c), ready = new Map(), rectsOf = (/** @type {Layer} */ l) => { if (!l.rects) { l.rects = ready.get(l.p) ?? l.p.rects(pal); ready.set(l.p, l.rects); } return l.rects; };
   const stepAt = (/** @type {number} */ f) => { let i = 0; while (i + 1 < H.at.length && f >= H.at[i + 1]) i++; return Math.min(i, D.steps.length - 1); }, layers = (/** @type {number} */ f) => (f < 0 ? (typeof D.before === 'function' ? D.before(f) : D.before ?? []) : D.steps[stepAt(f)]);
   return {
     /** which picture stands at this frame */ stepAt, layers, steps: D.steps, before: D.before, rectsOf,

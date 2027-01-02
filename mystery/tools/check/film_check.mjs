@@ -36,7 +36,9 @@ import { createHash } from 'node:crypto';
 import { concreteOf, spanOf } from '../../pixelcore/sets/says.js';
 import { cacheDir } from '../build/store.mjs';
 import { saysOf } from '../build/word_clock.mjs';
-import { ACTIONS } from '../../pixelcore/sets/staging.js';
+import { ACTIONS, latchOf } from '../../pixelcore/sets/staging.js';
+import { dotsOf } from '../../pixelcore/sets/horror.js';
+import { createPerson } from '../../pixelcore/sets/people.js';
 import { MOODS } from '../../pixelcore/sets/places/moods.js';
 import { installDomShim } from '../../pixelcore/scripts/node-run.mjs';
 
@@ -57,6 +59,9 @@ function args(/** @type {string[]} */ argv) {
   if (!o.dir) throw new Error('film_check: which folder? node tools/check/film_check.mjs videos/<slug>');
   return o;
 }
+
+/** acts that must touch what they are about, and with what */
+const TOUCH = /** @type {Record<string, 'hand' | 'head'>} */ ({ latch: 'hand', earDoor: 'head', earWall: 'head' });
 
 /** the paragraphs of the episode's script, or null */
 function textOf(/** @type {string} */ dir) {
@@ -217,7 +222,7 @@ const pick = (a, q) => { const b = [...a].sort((x, y) => x - y); return b.length
 /** blows over the whole episode @param {{ t: number, strength: number, shape: string, id: string }[]} blows @param {number} seconds */
 function rhythm(blows, seconds) {
   const errors = /** @type {string[]} */ ([]), notes = /** @type {string[]} */ ([]), at = (/** @type {any} */ b) => `${b.id} ${Math.floor(b.t / 60)}:${String(Math.floor(b.t % 60)).padStart(2, '0')}`;
-  blows.forEach((b, i) => { const a = blows[i - 1]; if (!a) return; if (b.t - a.t < 90) errors.push(`blows ${at(a)} and ${at(b)}: ${(b.t - a.t).toFixed(0)} s apart, 90 or more`); if (a.shape === b.shape && a.shape !== 'cut') errors.push(`blows ${at(a)} and ${at(b)}: both "${a.shape}": give one another hit (HITS of pixelcore/sets/blows.js)`); else if (a.shape === b.shape) notes.push(`blows ${at(a)} and ${at(b)}: both "${a.shape}"`); });
+  blows.forEach((b, i) => { const a = blows[i - 1]; if (!a) return; if (b.t - a.t < 90) errors.push(`blows ${at(a)} and ${at(b)}: ${(b.t - a.t).toFixed(0)} s apart, 90 or more`); if (a.shape === b.shape && a.shape !== 'cut' && !(a.shape === 'struck' && a.on !== b.on)) errors.push(`blows ${at(a)} and ${at(b)}: both "${a.shape}": give one another hit (HITS of pixelcore/sets/blows.js)`); else if (a.shape === b.shape) notes.push(`blows ${at(a)} and ${at(b)}: both "${a.shape}"`); });
   // (six kinds: with more blows than that in half an hour one has to come back)
   blows.forEach((b, i) => { for (let k = i - 2; k >= 0 && k > i - 6 && b.t - blows[k].t < 1800; k--) if (blows[k].shape === b.shape) { (b.shape === 'cut' ? notes : errors).push(`blows ${at(blows[k])} and ${at(b)}: both "${b.shape}" within half an hour`); break; } });
   if (seconds > 1200) {
@@ -276,6 +281,17 @@ export function toldIs(got, lib, ACTIONS) {
     }
     // (words that fall into a blow: seen once in it is enough)
     for (const [id, where] of missing) if (!(struck && had.has(id))) errors.push(`${name}: ${id} is not in the picture at ${where}`);
+    // the hand is on it, the ear is at it: within 3 dots for as long as it is said
+    for (const a of TOUCH[q.act] && !idle ? plan.acts.filter((/** @type {any} */ v) => q.whos.includes(v.who) && v.said && v.at?.to && v.t0 <= q.t0 + 0.02 && v.t1 > q.t0) : []) {
+      const c = plan.people.find((/** @type {any} */ v) => v.id === a.who), m = plan.marks[a.at.to], l = plan.laneOf(m.depth ?? 0), size = c.lane.size, d = a.set.dir ?? 1; let off = 0, when = 0;
+      for (const t of [q.t0, (q.t0 + q.t1) / 2, q.t1 - 0.1]) {
+        const st = lib.evalShot(shots, t, duration, W, H, worldW, worldH, seed), [lx, ly] = l.shift(st.camX, st.camY), [px, py] = c.lane.shift(st.camX, st.camY), on = TOUCH[q.act] === 'hand' ? latchOf(m) : [-d * (m.real?.[0] ?? m.w) / 2, 0], X = (m.at ? m.at(t).x : m.x) * l.p + lx - px + on[0], Y = m.y + ly - py + on[1];
+        const P = createPerson({ role: c.role ?? 'man', size }), y = c.lane.y + (c.rec.dy ?? 0), from = Math.max(a.t0, t - 1.5); P.reset(c.track.at(from).x, y);
+        for (let s = from; s <= t; s += 1 / 24) P.update(1 / 24, { t: s, x: c.track.at(s).x, groundY: y, walking: c.track.at(s).walking, pose: 'stand', dir: d, z: 0.4, gesture: { t0: a.t0, ...(typeof a.set.gesture === 'string' ? { name: a.set.gesture } : { ...a.set.gesture, aim: [X, Y] }) } });
+        dotsOf((/** @type {any} */ pen) => P.draw(pen, { ox: 0, oy: 0, z: 0.4, name: 'touch' }), true); const j = P.joint(TOUCH[q.act]), gap = TOUCH[q.act] === 'hand' ? Math.hypot(j.x - X, j.y - Y) : Math.max(0, (X - j.x) * d - size * 0.075); if (gap > off) { off = gap; when = t; }
+      }
+      if (off > 3) errors.push(`${name}: the ${TOUCH[q.act] === 'hand' ? 'hand' : 'ear'} of ${a.who} is ${Math.round(off)} dots away from ${a.at.to} at ${when.toFixed(1)} s (3 or less): more room there, or another side`);
+    }
     if (idle) (/startle|dread|reveal/.test(idle) ? notes : errors).push(`${name}: ${idle}`);
   }
   return { errors, notes };
@@ -501,7 +517,7 @@ async function main() {
     const len = (got?.shots ?? []).map((/** @type {any} */ s) => (s.t1 ?? s.u1 * k.seconds) - (s.t0 ?? s.u0 * k.seconds));
     console.log(`${r.errors.length ? 'FAIL' : 'ok  '} ${n} ${c.id}: ${k.seconds.toFixed(0)} s (${k.from}), ${len.length} shots${len.length ? `, ${(len.reduce((/** @type {number} */ a, /** @type {number} */ b) => a + b, 0) / len.length).toFixed(1)} s on average, median ${pick(len, 0.5).toFixed(1)}, 90 % ${pick(len, 0.9).toFixed(1)}, longest ${Math.max(...len).toFixed(1)} s` : ''}`);
     if (got?.cfg.plan) for (const s of got.shots) if (s.beat === 'narrator') tellers.push(passed + s.t0);
-    if (got?.cfg.plan) { const P = got.cfg.plan; lengths.push(...len); moods.push(P.moodName); motif ??= P.EP.motif ?? null; motifs += got.shots.filter((/** @type {any} */ s) => s.on === P.EP.motif).length; for (const b of P.cues.filter((/** @type {any} */ q) => q.kind === 'hit' && q.beat === 'startle')) blows.push({ t: passed + b.t, strength: Math.round(b.k * 3), shape: b.shape, id: c.id }); }
+    if (got?.cfg.plan) { const P = got.cfg.plan; lengths.push(...len); moods.push(P.moodName); motif ??= P.EP.motif ?? null; motifs += got.shots.filter((/** @type {any} */ s) => s.on === P.EP.motif).length; for (const b of P.cues.filter((/** @type {any} */ q) => q.kind === 'hit' && q.beat === 'startle')) blows.push({ t: passed + b.t, strength: Math.round(b.k * 3), shape: b.shape, on: b.who, id: c.id }); }
     passed += k.seconds;
     if (o.shots && got) console.log(table(got.shots, k.seconds));
     if (told) for (const e of told.lines) console.log(e);

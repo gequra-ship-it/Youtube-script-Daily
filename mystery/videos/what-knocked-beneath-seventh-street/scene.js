@@ -1,750 +1,307 @@
 // @ts-check
-// Miya's Exit Interview — Episode 1: "What Knocked Beneath Seventh Street"
-// Upgraded 7-chapter Cinema Multi-Shot + SCP Horror Pixelcore Worlds (?ch=1..7)
-// Eliminates monotonous L->R slow pans & pixel judder via:
-//   - Multi-shot editing ('hold' | 'follow' | 'pov' | 'vertical' | 'horror') with crisp 0.22s dark cuts
-//   - Protagonist walk/follow & reverse-flee tracking at natural smooth speed (>=24 px/s)
-//   - 1st-person handheld flashlight POV sweeping dark anomalies
-//   - Genuine vertical shaft descent in Ch2 (worldH = 540)
-//   - SCP horror entities in every chapter (reaching pale hands, watcher eyes, shadow stalker,
-//     awakening vat specimen, towering Ceramic Wardens with glowing brass horns)
+// What Knocked Beneath Seventh Street. Its own places and things: above.js (street, cable car), below.js (the city); kit.js draws them, roles.js dresses who is only here.
+import { runEpisode } from '../../pixelcore/sets/episode.js';
+import './roles.js';
+import * as above from './above.js';
+import * as below from './below.js';
 
-import {
-  Z, bakeOcclusion, hash2, shapeRect, shapePoly, shapeEllipse,
-  formFlat, formBevel, formRelief, formRound, formPlane, patternOf, paintSurface,
-  createWind, createLife,
-} from '../../pixelcore/engine/pixelcore.js';
-import { createMarks } from '../../pixelcore/engine/marks.js';
-import { falling } from '../../pixelcore/engine/marks/falling.js';
-import { createMedium } from '../../pixelcore/engine/medium.js';
-import { cut } from '../../pixelcore/engine/medium/cut.js';
-import { fall } from '../../pixelcore/engine/medium/fall.js';
-import { createLobes } from '../../pixelcore/engine/lobes.js';
-import { rise } from '../../pixelcore/engine/lobes/rise.js';
-import { veil } from '../../pixelcore/engine/lobes/veil.js';
-import { createThreads } from '../../pixelcore/engine/threads.js';
-import { strung } from '../../pixelcore/engine/threads/strung.js';
-import { createBody } from '../../pixelcore/engine/body.js';
-import { onTwo } from '../../pixelcore/engine/body/onTwo.js';
+const CAST = {
+  lead: { id: 'lead', role: 'researcher', lead: true }, ellis: { id: 'ellis', role: 'cable_hand' }, reyes: { id: 'reyes', role: 'soldier' },
+  vance: { id: 'vance', role: 'fisherman' }, callum: { id: 'callum', role: 'apprentice' }, pale: { id: 'pale', role: 'pale' },
+};
 
-import {
-  SLATE, BRICK, TIMBER, STONE, BRONZE, BRINE, TARP, PAPER, RED, GLOW, MIST, RAIN, SALT, TAB_GLOW,
-  LIGHT_COLORS, RESEARCHER_ROW,
-} from '../../pixelcore/sets/palette.js';
-import {
-  paintStormClouds, paintCitySkyline, paintBrickRowhouses, paintCavernStrata, paintCorridorBackdrop,
-} from '../../pixelcore/sets/backdrops.js';
-import {
-  boxOf, makeSurfacePainter, paintStreetSegment, paintStreetlamp,
-  paintChainFence, paintBarricade, paintTarpScaffolding, paintTripodFloodlight,
-  paintTimberShoring, paintCurvedCulvert, paintArchiveDesk,
-} from '../../pixelcore/sets/props.js';
-import {
-  drawWatcherEyes, drawShadowStalker, drawReachingHands,
-  drawVatSpecimen, drawWardenClose, addPovFlashlight, drawShotCutFade,
-} from '../../pixelcore/sets/horror.js';
-import { createMysteryFilm } from '../../pixelcore/sets/film.js';
-
-const params = new URLSearchParams(globalThis.location?.search ?? '');
-const CH = Math.max(1, Math.min(7, Number(params.get('ch')) || 1));
-
-function knockEnv(t, dur, beats) {
-  let k = 0;
-  for (const u of beats) {
-    const dt = t - u * dur;
-    if (dt >= 0 && dt < 0.45) k = Math.max(k, Math.exp(-dt * 9.5) * Math.cos(dt * 36));
-  }
-  return k;
-}
-
-function paintForeCorners(fg, boxes) {
-  for (const [fx, fy, fw, fh] of boxes) {
-    if (fx < fg.w && fy < fg.h) {
-      const ps = shapeRect(fx, fy, fw, fh);
-      paintSurface(fg, ps, formBevel(ps, { width: 2 }), {
-        ramp: [0x06080d, 0x0d121a, 0x161d28, 0x222c3c],
-        body: 1, pattern: patternOf('boards', { cell: 6, along: 'v', seed: fx }),
-        wear: 0.2, occ: 0, seed: fx,
-      }, { z: 0.22 });
-    }
-  }
-}
-
-function paintVaultCeiling(surf, putSurf, y0 = 0, h = 44) {
-  const ceil = shapePoly([[0, y0], [1440, y0], [1440, h + 6], [1080, h], [720, h + 8], [360, h], [0, h + 6]]);
-  putSurf(ceil, formBevel(ceil, { width: 3 }), STONE, 1, 'courses', { cell: 14, bond: 'ashlar' }, { z: Z.SURFACE - 0.01, occ: 220 });
-}
-
-function poseResearcher(res, simT, shot) {
-  const walking = Boolean(shot && shot.walking);
-  const dir = shot ? shot.dir : 1;
-  res.heading = dir >= 0 ? 0 : Math.PI;
-  if (walking && shot.actorX !== null) {
-    // Ground-locked stride: 1 full 2-step walk cycle = 58px of travel for a 62px tall person (~0.9 step/s)
-    const stridePx = 58;
-    const dist = dir >= 0 ? shot.actorX : -shot.actorX;
-    const stride = (((dist % stridePx) + stridePx) % stridePx) / stridePx;
-    res.set('walk', stride);
-    res.pose.bow = 0.06;
-    res.pose.nod = Math.sin(stride * Math.PI * 2) * 0.04;
-  } else {
-    res.set('stand');
-    res.pose.breath = Math.sin(simT * 1.6) * 1.2;
-    res.pose.bow = 0.07;
-    res.pose.nod = -0.04 + Math.sin(simT * 0.65) * 0.14;
-    res.pose.hands = [11, 27, 7, 24];
-  }
-  res.build();
-}
-
-function addActorFlashlight(r, ax, ay, dir, t, flicker = 1.0) {
-  const aim = dir >= 0 ? 0.08 + Math.sin(t * 0.9) * 0.12 : Math.PI - 0.08 - Math.sin(t * 0.9) * 0.12;
-  r.addLight({
-    name: 'actor_torch',
-    x: ax + dir * 10,
-    y: ay - 30,
-    color: [1.0, 0.94, 0.80],
-    intensity: 2.35 * flicker,
-    radius: 260,
-    kind: 'spot',
-    dir: aim,
-    angle: 22,
-    edge: 10,
-    width: 4,
-    scatter: 0.68,
-    front: 8,
-  });
-}
-
-// ============================================================================
-// CHAPTER DEFINITIONS (1..7) — Multi-Shot Cinema + SCP Horror
-// ============================================================================
-const CHAPTERS = {
-  // --------------------------------------------------------------------------
-  // CH 1: The Blast-Cap at Seventh Street (paras 1..20)
-  // Shots: Locked rain street -> Protagonist walks into trench -> 1st-person POV
-  //        on blast-cap crack + reaching pale fingers -> Reverse horror eyes in dark
-  // --------------------------------------------------------------------------
-  1: {
-    air: 'rain',
-    worldW: 1440,
-    worldH: 270,
-    shots: [
-      { u0: 0.00, u1: 0.12, type: 'hold',   x0: 0,   y0: 0, actorX0: 156, dir: 1, zoom: 1.0 },
-      { u0: 0.12, u1: 0.46, type: 'follow', x0: 80,  y0: 0, actorX0: 156, actorX1: 720, speed: 20 },
-      { u0: 0.46, u1: 0.62, type: 'pov',    x0: 930, y0: 0, focusX: 0.42, focusY: 0.52 },
-      { u0: 0.62, u1: 0.76, type: 'pov',    x0: 950, y0: 0, zoom: 2.0, focusX: 0.36, focusY: 0.52 }, // Tight 8x close-up on reaching pale fingers!
-      { u0: 0.76, u1: 0.88, type: 'horror', x0: 440, y0: 0, actorX0: 640, dir: -1, zoom: 1.0 },
-      { u0: 0.88, u1: 1.00, type: 'horror', x0: 440, y0: 0, actorX0: 640, dir: -1, zoom: 2.0, focusX: 0.34, focusY: 0.58 }, // Tight close-up on culvert Shadow Stalker!
-    ],
-    paint({ layers: L }, { stack, env, seed }) {
-      const { bg2, bg1, surface: surf, fore } = L;
-      const putSurf = makeSurfacePainter(surf, seed);
-      paintStormClouds(bg2, stack, env);
-      paintCitySkyline(bg2, stack, seed);
-      const split = Math.round(bg1.w * 0.62);
-      paintBrickRowhouses(bg1, stack, seed, { x0: 0, x1: split });
-      paintCavernStrata(bg1, stack, 'bg1', seed + 9, { x0: split - 24, x1: bg1.w });
-
-      paintStreetSegment(surf, putSurf);
-      paintStreetlamp(surf, putSurf, { x: 64, topY: 46, groundY: 208, sign: true });
-      paintChainFence(surf);
-      paintBarricade(surf, putSurf);
-      paintTarpScaffolding(surf, putSurf);
-      paintTripodFloodlight(surf, { x: 342, headY: 120, groundY: 206, facing: 1 });
-      paintTimberShoring(surf, putSurf);
-      paintCurvedCulvert(surf, putSurf, { seed });
-
-      // Massive concrete blast-cap wall (x: 948..1440) with deep vertical fracture & brass speaking tube
-      const blast = shapeRect(948, 22, 492, 248);
-      putSurf(blast, formRelief({ shape: blast, round: 6, bumps: [[0.06, 12]], seed: 111 }), STONE, 2, 'panels', { cell: 20 }, { z: Z.WALL, occ: 0 });
-      const ledge = shapeRect(948, 222, 492, 48);
-      putSurf(ledge, formBevel(ledge, { width: 2 }), STONE, 2, 'courses', { cell: 10, bond: 'slabs' }, { z: Z.SURFACE, occ: 220 });
-      // Deep dark fissure where pale fingers emerge during POV shot
-      surf.brush({ z: Z.WALL - 0.02, occ: 0 })
-        .rect(1098, 72, 10, 148, SLATE[0])
-        .line(1096, 62, 1102, 222, SLATE[0], 2)
-        .line(1108, 78, 1106, 222, SALT[2], 1);
-      const tube = shapeRect(1210, 142, 44, 12);
-      putSurf(tube, formRound({ box: boxOf(tube), of: 'cylinderX', bands: 4 }), BRONZE, 3, 'panels', { cell: 10 }, { z: Z.PROP - 0.01, occ: 140 });
-      surf.brush({ z: Z.PROP - 0.02, occ: 0 }).rect(1250, 138, 10, 20, BRONZE[4]).rect(1254, 140, 5, 16, SLATE[0]);
-      bakeOcclusion(surf, { reach: 4, contact: 0.45, crevice: 0.35 });
-      paintForeCorners(fore, [[548, 0, 18, 62], [1010, 0, 22, 56]]);
+const EPISODE = {
+  slug: 'what-knocked-beneath-seventh-street', seed: 19149, lead: 'researcher',
+  mood: { main: 'navy', second: 'rust', relief: 'bottle' }, motif: 'hand',
+  biomes: { ...above.BIOMES, ...below.BIOMES }, objects: { ...above.OBJECTS, ...below.OBJECTS }, effects: { ...above.EFFECTS, ...below.EFFECTS },
+  chapters: {
+    // ======== 1. The Hand on the Video
+    1: {
+      mood: 'navy', paras: [1, 12], worldW: 3840, cold: 'hand', cover: ['lead', 'foreman', 'callum', 'vance', 'ellis', 'reyes', 'car', 'view_l', 'hand'],
+      biomes: [{ kind: 'trench', x1: 1440 }, { kind: 'carstop', x0: 1440, x1: 2400, mood: 'rust' }, { kind: 'archive', x0: 2400, x1: 3360 }, { kind: 'car_in', x0: 3360, x1: 3840, mood: 'rust' }],
+      people: [
+        { ...CAST.lead, x: 700, dir: 1, path: [{ p: 1, x: 700, cut: true, gesture: 'read', dir: 1 }, { p: 3, x: 2860, cut: true, gesture: 'read' }, { p: 3, f: 0.76, x: 470, cut: true }, { p: 3, f: 0.78, x: 640 }, { p: 4, x: 770, cut: true, dir: 1, gesture: 'reach' }, { p: 4, f: 0.45, gesture: 'read' }, { p: 4, f: 0.8, gesture: 'shiver' }, { p: 5, x: 690, gesture: 'read' },
+          { p: 7, f: 0.36, x: 742, torch: true }, { p: 7, f: 0.8, dir: 1, gesture: 'stiff' }, { p: 8, f: 0.1, x: 592, torch: false }, { p: 8, f: 0.4, x: 592, dir: 1, pose: 'kneel', gesture: 'listen' }, { p: 9, f: 0.1, pose: 'kneel', gesture: 'listen' }, { p: 10, x: 600, pose: 'stand', dir: 1, gesture: 'watch' }, { p: 11, x: 640, dir: 1 }, { p: 11, f: 0.66, x: 770 }, { p: 12, x: 3560, cut: true, dir: -1, gesture: 'watch' }] },
+        { id: 'foreman', role: 'worker', x: 752, dir: -1, p: [1, 7], path: [{ p: 1, gesture: 'point' }, { p: 4, x: 850, dir: -1, gesture: 'shrug' }, { p: 5, gesture: 'hips' }, { p: 7, x: 420 }] },
+        { ...CAST.callum, x: 2000, p: [1, 2], path: [{ p: 1, x: 2048, cut: true, dir: -1, gesture: 'watch' }, { p: 1, f: 0.2, x: 1650, cut: true, dir: -1, gesture: 'lookRound' }, { p: 2, x: 1940, cut: true, dir: 1, gesture: 'watch' }, { p: 2, f: 0.26, x: 2048, dir: -1, gesture: 'watch' }] },
+        { ...CAST.vance, x: 455, dir: 1, p: [6, 11], path: [{ p: 6, x: 455, cut: true }, { p: 6, f: 0.12, x: 636, dir: 1, gesture: 'pockets' }, { p: 6, f: 0.62, gesture: 'point' }, { p: 7, gesture: 'pockets' }, { p: 7, f: 0.14, x: 440 }, { p: 8, f: 0.72, x: 556, cut: true, dir: 1, gesture: 'reach' }, { p: 9, f: 0.2, gesture: 'hips' }, { p: 10, x: 540, dir: 1, gesture: 'waveBig' }, { p: 10, f: 0.4, x: 664, gesture: 'type' }, { p: 11, x: 700, gesture: 'fold' }] },
+        { id: 'crew1', role: 'guard', x: 900, dir: -1, p: [10, 11], path: [{ p: 10, x: 1010, cut: true }, { p: 10, f: 0.15, x: 930, dir: -1, gesture: 'push' }] },
+        { ...CAST.ellis, x: 520, p: [11, 12], path: [{ p: 11, x: 440, cut: true }, { p: 11, f: 0.02, x: 590, dir: 1, gesture: 'talk' }, { p: 11, f: 0.7, x: 740 }, { p: 12, x: 3640, cut: true, dir: -1, gesture: 'talk' }] },
+        { ...CAST.reyes, x: 480, p: [11, 12], path: [{ p: 11, x: 400, cut: true }, { p: 11, f: 0.1, x: 530, dir: 1 }, { p: 11, f: 0.6, x: 706, dir: -1, gesture: 'hold' }, { p: 12, x: 3740, cut: true, dir: -1 }] },
+      ],
+      objects: [
+        { id: 'gate', kind: 'gate', x: 806, depth: 2.55, open: [[10, 0, 0], [10, 0.64, 1, 3.4]], doors: 1 }, { id: 'ladder', kind: 'tall_ladder', x: 470, depth: 1.5, high: 104 }, { id: 'vans', kind: 'vans', x: 330, depth: 3.2, come: [[6, 0, 0], [6, 0.01, 1, 3]] },
+        { id: 'pier', kind: 'stub', x: 636, depth: 0.05, puff: [[9, 0.52, 0], [9, 0.55, 1], [9, 0.95, 0]] }, { id: 'crack', kind: 'seep', x: 790, depth: 2.3, run: [[4, 0, 0], [4, 0.71, 0], [4, 0.72, 1, 1.5], [10, 0.38, 1], [10, 0.42, 0, 1]] },
+        ...Array.from({ length: 7 }, (_, i) => ({ id: `sole${i}`, kind: 'sole', x: 872 - i * 18, depth: 2.1 - i * 0.32, odd: i % 2, p: [7, 9] })),
+        ...[610, 730, 900].map((x, i) => ({ id: `steady${i}`, kind: 'steadier', x, depth: [-0.7, 0.5, 0.2][i], p: [10, 11], on: [[10, 0.4, 0], [10, 0.42, 1]] })),
+        { id: 'car_back', kind: 'car', x: 2054, depth: 1, part: 'back' }, { id: 'car', kind: 'car', x: 2054, depth: 0.3, part: 'front', doors: [[1, 0, 1], [2, 0.62, 1], [2, 0.98, 0.3]] }, { id: 'hand', kind: 'reach', x: 2048, depth: 0.5, dir: -1, clip: 24, u: [[1, 0, 1], [1, 0.2, 0], [2, 0.5, 0], [2, 0.52, 1, 2.6]], p: [1, 2] },
+        { id: 'view_l', kind: 'ledge', x: 3475, depth: 2.6, half: 82, go: [[12, 0.76, 0], [12, 0.8, 1, 6]], tap: [[12, 0, 0], [12, 0.61, 1], [12, 0.71, 0]] },
+        { id: 'view_r', kind: 'outside', x: 3725, depth: 2.6, half: 82 },
+      ],
+      effects: [{ kind: 'rec', x0: 1440, x1: 2400 }],
+      inserts: [{ id: 'map', kind: 'map_marked', places: [['SEVENTH ST', 0.5, 0.42], ['SITE 114', 0.2, 0.7], ['PUMP HOUSE', 0.78, 0.74]], mark: [0.52, 0.5], note: 'just stops' }, { id: 'sensor', kind: 'oscilloscope', state: 'beat', to: 'flat', at: 5 }, { id: 'clock', kind: 'clock', time: '1:40', state: 'run', to: 'stop', at: 3.4 }],
+      rows: [
+        { p: 1, type: 'push', on: 'foreman', size: 'full', at: 'left3' }, { p: 1, f: 0.2, type: 'hold', on: 'lead', size: 'wide', at: 'left3' }, { p: 1, f: 0.65, type: 'hand', on: 'callum', size: 'medium', at: 'right3' }, { p: 1, f: 0.84, type: 'hold', on: 'callum', size: 'wide', at: 'left3' },
+        { p: 2, type: 'truck', on: 'car', size: 'wide', at: 'right3' }, { p: 2, f: 0.3, type: 'hand', on: 'callum', size: 'medium' }, { p: 2, f: 0.52, type: 'push', on: 'hand', size: 'close' }, { p: 2, f: 0.67, type: 'drift', on: 'callum', size: 'full', at: 'right3' }, { p: 2, f: 0.8, type: 'hand', on: 'foreman', size: 'medium', at: 'right3' },
+        { p: 3, type: 'truck', on: 'lead', size: 'wide', at: 'right3' }, { p: 3, f: 0.3, type: 'hand', on: 'lead', size: 'medium' }, { p: 3, f: 0.44, type: 'insert', on: 'map' }, { p: 3, f: 0.76, type: 'hold', on: 'ladder', size: 'wide', at: 'left3' },
+        { p: 4, type: 'hand', on: 'lead', size: 'medium', at: 'left3' }, { p: 4, f: 0.24, type: 'hold', on: 'foreman', size: 'wide', at: 'right3' }, { p: 4, f: 0.45, type: 'push', on: 'lead', size: 'full', at: 'right3' }, { p: 4, f: 0.7, type: 'hand', on: 'crack', size: 'close' },
+        { p: 5, type: 'hand', on: 'lead', size: 'medium', at: 'left3' }, { p: 5, f: 0.28, type: 'insert', on: 'sensor' }, { p: 5, f: 0.48, type: 'hold', on: 'foreman', size: 'wide', at: 'center' }, { p: 5, f: 0.7, type: 'insert', on: 'clock' },
+        { p: 6, type: 'hold', on: 'vans', size: 'wide', at: 'high' }, { p: 6, f: 0.2, type: 'hand', on: 'vance', size: 'medium', at: 'left3' }, { p: 6, f: 0.42, type: 'truck', on: 'lead', size: 'wide', at: 'right3' }, { p: 6, f: 0.6, type: 'hand', on: 'vance', size: 'close' }, { p: 6, f: 0.82, type: 'hold', on: 'foreman', size: 'full', at: 'right3' },
+        { p: 7, type: 'hand', on: 'vance', size: 'medium', at: 'left3' }, { p: 7, f: 0.14, type: 'hand', on: 'vance', size: 'full', at: 'left3' }, { p: 7, f: 0.36, type: 'hold', on: 'lead', size: 'wide', at: 'right3' }, { p: 7, f: 0.56, type: 'hand', on: 'sole6', size: 'close' }, { p: 7, f: 0.78, type: 'push', on: 'lead', size: 'medium', at: 'left3' },
+        { p: 8, type: 'truck', on: 'lead', size: 'wide', at: 'left3' }, { p: 8, f: 0.24, type: 'hand', on: 'pier', size: 'close', at: 'right3' }, { p: 8, f: 0.5, type: 'hold', on: 'lead', size: 'full', at: 'right3' }, { p: 8, f: 0.896, beat: 'startle', hit: 'colleague', who: 'lead', threat: 'vance', strength: 1, sound: 'slam', emote: '!' },
+        { p: 9, f: 0.047, beat: 'relief', who: 'lead', threat: 'vance', emote: 'sweat' }, { p: 9, f: 0.5, type: 'hand', on: 'pier', size: 'close', at: 'center' }, { p: 9, f: 0.72, type: 'hold', on: 'pier', size: 'wide', at: 'left3' },
+        { p: 10, type: 'hold', on: 'vance', size: 'wide', at: 'left3' }, { p: 10, f: 0.18, type: 'truck', on: 'steady1', size: 'full', at: 'center' }, { p: 10, f: 0.4, type: 'hand', on: 'vance', size: 'medium', at: 'left3' }, { p: 10, f: 0.61, type: 'hold', on: 'gate', size: 'wide', at: 'right3' }, { p: 10, f: 0.84, type: 'push', on: 'gate', size: 'medium' },
+        { p: 11, type: 'hold', on: 'ladder', size: 'wide', at: 'left3' }, { p: 11, f: 0.16, type: 'hand', on: 'ellis', size: 'medium' }, { p: 11, f: 0.3, type: 'hand', on: 'reyes', size: 'close' }, { p: 11, f: 0.5, type: 'truck', on: 'lead', size: 'full', at: 'left3' }, { p: 11, f: 0.66, type: 'hold', on: 'gate', size: 'wide', at: 'center' }, { p: 11, f: 0.85, type: 'push', on: 'lead', size: 'medium' },
+        { p: 12, type: 'hand', on: 'ellis', size: 'medium', at: 'right3' }, { p: 12, f: 0.24, type: 'hold', on: 'lead', size: 'wide', at: 'center' }, { p: 12, f: 0.5, type: 'hand', on: 'view_l', size: 'medium' }, { p: 12, f: 0.74, type: 'push', on: 'view_l', size: 'full', at: 'left3' }, { p: 12, f: 0.9, type: 'hand', on: 'lead', size: 'close', at: 'left3' },
+      ],
     },
-    setup({ app, stack, duration, seed, W, H, camera }) {
-      const wind = createWind({ x: -16, gust: 14, seed });
-      const life = createLife({ wind, view: [W, H], seed, layers: stack });
-      const brine = life.add(createMedium({ way: cut({ edge: [468, 232, 480], depth: 38, swell: { high: 0.45 }, clear: { tint: 'BRINE' }, net: { alpha: 0.14 }, mirror: { alpha: 0.46, depth: 56 } }), colors: BRINE }));
-      const drip = life.add(createMedium({ way: fall({ from: [534, 72, 2], onto: brine, rate: 2.0 }), colors: RAIN.slice(1), splash: 'ring' }));
-      life.add(createMarks({ go: falling({ count: 145, speed: [240, 310], angle: 100, len: [6, 11], wind: 28, splash: 'crown', water: brine, zones: [{ box: [256, 62, 286, 168], alpha: 0.18 }] }), look: 'streak', colors: RAIN, alpha: 0.72, air: 'rain' }));
-      life.add(createLobes({ moves: rise({ from: [1258, 148], dir: 0, len: 54, speed: 12, sway: 3 }), look: veil({ ramp: 'MIST' }), colors: [MIST[2], MIST[1], MIST[0]] }));
-      const bLine1 = life.add(createThreads({ held: strung({ from: [398, 66], to: [670, 82], sag: 18 }), colors: SLATE.slice(0, 4), wind: 0.35 }));
-      const res = createBody({ built: onTwo(), row: RESEARCHER_ROW, size: 62 });
-      const p1 = [0, 0];
-      return {
-        registerRamps: { BRINE, MIST },
-        reset() { life.reset(); },
-        update(dt, simT, shot) {
-          life.update(dt, camera);
-          for (let i = 0; i < drip.touched * 4; i += 4) brine.touch(drip.touches[i], 232, 34, 2);
-          poseResearcher(res, simT, shot);
-        },
-        render(r, t, shot) {
-          const k = knockEnv(t, duration, [0.58, 0.62, 0.66, 0.88]);
-          app.renderer.setScreenShake(Math.abs(k) > 0.04 ? Math.round(k * 1.8) : 0, Math.abs(k) > 0.04 ? Math.round(k * 1.2) : 0);
-          life.draw(r.batch, 0, r.camera);
-          if (shot.actorX !== null && shot.type !== 'pov') {
-            const groundY = shot.actorX < 440 ? 208 : 232;
-            res.draw(r, Math.round(shot.actorX), groundY, Z.ACTOR, 'researcher');
-            addActorFlashlight(r, Math.round(shot.actorX), groundY, shot.dir, t);
-          }
-          // SCP HORROR BEATS:
-          if (shot.type === 'pov') {
-            // 1st-person flashlight sweeps from fissure -> speaking tube -> back to fissure where pale hands emerge!
-            const sweepX = 0.36 + 0.32 * Math.sin(shot.localU * Math.PI * 1.8);
-            const sweepY = 0.48 + 0.08 * Math.cos(shot.localU * Math.PI * 2.2);
-            const flicker = Math.sin(t * 29) > 0.94 ? 0.35 : 1.0;
-            addPovFlashlight(r, r.camera.x, r.camera.y, W, H, t, { sweepX, sweepY, strength: 3.4, angle: 24, flicker });
-            if (shot.localU > 0.25) {
-              drawReachingHands(r, 1106, 134, t, { count: 2, reach: Math.min(1, (shot.localU - 0.25) * 2.5), dir: 1 });
-              drawWatcherEyes(r, 1103, 118, t, { pairs: 1, red: false, alpha: Math.min(1, (shot.localU - 0.35) * 2) });
-            }
-          } else if (shot.type === 'horror') {
-            // Protagonist turns back: tall Shadow Stalker stands in the dark culvert mouth, stepping closer on bulb flickers!
-            const blink = Math.sin(t * 7.5) > 0.85 ? 0.15 : 1.0;
-            const step = shot.localU < 0.45 ? 0.25 : shot.localU < 0.78 ? 0.55 : 0.85;
-            drawShadowStalker(r, 512 + Math.round(step * 42), 232, t, { scale: 1.08, proximity: step, redEyes: shot.localU > 0.75 });
-            drawWatcherEyes(r, 476, 178, t, { pairs: 2, spread: 26, red: false, alpha: 0.85 });
-            r.addLight({ name: 'trench_flicker', x: 580, y: 88, color: LIGHT_COLORS.lamp, intensity: 1.2 * blink, radius: 220, kind: 'point', scatter: 0.62 });
-          }
-          bLine1.at(0.52, p1);
-          r.batch.style({ z: Z.PROP - 0.02, occ: 0, emis: 120 }).rect(Math.round(p1[0]) - 1, Math.round(p1[1]) + 2, 3, 4, GLOW[3]);
-          life.draw(r.batch, 1); life.drawFx(r.fx); life.lights(r);
-          if (r.camera.x < 460) {
-            r.addLight({ name: 'streetlamp', x: 64, y: 74, color: LIGHT_COLORS.lamp, intensity: 1.55, radius: 250, kind: 'spot', dir: Math.PI * 0.52, angle: 34, edge: 16, width: 12, scatter: 0.62, front: 12 });
-            r.addLight({ name: 'floodlight', x: 350, y: 122, color: LIGHT_COLORS.key, intensity: 1.65, radius: 265, kind: 'spot', dir: 0.28, angle: 26, edge: 12, width: 10, scatter: 0.65, front: 12 });
-          }
-          if (r.camera.x > 160 && r.camera.x < 960) {
-            r.addLight({ name: 'culvert_glow', x: 840, y: 148, color: LIGHT_COLORS.brine, intensity: 1.05, radius: 210, kind: 'point', scatter: 0.58 });
-          }
-          drawShotCutFade(r, r.camera.x, r.camera.y, W, H, shot.cutFade);
-        },
-      };
+    // ======== 2. Do Not Count
+    2: {
+      mood: 'rust', paras: [13, 21], worldW: 1120, biomes: [{ kind: 'car_in', x1: 640 }, { kind: 'shaft', x0: 640 }],
+      people: [
+        { ...CAST.lead, x: 250, dir: 1, path: [{ p: 13, x: 236, cut: true, gesture: 'watch' }, { p: 14, x: 430, gesture: 'pockets' }, { p: 15, x: 402, cut: true, pose: 'sit', gesture: 'hug' }, { p: 15, f: 0.4, gesture: 'lookRound' }, { p: 16, pose: 'stand', x: 360, dir: -1, gesture: 'lookRound' }, { p: 17, x: 240, dir: -1, torch: true, gesture: 'watch' }, { p: 18, torch: false, x: 250, dir: 1, gesture: 'read' }, { p: 19, x: 210, dir: 1, gesture: 'listen' }, { p: 20, x: 372, dir: 1, torch: true, gesture: 'watch' }, { p: 21, gesture: 'refuse' }, { p: 21, f: 0.4, gesture: 'freeze' }] },
+        { ...CAST.ellis, x: 300, dir: 1, path: [{ p: 13, x: 306, cut: true, dir: 1, gesture: 'count' }, { p: 14, x: 300, dir: 1, gesture: 'up' }, { p: 15, x: 286, pose: 'sit', bed: false, gesture: 'none' }, { p: 15, f: 0.8, gesture: 'talk' }, { p: 16, x: 430, pose: 'stand', dir: -1, gesture: 'lookRound' }, { p: 16, f: 0.7, gesture: 'shrug' }, { p: 18, x: 330, dir: -1, gesture: 'count' }, { p: 18, f: 0.61, gesture: 'coverMouth' }, { p: 19, f: 0.2, x: 345, dir: -1, gesture: 'push' }, { p: 19, f: 0.55, x: 230, dir: 1, gesture: 'hug' }, { p: 20, x: 250, dir: 1, gesture: 'hug' }, { p: 21, gesture: 'point' }, { p: 21, f: 0.4, gesture: 'cower' }] },
+        { ...CAST.reyes, x: 390, dir: -1, path: [{ p: 13, x: 392, cut: true, dir: -1, gesture: 'hold' }, { p: 15, x: 424, cut: true, dir: -1, gesture: 'reach' }, { p: 15, f: 0.4, gesture: 'hold' }, { p: 17, x: 400, dir: 1, gesture: 'hold' }, { p: 18, x: 400, dir: -1, gesture: 'talk' }, { p: 20, x: 420, dir: 1, gesture: 'hold' }] },
+      ],
+      objects: [
+        { id: 'pane', kind: 'outside', x: 154, depth: 1.54, half: 107 }, { id: 'print', kind: 'outside', x: 486, depth: 1.54, half: 107, hand: -6 }, { id: 'door', kind: 'cardoor', x: 320, depth: 1.4, bolts: [[21, 0, 0], [21, 0.9, 1, 0.5]] },
+        { id: 'cables', kind: 'lines', x: 340, depth: 0.1, p: [13, 15] }, { id: 'horn', kind: 'horn', x: 320, depth: 1.38, up: 88, scale: 0.8, mid: 84, talk: [[16, 0, 0], [16, 0.17, 1], [16, 0.7, 0]] }, { id: 'gauge', kind: 'scratched', x: 268, depth: 1.38 },
+        { id: 'fall', kind: 'fall', x: 880, depth: 0.4 },
+      ],
+      inserts: [{ id: 'meter', kind: 'pressure_gauge', state: 'drop' }, { id: 'record', kind: 'tape_reel', state: 'play' }],
+      rows: [
+        { p: 13, type: 'hold', on: 'lead', size: 'wide', at: 'center' }, { p: 13, f: 0.2, type: 'hand', on: 'ellis', size: 'medium', at: 'left3' }, { p: 13, f: 0.49, type: 'hand', on: 'reyes', size: 'close' }, { p: 13, f: 0.7, type: 'hold', on: 'fall', size: 'wide', at: 'center' }, { p: 13, f: 0.84, type: 'truck', on: 'pane', size: 'full' },
+        { p: 14, type: 'hold', on: 'cables', size: 'wide', at: 'right3' }, { p: 14, f: 0.12, type: 'hold', on: 'fall', size: 'full', at: 'center' }, { p: 14, f: 0.28, type: 'hand', on: 'ellis', size: 'close', at: 'left3' }, { p: 14, f: 0.5, type: 'truck', on: 'pane', size: 'medium', at: 'center' }, { p: 14, f: 0.66, type: 'hold', on: 'lead', size: 'full', at: 'right3' },
+        { p: 14, f: 0.857, beat: 'startle', who: 'ellis', threat: 'cables', strength: 2, shape: 'tear', size: 'medium', physical: true, appear: true, sound: 'metal', emote: '!' }, { p: 14, f: 0.95, type: 'hold', on: 'fall', size: 'medium', at: 'center' },
+        { p: 15, beat: 'relief', who: 'lead', threat: 'reyes' }, { p: 15, f: 0.3, type: 'hand', on: 'door', size: 'medium', at: 'right3' }, { p: 15, f: 0.55, type: 'hold', on: 'fall', size: 'wide', at: 'center' }, { p: 15, f: 0.79, type: 'hand', on: 'ellis', size: 'close', at: 'left3' },
+        { p: 16, type: 'push', on: 'horn', size: 'medium', at: 'high' }, { p: 16, f: 0.4, type: 'hold', on: 'lead', size: 'wide', at: 'center' }, { p: 16, f: 0.56, type: 'hand', on: 'horn', size: 'close', at: 'left3' }, { p: 16, f: 0.71, type: 'hand', on: 'ellis', size: 'medium', at: 'right3' },
+        { p: 17, type: 'hand', on: 'lead', size: 'medium', at: 'right3' }, { p: 17, f: 0.21, type: 'push', on: 'pane', size: 'full', at: 'center' }, { p: 17, f: 0.49, type: 'drift', on: 'fall', size: 'wide', at: 'left3' }, { p: 17, f: 0.62, type: 'hand', on: 'pane', size: 'close', at: 'left3' }, { p: 17, f: 0.84, type: 'hold', on: 'lead', size: 'full', at: 'left3' },
+        { p: 18, type: 'hand', on: 'ellis', size: 'medium', at: 'left3' }, { p: 18, f: 0.18, type: 'push', on: 'gauge', size: 'close', at: 'center' }, { p: 18, f: 0.34, type: 'hand', on: 'reyes', size: 'close', at: 'left3' }, { p: 18, f: 0.46, type: 'hand', on: 'gauge', size: 'insert', at: 'center' }, { p: 18, f: 0.62, type: 'hand', on: 'lead', size: 'close', at: 'left3' }, { p: 18, f: 0.85, type: 'hold', on: 'ellis', size: 'full', at: 'right3' },
+        { p: 19, type: 'hold', on: 'fall', size: 'full', at: 'center' }, { p: 19, f: 0.24, type: 'hand', on: 'ellis', size: 'medium', at: 'left3' }, { p: 19, f: 0.56, type: 'push', on: 'pane', size: 'full', at: 'center' }, { p: 19, f: 0.8, type: 'hold', on: 'lead', size: 'wide', at: 'center' },
+        { p: 20, type: 'hand', on: 'reyes', size: 'medium', at: 'left3' }, { p: 20, f: 0.2, type: 'push', on: 'print', size: 'close', at: 'center' }, { p: 20, f: 0.34, type: 'hand', on: 'lead', size: 'close', at: 'left3' }, { p: 20, f: 0.44, type: 'push', on: 'print', size: 'medium', at: 'right3' }, { p: 20, f: 0.58, type: 'hold', on: 'reyes', size: 'full', at: 'left3' }, { p: 20, f: 0.72, type: 'hand', on: 'print', size: 'insert', at: 'center' }, { p: 20, f: 0.907, beat: 'dread', who: 'reyes', threat: 'print', wrong: false, emote: '?' },
+        { p: 21, f: 0.2, type: 'hand', on: 'ellis', size: 'medium', at: 'left3' }, { p: 21, f: 0.41, type: 'hand', on: 'reyes', size: 'close', at: 'left3' }, { p: 21, f: 0.62, beat: 'reveal', who: 'reyes', threat: 'print', strength: 2, sound: 'rise' }, { p: 21, f: 0.86, type: 'push', on: 'door', size: 'medium', at: 'center' },
+      ],
     },
-  },
-
-  // --------------------------------------------------------------------------
-  // CH 2: Forty Degrees Below Bedrock (paras 21..42) — TRUE VERTICAL SHAFT (worldH=540)!
-  // Shots: Blast-cap breach hold -> Vertical funicular descent (TOP -> BOTTOM)
-  //        -> Horror close-up: frosted glass handprint & pale eyes outside the car!
-  // --------------------------------------------------------------------------
-  2: {
-    air: 'mist',
-    worldW: 960,
-    worldH: 540,
-    shots: [
-      { u0: 0.00, u1: 0.14, type: 'hold',     x0: 0,   y0: 0,   actorX0: 170, dir: 1, zoom: 1.0 },
-      { u0: 0.14, u1: 0.36, type: 'vertical', x0: 240, y0: 0,   x1: 240, y1: 150, speed: 24 },
-      { u0: 0.36, u1: 0.58, type: 'vertical', x0: 240, y0: 150, x1: 240, y1: 270, speed: 24, zoom: 1.5, focusX: 0.44, focusY: 0.48 }, // Medium close-up passing shaft stalker!
-      { u0: 0.58, u1: 0.72, type: 'horror',   x0: 240, y0: 270, zoom: 1.0 },
-      { u0: 0.72, u1: 0.84, type: 'horror',   x0: 240, y0: 270, zoom: 2.0, focusX: 0.56, focusY: 0.52 }, // Tight 8x close-up on frosted glass hands & stalker!
-      { u0: 0.84, u1: 1.00, type: 'follow',   x0: 440, y0: 270, actorX0: 540, actorX1: 860, speed: 25 },
-    ],
-    paint({ layers: L }, { stack, seed, worldW, worldH }) {
-      const { bg2, bg1, surface: surf, fore } = L;
-      const putSurf = makeSurfacePainter(surf, seed + 20);
-      paintCavernStrata(bg2, stack, 'bg2', seed + 21, { x0: 0, x1: bg2.w });
-      paintCavernStrata(bg1, stack, 'bg1', seed + 22, { x0: 0, x1: bg1.w });
-
-      // Upper station landing (y: 0..230, x: 0..320)
-      const upperFloor = shapeRect(0, 210, 320, 42);
-      putSurf(upperFloor, formBevel(upperFloor, { width: 2 }), STONE, 2, 'courses', { cell: 12, bond: 'slabs' }, { z: Z.SURFACE, occ: 220 });
-      // Deep vertical rock shaft walls (x: 240..720, y: 0..540)
-      const leftWall = shapeRect(240, 0, 128, worldH);
-      const rightWall = shapeRect(592, 0, 128, worldH);
-      putSurf(leftWall, formRelief({ shape: leftWall, round: 5, bumps: [[0.06, 14]], seed: 201 }), STONE, 1, 'courses', { cell: 16, bond: 'ashlar' }, { z: Z.WALL, occ: 180 });
-      putSurf(rightWall, formRelief({ shape: rightWall, round: 5, bumps: [[0.06, 14]], seed: 202 }), STONE, 1, 'courses', { cell: 16, bond: 'ashlar' }, { z: Z.WALL, occ: 180 });
-      // Dark shaft void & vertical iron rails + depth markers every 60px
-      surf.brush({ z: Z.WALL + 0.04, occ: 0 }).rect(368, 0, 224, worldH, SLATE[0]);
-      for (let y = 16; y < worldH; y += 54) {
-        surf.brush({ z: Z.PROP, occ: 120 }).rect(368, y, 224, 5, TIMBER[1]).rect(394, 0, 4, worldH, BRONZE[2]).rect(562, 0, 4, worldH, BRONZE[2]);
-        surf.brush({ z: Z.PROP - 0.01, occ: 0 }).rect(352, y + 6, 12, 6, SALT[2]);
-      }
-      // Lower cavern landing (y: 470..540, x: 480..960)
-      const lowFloor = shapeRect(480, 488, 480, 52);
-      putSurf(lowFloor, formBevel(lowFloor, { width: 2 }), STONE, 2, 'courses', { cell: 12, bond: 'slabs' }, { z: Z.SURFACE, occ: 220 });
-      bakeOcclusion(surf, { reach: 4, contact: 0.45, crevice: 0.35 });
-      paintForeCorners(fore, [[0, 0, 20, 74], [936, 270, 24, 90]]);
+    // ======== 3. Nobody Home
+    3: {
+      mood: 'navy', paras: [22, 31], worldW: 3840, cover: ['lead', 'reyes', 'ellis', 'fly', 'fly2', 'fly4', 'fountain'], biomes: [{ kind: 'terraces', x1: 1440 }, { kind: 'blind_street', x0: 1440, x1: 2400 }, { kind: 'seats', x0: 2400 }],
+      people: [
+        { ...CAST.lead, x: 420, dir: 1, path: [{ p: 22, torch: true, x: 350, cut: true }, { p: 22, f: 0.16, x: 640, dir: 1, gesture: 'watch' }, { p: 22, f: 0.76, x: 800, gesture: 'lookRound' }, { p: 23, x: 700, dir: -1, gesture: 'start' }, { p: 23, f: 0.17, x: 440, pace: 'fast', dir: -1, gesture: 'reach' }, { p: 23, f: 0.42, x: 420, pose: 'kneel', gesture: 'reach' }, { p: 24, x: 620, pose: 'stand', dir: 1, gesture: 'hug' }, { p: 24, f: 0.83, x: 1180 }, { p: 25, x: 1500, cut: true }, { p: 25, f: 0.02, x: 1900, dir: 1 }, { p: 25, f: 0.84, x: 2200 }, { p: 26, x: 3120, cut: true }, { p: 26, f: 0.03, x: 3236, dir: 1, gesture: 'watch' }, { p: 26, f: 0.48, x: 3240, dir: 1, gesture: 'reach' }, { p: 26, f: 0.85, gesture: 'wipe' }, { p: 27, x: 3210, dir: -1, gesture: 'freeze' }, { p: 27, f: 0.49, x: 3050, dir: 1, gesture: 'peek' }, { p: 28, gesture: 'listen' }, { p: 28, f: 0.67, x: 3010, dir: -1, gesture: 'lookRound' }, { p: 29, x: 3000, dir: 1 }, { p: 30, gesture: 'freeze' }, { p: 31, x: 3190, dir: 1 }, { p: 31, f: 0.2, x: 3640 }, { p: 31, f: 0.55, x: 3640, dir: -1, gesture: 'watch' }] },
+        { ...CAST.reyes, x: 560, dir: 1, path: [{ p: 22, x: 400, cut: true }, { p: 22, f: 0.12, x: 760, dir: 1, gesture: 'hold' }, { p: 23, f: 0.5, x: 560, dir: -1, gesture: 'read' }, { p: 24, x: 700, dir: -1, gesture: 'read' }, { p: 24, f: 0.83, x: 1260, dir: 1 }, { p: 25, x: 1580, cut: true }, { p: 25, f: 0.02, x: 2040, dir: 1 }, { p: 25, f: 0.84, x: 2290 }, { p: 26, x: 3200, cut: true }, { p: 26, f: 0.02, x: 3390, dir: -1, gesture: 'hold' }, { p: 27, dir: -1, gesture: 'point' }, { p: 27, f: 0.5, x: 3160, dir: -1, gesture: 'hold' }, { p: 29, x: 2930, dir: -1, gesture: 'hold' }, { p: 29, f: 0.5, x: 2916 }, { p: 30, x: 2856, dir: -1, gesture: 'cover' }, { p: 30, f: 0.76, gesture: 'hold' }, { p: 31, x: 2960, dir: 1 }, { p: 31, f: 0.2, x: 3760 }] },
+        { ...CAST.ellis, x: 500, dir: 1, path: [{ p: 22, x: 370, cut: true }, { p: 22, f: 0.14, x: 700, dir: 1, gesture: 'watch' }, { p: 23, x: 660, dir: -1, gesture: 'gasp' }, { p: 24, f: 0.26, x: 800, dir: -1, gesture: 'shrug' }, { p: 24, f: 0.83, x: 1220, dir: 1, gesture: 'count' }, { p: 25, x: 1540, cut: true }, { p: 25, f: 0.02, x: 1960, dir: 1 }, { p: 25, f: 0.3, x: 1960, gesture: 'shield' }, { p: 25, f: 0.5, dir: 1, gesture: 'freeze' }, { p: 25, f: 0.84, x: 2240 }, { p: 26, x: 3160, cut: true }, { p: 26, f: 0.02, x: 3344, dir: -1, gesture: 'scratchHead' }, { p: 26, f: 0.37, gesture: 'peek' }, { p: 27, x: 3300, dir: -1, gesture: 'hug' }, { p: 28, x: 2900, cut: true, dir: 1, gesture: 'lookRound' }, { p: 29, x: 2860, dir: 1, gesture: 'backAway' }, { p: 29, f: 0.4, x: 2826, dir: 1, gesture: 'count' }, { p: 29, f: 0.7, gesture: 'freeze' }, { p: 30, gesture: 'cower' }, { p: 31, x: 2930, dir: 1 }, { p: 31, f: 0.2, x: 3710 }] },
+      ],
+      objects: [
+        { id: 'car', kind: 'car', x: 300, depth: 1.6, doors: 1, sink: [[23, 0.04, 0], [23, 0.05, 1, 14]], p: [22, 23] }, { id: 'slabs', kind: 'slabs', x: 300, depth: 1.55, open: [[22, 0, 1], [23, 0.38, 0, 3]] },
+        { id: 'city', kind: 'waterpipe', x: 980, depth: 3 }, { id: 'pipe2', kind: 'waterpipe', x: 1830, depth: 3.4 }, { id: 'seat', kind: 'seated', x: 3081, depth: 2.32, n: 1, empty: 0, p: 31 },
+        { id: 'horn1', kind: 'horn', x: 1700, depth: 3.9, up: 92, mid: 80, talk: [[25, 0, 0], [25, 0.14, 1], [25, 0.26, 0]] }, { id: 'horn2', kind: 'horn', x: 2160, depth: 3.9, up: 92, mid: 80 },
+        { id: 'fly', kind: 'dragonfly', x: 2030, depth: -0.1, dir: -1, up: 70, goes: [[25, 0.26, -500], [25, 0.3, 160, 2.4], [25, 0.48, 0, 2]], shot: [25, 0.665], p: [25, 31] }, { id: 'fly2', kind: 'dragonfly', x: 2120, depth: 0.4, dir: -1, up: 84, goes: [[25, 0.6, 400], [25, 0.72, 0, 2.5]], shot: [25, 0.82], p: 25 }, { id: 'fly3', kind: 'dragonfly', x: 1860, depth: -0.3, up: 88, goes: [[25, 0.6, -500], [25, 0.72, 0, 3]], shot: [25, 0.8], p: 25 },
+        { id: 'fountain', kind: 'fountain', x: 3296, depth: 0.75 }, { id: 'people', kind: 'seated', x: 2461, depth: 2.34, n: 22, look: 7.5, up: [[29, 0, 0], [29, 0.933, 1, 'hit'], [30, 0.5, 0]], empty: 10, gone: [[22, 0, 0], [31, 0, 1]] }, { id: 'near', kind: 'seated', x: 3081, depth: 2.3, n: 1, up: 0, p: [27, 28] },
+        { id: 'fly4', kind: 'dragonfly', x: 3420, depth: 0.6, dir: -1, up: 96, p: [26, 31] },
+      ],
+      inserts: [{ id: 'watch', kind: 'pocket_watch', time: '4:11', state: 'run' }],
+      rows: [
+        { p: 22, type: 'truck', on: 'lead', size: 'wide', at: 'left3' }, { p: 22, f: 0.16, type: 'hand', on: 'reyes', size: 'medium' }, { p: 22, f: 0.38, type: 'truck', on: 'city', size: 'wide', at: 'center' }, { p: 22, f: 0.6, type: 'hand', on: 'ellis', size: 'full', at: 'left3' }, { p: 22, f: 0.78, type: 'hold', on: 'lead', size: 'full', at: 'left3' },
+        { p: 23, type: 'hold', on: 'car', size: 'wide', at: 'center' }, { p: 23, f: 0.17, type: 'follow', who: 'lead' }, { p: 23, f: 0.3, type: 'hand', on: 'car', size: 'medium', at: 'left3' }, { p: 23, f: 0.44, type: 'hand', on: 'lead', size: 'close', at: 'right3' }, { p: 23, f: 0.62, type: 'hand', on: 'reyes', size: 'medium', at: 'right3' }, { p: 23, f: 0.85, type: 'hold', on: 'lead', size: 'wide', at: 'left3' },
+        { p: 24, type: 'insert', on: 'watch' }, { p: 24, f: 0.18, type: 'hand', on: 'lead', size: 'medium', at: 'left3' }, { p: 24, f: 0.42, type: 'hand', on: 'ellis', size: 'close', at: 'right3' }, { p: 24, f: 0.62, type: 'hold', on: 'reyes', size: 'full', at: 'center' }, { p: 24, f: 0.83, type: 'follow', who: 'ellis' },
+        { p: 25, type: 'truck', on: 'lead', size: 'wide', at: 'left3' }, { p: 25, f: 0.13, type: 'hand', on: 'horn1', size: 'close' }, { p: 25, f: 0.28, type: 'hold', on: 'ellis', size: 'full', at: 'left3' }, { p: 25, f: 0.46, type: 'push', on: 'fly', size: 'close', at: 'right3' }, { p: 25, f: 0.56, type: 'hold', on: 'ellis', size: 'medium', at: 'left3' }, { p: 25, f: 0.64, type: 'hand', on: 'fly', size: 'insert', at: 'center' }, { p: 25, f: 0.72, type: 'hold', on: 'ellis', size: 'wide', at: 'center' }, { p: 25, f: 0.86, type: 'truck', on: 'horn2', size: 'full', at: 'right3' },
+        { p: 26, type: 'truck', on: 'fountain', size: 'wide', at: 'right3' }, { p: 26, f: 0.19, type: 'hand', on: 'fountain', size: 'medium' }, { p: 26, f: 0.37, type: 'hand', on: 'ellis', size: 'close', at: 'right3' }, { p: 26, f: 0.5, type: 'hand', on: 'lead', size: 'medium', at: 'left3' }, { p: 26, f: 0.76, type: 'hold', on: 'lead', size: 'wide', at: 'right3' },
+        { p: 27, type: 'hand', on: 'reyes', size: 'medium', at: 'right3' }, { p: 27, f: 0.13, type: 'truck', on: 'people', size: 'wide', at: 'center' }, { p: 27, f: 0.36, type: 'hold', on: 'people', size: 'medium', at: 'center' }, { p: 27, f: 0.5, type: 'hold', on: 'lead', size: 'wide', at: 'left3' }, { p: 27, f: 0.68, type: 'hand', on: 'near', size: 'close', at: 'right3' },
+        { p: 28, type: 'push', on: 'near', size: 'close', at: 'center' }, { p: 28, f: 0.14, type: 'hand', on: 'lead', size: 'medium', at: 'right3' }, { p: 28, f: 0.3, type: 'hand', on: 'near', size: 'insert', at: 'high' }, { p: 28, f: 0.5, type: 'truck', on: 'people', size: 'full', at: 'center' }, { p: 28, f: 0.68, type: 'hold', on: 'ellis', size: 'wide', at: 'left3' },
+        { p: 29, type: 'hand', on: 'ellis', size: 'medium', at: 'right3' }, { p: 29, f: 0.22, type: 'hold', on: 'ellis', size: 'wide', at: 'center' }, { p: 29, f: 0.43, type: 'hand', on: 'ellis', size: 'close', at: 'left3' }, { p: 29, f: 0.64, type: 'truck', on: 'fountain', size: 'full', at: 'center' }, { p: 29, f: 0.933, beat: 'startle', who: 'ellis', threat: 'people', strength: 2, shape: 'cut', size: 'medium', sound: 'boom', emote: '!' },
+        { p: 30, beat: 'relief', who: 'ellis', threat: 'reyes' }, { p: 30, f: 0.3, type: 'hold', on: 'lead', size: 'full', at: 'right3' }, { p: 30, f: 0.5, type: 'truck', on: 'lead', size: 'wide', at: 'right3' }, { p: 30, f: 0.76, type: 'hand', on: 'reyes', size: 'medium', at: 'left3' },
+        { p: 31, type: 'truck', on: 'lead', size: 'wide', at: 'left3' }, { p: 31, f: 0.2, type: 'follow', who: 'reyes' }, { p: 31, f: 0.55, type: 'hold', on: 'people', size: 'wide', at: 'right3' }, { p: 31, f: 0.74, type: 'hold', on: 'lead', size: 'medium', at: 'left3' }, { p: 31, f: 0.84, type: 'push', on: 'seat', size: 'close' },
+      ],
     },
-    setup({ app, stack, duration, seed, W, H, camera }) {
-      const wind = createWind({ x: 0, y: -14, gust: 8, seed });
-      const life = createLife({ wind, view: [W, H], seed, layers: stack });
-      life.add(createLobes({ moves: rise({ from: [480, 510], dir: -90, len: 180, speed: 18, sway: 5 }), look: veil({ ramp: 'MIST' }), colors: [MIST[2], MIST[1], MIST[0]] }));
-      const res = createBody({ built: onTwo(), row: RESEARCHER_ROW, size: 60 });
-      return {
-        registerRamps: { BRINE, MIST },
-        reset() { life.reset(); },
-        update(dt, simT, shot) {
-          life.update(dt, camera);
-          poseResearcher(res, simT, shot);
-        },
-        render(r, t, shot) {
-          const k = knockEnv(t, duration, [0.68, 0.73, 0.77]);
-          app.renderer.setScreenShake(Math.abs(k) > 0.04 ? Math.round(k * 2.0) : 0, Math.abs(k) > 0.04 ? Math.round(k * 1.4) : 0);
-          life.draw(r.batch, 0, r.camera);
-          // Bronze funicular car riding smoothly with the vertical camera!
-          const carY = shot.type === 'vertical'
-            ? Math.round(r.camera.y + 88)
-            : (shot.type === 'hold' ? 76 : 362);
-          const carX = 434;
-          r.batch.style({ z: Z.PROP - 0.02, occ: 160, emis: 0 })
-            .rect(carX, carY, 92, 108, BRONZE[1])
-            .rect(carX + 4, carY + 4, 84, 100, BRONZE[2])
-            .rect(carX + 12, carY + 14, 68, 48, SLATE[1]) // frosted glass viewport
-            .line(480, 0, 480, carY, 2, BRONZE[3]);
-          // Protagonist inside car or walking on station platform
-          if (shot.type === 'hold') {
-            res.draw(r, Math.round(shot.actorX), 210, Z.ACTOR, 'researcher');
-            addActorFlashlight(r, Math.round(shot.actorX), 210, 1, t);
-          } else if (shot.type === 'follow') {
-            res.draw(r, Math.round(shot.actorX), 488, Z.ACTOR, 'researcher');
-            addActorFlashlight(r, Math.round(shot.actorX), 488, 1, t);
-            drawWatcherEyes(r, 892, 434, t, { pairs: 2, spread: 24, red: false, alpha: 0.9 });
-          } else {
-            // Inside funicular during vertical descent & horror glass beat
-            res.draw(r, carX + 46, carY + 102, Z.ACTOR, 'researcher');
-            if (shot.type === 'vertical' && shot.localU > 0.35) {
-              // Dark watcher silhouette clinging to the shaft wall as the car descends past it!
-              drawShadowStalker(r, 384, 340, t, { scale: 0.95, proximity: 0.5, redEyes: false });
-            }
-            if (shot.type === 'horror') {
-              // Pale hands slam onto the frosted glass + huge eyes staring right outside!
-              drawReachingHands(r, carX + 14, carY + 26, t, { count: 2, reach: Math.min(1, shot.localU * 2.2), dir: 1, z: Z.PROP - 0.04 });
-              drawShadowStalker(r, carX + 114, carY + 106, t, { scale: 1.15, proximity: 0.75, redEyes: true });
-            }
-          }
-          life.draw(r.batch, 1); life.drawFx(r.fx); life.lights(r);
-          const flk = shot.type === 'horror' && Math.sin(t * 21) > 0.75 ? 0.25 : 1.0;
-          r.addLight({ name: 'car_lamp', x: carX + 46, y: carY + 16, color: LIGHT_COLORS.amber, intensity: 1.7 * flk, radius: 220, kind: 'point', scatter: 0.65 });
-          r.addLight({ name: 'shaft_deep', x: 480, y: 500, color: LIGHT_COLORS.brine, intensity: 1.2, radius: 240, kind: 'point', scatter: 0.55 });
-          drawShotCutFade(r, r.camera.x, r.camera.y, W, H, shot.cutFade);
-        },
-      };
+    // ======== 4. A Pry Bar and a Pine Needle
+    4: {
+      mood: 'bottle', paras: [32, 37], worldW: 3360, biomes: [{ kind: 'blind_street', x1: 960, mood: 'navy' }, { kind: 'lantern_hall', x0: 960, x1: 1920 }, { kind: 'tankhall', x0: 1920 }],
+      people: [
+        { ...CAST.lead, x: 300, dir: 1, path: [{ p: 32, torch: true, x: 300, cut: true, dir: 1 }, { p: 32, f: 0.1, x: 440, dir: 1, gesture: 'watch' }, { p: 32, f: 0.44, x: 470, dir: 1, pose: 'kneel', gesture: 'pickUp' }, { p: 33, pose: 'stand', dir: 1, gesture: 'read' }, { p: 33, f: 0.5, dir: 1, gesture: 'watch' }, { p: 34, x: 1000, cut: true }, { p: 34, f: 0.02, x: 1230, dir: 1, gesture: 'watch' }, { p: 34, f: 0.84, x: 1560, dir: 1, gesture: 'reach' }, { p: 35, x: 1950, cut: true }, { p: 35, f: 0.05, x: 2170, dir: 1, gesture: 'torch' }, { p: 35, f: 0.7, x: 2360, gesture: 'freeze' }, { p: 36, x: 2420, dir: 1, gesture: 'watch' }, { p: 36, f: 0.4, x: 2460, gesture: 'up' }, { p: 37, x: 2440, dir: 1, gesture: 'wipe' }, { p: 37, f: 0.3, gesture: 'watch' }, { p: 37, f: 0.72, gesture: 'listen' }] },
+        { ...CAST.ellis, x: 380, dir: 1, path: [{ p: 32, x: 400, cut: true, dir: 1, gesture: 'point' }, { p: 32, f: 0.35, x: 390, dir: 1, gesture: 'watch' }, { p: 33, x: 380, dir: 1, gesture: 'shrug' }, { p: 34, x: 980, cut: true }, { p: 34, f: 0.03, x: 1170, dir: 1, gesture: 'watch' }, { p: 34, f: 0.72, gesture: 'point' }, { p: 35, x: 1930, cut: true }, { p: 35, f: 0.06, x: 2110, dir: 1, gesture: 'talk' }, { p: 35, f: 0.7, x: 2290 }, { p: 36, x: 2330, dir: 1, gesture: 'watch' }, { p: 37, x: 2350, dir: 1, gesture: 'refuse' }, { p: 37, f: 0.5, gesture: 'gasp' }] },
+        { ...CAST.reyes, x: 600, dir: -1, path: [{ p: 32, x: 640, cut: true, dir: -1, gesture: 'hold' }, { p: 33, f: 0.2, dir: 1, gesture: 'hold' }, { p: 33, f: 0.48, x: 560, dir: -1, gesture: 'read' }, { p: 33, f: 0.85, gesture: 'hold' }, { p: 34, x: 1020, cut: true }, { p: 34, f: 0.02, x: 1310, dir: 1, gesture: 'hold' }, { p: 35, x: 1980, cut: true }, { p: 35, f: 0.05, x: 2240, dir: 1, gesture: 'hold' }, { p: 35, f: 0.6, dir: -1, gesture: 'hold' }, { p: 35, f: 0.7, x: 2560, dir: 1 }, { p: 36, x: 2700, dir: -1, gesture: 'hold' }] },
+      ],
+      objects: [
+        { id: 'bar', kind: 'prybar', x: 500, depth: 0.1, p: 32 }, { id: 'needle', kind: 'needle', x: 496, depth: -0.05, up: 5, big: 0.62, p: [32, 33] }, { id: 'pipe', kind: 'waterpipe', x: 250, depth: 3.3 }, { id: 'horn', kind: 'horn', x: 690, depth: 3.9, up: 92, mid: 80 }, { id: 'fly', kind: 'dragonfly', x: 780, depth: 0.3, dir: -1, up: 92, p: [32, 33] },
+        { id: 'lantern', kind: 'lantern_box', x: 1260, depth: 1.5 }, { id: 'pictures', kind: 'lantern_show', x: 1440, depth: 3.5, n: [[34, 0, 0], [34, 0.37, 1], [34, 0.5, 2], [34, 0.63, 3]] }, { id: 'curtain', kind: 'tally', x: 1630, depth: 2 },
+        ...[2270, 2500, 2760, 3010, 3240].map((x, i) => ({ id: `tank${i}`, kind: 'tank', x, depth: [1.6, 1.1, 1.5, 1.2, 1.7][i], body: 'one', num: '14,209', next: '14,210', turn: [[36, 0, 0], [37, 0.55, 1, 'hit']] })),
+        { id: 'body', kind: 'tank', x: 2500, depth: 1.08, body: 'one', near: 'body', num: '14,209', next: '14,210', turn: [[36, 0, 0], [37, 0.55, 1, 'hit']] }, ...[0, 1, 2, 3].map((i) => ({ id: `wet${i}`, kind: 'sole', x: 2020 + i * 34, depth: 0.5 - 0.1 * i, odd: i % 2, p: 35 })),
+      ],
+      inserts: [{ id: 'watch', kind: 'pocket_watch', time: '5:01' }, { id: 'lamp', kind: 'warning_lamp', state: 'on' }],
+      rows: [
+        { p: 32, type: 'truck', on: 'ellis', size: 'wide', at: 'left3' }, { p: 32, f: 0.13, type: 'drift', on: 'bar', size: 'close', at: 'center' }, { p: 32, f: 0.27, type: 'hold', on: 'reyes', size: 'full', at: 'right3' }, { p: 32, f: 0.46, type: 'hand', on: 'lead', size: 'medium', at: 'left3' }, { p: 32, f: 0.64, type: 'hand', on: 'needle', size: 'insert', at: 'center' }, { p: 32, f: 0.8, type: 'truck', on: 'lead', size: 'wide', at: 'right3' },
+        { p: 33, type: 'hand', on: 'ellis', size: 'medium', at: 'left3' }, { p: 33, f: 0.22, type: 'hold', on: 'reyes', size: 'wide', at: 'right3' }, { p: 33, f: 0.47, type: 'insert', on: 'watch' }, { p: 33, f: 0.62, type: 'hand', on: 'reyes', size: 'close', at: 'right3' }, { p: 33, f: 0.78, type: 'insert', on: 'lamp' }, { p: 33, f: 0.9, type: 'hold', on: 'lead', size: 'full', at: 'left3' },
+        { p: 34, type: 'truck', on: 'lead', size: 'wide', at: 'left3' }, { p: 34, f: 0.15, type: 'hand', on: 'lantern', size: 'medium', at: 'left3' }, { p: 34, f: 0.28, type: 'drift', on: 'pictures', size: 'close', at: 'center' }, { p: 34, f: 0.38, type: 'hold', on: 'pictures', size: 'wide', at: 'right3' }, { p: 34, f: 0.5, type: 'hand', on: 'pictures', size: 'medium', at: 'center' }, { p: 34, f: 0.63, type: 'drift', on: 'pictures', size: 'insert', at: 'center' }, { p: 34, f: 0.74, type: 'hand', on: 'ellis', size: 'medium', at: 'left3' }, { p: 34, f: 0.85, type: 'push', on: 'curtain', size: 'medium', at: 'right3' },
+        { p: 35, type: 'truck', on: 'lead', size: 'wide', at: 'right3' }, { p: 35, f: 0.2, type: 'hand', on: 'wet1', size: 'medium', at: 'center' }, { p: 35, f: 0.4, type: 'hand', on: 'ellis', size: 'medium', at: 'left3' }, { p: 35, f: 0.6, type: 'hand', on: 'reyes', size: 'close', at: 'right3' }, { p: 35, f: 0.74, type: 'hold', on: 'lead', size: 'wide', at: 'left3' },
+        { p: 36, type: 'truck', on: 'tank3', size: 'wide', at: 'right3' }, { p: 36, f: 0.15, type: 'push', on: 'body', size: 'medium', at: 'center' }, { p: 36, f: 0.34, type: 'hold', on: 'lead', size: 'full', at: 'left3' }, { p: 36, f: 0.52, beat: 'reveal', who: 'lead', threat: 'body', strength: 2, sound: 'drip' }, { p: 36, f: 0.7, type: 'truck', on: 'tank2', size: 'wide', at: 'center' }, { p: 36, f: 0.85, type: 'drift', on: 'tank4', size: 'full', at: 'right3' },
+        { p: 37, type: 'hand', on: 'ellis', size: 'medium', at: 'right3' }, { p: 37, f: 0.18, type: 'hand', on: 'lead', size: 'close', at: 'left3' }, { p: 37, f: 0.31, type: 'truck', on: 'tank2', size: 'full', at: 'high' }, { p: 37, f: 0.55, beat: 'reveal', who: 'ellis', threat: 'tank1', strength: 2, sound: 'click' }, { p: 37, f: 0.74, type: 'hold', on: 'lead', size: 'wide', at: 'center' },
+      ],
     },
-  },
-
-  // --------------------------------------------------------------------------
-  // CH 3: The Brine-Lit Terraces (paras 43..64)
-  // Shots: Protagonist follow down terraces -> 1st-person POV flashlight sweep
-  //        -> Horror stalker stepping closer between lamp flickers
-  // --------------------------------------------------------------------------
-  3: {
-    air: 'mist',
-    worldW: 1440,
-    worldH: 270,
-    shots: [
-      { u0: 0.00, u1: 0.40, type: 'follow', x0: 0,   y0: 0, actorX0: 120, actorX1: 780, speed: 20 },
-      { u0: 0.40, u1: 0.56, type: 'pov',    x0: 760, y0: 0, zoom: 1.0 },
-      { u0: 0.56, u1: 0.70, type: 'pov',    x0: 780, y0: 0, zoom: 1.5, focusX: 0.60, focusY: 0.55 },
-      { u0: 0.70, u1: 0.86, type: 'horror', x0: 940, y0: 0, actorX0: 1030, dir: 1, zoom: 1.0 },
-      { u0: 0.86, u1: 1.00, type: 'horror', x0: 940, y0: 0, actorX0: 1030, dir: 1, zoom: 2.0, focusX: 0.64, focusY: 0.56 },
-    ],
-    paint({ layers: L }, { stack, seed }) {
-      const { bg2, bg1, surface: surf, fore } = L;
-      const putSurf = makeSurfacePainter(surf, seed + 30);
-      paintCavernStrata(bg2, stack, 'bg2', seed + 31, { x0: 0, x1: bg2.w });
-      paintCavernStrata(bg1, stack, 'bg1', seed + 32, { x0: 0, x1: bg1.w });
-      paintVaultCeiling(surf, putSurf, 0, 42);
-      const floor = shapeRect(0, 224, 1440, 46);
-      putSurf(floor, formBevel(floor, { width: 2 }), STONE, 2, 'courses', { cell: 12, bond: 'slabs' }, { z: Z.SURFACE, occ: 220 });
-      for (const px of [180, 420, 680, 940, 1220]) {
-        const pil = shapeRect(px, 40, 34, 186);
-        putSurf(pil, formBevel(pil, { width: 2 }), STONE, 1, 'courses', { cell: 10, bond: 'ashlar' }, { z: Z.WALL, occ: 180 });
-        // Hanging quartz brine tube
-        surf.brush({ z: Z.PROP, occ: 0, emis: 130 }).rect(px + 13, 66, 8, 54, BRINE[3]).rect(px + 15, 70, 4, 46, SALT[3]);
-      }
-      bakeOcclusion(surf, { reach: 4, contact: 0.45, crevice: 0.35 });
-      paintForeCorners(fore, [[280, 0, 18, 70], [1080, 0, 22, 66]]);
+    // ======== 5. Our Own Serial Number
+    5: {
+      mood: 'bottle', paras: [38, 44], worldW: 1920, biome: { kind: 'tankhall' }, cover: ['lead', 'reyes', 'ellis'],
+      people: [
+        { ...CAST.lead, x: 380, dir: 1, path: [{ p: 38, torch: true, x: 250, cut: true, dir: 1 }, { p: 38, f: 0.03, x: 396, dir: 1, aimAt: [450, 184], gesture: 'none' }, { p: 38, f: 0.5, x: 420, gesture: 'pickUp' }, { p: 38, f: 0.72, x: 520, dir: 1, pose: 'kneel', gesture: 'torch' }, { p: 39, x: 560, pose: 'kneel', dir: 1, gesture: 'wipe' }, { p: 39, f: 0.8, pose: 'stand', dir: 1, gesture: 'freeze' }, { p: 40, x: 860, dir: 1, gesture: 'read' }, { p: 41, x: 820, dir: 1, gesture: 'hug' }, { p: 42, x: 1000, dir: 1 }, { p: 42, f: 0.02, x: 1330, dir: 1, gesture: 'watch' }, { p: 42, f: 0.43, x: 1452, dir: 1, gesture: 'freeze' }, { p: 42, f: 0.6, x: 1460, dir: 1, gesture: 'wipe' }, { p: 43, x: 1462, dir: 1, gesture: 'reach' }, { p: 43, f: 0.67, gesture: 'peek' }, { p: 44, x: 1400, dir: 1, cut: true, pose: 'sit', bed: false, gesture: 'none' }, { p: 44, f: 0.5, pose: 'stand', dir: 1, gesture: 'hug' }] },
+        { ...CAST.reyes, x: 330, dir: 1, path: [{ p: 38, x: 340, cut: true, dir: 1, gesture: 'point' }, { p: 38, f: 0.5, gesture: 'hold' }, { p: 39, x: 400, dir: 1, gesture: 'hold' }, { p: 40, x: 950, cut: true, dir: -1, gesture: 'read' }, { p: 40, f: 0.14, dir: -1, gesture: 'give' }, { p: 41, gesture: 'hold' }, { p: 41, f: 0.72, gesture: 'read' }, { p: 42, x: 1100 }, { p: 42, f: 0.03, x: 1260, dir: 1, gesture: 'hold' }, { p: 44, x: 1470, dir: 1, gesture: 'talk' }] },
+        { ...CAST.ellis, x: 260, dir: 1, path: [{ p: 38, x: 230, cut: true }, { p: 38, f: 0.1, x: 300, gesture: 'watch' }, { p: 39, x: 470, dir: 1, gesture: 'peek' }, { p: 40, x: 790, dir: 1, gesture: 'shrug' }, { p: 40, f: 0.5, gesture: 'peek' }, { p: 41, x: 760, dir: 1, gesture: 'hug' }, { p: 42, x: 1000 }, { p: 42, f: 0.03, x: 1190, dir: 1, gesture: 'watch' }, { p: 44, f: 0.55, x: 1690, cut: true, dir: -1, gesture: 'pull' }] },
+      ],
+      objects: [
+        { id: 'ledge', kind: 'crate', x: 448, depth: 0.5 }, { id: 'helmet', kind: 'helmet', x: 444, depth: 0.42, scale: 1.7, up: 17.5, p: [38, 41] }, { id: 'radio', kind: 'handset', x: 444, depth: 0.43, scale: 1.3, up: 27, on: [[38, 0, 1], [38, 0.53, 0]], p: 38 }, { id: 'needle', kind: 'needle', x: 460, depth: 0.4, big: 0.9, p: [38, 39], up: 32 },
+        { id: 'plates', kind: 'plates', x: 640, depth: 0.7, scale: 1.1 }, { id: 'book', kind: 'logstand', x: 900, depth: 0.5, p: [39, 41] },
+        ...[150, 350, 800, 1010, 1260].map((x, i) => ({ id: `tank${i}`, kind: 'tank', x, depth: [1.5, 1.9, 1.7, 1.6, 1.9][i], body: 'one', num: '14,210' })),
+        { id: 'callum', kind: 'tank', x: 1560, depth: 0.7, big: true, body: 'boy', near: 'body', num: '14,210', p: [42, 44], print: [[38, 0, 1], [42, 0.62, 0]], face: [[38, 0, 0], [43, 0.58, 1]], eyes: [[38, 0, 0], [43, 0.766, 1, 'hit']] },
+      ],
+      inserts: [{ id: 'page', kind: 'ledger_struck', title: 'SS-114 COOLING WATER', rows: [['MAR 74', 'restless', '12,980'], ['APR 74', 'DELIVERY', '12,981'], ['MAY 74', 'quiet', '12,981'], ['OCT 98', 'DELIVERY', '14,207']], strike: -1 }, { id: 'watch', kind: 'pocket_watch', time: '6:17' }],
+      rows: [
+        { p: 38, type: 'truck', on: 'reyes', size: 'wide', at: 'left3' }, { p: 38, f: 0.14, type: 'drift', on: 'helmet', size: 'close', at: 'center' }, { p: 38, f: 0.3, type: 'hand', on: 'radio', size: 'insert', at: 'left3' }, { p: 38, f: 0.5, type: 'hand', on: 'lead', size: 'medium', at: 'left3' }, { p: 38, f: 0.72, type: 'hold', on: 'lead', size: 'wide', at: 'right3' },
+        { p: 39, type: 'truck', on: 'plates', size: 'full', at: 'center' }, { p: 39, f: 0.27, type: 'drift', on: 'plates', size: 'close', at: 'center' }, { p: 39, f: 0.48, type: 'hand', on: 'lead', size: 'medium', at: 'left3' }, { p: 39, f: 0.62, type: 'hand', on: 'plates', size: 'insert', at: 'center' }, { p: 39, f: 0.72, beat: 'reveal', who: 'lead', threat: 'plates', strength: 2, sound: 'metal' }, { p: 39, f: 0.9, type: 'hold', on: 'reyes', size: 'full', at: 'left3' },
+        { p: 40, type: 'hold', on: 'book', size: 'wide', at: 'center' }, { p: 40, f: 0.14, type: 'hand', on: 'reyes', size: 'medium', at: 'right3' }, { p: 40, f: 0.27, type: 'insert', on: 'page' }, { p: 40, f: 0.42, type: 'hand', on: 'lead', size: 'close', at: 'left3' }, { p: 40, f: 0.56, type: 'insert', on: 'page' }, { p: 40, f: 0.72, type: 'hold', on: 'ellis', size: 'full', at: 'left3' }, { p: 40, f: 0.87, beat: 'reveal', who: 'ellis', threat: 'book', strength: 1, sound: 'paper' },
+        { p: 41, type: 'hold', on: 'reyes', size: 'full', at: 'right3' }, { p: 41, f: 0.14, type: 'hand', on: 'lead', size: 'medium', at: 'right3' }, { p: 41, f: 0.28, type: 'hold', on: 'lead', size: 'wide', at: 'center' }, { p: 41, f: 0.45, type: 'drift', on: 'book', size: 'close', at: 'right3' }, { p: 41, f: 0.6, type: 'hand', on: 'ellis', size: 'medium', at: 'left3' }, { p: 41, f: 0.74, type: 'insert', on: 'watch' }, { p: 41, f: 0.86, type: 'hand', on: 'reyes', size: 'close', at: 'right3' },
+        { p: 42, type: 'truck', on: 'callum', size: 'wide', at: 'right3' }, { p: 42, f: 0.22, type: 'push', on: 'callum', size: 'medium', at: 'center' }, { p: 42, f: 0.43, type: 'hold', on: 'lead', size: 'full', at: 'left3' }, { p: 42, f: 0.605, beat: 'dread', who: 'lead', threat: 'callum', wrong: false }, { p: 42, f: 0.86, type: 'hold', on: 'reyes', size: 'wide', at: 'left3' },
+        { p: 43, type: 'hand', on: 'lead', size: 'close', at: 'left3' }, { p: 43, f: 0.16, type: 'truck', on: 'callum', size: 'full', at: 'right3' }, { p: 43, f: 0.32, type: 'hand', on: 'ellis', size: 'medium', at: 'left3' }, { p: 43, f: 0.45, type: 'push', on: 'callum', size: 'close', at: 'center' }, { p: 43, f: 0.56, type: 'hold', on: 'lead', size: 'medium', at: 'left3' }, { p: 43, f: 0.66, type: 'drift', on: 'callum', size: 'medium', at: 'right3' }, { p: 43, f: 0.766, beat: 'startle', who: 'lead', threat: 'callum', strength: 2, shape: 'lunge', size: 'insert', sound: 'boom', emote: '!' },
+        { p: 44, beat: 'relief', who: 'lead', threat: 'reyes', emote: 'sweat' }, { p: 44, f: 0.25, type: 'hand', on: 'reyes', size: 'medium', at: 'left3' }, { p: 44, f: 0.45, type: 'push', on: 'callum', size: 'close', at: 'center' }, { p: 44, f: 0.6, type: 'hold', on: 'ellis', size: 'full', at: 'right3' }, { p: 44, f: 0.8, type: 'hold', on: 'lead', size: 'wide', at: 'left3' },
+      ],
     },
-    setup({ stack, seed, W, H, camera }) {
-      const wind = createWind({ x: -8, gust: 6, seed });
-      const life = createLife({ wind, view: [W, H], seed, layers: stack });
-      const brine = life.add(createMedium({ way: cut({ edge: [0, 236, 1440], depth: 34, swell: { high: 0.35 }, clear: { tint: 'BRINE' }, net: { alpha: 0.14 }, mirror: { alpha: 0.48, depth: 50 } }), colors: BRINE }));
-      const drip = life.add(createMedium({ way: fall({ from: [710, 48, 2], onto: brine, rate: 1.6 }), colors: RAIN.slice(1), splash: 'ring' }));
-      const res = createBody({ built: onTwo(), row: RESEARCHER_ROW, size: 62 });
-      return {
-        registerRamps: { BRINE, MIST },
-        reset() { life.reset(); },
-        update(dt, simT, shot) {
-          life.update(dt, camera);
-          for (let i = 0; i < drip.touched * 4; i += 4) brine.touch(drip.touches[i], 236, 30, 2);
-          poseResearcher(res, simT, shot);
-        },
-        render(r, t, shot) {
-          life.draw(r.batch, 0, r.camera);
-          if (shot.actorX !== null && shot.type !== 'pov') {
-            res.draw(r, Math.round(shot.actorX), 224, Z.ACTOR, 'researcher');
-            addActorFlashlight(r, Math.round(shot.actorX), 224, shot.dir, t);
-          }
-          if (shot.type === 'pov') {
-            const sweepX = 0.52 + 0.30 * Math.sin(shot.localU * Math.PI * 2.1);
-            addPovFlashlight(r, r.camera.x, r.camera.y, W, H, t, { sweepX, sweepY: 0.52, strength: 3.5, angle: 24 });
-            // Shadow Stalker stands frozen behind pillar at x=1065; eyes gleam when beam passes!
-            drawShadowStalker(r, 1065, 224, t, { scale: 1.05, proximity: 0.45, redEyes: false });
-          } else if (shot.type === 'horror') {
-            // Lamp flickers; each flicker the stalker is closer to the protagonist!
-            const flk = Math.sin(t * 9.0) > 0.72 ? 0.12 : 1.0;
-            const prox = shot.localU < 0.35 ? 0.35 : shot.localU < 0.70 ? 0.65 : 0.95;
-            drawShadowStalker(r, 1340 - Math.round(prox * 135), 224, t, { scale: 1.15, proximity: prox, redEyes: prox > 0.7 });
-            drawWatcherEyes(r, 1280, 145, t, { pairs: 3, spread: 24, red: false, alpha: 0.9 });
-            r.addLight({ name: 'ch3_flk', x: 1180, y: 90, color: LIGHT_COLORS.brine, intensity: 1.35 * flk, radius: 240, kind: 'point', scatter: 0.6 });
-          } else {
-            // Subtle distant eyes watching from far dark arch while protagonist walks
-            drawWatcherEyes(r, 640, 174, t, { pairs: 2, spread: 18, red: false, alpha: 0.7 });
-          }
-          life.draw(r.batch, 1); life.drawFx(r.fx); life.lights(r);
-          for (const px of [197, 437, 697, 957, 1237]) {
-            if (Math.abs(px - (r.camera.x + 240)) < 320) {
-              r.addLight({ name: `q_${px}`, x: px, y: 92, color: LIGHT_COLORS.brine, intensity: 1.15, radius: 205, kind: 'point', scatter: 0.52 });
-            }
-          }
-          drawShotCutFade(r, r.camera.x, r.camera.y, W, H, shot.cutFade);
-        },
-      };
+    // ======== 6. Down
+    6: {
+      mood: 'rust', paras: [45, 53], worldW: 3840, cover: ['lead', 'reyes', 'ellis'], biomes: [{ kind: 'tankhall', x1: 960 }, { kind: 'conduit', x0: 960, x1: 1920, high: 2.15 }, { kind: 'conduit', x0: 1920, x1: 2880, high: 2.9, light: 'amber' }, { kind: 'conduit', x0: 2880, high: 2.9, light: 'cold', k: 0.9, mood: 'navy' }],
+      people: [
+        { ...CAST.lead, x: 430, dir: 1, path: [{ p: 45, torch: true, x: 420, cut: true, dir: 1, gesture: 'lookRound' }, { p: 45, f: 0.4, gesture: 'backAway' }, { p: 46, x: 380, dir: 1, gesture: 'shield' }, { p: 46, f: 0.7, x: 300, dir: -1 }, { p: 47, x: 1000, cut: true }, { p: 47, f: 0.02, x: 1220, dir: 1, pace: 'fast' }, { p: 47, f: 0.35, x: 1420, dir: 1, gesture: 'torch' }, { p: 47, f: 0.7, x: 1560 }, { p: 48, x: 1600, dir: 1, gesture: 'start' }, { p: 48, f: 0.4, x: 1500, dir: -1, gesture: 'lookRound' }, { p: 48, f: 0.75, x: 1480, dir: -1, gesture: 'reach' }, { p: 49, x: 1960, cut: true }, { p: 49, f: 0.01, x: 2130, pace: 'slow', dir: 1 }, { p: 50, x: 2250, dir: 1, gesture: 'talk' }, { p: 50, f: 0.8, dir: -1, gesture: 'start' }, { p: 51, x: 2520, pace: 'fast' }, { p: 51, f: 0.35, x: 2560, dir: 1, gesture: 'pull' }, { p: 51, f: 0.85, x: 3200, cut: true, dir: 1, gesture: 'call' }, { p: 52, x: 3230, dir: 1, gesture: 'reach' }, { p: 52, f: 0.98, gesture: 'stagger' }, { p: 53, x: 3262, dir: 1, gesture: 'push' }, { p: 53, f: 0.35, x: 3284, dir: 1, gesture: 'listen' }] },
+        { ...CAST.ellis, x: 520, dir: 1, path: [{ p: 45, x: 360, cut: true, dir: 1, gesture: 'gasp' }, { p: 46, x: 440, dir: 1, gesture: 'shield' }, { p: 46, f: 0.32, pose: 'sit', bed: false, gesture: 'none' }, { p: 46, f: 0.72, x: 290, pose: 'stand', dir: -1 }, { p: 47, x: 980, cut: true }, { p: 47, f: 0.02, x: 1170, dir: 1 }, { p: 47, f: 0.35, x: 1370, gesture: 'point' }, { p: 47, f: 0.7, x: 1510 }, { p: 48, x: 1440, dir: -1, gesture: 'cower' }, { p: 49, x: 1930, cut: true }, { p: 49, f: 0.01, x: 2080, pace: 'slow', dir: 1, gesture: 'hug' }, { p: 50, x: 2200, dir: 1, gesture: 'shrug' }, { p: 51, x: 2480, pace: 'fast' }, { p: 51, f: 0.35, x: 2520, gesture: 'pull' }, { p: 51, f: 0.7, x: 3120, cut: true, dir: 1, gesture: 'hug' }, { p: 53, x: 3130, dir: 1, gesture: 'coverMouth' }] },
+        { ...CAST.reyes, x: 480, dir: 1, path: [{ p: 45, x: 480, cut: true, dir: 1, gesture: 'hold' }, { p: 46, x: 460, dir: 1, gesture: 'hold' }, { p: 46, f: 0.45, x: 236, dir: 1, pose: 'kneel', gesture: 'push' }, { p: 47, x: 1020, cut: true, pose: 'stand' }, { p: 47, f: 0.02, x: 1290, dir: 1 }, { p: 47, f: 0.5, x: 1470, gesture: 'hold' }, { p: 48, x: 1540, dir: 1, gesture: 'hold' }, { p: 49, x: 2000, cut: true }, { p: 49, f: 0.01, x: 2200, pace: 'slow', dir: 1, gesture: 'talk' }, { p: 50, x: 2310, dir: -1, gesture: 'talk' }, { p: 50, f: 0.8, dir: -1, gesture: 'hold' }, { p: 51, x: 2470, dir: -1, gesture: 'hold' }, { p: 51, f: 0.35, x: 2570, dir: 1, gesture: 'pull' }, { p: 51, f: 0.8, x: 2540, dir: -1, gesture: 'hold' }, { p: 52, x: 2560, dir: -1, gesture: 'hold' }, { p: 52, f: 0.45, dir: 1, gesture: 'give' }, { p: 52, f: 0.7, dir: 1, gesture: 'push' }, { p: 53, x: 2570, dir: 1, gesture: 'push' }, { p: 53, f: 0.3, dir: -1, gesture: 'freeze' }] },
+      ],
+      objects: [
+        { id: 'ladder', kind: 'tall_ladder', x: 760, depth: 1.7, high: 130 }, { id: 'wardens', kind: 'warden', x: 700, depth: 0.6, n: 2, gap: 62, dir: -1, rise: [[45, 0, 200], [45, 0.14, 200], [45, 0.15, 0, 7]], goes: [[45, 0, 60], [45, 0.4, 60], [45, 0.41, 0, 5], [46, 0.1, -30, 4]], p: [45, 46] }, { id: 'water', kind: 'jet', x: 668, depth: 0.4, up: 40, to: -230, on: [[46, 0, 0], [46, 0.1, 1, 0.5], [46, 0.72, 0, 0.4]], p: 46 },
+        { id: 'drain', kind: 'hatchway', x: 276, depth: 0.1, open: [[45, 0, 0], [46, 0.56, 1, 2]] }, ...[110, 560, 880].map((x, i) => ({ id: `tank${i}`, kind: 'tank', x, depth: [1.3, 1.8, 1.5][i], body: 'one', num: '14,210' })),
+        ...[0, 1, 2, 3, 4].map((i) => ({ id: `wet${i}`, kind: 'sole', x: 1440 + i * 30, depth: 0.5 + 0.1 * i, odd: i % 2, p: 47 })), { id: 'needle', kind: 'needle', x: 1590, depth: 0.3, big: 1.1, p: 47 },
+        { id: 'grille', kind: 'portcullis', x: 1690, depth: 0.5, high: 76, down: [[45, 0, 0], [48, 0.05, 1, 0.35]] }, { id: 'hatch', kind: 'hatchway', x: 1390, depth: 0.5, open: [[45, 0, 1], [48, 0.42, 0, 0.4]], p: 48 },
+        { id: 'round', kind: 'rounddoor', x: 2640, depth: 0.9, open: [[45, 0, 0], [51, 0.4, 0.5, 4], [52, 0.95, 0, 0.3]], rifle: [[45, 0, 0], [53, 0.215, 1]] }, { id: 'three', kind: 'warden', x: 2330, depth: 0.5, n: 3, gap: 54, glow: 2, goes: [[52, 0, -330], [52, 0.05, -60, 12], [53, 0, 40, 9]], p: [52, 53] },
+        { id: 'door', kind: 'rounddoor', x: 3330, depth: 0.4, open: [[45, 0, 0.5], [52, 0.97, 0, 'hit', 0.12]] },
+      ],
+      inserts: [{ id: 'watch', kind: 'pocket_watch', time: '6:52' }, { id: 'siren', kind: 'warning_lamp', state: 'on' }],
+      effects: [{ kind: 'breathingWall', x: 1500, p: 48 }],
+      rows: [
+        { p: 45, type: 'insert', on: 'siren' }, { p: 45, f: 0.13, type: 'hold', on: 'lead', size: 'wide', at: 'left3' }, { p: 45, f: 0.2, type: 'hold', on: 'wardens', size: 'full', at: 'center' }, { p: 45, f: 0.55, type: 'drift', on: 'wardens', size: 'close', at: 'center' }, { p: 45, f: 0.72, type: 'hand', on: 'ellis', size: 'medium', at: 'left3' },
+        { p: 46, type: 'hold', on: 'water', size: 'wide', at: 'right3' }, { p: 46, f: 0.2, type: 'hand', on: 'ellis', size: 'medium', at: 'left3' }, { p: 46, f: 0.45, type: 'hand', on: 'reyes', size: 'close', at: 'left3' }, { p: 46, f: 0.62, type: 'hand', on: 'drain', size: 'medium', at: 'center' }, { p: 46, f: 0.8, type: 'hold', on: 'wardens', size: 'wide', at: 'right3' },
+        { p: 47, type: 'follow', who: 'lead' }, { p: 47, f: 0.3, type: 'hand', on: 'lead', size: 'medium', at: 'left3' }, { p: 47, f: 0.48, type: 'hold', on: 'reyes', size: 'full', at: 'left3' }, { p: 47, f: 0.64, type: 'hand', on: 'lead', size: 'full', at: 'left3' }, { p: 47, f: 0.8, type: 'truck', on: 'lead', size: 'wide', at: 'left3' },
+        { p: 48, type: 'hold', on: 'grille', size: 'full', at: 'right3' }, { p: 48, f: 0.2, type: 'hand', on: 'lead', size: 'medium', at: 'left3' }, { p: 48, f: 0.4, type: 'hand', on: 'hatch', size: 'medium', at: 'left3' }, { p: 48, f: 0.6, type: 'hold', on: 'reyes', size: 'wide', at: 'center' }, { p: 48, f: 0.78, type: 'hand', on: 'lead', size: 'close', at: 'right3' },
+        { p: 49, type: 'follow', who: 'reyes' }, { p: 49, f: 0.25, type: 'hand', on: 'reyes', size: 'medium', at: 'left3' }, { p: 49, f: 0.5, type: 'truck', on: 'lead', size: 'wide', at: 'right3' }, { p: 49, f: 0.75, type: 'hand', on: 'reyes', size: 'close', at: 'right3' },
+        { p: 50, type: 'hand', on: 'lead', size: 'medium', at: 'left3' }, { p: 50, f: 0.25, type: 'hold', on: 'reyes', size: 'wide', at: 'right3' }, { p: 50, f: 0.5, type: 'hand', on: 'reyes', size: 'medium', at: 'left3' }, { p: 50, f: 0.8, type: 'hold', on: 'ellis', size: 'full', at: 'right3' },
+        { p: 51, type: 'follow', who: 'lead' }, { p: 51, f: 0.16, type: 'push', on: 'round', size: 'medium', at: 'right3' }, { p: 51, f: 0.36, type: 'hold', on: 'round', size: 'wide', at: 'center' }, { p: 51, f: 0.55, type: 'hand', on: 'reyes', size: 'close', at: 'left3' }, { p: 51, f: 0.72, type: 'hold', on: 'ellis', size: 'full', at: 'left3' }, { p: 51, f: 0.88, type: 'truck', on: 'lead', size: 'wide', at: 'left3' },
+        { p: 52, type: 'hold', on: 'three', size: 'wide', at: 'left3' }, { p: 52, f: 0.18, type: 'push', on: 'three', size: 'medium', at: 'center' }, { p: 52, f: 0.34, type: 'hand', on: 'reyes', size: 'medium', at: 'left3' }, { p: 52, f: 0.5, type: 'insert', on: 'watch' }, { p: 52, f: 0.62, type: 'hand', on: 'lead', size: 'close', at: 'left3' }, { p: 52, f: 0.97, beat: 'startle', who: 'lead', threat: 'door', hit: 'struck', through: 'door', strength: 2, physical: true, sound: 'slam', emote: '!!' },
+        { p: 53, f: 0.2, beat: 'relief', who: 'lead', threat: 'door', emote: 'shiver' }, { p: 53, f: 0.3, type: 'hand', on: 'round', size: 'close', at: 'center' }, { p: 53, f: 0.4, type: 'hold', on: 'lead', size: 'full', at: 'left3' }, { p: 53, f: 0.5, type: 'hold', on: 'three', size: 'wide', at: 'center' }, { p: 53, f: 0.68, type: 'hand', on: 'lead', size: 'close', at: 'left3' }, { p: 53, f: 0.85, type: 'truck', on: 'ellis', size: 'wide', at: 'left3' },
+      ],
     },
-  },
-
-  // --------------------------------------------------------------------------
-  // CH 4: The Vat-House and the Serial Plate 14,210 (paras 65..88)
-  // Shots: Wide glowing vat conservatory -> Protagonist follow inspecting vats
-  //        -> Horror close-up: specimen inside Vat 14,210 wakes up & presses glass!
-  // --------------------------------------------------------------------------
-  4: {
-    air: 'mist',
-    worldW: 1440,
-    worldH: 270,
-    shots: [
-      { u0: 0.00, u1: 0.14, type: 'hold',   x0: 0,   y0: 0, actorX0: 110, dir: 1, zoom: 1.0 },
-      { u0: 0.14, u1: 0.56, type: 'follow', x0: 80,  y0: 0, actorX0: 140, actorX1: 860, speed: 20 },
-      { u0: 0.56, u1: 0.72, type: 'horror', x0: 820, y0: 0, actorX0: 930, dir: 1, zoom: 1.0 },
-      { u0: 0.72, u1: 0.86, type: 'horror', x0: 820, y0: 0, actorX0: 930, dir: 1, zoom: 1.5, focusX: 0.54, focusY: 0.50 },
-      { u0: 0.86, u1: 1.00, type: 'horror', x0: 820, y0: 0, actorX0: 930, dir: 1, zoom: 2.0, focusX: 0.54, focusY: 0.48 }, // Tight 8x close-up on awakening Vat 14,210!
-    ],
-    paint({ layers: L }, { stack, seed }) {
-      const { bg2, bg1, surface: surf, fore } = L;
-      const putSurf = makeSurfacePainter(surf, seed + 40);
-      paintCorridorBackdrop(bg2, stack, seed + 41, { x0: 0, x1: bg2.w });
-      paintCavernStrata(bg1, stack, 'bg1', seed + 42, { x0: 0, x1: bg1.w });
-      paintVaultCeiling(surf, putSurf, 0, 36);
-      const floor = shapeRect(0, 226, 1440, 44);
-      putSurf(floor, formBevel(floor, { width: 2 }), STONE, 2, 'courses', { cell: 12, bond: 'slabs' }, { z: Z.SURFACE, occ: 220 });
-      // Giant amber containment vats along the conservatory
-      for (const vx of [220, 460, 700, 1040, 1260]) {
-        const tank = shapeRect(vx, 58, 76, 152);
-        putSurf(tank, formRound({ box: boxOf(tank), of: 'cylinder', bands: 5 }), BRONZE, 2, 'panels', { cell: 16 }, { z: Z.WALL - 0.01, occ: 140 });
-        surf.brush({ z: Z.WALL - 0.02, occ: 0, emis: 75 }).rect(vx + 8, 70, 60, 126, GLOW[1]);
-        surf.brush({ z: Z.PROP, occ: 160 }).rect(vx - 4, 54, 84, 12, BRONZE[3]).rect(vx - 4, 206, 84, 20, BRONZE[2]);
-      }
-      bakeOcclusion(surf, { reach: 4, contact: 0.45, crevice: 0.35 });
-      paintForeCorners(fore, [[0, 0, 18, 80], [1416, 0, 24, 86]]);
+    // ======== 7. Two Hundred and Twelve
+    7: {
+      mood: 'navy', paras: [54, 60], worldW: 3840, cover: ['lead', 'ellis', 'guard1', 'guard2', 'reel'], biomes: [{ kind: 'conduit', x1: 960, high: 1.95, light: 'cold', k: 0.8, step: 11 }, { kind: 'conduit', x0: 960, x1: 2880, high: 4.2, light: 'cold', k: 1.2, r: 6, step: 9 }, { kind: 'conduit', x0: 2880, high: 3.2, light: 'amber', k: 1.2, mood: 'rust' }],
+      people: [
+        { ...CAST.lead, x: 420, dir: 1, path: [{ p: 54, torch: true, x: 400, cut: true, pose: 'sit', bed: false, gesture: 'hug', dir: 1 }, { p: 55, gesture: 'talk', pose: 'sit', bed: false }, { p: 55, f: 0.4, pose: 'stand', x: 700, pace: 'slow' }, { p: 55, f: 0.56, x: 1060, cut: true }, { p: 55, f: 0.58, x: 1200, dir: 1, pace: 'slow', gesture: 'torch' }, { p: 55, f: 0.74, gesture: 'read' }, { p: 56, x: 1420, pace: 'slow', dir: 1, gesture: 'torch' }, { p: 56, f: 0.64, gesture: 'hips' }, { p: 57, x: 1600, pace: 'slow', dir: 1, gesture: 'torch' }, { p: 57, f: 0.5, gesture: 'freeze' }, { p: 57, f: 0.78, gesture: 'refuse' }, { p: 58, x: 1716, cut: true, pose: 'kneel', dir: 1, gesture: 'reach' }, { p: 58, f: 0.74, gesture: 'cover' }, { p: 59, pose: 'stand', dir: -1, gesture: 'freeze' }, { p: 59, f: 0.38, x: 2930, cut: true, dir: 1 }, { p: 59, f: 0.4, x: 3260, pace: 'slow', dir: 1 }, { p: 59, f: 0.8, x: 3300, dir: 1, gesture: 'up' }, { p: 60, x: 3700, pace: 'slow', dir: 1 }] },
+        { ...CAST.ellis, x: 340, dir: 1, p: [54, 58], path: [{ p: 54, x: 330, cut: true, pose: 'sit', bed: false, gesture: 'coverMouth', dir: 1 }, { p: 55, gesture: 'coverMouth', pose: 'sit', bed: false }, { p: 55, f: 0.4, pose: 'stand', x: 620, pace: 'slow' }, { p: 55, f: 0.56, x: 1100, cut: true }, { p: 55, f: 0.58, x: 1280, dir: 1, pace: 'slow' }, { p: 56, x: 1510, pace: 'slow', dir: 1 }, { p: 56, f: 0.4, dir: -1, gesture: 'talk' }, { p: 56, f: 0.78, dir: -1, gesture: 'wave' }, { p: 56, f: 0.86, x: 1700, dir: 1, gesture: 'torch' }, { p: 57, x: 1900, dir: 1, gesture: 'up' }, { p: 57, f: 0.34, dir: 1, gesture: 'count' }, { p: 57, f: 0.47, dir: -1, gesture: 'coverMouth' }, { p: 57, f: 0.86, x: 1870, dir: -1, gesture: 'coverMouth' }, { p: 58, x: 1860, dir: -1, gesture: 'freeze' }, { p: 58, f: 0.5, x: 2560, cut: true }] },
+      ],
+      objects: [
+        { id: 'duct_grille', kind: 'portcullis', x: 800, depth: 0.9, high: 56, down: 1 }, { id: 'stream', kind: 'flood', x: 1440, depth: -0.4, w: 960, high: [[54, 0, 9], [59, 0, 9], [59, 0.3, 40]], still: [[54, 0, 0], [57, 0.45, 1]], p: [55, 59] }, { id: 'stream2', kind: 'flood', x: 2400, depth: -0.4, w: 960, high: [[54, 0, 9], [59, 0, 9], [59, 0.3, 40]], still: [[54, 0, 0], [57, 0.45, 1]], p: [55, 59] },
+        { id: 'rungs', kind: 'greenladder', x: 1990, depth: 1.5, scale: 1.25 }, { id: 'gate', kind: 'portcullis', x: 1790, depth: 0.1, high: 142, gap: 15, down: [[54, 0, 0], [57, 0.957, 1, 'hit', 0.14]] }, { id: 'feet', kind: 'warden', x: 1926, depth: 0.5, n: 2, gap: 46, dir: -1, glow: 2, goes: [[57, 0, 760], [57, 0.97, 300], [58, 0, 0, 3], [58, 0.55, 0], [58, 0.56, 320, 9]], p: [57, 58] }, { id: 'reel', kind: 'reel', x: 1830, depth: -0.05, goes: [[58, 0, 0], [58, 0.56, 0], [58, 0.57, -74, 3]], p: 58 },
+        { id: 'far', kind: 'warden', x: 1370, depth: 0.4, n: 2, gap: 52, glow: 2, dir: 1, goes: [[59, 0, -180], [59, 0.15, -180], [59, 0.16, 190, 10]], p: 59 }, { id: 'guard1', kind: 'warden', x: 3180, depth: 0.5, n: 1, dir: 1, goes: [[59, 0.38, -310], [59, 0.4, 0, 11], [60, 0, 0], [60, 0.01, 400, 14]], p: [59, 60] }, { id: 'guard2', kind: 'warden', x: 3360, depth: -0.35, n: 1, dir: 1, goes: [[59, 0.38, -310], [59, 0.4, 0, 11], [60, 0, 0], [60, 0.01, 400, 14]], p: [59, 60] },
+        { id: 'needle', kind: 'needle', x: 3340, depth: -0.5, big: 0.7, goes: [[59, 0.5, -180], [59, 0.55, 40, 9]], float: true, p: 59 }, { id: 'hand', kind: 'fromBelow', x: 3520, depth: 1, out: [[59, 0, 6], [59, 0.82, 6], [59, 0.86, 0, 2.4]], up: 84, p: 59 },
+      ],
+      inserts: [{ id: 'watch', kind: 'pocket_watch', time: '7:10' }, { id: 'log', kind: 'checklist_ticked', title: 'RUNOFF LOG', sub: 'SITE 114', items: ['wet wall, pump 3', 'wet floor, adit 2', 'salt water, 7th St', 'two crews, no line'], open: 3 }],
+      rows: [
+        { p: 54, type: 'hold', on: 'lead', size: 'wide', at: 'left3' }, { p: 54, f: 0.16, type: 'hand', on: 'lead', size: 'medium', at: 'left3' }, { p: 54, f: 0.36, type: 'truck', on: 'duct_grille', size: 'wide', at: 'right3' }, { p: 54, f: 0.54, type: 'drift', on: 'duct_grille', size: 'close', at: 'center' }, { p: 54, f: 0.7, type: 'hand', on: 'ellis', size: 'medium', at: 'left3' }, { p: 54, f: 0.86, type: 'hand', on: 'ellis', size: 'close', at: 'center' },
+        { p: 55, type: 'hand', on: 'lead', size: 'medium', at: 'right3' }, { p: 55, f: 0.2, type: 'hold', on: 'ellis', size: 'wide', at: 'left3' }, { p: 55, f: 0.4, type: 'follow', who: 'lead' }, { p: 55, f: 0.56, type: 'truck', on: 'lead', size: 'wide', at: 'left3' }, { p: 55, f: 0.73, type: 'insert', on: 'watch' }, { p: 55, f: 0.86, type: 'hand', on: 'lead', size: 'close', at: 'left3' },
+        { p: 56, type: 'hold', on: 'ellis', size: 'full', at: 'right3' }, { p: 56, f: 0.2, type: 'hold', on: 'ellis', size: 'wide', at: 'center' }, { p: 56, f: 0.4, type: 'hand', on: 'ellis', size: 'medium', at: 'right3' }, { p: 56, f: 0.6, type: 'hand', on: 'lead', size: 'close', at: 'left3' }, { p: 56, f: 0.78, type: 'hold', on: 'ellis', size: 'full', at: 'left3' },
+        { p: 57, type: 'truck', on: 'rungs', size: 'wide', at: 'right3' }, { p: 57, f: 0.2, type: 'hand', on: 'rungs', size: 'medium', at: 'center' }, { p: 57, f: 0.34, type: 'hand', on: 'ellis', size: 'close', at: 'right3' }, { p: 57, f: 0.5, type: 'hold', on: 'lead', size: 'full', at: 'left3' }, { p: 57, f: 0.64, type: 'hand', on: 'ellis', size: 'medium', at: 'center' }, { p: 57, f: 0.957, beat: 'startle', who: 'ellis', threat: 'gate', hit: 'struck', through: 'gate', strength: 3, physical: true, sound: 'slam', emote: '!!' },
+        { p: 58, f: 0.196, beat: 'relief', who: 'lead', threat: 'gate' }, { p: 58, f: 0.34, type: 'drift', on: 'feet', size: 'close', at: 'center' }, { p: 58, f: 0.52, type: 'hand', on: 'reel', size: 'medium', at: 'center' }, { p: 58, f: 0.74, type: 'hand', on: 'lead', size: 'close', at: 'left3' }, { p: 58, f: 0.88, type: 'hold', on: 'gate', size: 'wide', at: 'right3' },
+        { p: 59, type: 'hold', on: 'lead', size: 'wide', at: 'right3' }, { p: 59, f: 0.17, type: 'push', on: 'far', size: 'medium', at: 'left3' }, { p: 59, f: 0.38, type: 'follow', who: 'lead' }, { p: 59, f: 0.58, type: 'hand', on: 'needle', size: 'close', at: 'center' }, { p: 59, f: 0.78, type: 'hand', on: 'hand', size: 'close', at: 'right3' }, { p: 59, f: 0.92, type: 'hand', on: 'lead', size: 'medium', at: 'left3' },
+        { p: 60, type: 'follow', who: 'lead' }, { p: 60, f: 0.2, type: 'insert', on: 'log' }, { p: 60, f: 0.44, type: 'hold', on: 'lead', size: 'wide', at: 'left3' }, { p: 60, f: 0.74, type: 'hand', on: 'lead', size: 'close', at: 'right3' },
+      ],
     },
-    setup({ app, stack, duration, seed, W, H, camera }) {
-      const wind = createWind({ x: -4, gust: 4, seed });
-      const life = createLife({ wind, view: [W, H], seed, layers: stack });
-      life.add(createLobes({ moves: rise({ from: [1078, 195], dir: -90, len: 110, speed: 14, sway: 4 }), look: veil({ ramp: 'MIST' }), colors: [GLOW[2], GLOW[1], MIST[0]] }));
-      const res = createBody({ built: onTwo(), row: RESEARCHER_ROW, size: 62 });
-      return {
-        registerRamps: { BRINE, MIST },
-        reset() { life.reset(); },
-        update(dt, simT, shot) {
-          life.update(dt, camera);
-          poseResearcher(res, simT, shot);
-        },
-        render(r, t, shot) {
-          const k = knockEnv(t, duration, [0.76, 0.81, 0.86]);
-          app.renderer.setScreenShake(Math.abs(k) > 0.04 ? Math.round(k * 1.8) : 0, Math.abs(k) > 0.04 ? Math.round(k * 1.2) : 0);
-          life.draw(r.batch, 0, r.camera);
-          // Specimens suspended inside the amber vats!
-          drawVatSpecimen(r, 258, 134, t, { awake: 0 });
-          drawVatSpecimen(r, 498, 134, t + 1.4, { awake: 0 });
-          drawVatSpecimen(r, 738, 134, t + 2.7, { awake: shot.type === 'follow' && shot.localU > 0.7 ? 0.5 : 0 });
-          const awakeHero = shot.type === 'horror' ? Math.min(1, Math.max(0, (shot.localU - 0.18) * 2.2)) : 0;
-          drawVatSpecimen(r, 1078, 134, t + 0.5, { awake: awakeHero });
-          drawVatSpecimen(r, 1298, 134, t + 3.1, { awake: awakeHero * 0.85 });
-
-          if (shot.actorX !== null) {
-            res.draw(r, Math.round(shot.actorX), 226, Z.ACTOR, 'researcher');
-            addActorFlashlight(r, Math.round(shot.actorX), 226, shot.dir, t);
-          }
-          life.draw(r.batch, 1); life.drawFx(r.fx); life.lights(r);
-          for (const vx of [258, 498, 738, 1078, 1298]) {
-            if (Math.abs(vx - (r.camera.x + 240)) < 320) {
-              r.addLight({ name: `vat_${vx}`, x: vx, y: 134, color: LIGHT_COLORS.amber, intensity: 1.55, radius: 225, kind: 'point', scatter: 0.62 });
-            }
-          }
-          drawShotCutFade(r, r.camera.x, r.camera.y, W, H, shot.cutFade);
-        },
-      };
+    // ======== 8. Delivered
+    8: {
+      mood: 'violet', paras: [61, 67], worldW: 4320, cover: ['lead', 'keeper', 'far_keeper', 'dish'], biomes: [{ kind: 'parliament', x1: 1440 }, { kind: 'school_classroom', x0: 1440, x1: 2400, mood: 'bottle' }, { kind: 'gallery', x0: 2400, x1: 3360 }, { kind: 'racks', x0: 3360 }],
+      people: [
+        { id: 'far_me', role: 'researcher', x: 2745, depth: 9.4, dir: 1, silhouette: false, path: [{ p: 61, x: 2560, cut: true, dir: 1 }, { p: 61, f: 0.03, x: 2745, dir: 1 }, { p: 61, f: 0.45, pose: 'kneel', dir: 1 }], scale: 1.25 },
+        { id: 'kid1', role: 'girl', x: 1850, dir: 1, p: 67, gesture: 'hips', path: [{ p: 67, f: 0.53, dir: 1, gesture: 'point' }] }, { id: 'kid2', role: 'child', x: 2010, dir: -1, p: 67, path: [{ p: 67, f: 0.5, dir: -1, pose: 'crouch', gesture: 'watch' }] },
+        { ...CAST.lead, x: 560, dir: 1, path: [{ p: 61, x: 330, cut: true, dir: 1, torch: true }, { p: 61, f: 0.05, x: 560, pace: 'slow', dir: 1 }, { p: 61, f: 0.45, x: 568, dir: 1, pose: 'kneel', torch: false, gesture: 'none' }, { p: 62, pose: 'kneel', dir: 1, gesture: 'cower' }, { p: 62, f: 0.3, pose: 'kneel', dir: 1, gesture: 'watch' }, { p: 62, f: 0.72, pose: 'kneel', dir: -1, gesture: 'lookRound' }, { p: 63, pose: 'kneel', dir: 1, gesture: 'talk' }, { p: 64, pose: 'kneel', dir: 1, gesture: 'read' }, { p: 65, pose: 'kneel', dir: 1, gesture: 'start' }, { p: 66, pose: 'kneel', dir: 1, gesture: 'freeze' }, { p: 67, pose: 'kneel', dir: -1, gesture: 'watch' }, { p: 67, f: 0.7, pose: 'kneel', dir: 1, gesture: 'hug' }] },
+      ],
+      objects: [
+        { id: 'fallen', kind: 'fallen', x: 598, depth: 0.12, on: [[61, 0, 0], [61, 0.45, 0], [61, 0.455, 1]] }, { id: 'alarm', kind: 'alarm', x: 850, depth: 0.8, on: [[61, 0, 0], [65, 0.12, 0], [65, 0.13, 1, 3], [66, 0.5, 0.45, 4]] },
+        { id: 'far_keeper', kind: 'keeper', x: 2900, depth: 10.5, red: [[61, 0, 0], [65, 0.12, 0], [65, 0.14, 1, 8]] }, { id: 'far_desk', kind: 'leadstrip', x: 2790, depth: 9.6, desk: true, out: 0 }, { id: 'far_guards', kind: 'warden', x: 2712, depth: 10, n: 2, gap: 34, dir: 1, glow: 2, goes: [[61, 0, -200], [61, 0.03, 0, 9], [66, 0.3, 0], [66, 0.31, -300, 14]] }, { id: 'far_torch', kind: 'fallen', x: 2762, depth: 9.2, on: [[61, 0, 0], [61, 0.45, 0], [61, 0.455, 0.5]] }, { id: 'far_alarm', kind: 'alarm', x: 2900, depth: 10, radius: 190, on: [[61, 0, 0], [65, 0.12, 0], [65, 0.13, 1, 3]] },
+        { id: 'sitting', kind: 'lurker', x: 2990, depth: 2.3, up: 8, there: [[61, 0, 0], [62, 0.6, 1], [66, 0.9, 0]], p: [62, 66] },
+        { id: 'rack', kind: 'rack', x: 3680, depth: 9.1, out: [[61, 0, 0], [66, 0.4, 0], [66, 0.44, 0.75, 14]] },
+        { id: 'pictures', kind: 'lantern_show', x: 345, depth: 2.2, n: [[63, 0, 0], [63, 0.28, 1], [63, 0.41, 4], [63, 0.57, 5]], on: [[61, 0, 0], [63, 0.11, 1], [63, 0.97, 0]], p: 63 }, { id: 'grate', kind: 'hatchway', x: 1930, depth: -0.05, open: 0, p: 67 }, { id: 'reach', kind: 'jet', x: 1926, depth: -0.04, up: 2, to: 30, on: [[67, 0, 0], [67, 0.6, 0.5, 2]], p: 67 },
+        { id: 'keeper', kind: 'keeper', x: 850, depth: 1.1, red: [[61, 0, 0], [65, 0.12, 0], [65, 0.14, 1, 8]] }, { id: 'dish', kind: 'dish', x: 724, depth: 0.15, melt: [[61, 0, 0], [61, 0.72, 0], [61, 0.74, 0.25, 6], [65, 0, 0.3], [65, 0.1, 1, 6]] }, { id: 'watch', kind: 'watch', x: 738, depth: 0.12, up: 30, p: [62, 67] }, { id: 'radio', kind: 'handset', x: 716, depth: 0.1, up: 31, p: 61 },
+        { id: 'strip', kind: 'leadstrip', x: 640, depth: 0.3, desk: true, words: '14-208  -', out: [[62, 0.16, 0], [62, 0.2, 1, 3]], p: [61, 62] }, { id: 'slot', kind: 'leadstrip', x: 640, depth: 0.31, desk: true, out: 0, p: [63, 67] }, { id: 'tape', kind: 'leadstrip', x: 640, depth: 0.3, words: 'DELIVERED', out: [[64, 0.44, 0], [64, 0.46, 1, 3]], p: [64, 65] }, { id: 'tape0', kind: 'leadstrip', x: 640, depth: 0.3, words: '1974  1998', out: [[61, 0, 0], [64, 0.04, 1, 3], [64, 0.44, 0]], p: 64 },
+        { id: 'guard1', kind: 'warden', x: 516, depth: 0.7, dir: 1, glow: 2, goes: [[61, 0, -230], [61, 0.05, 0, 9], [66, 0.3, 0], [66, 0.31, -520, 16]] }, { id: 'guard2', kind: 'warden', x: 452, depth: 0.2, dir: 1, glow: 2, goes: [[61, 0, -230], [61, 0.05, 0, 9], [66, 0.3, 0], [66, 0.31, -520, 16]] },
+        { id: 'figure', kind: 'lurker', x: 220, depth: 9.2, up: 78, there: [[61, 0, 0], [62, 0.6, 1], [66, 0.9, 0]], p: [62, 66] }, { id: 'ranks', kind: 'warden', x: 3640, depth: 3, n: 9, gap: 46, glow: 1, dir: 1, goes: [[66, 0, -60], [66, 0.42, -60], [66, 0.44, 330, 22]], p: [66, 67] }, { id: 'ranks2', kind: 'warden', x: 3700, depth: 1.2, n: 7, gap: 56, glow: 1, dir: 1, goes: [[66, 0, -200], [66, 0.42, -200], [66, 0.46, 260, 24]], p: [66, 67] },
+        { id: 'map', kind: 'mainsmap', x: 420, depth: 1.4, on: [[67, 0, 0], [67, 0.02, 1, 4]], red: [[67, 0, 0], [67, 0.3, 0], [67, 0.32, 1, 7]], p: 67 },
+        { id: 'mainpipe', kind: 'waterpipe', x: 4130, depth: 2, p: [66, 67] },
+      ],
+      inserts: [{ id: 'clock', kind: 'pocket_watch', time: '8:02' }, { id: 'card', kind: 'ledger_struck', title: 'ACCOUNTS', rows: [['14-196', '1974', 'FOUND'], ['14-199', '1998', 'FOUND'], ['14-209', 'CALLUM', 'FOUND'], ['14-210', 'REYES', 'FOUND']], strike: -1 }],
+      effects: [{ kind: 'dustfall', x: 850, p: 66 }],
+      rows: [
+        { p: 61, type: 'truck', on: 'far_keeper', size: 'wide', at: 'center' }, { p: 61, f: 0.2, type: 'push', on: 'keeper', size: 'medium', at: 'center' }, { p: 61, f: 0.44, type: 'hold', on: 'lead', size: 'wide', at: 'center' }, { p: 61, f: 0.62, type: 'hand', on: 'dish', size: 'close', at: 'right3' }, { p: 61, f: 0.84, type: 'hand', on: 'lead', size: 'medium', at: 'left3' },
+        { p: 62, type: 'push', on: 'keeper', size: 'medium', at: 'high' }, { p: 62, f: 0.17, type: 'hand', on: 'strip', size: 'close', at: 'center' }, { p: 62, f: 0.36, type: 'hold', on: 'lead', size: 'wide', at: 'left3' }, { p: 62, f: 0.52, type: 'hand', on: 'strip', size: 'insert', at: 'center' }, { p: 62, f: 0.66, type: 'truck', on: 'far_me', size: 'wide', at: 'left3' }, { p: 62, f: 0.794, beat: 'dread', who: 'lead', threat: 'figure', wrong: false, emote: '?' },
+        { p: 63, type: 'hold', on: 'guard1', size: 'wide', at: 'left3' }, { p: 63, f: 0.12, type: 'push', on: 'pictures', size: 'medium', at: 'center' }, { p: 63, f: 0.28, type: 'hold', on: 'lead', size: 'wide', at: 'right3' }, { p: 63, f: 0.41, type: 'drift', on: 'pictures', size: 'close', at: 'center' }, { p: 63, f: 0.57, type: 'hold', on: 'pictures', size: 'full', at: 'left3' }, { p: 63, f: 0.76, type: 'hand', on: 'lead', size: 'medium', at: 'left3' },
+        { p: 64, type: 'hand', on: 'tape0', size: 'medium', at: 'center' }, { p: 64, f: 0.18, type: 'insert', on: 'card' }, { p: 64, f: 0.32, type: 'hold', on: 'lead', size: 'wide', at: 'right3' }, { p: 64, f: 0.46, type: 'hand', on: 'lead', size: 'close', at: 'left3' }, { p: 64, f: 0.64, type: 'drift', on: 'sitting', size: 'full', at: 'right3' }, { p: 64, f: 0.88, beat: 'reveal', who: 'lead', threat: 'tape', strength: 2, size: 'insert', sound: 'click' },
+        { p: 65, type: 'hand', on: 'dish', size: 'close', at: 'center' }, { p: 65, f: 0.18, type: 'push', on: 'keeper', size: 'medium', at: 'high' }, { p: 65, f: 0.4, type: 'hold', on: 'lead', size: 'wide', at: 'left3' }, { p: 65, f: 0.58, type: 'hand', on: 'keeper', size: 'close', at: 'high' }, { p: 65, f: 0.77, type: 'hold', on: 'far_keeper', size: 'wide', at: 'right3' },
+        { p: 66, type: 'hand', on: 'lead', size: 'medium', at: 'left3' }, { p: 66, f: 0.2, type: 'hold', on: 'keeper', size: 'full', at: 'center' }, { p: 66, f: 0.44, type: 'truck', on: 'rack', size: 'wide', at: 'center' }, { p: 66, f: 0.62, type: 'hand', on: 'ranks2', size: 'medium', at: 'right3' }, { p: 66, f: 0.8, type: 'hold', on: 'mainpipe', size: 'wide', at: 'right3' },
+        { p: 67, type: 'push', on: 'map', size: 'medium', at: 'center' }, { p: 67, f: 0.22, type: 'hold', on: 'map', size: 'close', at: 'center' }, { p: 67, f: 0.36, type: 'hold', on: 'lead', size: 'wide', at: 'right3' }, { p: 67, f: 0.5, type: 'truck', on: 'grate', size: 'wide', at: 'center' }, { p: 67, f: 0.6, type: 'hand', on: 'grate', size: 'close', at: 'center' }, { p: 67, f: 0.68, type: 'hand', on: 'watch', size: 'close', at: 'center' }, { p: 67, f: 0.84, type: 'hand', on: 'lead', size: 'medium', at: 'left3' },
+      ],
     },
-  },
-
-  // --------------------------------------------------------------------------
-  // CH 5: The Ceramic Wardens (paras 89..112)
-  // Shots: Red alarm corridor -> Protagonist REVERSE FLEE (R -> L!) ->
-  //        Close-range Ceramic Wardens blocking the bronze gate!
-  // --------------------------------------------------------------------------
-  5: {
-    air: 'mist',
-    worldW: 1440,
-    worldH: 270,
-    shots: [
-      { u0: 0.00, u1: 0.16, type: 'hold',   x0: 880, y0: 0, actorX0: 1120, dir: -1, zoom: 1.0 },
-      { u0: 0.16, u1: 0.58, type: 'follow', x0: 880, y0: 0, actorX0: 1120, actorX1: 340, speed: 28, dir: -1 },
-      { u0: 0.58, u1: 0.72, type: 'horror', x0: 120, y0: 0, actorX0: 250, dir: 1, zoom: 1.0 },
-      { u0: 0.72, u1: 0.86, type: 'horror', x0: 120, y0: 0, actorX0: 250, dir: 1, zoom: 1.5, focusX: 0.62, focusY: 0.52 },
-      { u0: 0.86, u1: 1.00, type: 'horror', x0: 120, y0: 0, actorX0: 250, dir: 1, zoom: 2.0, focusX: 0.66, focusY: 0.48 }, // Tight 8x close-up on Ceramic Wardens!
-    ],
-    paint({ layers: L }, { stack, seed }) {
-      const { bg2, bg1, surface: surf, fore } = L;
-      const putSurf = makeSurfacePainter(surf, seed + 50);
-      paintCorridorBackdrop(bg2, stack, seed + 51, { x0: 0, x1: bg2.w });
-      paintCorridorBackdrop(bg1, stack, seed + 52, { x0: 0, x1: bg1.w });
-      paintVaultCeiling(surf, putSurf, 0, 38);
-      const floor = shapeRect(0, 224, 1440, 46);
-      putSurf(floor, formBevel(floor, { width: 2 }), STONE, 2, 'courses', { cell: 12, bond: 'slabs' }, { z: Z.SURFACE, occ: 220 });
-      // Heavy bronze containment gate arches
-      for (const gx of [160, 520, 880, 1240]) {
-        const arch = shapeRect(gx, 38, 28, 186);
-        putSurf(arch, formBevel(arch, { width: 2 }), BRONZE, 2, 'panels', { cell: 14 }, { z: Z.WALL, occ: 180 });
-      }
-      bakeOcclusion(surf, { reach: 4, contact: 0.45, crevice: 0.35 });
-      paintForeCorners(fore, [[120, 0, 18, 72], [960, 0, 20, 72]]);
+    // ======== 9. Who Was Knocking
+    9: {
+      mood: 'rust', paras: [68, 76], worldW: 5280, cover: ['me', 'lead', 'pale', 'hammers', 'below', 'guard2'], biomes: [{ kind: 'parliament', x1: 1440, mood: 'violet' }, { kind: 'conduit', x0: 1440, x1: 1920, high: 3.1, light: 'amber', first: 2, k: 1.2 }, { kind: 'hammer_room', x0: 1920, x1: 2880 }, { kind: 'rungs', x0: 2880, x1: 3360, mood: 'navy' }, { kind: 'trench', x0: 3360, x1: 4320, mood: 'navy' }, { kind: 'seats', x0: 4320, mood: 'violet' }],
+      people: [
+        { ...CAST.lead, x: 560, dir: 1, p: [68, 69], path: [{ p: 68, x: 560, cut: true, pose: 'kneel', dir: 1, gesture: 'freeze' }, { p: 68, f: 0.5, pose: 'kneel', dir: -1, gesture: 'lookRound' }, { p: 68, f: 0.86, pose: 'kneel', dir: 1, gesture: 'none' }, { p: 69, pose: 'kneel', dir: 1, gesture: 'freeze' }, { p: 69, f: 0.99, x: 1600, cut: true, pose: 'stand' }, { p: 70, f: 0.99, x: 2200, cut: true }, { p: 73, f: 0.99, x: 2560, cut: true }, { p: 75, f: 0.99, x: 3112, cut: true }, { p: 76, f: 0.46, x: 3900, cut: true }] },
+        { id: 'me', role: 'archives_shirt', x: 1560, dir: 1, p: [70, 76], path: [{ p: 70, x: 1500, cut: true, dir: 1 }, { p: 70, f: 0.02, x: 1660, pace: 'slow', dir: 1, gesture: 'lookRound' }, { p: 70, f: 0.42, x: 1636, dir: 1, gesture: 'pulled' }, { p: 70, f: 0.6, gesture: 'think' }, { p: 71, x: 1990, cut: true, torch: true }, { p: 71, f: 0.1, x: 2110, pace: 'slow', dir: 1 }, { p: 71, f: 0.34, x: 2300, pace: 'slow', dir: 1 }, { p: 71, f: 0.72, x: 2110, dir: 1 }, { p: 72, x: 2340, dir: 1 }, { p: 72, f: 0.25, x: 2386, dir: 1, torch: false, gesture: 'reach' }, { p: 72, f: 0.44, gesture: 'wipe' }, { p: 72, f: 0.62, x: 2330, dir: 1, gesture: 'cower' }, { p: 72, f: 0.78, gesture: 'listen' }, { p: 73, x: 2300, dir: 1, gesture: 'listen' }, { p: 73, f: 0.6, x: 2310, dir: 1, torch: true }, { p: 74, x: 2560, dir: 1, torch: true }, { p: 74, f: 0.64, torch: false, x: 2600, dir: 1, gesture: 'pull' }, { p: 74, f: 0.84, x: 2606, dir: 1, gesture: 'hold' }, { p: 75, gesture: 'pull' }, { p: 75, f: 0.1, x: 2420, cut: true, pose: 'sit', bed: false, dir: 1, gesture: 'none' }, { p: 75, f: 0.4, gesture: 'cover', pose: 'sit', bed: false }, { p: 76, x: 3112, cut: true, pose: 'climb', dir: 1 }, { p: 76, f: 0.46, x: 3900, cut: true, pose: 'kneel', dir: 1, gesture: 'talk' }] },
+        { ...CAST.pale, x: 1480, dir: 1, p: [69, 71], path: [{ p: 69, x: 1470, cut: true }, { p: 70, x: 1456, cut: true, dir: 1 }, { p: 70, f: 0.03, x: 1622, pace: 'slow', dir: 1, gesture: 'none' }, { p: 70, f: 0.26, x: 1596, dir: 1, gesture: 'reach' }, { p: 70, f: 0.84, x: 1590, dir: 1, gesture: 'none' }, { p: 71, x: 1940, cut: true, dir: -1 }] },
+        { ...CAST.vance, id: 'boss', x: 3610, dir: 1, p: 68, path: [{ p: 68, x: 3600, cut: true, dir: 1, gesture: 'freeze' }, { p: 68, f: 0.24, x: 3500, dir: -1 }] }, { id: 'gun1', role: 'guard', x: 3700, dir: 1, p: 68, path: [{ p: 68, x: 3706, cut: true, dir: 1, gesture: 'call' }, { p: 68, f: 0.2, x: 3650, dir: 1, gesture: 'backAway' }] }, { id: 'gun2', role: 'guard:2', x: 3660, dir: 1, p: 68, path: [{ p: 68, x: 3646, cut: true, dir: 1, gesture: 'shield' }, { p: 68, f: 0.26, x: 3560, dir: -1 }] },
+        { id: 'mask1', role: 'guard', x: 3860, dir: 1, p: 76, path: [{ p: 76, x: 3850, cut: true, dir: 1, gesture: 'pull' }, { p: 76, f: 0.66, x: 3830, dir: 1, gesture: 'hips' }] }, { id: 'mask2', role: 'guard', x: 3960, dir: -1, p: 76, path: [{ p: 76, x: 3955, cut: true, dir: -1, gesture: 'pull' }, { p: 76, f: 0.7, x: 3990, dir: 1, gesture: 'call' }] },
+      ],
+      objects: [
+        { id: 'fallen', kind: 'fallen', x: 560, depth: 0.5, dir: 1, p: [68, 69], on: [[68, 0, 1], [69, 0.95, 0]] },
+        { id: 'shaft_gate', kind: 'gate', x: 3880, depth: 2.55, open: 1, doors: 1, p: 68 }, { id: 'met', kind: 'warden', x: 3880, depth: 1.2, n: 3, gap: 44, dir: -1, glow: 2, goes: [[68, 0, 40], [68, 0.13, 40], [68, 0.15, -90, 5]], p: 68 }, { id: 'hose', kind: 'jet', x: 3780, depth: 0.6, up: 44, to: -110, on: [[68, 0, 0], [68, 0.19, 0], [68, 0.2, 1, 0.3]], p: 68 },
+        { id: 'sister', kind: 'hammers', x: 4560, depth: 1.6, wire: [73, 0.2], p: 73 }, { id: 'waiting', kind: 'seated', x: 4700, depth: 2.3, n: 9, look: 4, up: [[68, 0, 0], [73, 0.56, 1, 2]], p: 73 },
+        { id: 'keeper', kind: 'keeper', x: 850, depth: 1.1, red: 1, p: [68, 69] }, { id: 'slot', kind: 'leadstrip', x: 640, depth: 0.3, desk: true, out: 1, p: [68, 69] }, { id: 'dish', kind: 'dish', x: 724, depth: 0.15, melt: 1, p: [68, 69] },
+        { id: 'guard1', kind: 'warden', x: 516, depth: 0.7, dir: 1, glow: 2, goes: [[68, 0, 0], [68, 0.44, 0], [68, 0.46, -60, 4]], p: [68, 69] }, { id: 'guard2', kind: 'warden', x: 452, depth: 0.2, dir: 1, glow: 2, goes: [[68, 0, 0], [68, 0.44, 0], [68, 0.46, -50, 4]], p: [68, 69] }, { id: 'coat', kind: 'coat', x: 486, depth: 0.15, there: [[68, 0, 0], [69, 0.88, 1]], p: 69 },
+        { id: 'figure', kind: 'lurker', x: 220, depth: 9.2, up: 78, there: 0, p: 68 }, { id: 'below', kind: 'fromBelow', x: 606, depth: 0.05, out: [[68, 0, 0], [68, 0.916, 6, 'hit', 0.25]], body: [[68, 0, 0], [69, 0.04, 1], [69, 0.679, 2, 'hit'], [69, 0.9, 0]], hole: [[68, 0, 0], [68, 0.8, 1]], p: [68, 69] },
+        { id: 'edge', kind: 'hatchway', x: 1700, depth: 0.1, open: 1, scale: 1.3 }, { id: 'hand', kind: 'reach', x: 1638, depth: -0.05, dir: 1, u: [[70, 0, 0], [70, 0.26, 0], [70, 0.28, 1, 2], [70, 0.9, 1], [70, 0.92, 0, 1]], p: 70 },
+        { id: 'light', kind: 'lantern', x: 2130, depth: 0.5 }, { id: 'hammers', kind: 'hammers', x: 2440, depth: 2, wire: [72, 0.5] }, { id: 'miles', kind: 'miles', x: 2180, depth: 2.5 }, { id: 'valve', kind: 'mainvalve', x: 2690, depth: 0.9, free: [[68, 0, 0], [74, 0.8, 1]], turn: [[68, 0, 0], [75, 0.02, 1, 2]] }, { id: 'burst', kind: 'jet', x: 2650, depth: 0.5, up: 40, to: -250, on: [[68, 0, 0], [75, 0.07, 1, 0.3], [75, 0.5, 0, 4]], p: 75 },
+        { id: 'needles', kind: 'needle', x: 3140, depth: 0.3, up: 60, big: 0.7, p: 76 }, { id: 'boom', kind: 'blast', x: 4100, depth: 1.2, at: [76, 0.8] }, { id: 'ladder', kind: 'tall_ladder', x: 4100, depth: 1.3, high: 90 },
+      ],
+      inserts: [{ id: 'sensor', kind: 'oscilloscope', state: 'flat', to: 'spike', at: 3 }, { id: 'form', kind: 'report_stamped', org: 'SITE 114', sub: 'SURVEY DESK', title: 'FAULT LINE', stamp: 'FILED', lines: ['Seventh Street, 1:40', 'cause: fault line'] }, { id: 'needle', kind: 'pressure_gauge', state: 'rise', at: 1, from: 6, value: 9.4 }, { id: 'eased', kind: 'pressure_gauge', state: 'steady', to: 'drop', at: 1.5 }],
+      effects: [{ kind: 'ceiling_dust', x: 640, p: 68 }],
+      rows: [
+        { p: 68, type: 'hold', on: 'lead', size: 'wide', at: 'right3' }, { p: 68, f: 0.13, type: 'hold', on: 'shaft_gate', size: 'wide', at: 'right3' }, { p: 68, f: 0.24, type: 'hand', on: 'gun1', size: 'medium', at: 'left3' }, { p: 68, f: 0.39, type: 'push', on: 'keeper', size: 'medium', at: 'high' }, { p: 68, f: 0.48, type: 'hand', on: 'lead', size: 'medium', at: 'right3' }, { p: 68, f: 0.62, type: 'hold', on: 'figure', size: 'medium', at: 'center' }, { p: 68, f: 0.916, beat: 'startle', who: 'lead', threat: 'below', strength: 2, shape: 'tear', size: 'close', sound: 'metal', emote: '!' },
+        { p: 69, type: 'hand', on: 'below', size: 'close', at: 'right3' }, { p: 69, f: 0.2, type: 'hold', on: 'lead', size: 'wide', at: 'left3' }, { p: 69, f: 0.4, type: 'hand', on: 'below', size: 'medium', at: 'center' }, { p: 69, f: 0.679, beat: 'relief', who: 'lead', threat: 'below' }, { p: 69, f: 0.8, type: 'push', on: 'below', size: 'insert', at: 'center' }, { p: 69, f: 0.9, type: 'hold', on: 'coat', size: 'full', at: 'left3' },
+        { p: 70, type: 'hold', on: 'me', size: 'wide', at: 'center' }, { p: 70, f: 0.13, type: 'hold', on: 'pale', size: 'full', at: 'left3' }, { p: 70, f: 0.24, type: 'hand', on: 'hand', size: 'close', at: 'center' }, { p: 70, f: 0.42, type: 'hold', on: 'edge', size: 'full', at: 'right3' }, { p: 70, f: 0.6, type: 'hand', on: 'me', size: 'medium', at: 'left3' }, { p: 70, f: 0.84, beat: 'reveal', who: 'me', threat: 'hand', strength: 1, sound: 'chime' },
+        { p: 71, type: 'truck', on: 'me', size: 'wide', at: 'left3' }, { p: 71, f: 0.16, type: 'hand', on: 'light', size: 'full', at: 'left3' }, { p: 71, f: 0.33, type: 'truck', on: 'hammers', size: 'wide', at: 'center' }, { p: 71, f: 0.55, type: 'push', on: 'hammers', size: 'medium', at: 'center' }, { p: 71, f: 0.74, type: 'drift', on: 'miles', size: 'medium', at: 'center' }, { p: 71, f: 0.87, type: 'drift', on: 'miles', size: 'insert', at: 'center' },
+        { p: 72, type: 'hold', on: 'me', size: 'full', at: 'left3' }, { p: 72, f: 0.24, type: 'hand', on: 'me', size: 'close', at: 'left3' }, { p: 72, f: 0.5, beat: 'reveal', who: 'me', threat: 'hammers', strength: 3, sound: 'knock_stone' }, { p: 72, f: 0.66, type: 'hold', on: 'me', size: 'medium', at: 'left3' }, { p: 72, f: 0.82, type: 'insert', on: 'sensor' },
+        { p: 73, type: 'hold', on: 'hammers', size: 'wide', at: 'right3' }, { p: 73, f: 0.16, type: 'push', on: 'sister', size: 'wide', at: 'left3' }, { p: 73, f: 0.36, type: 'hand', on: 'me', size: 'medium', at: 'left3' }, { p: 73, f: 0.54, type: 'push', on: 'waiting', size: 'medium', at: 'left3' }, { p: 73, f: 0.72, type: 'hand', on: 'me', size: 'close', at: 'right3' }, { p: 73, f: 0.86, type: 'insert', on: 'form' },
+        { p: 74, type: 'hold', on: 'valve', size: 'wide', at: 'right3' }, { p: 74, f: 0.13, type: 'insert', on: 'needle' }, { p: 74, f: 0.3, type: 'hand', on: 'me', size: 'medium', at: 'right3' }, { p: 74, f: 0.46, type: 'drift', on: 'valve', size: 'close', at: 'center' }, { p: 74, f: 0.65, type: 'hold', on: 'me', size: 'full', at: 'left3' }, { p: 74, f: 0.84, type: 'hand', on: 'valve', size: 'medium', at: 'right3' },
+        { p: 75, type: 'hold', on: 'valve', size: 'wide', at: 'right3' }, { p: 75, f: 0.16, type: 'hold', on: 'me', size: 'full', at: 'left3' }, { p: 75, f: 0.36, type: 'insert', on: 'eased' }, { p: 75, f: 0.52, type: 'hold', on: 'hammers', size: 'wide', at: 'center' }, { p: 75, f: 0.7, type: 'hand', on: 'me', size: 'medium', at: 'left3' },
+        { p: 76, type: 'hold', on: 'me', size: 'wide', at: 'center' }, { p: 76, f: 0.14, type: 'hand', on: 'needles', size: 'close', at: 'center' }, { p: 76, f: 0.28, type: 'hand', on: 'me', size: 'medium', at: 'center' }, { p: 76, f: 0.46, type: 'hold', on: 'me', size: 'wide', at: 'left3' }, { p: 76, f: 0.6, type: 'hand', on: 'me', size: 'medium', at: 'right3' }, { p: 76, f: 0.77, type: 'hold', on: 'boom', size: 'wide', at: 'right3' }, { p: 76, f: 0.9, type: 'hold', on: 'me', size: 'full', at: 'left3' },
+      ],
     },
-    setup({ app, stack, duration, seed, W, H, camera }) {
-      const wind = createWind({ x: 12, gust: 10, seed });
-      const life = createLife({ wind, view: [W, H], seed, layers: stack });
-      life.add(createLobes({ moves: rise({ from: [460, 210], dir: -90, len: 90, speed: 16, sway: 5 }), look: veil({ ramp: 'MIST' }), colors: [MIST[2], MIST[1], MIST[0]] }));
-      const res = createBody({ built: onTwo(), row: RESEARCHER_ROW, size: 62 });
-      return {
-        registerRamps: { BRINE, MIST },
-        reset() { life.reset(); },
-        update(dt, simT, shot) {
-          life.update(dt, camera);
-          poseResearcher(res, simT, shot);
-        },
-        render(r, t, shot) {
-          const pulse = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 5.2));
-          const k = knockEnv(t, duration, [0.72, 0.80, 0.88]);
-          app.renderer.setScreenShake(Math.abs(k) > 0.04 ? Math.round(k * 2.2) : 0, Math.abs(k) > 0.04 ? Math.round(k * 1.4) : 0);
-          life.draw(r.batch, 0, r.camera);
-          if (shot.actorX !== null) {
-            res.draw(r, Math.round(shot.actorX), 224, Z.ACTOR, 'researcher');
-            addActorFlashlight(r, Math.round(shot.actorX), 224, shot.dir, t);
-          }
-          // Towering Ceramic Wardens pursuing & closing in!
-          if (shot.type === 'hold' || shot.type === 'follow') {
-            const chaseX = Math.round((shot.actorX ?? 1120) + 150);
-            drawWardenClose(r, chaseX, 224, t, { scale: 1.05, alarm: pulse });
-            drawWardenClose(r, chaseX + 78, 224, t + 0.7, { scale: 0.95, alarm: pulse });
-          } else {
-            // Horror climax: 3 Ceramic Wardens step forward out of crimson alarm mist!
-            const adv = Math.round(shot.localU * 58);
-            drawWardenClose(r, 470 - adv, 224, t, { scale: 1.32, alarm: 1.0 });
-            drawWardenClose(r, 545 - adv, 224, t + 0.6, { scale: 1.15, alarm: 0.9 });
-            drawWardenClose(r, 415 - Math.round(adv * 0.7), 224, t + 1.2, { scale: 1.10, alarm: 0.85 });
-          }
-          life.draw(r.batch, 1); life.drawFx(r.fx); life.lights(r);
-          for (const lx of [280, 640, 1000, 1300]) {
-            if (Math.abs(lx - (r.camera.x + 240)) < 340) {
-              r.addLight({ name: `al_${lx}`, x: lx, y: 54, color: LIGHT_COLORS.red, intensity: 1.65 * pulse, radius: 245, kind: 'point', scatter: 0.70 });
-            }
-          }
-          drawShotCutFade(r, r.camera.x, r.camera.y, W, H, shot.cutFade);
-        },
-      };
-    },
-  },
-
-  // --------------------------------------------------------------------------
-  // CH 6: The Weir-Keeper's Ledger & Flooded Hydraulic Organ (paras 113..134)
-  // Shots: Flooded organ vault wide -> 1st-person POV flashlight scanning
-  //        glowing mercury city map -> Horror: pale watchers rising from flooded water!
-  // --------------------------------------------------------------------------
-  6: {
-    air: 'mist',
-    worldW: 1440,
-    worldH: 270,
-    shots: [
-      { u0: 0.00, u1: 0.16, type: 'hold',   x0: 0,   y0: 0, actorX0: 145, dir: 1, zoom: 1.0 },
-      { u0: 0.16, u1: 0.34, type: 'follow', x0: 40,  y0: 0, actorX0: 145, actorX1: 480, speed: 24 },
-      { u0: 0.34, u1: 0.52, type: 'pov',    x0: 480, y0: 0, zoom: 1.0 },
-      { u0: 0.52, u1: 0.68, type: 'pov',    x0: 480, y0: 0, zoom: 1.5, focusX: 0.54, focusY: 0.56 },
-      { u0: 0.68, u1: 0.84, type: 'horror', x0: 920, y0: 0, actorX0: 1020, dir: 1, zoom: 1.0 },
-      { u0: 0.84, u1: 1.00, type: 'horror', x0: 920, y0: 0, actorX0: 1020, dir: 1, zoom: 2.0, focusX: 0.68, focusY: 0.56 },
-    ],
-    paint({ layers: L }, { stack, seed }) {
-      const { bg2, bg1, surface: surf, fore } = L;
-      const putSurf = makeSurfacePainter(surf, seed + 60);
-      paintCavernStrata(bg2, stack, 'bg2', seed + 61, { x0: 0, x1: bg2.w });
-      paintCorridorBackdrop(bg1, stack, seed + 62, { x0: 0, x1: bg1.w });
-      paintVaultCeiling(surf, putSurf, 0, 38);
-      // Giant bronze hydraulic organ pipes (left)
-      for (let i = 0; i < 11; i++) {
-        const px = 80 + i * 28;
-        const ph = 110 + (i % 3) * 28;
-        const pipe = shapeRect(px, 214 - ph, 14, ph);
-        putSurf(pipe, formRound({ box: boxOf(pipe), of: 'cylinder', bands: 4 }), BRONZE, 3, 'panels', { cell: 12 }, { z: Z.WALL, occ: 160 });
-      }
-      // Stone table & glowing mercury city map (center x: 560..880)
-      const table = shapeRect(560, 152, 300, 68);
-      putSurf(table, formBevel(table, { width: 2 }), STONE, 2, 'courses', { cell: 14, bond: 'slabs' }, { z: Z.PROP, occ: 180 });
-      surf.brush({ z: Z.PROP - 0.01, occ: 0, emis: 110 })
-        .rect(584, 160, 252, 22, BRINE[3])
-        .line(600, 170, 820, 170, SALT[3], 2)
-        .line(680, 162, 720, 180, RED[2], 2);
-      // Flooded stone floor
-      const floor = shapeRect(0, 224, 1440, 46);
-      putSurf(floor, formBevel(floor, { width: 2 }), STONE, 1, 'courses', { cell: 12, bond: 'slabs' }, { z: Z.SURFACE, occ: 220 });
-      bakeOcclusion(surf, { reach: 4, contact: 0.45, crevice: 0.35 });
-      paintForeCorners(fore, [[460, 0, 18, 72], [930, 0, 20, 72]]);
-    },
-    setup({ stack, seed, W, H, camera }) {
-      const wind = createWind({ x: -6, gust: 5, seed });
-      const life = createLife({ wind, view: [W, H], seed, layers: stack });
-      life.add(createMedium({ way: cut({ edge: [0, 230, 1440], depth: 40, swell: { high: 0.42 }, clear: { tint: 'BRINE' }, net: { alpha: 0.14 }, mirror: { alpha: 0.50, depth: 54 } }), colors: BRINE }));
-      const res = createBody({ built: onTwo(), row: RESEARCHER_ROW, size: 62 });
-      return {
-        registerRamps: { BRINE, MIST },
-        reset() { life.reset(); },
-        update(dt, simT, shot) {
-          life.update(dt, camera);
-          poseResearcher(res, simT, shot);
-        },
-        render(r, t, shot) {
-          life.draw(r.batch, 0, r.camera);
-          if (shot.actorX !== null && shot.type !== 'pov') {
-            res.draw(r, Math.round(shot.actorX), 224, Z.ACTOR, 'researcher');
-            addActorFlashlight(r, Math.round(shot.actorX), 224, shot.dir, t);
-          }
-          if (shot.type === 'pov') {
-            const sweepX = 0.50 + 0.30 * Math.sin(shot.localU * Math.PI * 1.9);
-            addPovFlashlight(r, r.camera.x, r.camera.y, W, H, t, { sweepX, sweepY: 0.60, strength: 3.4, angle: 26 });
-            // Pulsing red anomaly veins across the mercury city map
-            const p = Math.round(130 + 90 * Math.sin(t * 4.5));
-            r.batch.style({ z: Z.PROP - 0.02, occ: 0, emis: p })
-              .rect(696, 166, 8, 8, RED[2]).rect(748, 164, 6, 6, RED[2]).rect(632, 168, 6, 6, RED[2]);
-            drawWatcherEyes(r, 854, 118, t, { pairs: 2, spread: 24, red: true, alpha: shot.localU });
-          } else if (shot.type === 'horror') {
-            // Multiple tall figures & eyes emerging from the flooded organ vault
-            drawShadowStalker(r, 1240, 232, t, { scale: 1.12, proximity: 0.65, redEyes: true });
-            drawShadowStalker(r, 1320, 232, t + 1.1, { scale: 1.0, proximity: 0.5, redEyes: false });
-            drawWatcherEyes(r, 1180, 210, t, { pairs: 4, spread: 34, red: false, alpha: 0.95 });
-          }
-          life.draw(r.batch, 1); life.drawFx(r.fx); life.lights(r);
-          r.addLight({ name: 'organ_brass', x: 220, y: 120, color: LIGHT_COLORS.brass, intensity: 1.35, radius: 240, kind: 'point', scatter: 0.55 });
-          r.addLight({ name: 'map_glow', x: 710, y: 158, color: LIGHT_COLORS.brine, intensity: 1.4, radius: 230, kind: 'point', scatter: 0.6 });
-          r.addLight({ name: 'vault_red', x: 1240, y: 120, color: LIGHT_COLORS.red, intensity: 1.15, radius: 220, kind: 'point', scatter: 0.55 });
-          drawShotCutFade(r, r.camera.x, r.camera.y, W, H, shot.cutFade);
-        },
-      };
-    },
-  },
-
-  // --------------------------------------------------------------------------
-  // CH 7: The Bleed-Valve and the Second Knock (paras 135..157)
-  // Shots: Protagonist fleeing ruptured steam -> Quiet concrete archive room
-  //        -> Final horror beat: 3 knocks beneath the floor + shadow & eyes at the door!
-  // --------------------------------------------------------------------------
-  7: {
-    air: 'mist',
-    worldW: 1440,
-    worldH: 270,
-    shots: [
-      { u0: 0.00, u1: 0.34, type: 'follow', x0: 0,   y0: 0, actorX0: 140, actorX1: 610, speed: 22 },
-      { u0: 0.34, u1: 0.52, type: 'hold',   x0: 700, y0: 0, actorX0: 960, dir: 1, zoom: 1.0 },
-      { u0: 0.52, u1: 0.68, type: 'follow', x0: 740, y0: 0, actorX0: 960, actorX1: 1120, speed: 22 },
-      { u0: 0.68, u1: 0.84, type: 'horror', x0: 960, y0: 0, actorX0: 1120, dir: 1, zoom: 1.0 },
-      { u0: 0.84, u1: 1.00, type: 'horror', x0: 960, y0: 0, actorX0: 1120, dir: 1, zoom: 2.0, focusX: 0.82, focusY: 0.56 }, // Tight 8x close-up on pale hands & red eyes in doorway!
-    ],
-    paint({ layers: L }, { stack, seed }) {
-      const { bg2, bg1, surface: surf, fore } = L;
-      const putSurf = makeSurfacePainter(surf, seed + 70);
-      paintCorridorBackdrop(bg2, stack, seed + 71, { x0: 0, x1: bg2.w });
-      paintCorridorBackdrop(bg1, stack, seed + 72, { x0: 0, x1: bg1.w });
-      paintVaultCeiling(surf, putSurf, 0, 36);
-      // Left: ruptured bleed-valve tunnel (x: 0..660)
-      const pipe = shapeRect(220, 42, 48, 182);
-      putSurf(pipe, formRound({ box: boxOf(pipe), of: 'cylinder', bands: 4 }), BRONZE, 3, 'panels', { cell: 12 }, { z: Z.PROP, occ: 160 });
-      // Right: quiet bare concrete room (x: 680..1440) with archive desk, moonlight window, glass of water, cracked door
-      const wall = shapeRect(680, 34, 760, 192);
-      putSurf(wall, formFlat(), STONE, 1, 'panels', { cell: 24 }, { z: Z.WALL, occ: 0 });
-      paintArchiveDesk(surf, putSurf, { x: 820, groundY: 224 });
-      // High moonlight window + water glass on bare concrete floor at x=1220
-      surf.brush({ z: Z.WALL - 0.01, occ: 0, emis: 70 }).rect(1210, 56, 76, 44, MIST[2]);
-      surf.brush({ z: Z.PROP - 0.01, occ: 0, emis: 90 }).rect(1216, 212, 8, 12, SALT[3]);
-      // Slightly ajar dark room door on far right (x: 1348..1410)
-      surf.brush({ z: Z.WALL - 0.02, occ: 0 }).rect(1348, 96, 54, 128, SLATE[0]);
-      const floor = shapeRect(0, 224, 1440, 46);
-      putSurf(floor, formBevel(floor, { width: 2 }), STONE, 2, 'courses', { cell: 12, bond: 'slabs' }, { z: Z.SURFACE, occ: 220 });
-      bakeOcclusion(surf, { reach: 4, contact: 0.45, crevice: 0.35 });
-      paintForeCorners(fore, [[648, 0, 24, 270]]);
-    },
-    setup({ app, stack, duration, seed, W, H, camera }) {
-      const wind = createWind({ x: -12, gust: 10, seed });
-      const life = createLife({ wind, view: [W, H], seed, layers: stack });
-      life.add(createLobes({ moves: rise({ from: [246, 134], dir: -55, len: 130, speed: 34, spread: 0.65, sway: 6 }), look: veil({ ramp: 'MIST' }), colors: [SALT[2], MIST[3], MIST[1]] }));
-      const res = createBody({ built: onTwo(), row: RESEARCHER_ROW, size: 62 });
-      return {
-        registerRamps: { BRINE, MIST },
-        reset() { life.reset(); },
-        update(dt, simT, shot) {
-          life.update(dt, camera);
-          poseResearcher(res, simT, shot);
-        },
-        render(r, t, shot) {
-          const k = knockEnv(t, duration, [0.78, 0.85, 0.92]);
-          app.renderer.setScreenShake(Math.abs(k) > 0.04 ? Math.round(k * 2.0) : 0, Math.abs(k) > 0.04 ? Math.round(k * 1.4) : 0);
-          life.draw(r.batch, 0, r.camera);
-          if (shot.actorX !== null) {
-            res.draw(r, Math.round(shot.actorX), 224, Z.ACTOR, 'researcher');
-            if (shot.type === 'follow') addActorFlashlight(r, Math.round(shot.actorX), 224, shot.dir, t);
-          }
-          if (shot.type === 'horror') {
-            // Final horror: pale fingers grip the ajar door frame + glowing eyes open in the doorway darkness!
-            if (shot.localU > 0.28) {
-              drawReachingHands(r, 1352, 152, t, { count: 2, reach: Math.min(1, (shot.localU - 0.28) * 2.4), dir: -1 });
-            }
-            if (shot.localU > 0.45) {
-              drawWatcherEyes(r, 1372, 136, t, { pairs: 1, red: true, alpha: Math.min(1, (shot.localU - 0.45) * 2.5) });
-            }
-          }
-          life.draw(r.batch, 1); life.drawFx(r.fx); life.lights(r);
-          if (r.camera.x < 660) {
-            r.addLight({ name: 'valve_amber', x: 240, y: 146, color: LIGHT_COLORS.amber, intensity: 1.6, radius: 245, kind: 'point', scatter: 0.72 });
-          }
-          if (r.camera.x > 460) {
-            r.addLight({ name: 'desk_lamp', x: 891, y: 172, color: LIGHT_COLORS.brass, intensity: 1.35, radius: 215, kind: 'spot', dir: Math.PI * 0.5, angle: 48, edge: 20, width: 10, scatter: 0.58, front: 10 });
-          }
-          if (r.camera.x > 720) {
-            r.addLight({ name: 'window_moon', x: 1248, y: 88, color: LIGHT_COLORS.key, intensity: 1.25, radius: 255, kind: 'spot', dir: Math.PI * 0.72, angle: 34, edge: 16, width: 42, scatter: 0.62, front: 16 });
-          }
-          drawShotCutFade(r, r.camera.x, r.camera.y, W, H, shot.cutFade);
-        },
-      };
+    // ======== 10. The Glass on the Floor
+    10: {
+      mood: 'navy', paras: [77, 80], worldW: 4800, cover: ['lead', 'me', 'vance', 'glass', 'needle'], biomes: [{ kind: 'interview_room', x1: 960 }, { kind: 'bus_inside', x0: 960, x1: 1920, mood: 'navy' }, { kind: 'trench', x0: 1920, x1: 2880, mood: 'navy' }, { kind: 'bedroom', x0: 2880, x1: 3840, mood: 'navy' }, { kind: 'seats', x0: 3840, mood: 'navy' }],
+      people: [
+        { ...CAST.lead, x: 420, dir: 1, p: [78, 80], path: [{ p: 77, x: 430, cut: true }, { p: 78, x: 1400, cut: true, dir: 1, pose: 'sit', gesture: 'none' }, { p: 78, f: 0.6, x: 2300, cut: true, pose: 'stand', dir: 1 }, { p: 78, f: 0.62, x: 2420, pace: 'slow', dir: 1, gesture: 'pockets' }, { p: 78, f: 0.9, x: 2380, dir: -1, gesture: 'pockets' }, { p: 79, x: 3180, cut: true, dir: 1, gesture: 'pockets' }, { p: 79, f: 0.4, x: 3240, dir: -1, gesture: 'watch' }, { p: 79, f: 0.8, gesture: 'freeze' }, { p: 80, x: 3330, dir: 1, pose: 'kneel', gesture: 'listen' }] },
+        { id: 'me', role: 'archives_shirt', x: 400, dir: 1, p: 77, path: [{ p: 77, x: 400, cut: true, dir: 1, gesture: 'hug' }, { p: 77, f: 0.5, gesture: 'talk' }, { p: 77, f: 0.82, gesture: 'type' }] },
+        { ...CAST.vance, x: 560, dir: -1, p: 77, path: [{ p: 77, x: 560, cut: true, dir: -1, gesture: 'drink' }, { p: 77, f: 0.24, gesture: 'give' }, { p: 77, f: 0.55, gesture: 'point' }, { p: 77, f: 0.84, gesture: 'wipe' }] },
+      ],
+      objects: [
+        { id: 'next', kind: 'seated', x: 3901, depth: 1.42, n: 15, look: 7, up: 0, empty: 4, gone: 1, p: 80 }, { id: 'needle', kind: 'motel_window', x: 3200, depth: 1.2, there: [[78, 0, 0], [79, 0.38, 1]], p: [79, 80] }, { id: 'glass', kind: 'tumbler', x: 3362, depth: -0.05, scale: 0.7, knock: [80, 0.3], p: 80 },
+      ],
+      inserts: [{ id: 'report', kind: 'report_stamped', org: 'SITE 114', sub: 'INCIDENT', title: 'SEWER COLLAPSE', lines: ['C. left town', 'two staff transferred'], stamp: 'CLOSED' }, { id: 'badge', kind: 'badge_turns', org: 'SITE 114', name: 'ARCHIVES', job: 'WATER RECORDS', no: '14-208' }, { id: 'listen', kind: 'oscilloscope', state: 'flat', to: 'spike', at: 2 }],
+      rows: [
+        { p: 77, type: 'hold', on: 'me', size: 'wide', at: 'left3' }, { p: 77, f: 0.14, type: 'hand', on: 'vance', size: 'medium', at: 'right3' }, { p: 77, f: 0.3, type: 'insert', on: 'report' }, { p: 77, f: 0.5, type: 'hand', on: 'me', size: 'close', at: 'left3' }, { p: 77, f: 0.62, type: 'hand', on: 'vance', size: 'close', at: 'right3' }, { p: 77, f: 0.8, type: 'hold', on: 'me', size: 'full', at: 'left3' },
+        { p: 78, type: 'hold', on: 'lead', size: 'wide', at: 'left3' }, { p: 78, f: 0.2, type: 'insert', on: 'badge' }, { p: 78, f: 0.46, type: 'hand', on: 'lead', size: 'medium', at: 'right3' }, { p: 78, f: 0.6, type: 'hold', on: 'lead', size: 'wide', at: 'left3' }, { p: 78, f: 0.84, type: 'hand', on: 'lead', size: 'medium', at: 'right3' },
+        { p: 79, type: 'truck', on: 'lead', size: 'wide', at: 'left3' }, { p: 79, f: 0.25, type: 'hand', on: 'lead', size: 'medium', at: 'left3' }, { p: 79, f: 0.5, type: 'hold', on: 'lead', size: 'wide', at: 'right3' }, { p: 79, f: 0.86, beat: 'reveal', who: 'lead', threat: 'needle', strength: 2, size: 'insert', sound: 'wind' },
+        { p: 80, type: 'hand', on: 'glass', size: 'medium', at: 'right3' }, { p: 80, f: 0.24, type: 'hold', on: 'lead', size: 'wide', at: 'center' }, { p: 80, f: 0.44, type: 'hand', on: 'lead', size: 'close', at: 'left3' }, { p: 80, f: 0.57, type: 'push', on: 'next', size: 'full', at: 'center' }, { p: 80, f: 0.88, type: 'hold', on: 'glass', size: 'wide', at: 'right3' },
+      ],
     },
   },
 };
-
-const spec = CHAPTERS[CH];
-await createMysteryFilm({
-  width: 480,
-  height: 270,
-  worldW: spec.worldW ?? 1440,
-  worldH: spec.worldH ?? 270,
-  duration: 24,
-  seed: 7114 + CH * 100,
-  envOverrides: { air: spec.air },
-  shots: spec.shots,
-  paintWorld: spec.paint,
-  setupScene: spec.setup,
-});
+await runEpisode(EPISODE);

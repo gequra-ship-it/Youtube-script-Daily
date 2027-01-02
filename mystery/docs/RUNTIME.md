@@ -44,9 +44,21 @@ await runEpisode(EPISODE);
 | `marks` | `{ name: [x, y] }` for what has no id. Everything with an id is a mark |
 | `says`, `rows`, `emotes` | below |
 | `mood`, `grade`, `lead`, `angles: false` | for this chapter only |
+| `cover: ['lead', 'ed', ...]` | what the director may show where no row says anything. Without it he takes any object of the place, also one whose paragraph is over: an empty bench, a bare wall |
+| `cold: '<mark>'` | what the first picture of the film shows; `false`: none |
 
 - Time: `p` = paragraph of the whole script, `f` = share of it (0 to 1). `depth` = metres from the lane of the lead: + behind, - nearer.
 - `EPISODE.objects`, `.effects`, `.actors`, `.biomes`: kinds of this film only. `EPISODE.motif: 'id'` = the thing that comes back (shown three times).
+
+- `torch: true` on a person, or on a step of his path: a lit flashlight in the near hand, the beam goes where he looks (`aimAt: [x, y]` elsewhere). It gives a dark place its reading and its warm or cold counter light; a lamp more does not. A gesture that needs the near hand puts it out of the way: no gesture on the steps where the beam must be seen. `gesture: 'torch'` is the pose only, without light.
+
+## Things and places of this film only
+Put them in files of their own beside `scene.js` (example: `videos/what-knocked-beneath-seventh-street/`: `kit.js` helpers, `above.js`, `below.js`, `roles.js`).
+- Thing: `{ size, ramps, paint?, draw?(r, t, o), mark?(o), lights? }`. Every colour that is drawn must stand in `ramps`; a wrong name of a ramp is `undefined` and drawn black.
+- What must happen at a word: the page gets `&pt=` (start of each paragraph, s) and `&hits=` (`paragraph:second` of each beat) in `location.search`. Take the second from `hits`, else from `f`; the `f` of the thing and of the row must then be the same number.
+- People inside things (in a tank, behind glass): `createPerson` of `sets/people.js`, so that they have the same dots. A new role needs a whole `look` (that of the role it is made from, `ROLES[x].look ?? LOOKS[x]`, plus the changes): with a half one the drawing never ends.
+- Place: needs `sound: '<a known place>'`, else it has neither bed nor floor and `episode_check` stops. The size of the hero, and with it the metres of `depth`, come from the first place of the chapter: the same wall stands at another depth in another chapter.
+- `worldW` + 480 for every insert: 8192 at most. A place is 480 px or wider.
 
 ## Rows: one line, one shot
 `{ p, f?, type, on, size?, at?, dur?, angle?, pov? }`. Paragraphs without a row get their pictures from the runtime, so write only what matters.
@@ -62,7 +74,7 @@ await runEpisode(EPISODE);
 ## Beats
 A row with `beat`, at the paragraph of the script's 비트 line; its moment comes from the voice (`&hits=`). Common: `who`, `threat`, `strength` 1 to 3, `sound`, `emote`.
 
-**Scares** (`HITS` in `sets/blows.js`, 22). One film: at most two large, at least one small without a loud blow, one false alarm at most, at most one with an eye or part of a face; the kind must come out of this story, so write the name when the script says what comes.
+**Scares** (`HITS` in `sets/blows.js`, 23). One film: at most two large, at least one small without a loud blow, one false alarm at most, at most one with an eye or part of a face; the kind must come out of this story, so write the name when the script says what comes.
 
 | size | names |
 |---|---|
@@ -71,6 +83,9 @@ A row with `beat`, at the paragraph of the script's 비트 line; its moment come
 | small | same_one (copies, staff), stands_up and herd (farm animals), coat_feet, chair_taken (power cut), all_doors, stern_down (boat) |
 | sound only | knock_inside, dead_phone, steps_overhead |
 | false alarm | crow, own_glass, colleague |
+| the thing itself | struck: a door, hatch, window, gate, wall, lid, car, truck, boat is hit and stands crooked from then on |
+
+`struck` is taken by itself when the words at the beat (its own `words:`, else the `says` within 0.15 of its f) name such a thing and say that it is hit, pushed, kicked, bursts, came in. The picture is of the thing and of whoever stands at it, not of a `who` in the next room. Without `hit` no scare comes that its paragraph does not speak of: steps only where steps are said, the phone only with a phone.
 
 | beat | what happens |
 |---|---|
@@ -80,8 +95,9 @@ A row with `beat`, at the paragraph of the script's 비트 line; its moment come
 | `relief` | wide, light comes back, a breath |
 | `narrator` | a person `role: 'shadow', pose: 'narrate'`: somebody tells, black, far off; 12 s at most, 8 minutes apart, rarely |
 
-- Startle options: `hit` (a scare by name: beds quilt post windows trunks hair backbend glass_grown beast same_one stands_up herd coat_feet chair_taken all_doors stern_down knock_inside dead_phone steps_overhead crow own_glass colleague; or only where it comes from: near behind there edge dark glass), `through: '<mark>'` (the door, glass, chair or cupboard it is about), `shape` (cut lunge tear black), `physical: true` (the only thing that shakes the picture), `react` (figure, none, id of an insert), `gone`, `appear`. Left out, the director chooses and never repeats itself soon. A scare that is named must have what it is about inside its picture, open to the eye and large enough (`min`, `least`, `places` of `HITS`), else the chapter stops and says what is possible; one that is not named gives way to the next. The boat needs somebody in it (`pose: 'row'` or `'sit'`), `all_doors` three doors. `film_check --read` measures every scare: under 250 changed dots is the error `scare not seen`. Pictures: `D:/Mystery-Work/qa/scares/ALL.png`, every place: `PAIRS.png`.
+- Startle options: `hit` (a scare by name: beds quilt post windows trunks hair backbend glass_grown beast same_one stands_up herd coat_feet chair_taken all_doors stern_down knock_inside dead_phone steps_overhead crow own_glass colleague struck; or only where it comes from: near behind there edge dark glass), `through: '<mark>'` (the door, glass, chair or cupboard it is about), `shape` (cut lunge tear black), `physical: true` (the only thing that shakes the picture), `react` (figure, none, id of an insert), `gone`, `appear`. Left out, the director chooses and never repeats itself soon. A scare that is named must have what it is about inside its picture, open to the eye and large enough (`min`, `least`, `places` of `HITS`), else the chapter stops and says what is possible; one that is not named gives way to the next. The boat needs somebody in it (`pose: 'row'` or `'sit'`), `all_doors` three doors. `film_check --read` measures every scare: under 250 changed dots is the error `scare not seen`. Pictures: `D:/Mystery-Work/qa/scares/ALL.png`, every place: `PAIRS.png`.
 - All but `narrator` work without `who`: the place, the thing, the place without it.
+- `f` of a blow is that of its 비트 line, to the third decimal (`new_episode.py` writes it): another one is another moment than the sound.
 - The first picture of a film is its promise: threat or thing in the dark, moving within 3 s. `cold: false` turns it off.
 - A door that was struck stays ajar; in the next chapter write `state: 'ajar', open: 0.42` on it.
 

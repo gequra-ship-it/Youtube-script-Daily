@@ -2,6 +2,8 @@
 """Starts an episode: everything a video folder needs, made from one script.
 usage: new_episode.py <script.txt> [slug] [--bgm NAME] [--number NN] [--dry-run]
        new_episode.py <script.txt> [slug] --short             a piece of a minute or two to try the tools with: length, number of chapters and hook map are not asked
+       new_episode.py <used script.txt> <slug> --remake       a film that is there gets a new draft: film.json, index.html, scene.js, sound.txt; number, music, metadata and
+                                                              thumbnail stay, the old folder is copied to D:\\Mystery-Work\\qa\\old_videos
        new_episode.py <script.txt> [slug] --out <folder>     a trial outside videos/: the script is copied, nothing else is touched
 slug: from the English title when it is not given.
 
@@ -573,6 +575,8 @@ def scene(slug, title, text, chapters, lib, folder, number=1, row=None):
                 struck = struck_by(q)
                 if struck:
                     row["sound"] = struck
+                if q["beat"] == "startle":  # (the scare is chosen from these: "the door came in" is `struck`)
+                    row["words"] = q["words"]
                 shown.add(threat)  # (appear: unseen from the start of the chapter until this beat, so only the first beat may say it)
                 row["emote"] = q["emote"] if q["beat"] != "dread" or q["emote"] != "!" else None
                 if not row["who"] and (q["beat"] == "relief" or not threat):
@@ -672,11 +676,33 @@ def unknown_words(paras):
         return [f"(not asked: {type(e).__name__} {e})"]
 
 
+def remake(a, text, title, slug, folder):
+    """a new draft for a film that exists; its number, music, metadata and thumbnail stay"""
+    import store
+    cfg = os.path.join(folder, "video.json")
+    if not os.path.exists(cfg):
+        sys.exit(f"{folder}: no film there to remake")
+    with open(cfg, encoding="utf-8") as f:
+        nn = int(re.search(r"/(\d+)_", json.load(f)["dest"])[1])
+    paras = st.paragraphs(text)
+    chapters, lib, beats, row = film_json(st.chapters(text), len(paras)), library(), st.beats(text), cast_row(title, a.script)
+    places = [places_for(" ".join(paras[c["paras"][0] - 1:c["paras"][1]]), lib["biomes"])[0] if lib else "corridor" for c in chapters]
+    new = {"film.json": film_text(chapters), "index.html": page(title), "scene.js": scene(slug, title, text, chapters, lib, folder, nn, row), "sound.txt": sound(paras, beats, places, chapters)}
+    keep = os.path.join(os.path.dirname(store.gpu_lock()) or store.out(), "old_videos", f"{slug}_{time.strftime('%Y%m%d_%H%M%S')}")
+    print(f"{slug}: number {nn:02d}, {len(chapters)} chapters, {len(beats)} beats; the old folder goes to {keep}")
+    if a.dry_run:
+        return print("dry run: nothing was written")
+    shutil.copytree(folder, keep)
+    for name, body in new.items():
+        write(os.path.join(folder, name), body)
+    print("by hand now: as for a new film. Old own files of it (thumb.py, pictures) that nothing uses any more: remove them")
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("script"), ap.add_argument("slug", nargs="?")
-    ap.add_argument("--out", default=VIDEOS), ap.add_argument("--bgm", choices=bgm.NAMES), ap.add_argument("--number", type=int), ap.add_argument("--dry-run", action="store_true"), ap.add_argument("--short", action="store_true")
+    ap.add_argument("--out", default=VIDEOS), ap.add_argument("--bgm", choices=bgm.NAMES), ap.add_argument("--number", type=int), ap.add_argument("--dry-run", action="store_true"), ap.add_argument("--short", action="store_true"), ap.add_argument("--remake", action="store_true")
     a = ap.parse_args()
     sys.path.insert(0, os.path.join(TOOLS, "check"))
     import script_check
@@ -692,8 +718,10 @@ def main():
     if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
         sys.exit(f"slug: small letters, digits and single hyphens, got {slug}")
     folder = os.path.join(out, slug)
+    if a.remake:
+        return remake(a, text, title, slug, folder)
     if os.path.exists(folder):
-        sys.exit(f"{folder} is there already: nothing was changed")
+        sys.exit(f"{folder} is there already: nothing was changed (--remake writes a new draft into it)")
     if not trial and (st.used(slug) or os.path.dirname(os.path.abspath(a.script)) != os.path.abspath(st.SCRIPTS)):
         sys.exit(f"the script must wait in scripts/daily/, and {slug} must not have one in scripts/daily/used/")
     taken = numbers(VIDEOS, out)

@@ -29,6 +29,9 @@ $env:PYTHONUTF8 = "1"
 $VideoDir = Join-Path "videos" $Slug
 if (-not (Test-Path (Join-Path $VideoDir "video.json"))) { throw "Video folder not found: $VideoDir" }
 
+# From here on the exit codes decide: with "Stop", PowerShell 5.1 ends the run at the first line a program writes to a redirected stderr
+$ErrorActionPreference = "Continue"
+
 if ($Preview) {
     & python -u tools/build/render.py $VideoDir --preview
     exit $LASTEXITCODE

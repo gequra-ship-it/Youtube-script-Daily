@@ -64,6 +64,15 @@ def use_tmp():
 _held = 0
 
 
+def _owner(lock):
+    """who has the card: a line beside the lock (the lock itself stays an empty folder, so that rmdir frees it)"""
+    try:
+        with open(lock + ".txt", encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        return "somebody who left no name"
+
+
 def gpu_lock():
     """the folder that says "the graphics card is taken"; '' where nobody shares it (no work drive)"""
     return os.environ.get("MYSTERY_GPU_LOCK", "").strip() or (os.path.join(WORK, "qa", "gpu.lock") if os.path.isdir(os.path.join(WORK, "qa")) else "")
@@ -90,14 +99,18 @@ def gpu(what):
         if now - since >= 1 and (said == since or now - said > 60):
             said = now
             with contextlib.suppress(OSError):
-                print(f"[gpu] {what} waits for the graphics card: {lock} is there since {(now - os.path.getmtime(lock)) / 60:.0f} min, waited {(now - since) / 60:.0f} min. "
+                print(f"[gpu] {what} waits for the graphics card: {lock} belongs to {_owner(lock)}, since {(now - os.path.getmtime(lock)) / 60:.0f} min, waited {(now - since) / 60:.0f} min. "
                       "Is it your own? Then start this with MYSTERY_GPU_LOCK=held. Left behind by a job that was killed? Then remove it by hand.", flush=True)
         time.sleep(0.5)
     _held = 1
+    with contextlib.suppress(OSError), open(lock + ".txt", "w", encoding="utf-8") as f:
+        f.write(f"process {os.getpid()} ({what}, {os.path.basename(os.getcwd())}, {time.strftime('%d %b %H:%M')})\n")
     try:
         yield
     finally:
         _held = 0
+        with contextlib.suppress(OSError):
+            os.remove(lock + ".txt")
         with contextlib.suppress(FileNotFoundError):
             os.rmdir(lock)
 
