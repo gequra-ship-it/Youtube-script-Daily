@@ -9,9 +9,9 @@
 // Usage:
 //   node tools/build/capture_pixelcore.mjs <page> --out <out.mp4> --seconds <S>
 //     [--fps 24] [--width 1920] [--height 1080] [--quality high|med|low] [--from 0] [--extra "k=v&..."]
-//   node tools/build/capture_pixelcore.mjs --jobs <jobs.json>      [{ "page", "out", "seconds", "extra"? }, ...] one after another
-//     in ONE browser: compiling the shaders costs about a minute, and only the first page pays it
-//     [--crf 14] [--maxrate 20000k] [--gpu hardware|d3d11|vulkan|gl|metal|swiftshader] [--allow-software] [--check-gpu]
+//   node tools/build/capture_pixelcore.mjs --jobs <jobs.json> [--lanes 3]      [{ "page", "out", "seconds", "extra"? }, ...] the longest first,
+//     `lanes` at a time, each lane a browser of its own: drawing a page is the work of ONE processor core, and the GPU waits for it
+//     [--crf 14] [--maxrate 20000k] [--gpu auto|vulkan|d3d11|gl|metal|hardware|swiftshader] [--allow-software] [--check-gpu]
 // env: PX_YIELD_MS (pause per frame, 4 on Windows; 0 for an unattended queue), PX_ENCODER, PX_FFMPEG_THREADS
 
 import fs from 'node:fs';
@@ -19,11 +19,14 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
-import { launch, findChrome } from '../../pixelcore/scripts/harness.mjs';
 import { gotoPx } from '../../pixelcore/scripts/lib/px.mjs';
 import { ffmpegBin } from '../../pixelcore/scripts/lib/ffmpeg.mjs';
 import { MYSTERY_ROOT, FRAME_SENDER, pageUrl, startPageServer } from './page_server.mjs';
+import { openBrowser } from './browser.mjs';
 import { expandFrame } from './zoom.mjs';
+
+/** frames on their way from the page to ffmpeg at one time: a slow encoder slows the page instead of filling the memory */
+const AHEAD = 3;
 
 function parseArgs(argv) {
   const defaultThreads = Math.max(2, Math.min(4, Math.floor((os.cpus().length || 4) / 2)));
@@ -37,7 +40,8 @@ function parseArgs(argv) {
     width: 1920,
     height: 1080,
     quality: '',
-    gpu: process.platform === 'win32' ? 'd3d11' : 'hardware',
+    gpu: 'auto',
+    lanes: 1,
     allowSoftware: false,
     checkGpu: false,
     extra: '',
@@ -59,6 +63,7 @@ function parseArgs(argv) {
     else if (a === '--height') out.height = Number(argv[++i]);
     else if (a === '--quality' || a === '-q') out.quality = argv[++i];
     else if (a === '--gpu') out.gpu = argv[++i];
+    else if (a === '--lanes') out.lanes = Number(argv[++i]);
     else if (a === '--crf') out.crf = Number(argv[++i]);
     else if (a === '--maxrate') out.maxrate = argv[++i];
     else if (a === '--preset') out.preset = argv[++i];
@@ -83,80 +88,53 @@ function detectNvenc(ff) {
   return res.status === 0;
 }
 
-function isSoftwareRenderer(renderer) {
-  return /swiftshader|llvmpipe|softpipe|software|microsoft basic render/i.test(renderer || '');
-}
-
-async function probeWebGL(page) {
-  return page.eval(`(() => {
-    const c = document.createElement('canvas');
-    const gl = c.getContext('webgl2');
-    if (!gl) return { ok: false, renderer: 'none' };
-    const ext = gl.getExtension('WEBGL_debug_renderer_info');
-    const renderer = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
-    const vendor = ext ? gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR);
-    return { ok: true, renderer: String(renderer || ''), vendor: String(vendor || '') };
-  })()`);
-}
-
 async function main() {
-  const opt = parseArgs(process.argv.slice(2));
-  const chrome = findChrome();
-  if (!chrome) {
-    console.error('ERROR: Chrome/Edge not found. Install Google Chrome or set CHROME=C:\\Path\\to\\chrome.exe');
-    process.exit(1);
+  const opt = parseArgs(process.argv.slice(2)), ff = ffmpegBin();
+  if (opt.checkGpu) {
+    const b = await openBrowser(opt);
+    await b.page.close();
+    console.log(`ffmpeg:   ${ff || '(NOT FOUND)'}`);
+    console.log(`GPU:      ${b.renderer} (${b.hardware ? 'HARDWARE ACCELERATED' : 'SOFTWARE - SLOW'})`);
+    process.exitCode = b.hardware ? 0 : 2;
+    return;
   }
-
-  const ff = ffmpegBin();
-  if (!opt.checkGpu && !ff) {
-    console.error('ERROR: ffmpeg not found on PATH. On Windows: winget install Gyan.FFmpeg');
-    process.exit(1);
-  }
+  if (!ff) throw new Error('ffmpeg not found on PATH. On Windows: winget install Gyan.FFmpeg');
 
   /** @type {{ page: string, out: string, seconds: number, extra?: string }[]} */
   const jobs = opt.jobs ? JSON.parse(fs.readFileSync(opt.jobs, 'utf8')) : [opt];
-  if (!opt.checkGpu && !jobs.every((q) => q.page && q.out && q.seconds > 0)) {
+  if (!jobs.every((q) => q.page && q.out && q.seconds > 0)) {
     throw new Error('usage: capture_pixelcore.mjs <page> --out <out.mp4> --seconds <S> [--fps 24] | --jobs <jobs.json>');
   }
+  jobs.sort((a, b) => b.seconds - a.seconds);
 
-  /** who takes the frames now @type {(raw: Buffer, zoom: any) => Promise<void>} */
-  let take = async () => { throw new Error('no capture is running'); };
-  const server = await startPageServer((raw, zoom) => take(raw, zoom));
-  /** @type {any} */ let page;
-  try {
-    page = await launch({ chrome, gpu: opt.allowSoftware ? 'auto' : opt.gpu, uncapped: true, watchBusy: false });
-    await page.goto('about:blank');
-    const glInfo = await probeWebGL(page);
-    const sw = isSoftwareRenderer(glInfo.renderer);
+  // NVIDIA h264_nvenc when it works here, else libx264
+  const useNvenc = opt.encoder === 'h264_nvenc' || (opt.encoder === 'auto' && detectNvenc(ff));
+  const encArgs = useNvenc
+    ? ['-c:v', 'h264_nvenc', '-preset', 'p4', '-rc', 'vbr', '-cq', String(opt.crf), '-b:v', '0']
+    : ['-c:v', 'libx264', '-preset', opt.preset, '-crf', String(opt.crf), '-threads', String(opt.threads)];
+  const lanes = Math.max(1, Math.min(jobs.length, opt.lanes || 1)), t0 = Date.now();
+  console.log(`pixelcore-capture: ${jobs.length} file(s), ${lanes} at a time, encoder = ${useNvenc ? 'h264_nvenc [NVIDIA GPU]' : `libx264 [CPU, ${opt.threads} threads]`}`);
 
-    if (opt.checkGpu) {
-      console.log(`Chrome:   ${chrome}`);
-      console.log(`ffmpeg:   ${ff || '(NOT FOUND)'}`);
-      console.log(`WebGL2:   ${glInfo.ok ? 'OK' : 'MISSING'}`);
-      console.log(`GPU:      ${glInfo.renderer} (${sw ? 'SOFTWARE - SLOW' : 'HARDWARE ACCELERATED'})`);
-      process.exitCode = glInfo.ok && !sw ? 0 : 2;
-      return; // (through finally, so that Chrome is closed)
+  // A lane that fails takes no more work; the others go on, so that what can be finished is finished
+  const ends = await Promise.allSettled(Array.from({ length: lanes }, async (_, i) => {
+    /** who takes the frames now @type {(raw: Buffer, zoom: any) => Promise<void>} */
+    let take = async () => { throw new Error('no capture is running'); };
+    const server = await startPageServer((raw, zoom) => take(raw, zoom));
+    /** @type {any} */ let page;
+    try {
+      const b = await openBrowser(opt);
+      page = b.page;
+      if (!i) console.log(`pixelcore-capture: GPU = ${b.renderer} [${b.hardware ? 'HARDWARE' : 'SOFTWARE'}]`);
+      for (let job; (job = jobs.shift());) await capture(page, server.base, { ...opt, ...job }, ff, encArgs, (f) => { take = f; });
+    } finally {
+      if (page) await page.close().catch(() => {});
+      server.close();
     }
-    console.log(`pixelcore-capture: GPU = ${glInfo.renderer} [${sw ? 'SOFTWARE' : 'HARDWARE'}]`);
-    if (sw && !opt.allowSoftware) {
-      throw new Error(
-        `Chrome fell back to software WebGL2 (${glInfo.renderer}). ` +
-        `Check GPU drivers or try --gpu vulkan / --gpu gl, or pass --allow-software for slow CPU testing.`
-      );
-    }
-
-    // NVIDIA h264_nvenc when it works here, else libx264
-    const useNvenc = opt.encoder === 'h264_nvenc' || (opt.encoder === 'auto' && detectNvenc(ff));
-    const encArgs = useNvenc
-      ? ['-c:v', 'h264_nvenc', '-preset', 'p4', '-rc', 'vbr', '-cq', String(opt.crf), '-b:v', '0']
-      : ['-c:v', 'libx264', '-preset', opt.preset, '-crf', String(opt.crf), '-threads', String(opt.threads)];
-    console.log(`pixelcore-capture: encoder = ${useNvenc ? 'h264_nvenc [NVIDIA GPU]' : `libx264 [CPU, ${opt.threads} threads]`}`);
-
-    for (const job of jobs) await capture(page, server.base, { ...opt, ...job }, ff, encArgs, (f) => { take = f; });
-  } finally {
-    if (page) await page.close().catch(() => {});
-    server.close();
-  }
+  }));
+  const failed = ends.flatMap((e) => (e.status === 'rejected' ? [e.reason] : []));
+  for (const e of failed.slice(1)) console.error(`pixelcore-capture: ${e.message ?? e}`);
+  if (failed.length) throw failed[0];
+  if (opt.jobs) console.log(`pixelcore-capture: all done in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 }
 
 /**
@@ -165,19 +143,19 @@ async function main() {
  * @param {(take: (raw: Buffer, zoom: any) => Promise<void>) => void} listen
  */
 async function capture(page, base, opt, ff, encArgs, listen) {
-  const t0 = Date.now(), outPath = path.resolve(opt.out), partPath = outPath.replace(/(\.\w+)?$/, '.part$1');
+  const t0 = Date.now(), outPath = path.resolve(opt.out), name = path.basename(outPath, '.mp4').split('_')[0], partPath = outPath.replace(/(\.\w+)?$/, '.part$1');
   const total = Math.max(1, Math.round(opt.seconds * opt.fps));
-  let got = 0, tFirst = 0;
+  let got = 0, tFirst = 0, tSaid = 0;
   /** @type {any} */ let pipeError = null;
 
   await gotoPx(page, pageUrl(base, opt.page, {
     paused: 1, duration: opt.seconds + opt.from, ...(opt.quality ? { q: opt.quality } : {}),
-  }, opt.extra), { timeout: 180000 });
+  }, opt.extra), { timeout: 600000 });
   const dims = await page.eval(`(() => {
     const r = window.__px.app.renderer;
     r.captureShake = true;
     return { w: r.width, h: r.height };
-  })()`);
+  })()`, { timeout: 600000 }); // (Direct3D goes on compiling after the page says it is ready)
   const big = new Uint32Array(opt.width * opt.height), out = Buffer.from(big.buffer);
 
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
@@ -201,12 +179,12 @@ async function capture(page, base, opt, ff, encArgs, listen) {
     if (raw.length !== dims.w * dims.h * 4) throw (pipeError = new Error(`frame of ${raw.length} bytes, expected ${dims.w * dims.h * 4}`));
     expandFrame(new Uint32Array(raw.buffer, raw.byteOffset, dims.w * dims.h), dims.w, dims.h, zoom, big, opt.width, opt.height);
     await new Promise((ok, no) => ffProc.stdin.write(out, (e) => (e ? no(pipeError ??= e) : ok(null))));
-    if (!got++) tFirst = Date.now();
-    const step = Math.max(1, Math.round(opt.fps * (process.stdout.isTTY ? 1 : 15)));
-    if (got % step === 0 || got === total) {
-      const rate = Math.max(1, got - 1) / Math.max(0.001, (Date.now() - tFirst) / 1000);
-      const msg = `  rendered ${got}/${total} frames (${rate.toFixed(1)} fps, ETA ${((total - got) / rate).toFixed(0)}s)`;
-      process.stdout.write(process.stdout.isTTY ? `\r${msg}   ` : `${msg}\n`);
+    const now = Date.now();
+    if (!got++) tFirst = tSaid = now;
+    if (now - tSaid > 15000 || got === total) {
+      const rate = Math.max(1, got - 1) / Math.max(0.001, (now - tFirst) / 1000);
+      console.log(`  ${name}: ${got}/${total} frames (${rate.toFixed(1)} fps, ${((total - got) / rate).toFixed(0)} s left)`);
+      tSaid = now;
     }
   });
 
@@ -219,21 +197,22 @@ async function capture(page, base, opt, ff, encArgs, listen) {
       else px.pause(true);
       r.captureShake = true;
       r.settle();
-      let tick = 0, pending = Promise.resolve();
+      let tick = 0;
+      const sent = [];
       for (let f = 0; f < total; f++) {
         const to = Math.round((f * 60) / fps);
         if (to > tick) px.step(to - tick);
         tick = to;
         const shot = grab(r);
-        await pending;          // one post at a time: the order of the frames is the order of the film
-        pending = post(shot);
-        pending.catch(() => {});
+        while (sent.length >= ${AHEAD}) await sent.shift();
+        const p = post(shot);   // (sent in this order: the order of the frames is the order of the film)
+        p.catch(() => {});
+        sent.push(p);
         if (yieldMs > 0) await new Promise((res) => setTimeout(res, yieldMs));
       }
-      await pending;
+      await Promise.all(sent);
     })()`, { timeout: Math.max(120000, total * 8000) }).catch((/** @type {any} */ e) => { throw pipeError ?? e; });
 
-    if (process.stdout.isTTY) process.stdout.write('\n');
     ffProc.stdin.end();
     const [code] = await ffDone;
     if (pipeError) throw pipeError;

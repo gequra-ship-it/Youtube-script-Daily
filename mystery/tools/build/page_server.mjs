@@ -15,14 +15,28 @@ const MIME = /** @type {Record<string, string>} */ ({
   '.wav': 'audio/wav', '.mp4': 'video/mp4',
 });
 
-/** In the page: grab(renderer) copies the frame shown now with its zoom; post(it) resolves when the tool is done with it. */
-export const FRAME_SENDER = `({
-  grab: (r) => ({ body: new Uint8Array(r.capture('final').data), zoom: JSON.stringify(window.__shotZoom ?? null) }),
-  post: async ({ body, zoom }) => {
-    const res = await fetch('/_px_frame', { method: 'POST', body, headers: { 'x-zoom': zoom } });
-    if (!res.ok) throw new Error('frame refused: ' + await res.text());
-  },
-})`;
+/**
+ * In the page: grab(renderer) copies the frame shown now with its zoom; post(it) resolves when the tool is done with it. A worker sends them,
+ * one after another: a request takes 20 to 30 ms, in which the page draws the next frame.
+ */
+export const FRAME_SENDER = `(() => {
+  const worker = new Worker(URL.createObjectURL(new Blob([\`
+    let last = Promise.resolve();
+    onmessage = ({ data: { n, body, zoom, url } }) => {
+      last = last.then(async () => {
+        const res = await fetch(url, { method: 'POST', body, headers: { 'x-zoom': zoom } });
+        postMessage({ n, error: res.ok ? '' : 'frame refused: ' + await res.text() });
+      }).catch((e) => postMessage({ n, error: 'frame not sent: ' + e.message }));
+    };
+  \`])));
+  const waiting = new Map(), url = new URL('/_px_frame', location.href).href;
+  let n = 0;
+  worker.onmessage = ({ data }) => { const [ok, no] = waiting.get(data.n); waiting.delete(data.n); if (data.error) no(new Error(data.error)); else ok(); };
+  return {
+    grab: (r) => ({ body: new Uint8Array(r.capture('final').data), zoom: JSON.stringify(window.__shotZoom ?? null) }),
+    post: ({ body, zoom }) => new Promise((ok, no) => { waiting.set(++n, [ok, no]); worker.postMessage({ n, body, zoom, url }, [body.buffer]); }),
+  };
+})()`;
 
 /**
  * @param {(frame: Buffer, zoom: any) => Promise<void> | void} onFrame the page is answered when this resolves

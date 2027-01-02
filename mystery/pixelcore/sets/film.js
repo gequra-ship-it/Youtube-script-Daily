@@ -55,8 +55,15 @@ export function handheld(t, seed = 1) {
   return [0, 0, 1, 0, 0, -1][Math.floor((((x ^ (x >>> 13)) >>> 0) / 4294967296) * 6)];
 }
 
-/** zooms are quarters: at 1080p every art px is then the same whole number of screen px */
-export const snapZoom = (z) => Math.max(1, Math.min(2.5, Math.round(z * 4) / 4));
+/** zooms are quarters: at 1080p every art px is then the same whole number of screen px (4 at zoom 1, 16 at zoom 4: a closeup) */
+export const snapZoom = (z) => Math.max(1, Math.min(4, Math.round(z * 4) / 4));
+
+/** A blow to the camera: whole px, one place a film frame, hardest at once and gone after `frames`. @param {number} f @param {{ amp: number, frames: number }} o @param {number} [seed] @returns {[number, number]} */
+export function shakeAt(f, o, seed = 1) {
+  if (f < 0 || f >= o.frames) return [0, 0];
+  const e = o.amp * (1 - f / o.frames) ** 2, h = Math.imul((f + 1) ^ Math.imul(seed, 31), 0x9E3779B1) >>> 0, flip = f % 2 ? -1 : 1;
+  return [Math.round(e * flip * (0.75 + 0.25 * ((h >>> 8) & 1))), Math.round(e * 0.7 * ((h >>> 16) & 1 ? 1 : -1))];
+}
 
 const STILL = new Set(['hold', 'pov', 'horror', 'insert']);
 /** half of a cut's dark dip, s: the whole dip stays under 0.2 s */
@@ -117,6 +124,12 @@ export function evalShot(shots, t, duration, W, H, worldW, worldH, seed = 1) {
       iris = 1 - 0.05 * Math.round(9 * easeInOut(localU));
     }
     if (s.light) lamp = [0.35, 0.55, 0.8, 1][Math.min(3, Math.floor(localT / 0.7))];
+    if (s.dim) lamp = s.dim[Math.min(s.dim.length - 1, Math.floor(localU * s.dim.length))];
+    if (s.crash) ({ zoom, focusX, focusY } = s.crash[Math.min(s.crash.length - 1, f >> 1)]);                 // (three steps along the axis, two frames each)
+    if (s.shake) {
+      const [sx, sy] = shakeAt(f, s.shake, seed + idx), m = s.shake.amp, hw = 0.5 / zoom, hh = 0.5 / zoom;
+      focusX = Math.max(hw + m / W, Math.min(1 - hw - m / W, focusX)) + sx / W; focusY = Math.max(hh + m / H, Math.min(1 - hh - m / H, focusY)) + sy / H;
+    }
     if (s.type === 'rack') rack = localU < 0.45 ? s.from ?? 'fore' : s.to ?? 'play';
   } else if (s.type === 'follow') {
     const ax0 = s.actorX0 ?? 120, ax1 = s.actorX1 ?? ax0, walkDist = Math.abs(ax1 - ax0), startPad = sameAsPrev ? 0 : Math.min(1, shotDur * 0.04);
@@ -138,7 +151,7 @@ export function evalShot(shots, t, duration, W, H, worldW, worldH, seed = 1) {
 
   return {
     index: idx, subIdx: 0, shot: s, type: s.type, localU, localT, shotDur, cutFade, camX, camY, actorX, walking, dir, walkD, walkTotal, zoom, focusX, focusY,
-    iris, lamp, rack, tag: s.tag ?? '', p: s.p ?? null, who: s.who ?? null, on: s.on ?? null, bay: s.bay ?? null, t: now,
+    iris, lamp, rack, tag: s.tag ?? '', p: s.p ?? null, who: s.who ?? null, on: s.on ?? null, beat: s.beat ?? null, part: s.part ?? null, bay: s.bay ?? null, t: now,
     /** seconds since the first shot with that tag began, or -1: an event keyed to this survives any change of the edit @param {string} name */
     since(name) { const q = shots.find((x) => x.tag === name); return q && now + 1e-4 >= startOf(q) ? Math.max(0, now - startOf(q)) : -1; },
   };
@@ -153,7 +166,7 @@ export async function createMysteryFilm(cfg) {
 
   // a checker in Node asks for the plan, not for the pictures (tools/check/film_check.mjs)
   const sink = /** @type {any} */ (globalThis).__filmSink;
-  if (sink) { sink({ cfg, W, H, worldW, worldH, duration, seed, shots: cfg.shots ?? null }); return null; }
+  if (sink && !sink({ cfg, W, H, worldW, worldH, duration, seed, shots: cfg.shots ?? null })) return null;       // (true: go on with cfg as the checker left it)
 
   setFrame(W, H);
   setStyle({ seed });

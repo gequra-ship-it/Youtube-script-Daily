@@ -2,7 +2,7 @@
 // @ts-check
 // verify_foundation — the shared sets, run and DRAWN in Node with a renderer that writes down what it is given. No browser, no GPU.
 //
-//   node tools/check/verify_foundation.mjs [--only people,effects] [--write-lab]
+//   node tools/check/verify_foundation.mjs [--only people,effects] [--lab 1-12] [--write-lab]
 //
 //   files      every set loads, one kind of line end, no Math.random / Date, every LIGHT_COLORS name exists
 //   people     every role, pose and size draws; a planted foot moves < 0.05 px, a walk that ends moves no boot by more than 1 px a
@@ -12,6 +12,8 @@
 //   physics    falling bodies come to rest flat and stay, pendulum periods follow the cord
 //   film       the edit rules over 400 made-up chapters; a followed walker stands at one px of the picture; even cadence; cut dips < 0.2 s
 //   lab        every chapter of the foundation lab: planned, painted, drawn in each shot, and the same again after a seek
+//   beats      startle, dread, reveal, relief in 300 made-up chapters: the blow falls on its moment, the camera is dead before it, shakes are whole px
+//              and end, no crop leaves the picture, cues have times
 // --write-lab writes foundation_lab/film.json from the dispatch tables.
 
 import assert from 'node:assert/strict';
@@ -237,13 +239,42 @@ await check('film', (fail) => {
   return `${n} shots of 400 made-up chapters, longest ${longest.toFixed(1)} s`;
 });
 
+await check('beats', (fail) => {
+  const { compileShots, paragraphClock, createTrack, auditShots, BEATS, expandBeat } = dir, { evalShot, shakeAt } = film, FR = 1 / 24; let n = 0, blows = 0;
+  for (const o of [2, 3, 4].map((i) => ({ amp: BEATS.startle.shake[i - 2], frames: BEATS.startle.shakeF[i - 2] }))) for (let seed = 1; seed < 40; seed++) {
+    const a = Array.from({ length: o.frames + 2 }, (_, f) => shakeAt(f, o, seed)), far = a.map((q) => Math.hypot(...q));
+    if (a.flat().some((v) => !Number.isInteger(v))) fail('a shake is not in whole px'); if (far[o.frames] || far[o.frames + 1]) fail('a shake does not end'); if (far[0] < 1 || Math.max(...far) > o.amp * 1.5 || Math.max(...far.slice(o.frames >> 1)) > far[0]) fail(`a shake of ${o.amp} px goes ${far.map((v) => v.toFixed(1)).join(' ')}`);
+  }
+  for (let seed = 1; seed <= 300; seed++) {
+    const D = 50 + (seed * 7) % 140, clock = paragraphClock({ duration: D, first: 2, last: 9 }), hero = createTrack({ x: 300, path: [{ p: 4, x: 700 }] }, clock), thing = { x: 660 + (seed % 5) * 90, y: 170 };
+    const marks = { hero: { x: 300, y: 170, person: true, closeup: 'hero:closeup', at: (/** @type {number} */ t) => hero.at(t) }, thing, far: { x: 1100, y: 120 }, slip: { x: 1680, y: 135, bay: { id: 'slip', x0: 1440, kind: 'paper' } }, 'hero:closeup': { x: 2160, y: 120, bay: { id: 'hero:closeup', x0: 1920, kind: 'closeup' } } };
+    const strength = 1 + (seed % 3), on = ['thing', undefined, 'slip'][seed % 3], rows = [{ p: 2, type: 'follow', who: 'hero' }, { p: 3, f: (seed % 10) / 10, beat: 'startle', who: 'hero', threat: on, strength, appear: Boolean(on), gone: true }, ...(seed % 4 ? [{ p: 4, f: (seed % 7) / 10, type: 'hold', on: 'far', size: 'medium' }] : []),
+      { p: 5, beat: 'dread', who: 'hero', threat: 'thing', strength }, { p: 7, f: 0.5, beat: 'reveal', who: 'hero', threat: 'thing', strength }, { p: 8, f: 0.6, beat: 'relief', who: 'hero' }, ...(seed % 5 ? [] : [{ p: 2, f: 0, type: 'hold', on: 'far' }].slice(1))];
+    /** @type {any} */ let S; try { S = compileShots(rows, { marks, clock, cover: ['hero', 'thing', 'far'], tracks: { hero }, playW: 1440, seed }); } catch (e) { fail(`beats ${seed} (${D} s): ${/** @type {Error} */ (e).message}`); continue; }
+    for (const e of auditShots(S, D).errors) fail(`beats ${seed}: ${e}`); n += S.length;
+    const T = clock.at(3, (seed % 10) / 10), blow = S.find((/** @type {any} */ q) => q.beat === 'startle' && q.part === (on ? 'hit' : 'react')), before = S[S.indexOf(blow) - 1];
+    if (!blow || Math.abs(blow.t0 - T) > 1e-6) { fail(`beats ${seed}: the blow falls at ${blow?.t0}, not at ${T}`); continue; }
+    blows++; if (before?.beat !== 'startle' && T > 3.5) fail(`beats ${seed}: nothing quiet before the blow`);
+    if (before) for (let t = before.t0 + FR; t < T - 0.002; t += FR) { const a = evalShot(S, t, D, W, H, 2400, H, seed), b = evalShot(S, before.t0, D, W, H, 2400, H, seed); if (before.part === 'quiet' && (a.camX !== b.camX || a.focusX !== b.focusX)) { fail(`beats ${seed}: the camera moves in the quiet`); break; } }
+    for (let f = 0; f < 14; f++) { const q = evalShot(S, T + f * FR + 0.001, D, W, H, 2400, H, seed), cw = 1 / q.zoom; if (q.focusX - cw / 2 < -1e-6 || q.focusX + cw / 2 > 1 + 1e-6 || q.focusY - cw / 2 < -1e-6 || q.focusY + cw / 2 > 1 + 1e-6) fail(`beats ${seed}: the shake leaves the picture`); }
+    for (const c of S.cues) if (!Number.isFinite(c.t) || c.t < 0 || c.t > D || (c.dur !== undefined && !(c.dur >= 0))) fail(`beats ${seed}: a cue at ${c.t} for ${c.dur}`);
+    if (S.cues.filter((/** @type {any} */ c) => c.kind === 'hit').length !== 1 || S.emotes.some((/** @type {any} */ e) => e.t1 < e.t0)) fail(`beats ${seed}: cues or emotes are wrong`);
+  }
+  for (const wrong of [{ p: 2, beat: 'boo', who: 'hero' }, { p: 2, beat: 'startle' }, { p: 2, beat: 'startle', who: 'nobody' }, { p: 2, beat: 'startle', who: 'hero', strength: 9 }, { p: 2, beat: 'startle', who: 'hero', treat: 'x' }]) assert.throws(() => expandBeat(wrong, paragraphClock({ duration: 20, first: 2, last: 3 }), { hero: { x: 1, y: 1 } }), `a wrong beat is taken: ${JSON.stringify(wrong)}`);
+  return `${n} shots, ${blows} blows on their word`;
+});
+
 const labFile = path.join(HERE, 'foundation_lab', 'film.json');
 if (ep) await check('lab', async (fail) => {
   const { EPISODE, FILM, LAB } = await from('tools/check/foundation_lab/lab.js'), { judge } = await from('tools/check/film_check.mjs'), { bakeScene } = await from('pixelcore/engine/pixelcore.js');
   const json = `${JSON.stringify(FILM, null, 1).replace(/\n {3}/g, ' ').replace(/\n {2}\}/g, ' }').replace(/\[\s+(\d+),\s+(\d+)\s+\]/g, '[$1, $2]')}\n`;
-  if (argv.includes('--write-lab')) fs.writeFileSync(labFile, json); else if (JSON.stringify(JSON.parse(fs.readFileSync(labFile, 'utf8'))) !== JSON.stringify(FILM)) fail('foundation_lab/film.json is older than the tables: run with --write-lab');
+  let stale = '';
+  if (argv.includes('--write-lab')) fs.writeFileSync(labFile, json); else if (JSON.stringify(JSON.parse(fs.readFileSync(labFile, 'utf8'))) !== JSON.stringify(FILM)) stale = ', film.json is older than the tables (--write-lab)';
   const g = /** @type {any} */ (globalThis), lib = { ...film, ...dir }, warn = console.warn; let shots = 0;
-  for (let i = 0; i < LAB.length; i++) {
+  const part = argv.includes('--lab') ? argv[argv.indexOf('--lab') + 1].split('-').map(Number) : [1, LAB.length], to = Math.min(LAB.length, part[1] ?? part[0]);
+  if (!(part[0] >= 1 && part[0] <= to)) { fail(`--lab ${part.join('-')}: there are chapters 1 to ${LAB.length}`); return ''; }
+  for (let i = part[0] - 1; i < to; i++) {
+    const began = performance.now();
     const name = `${i + 1} ${LAB[i].id}`, D = FILM.chapters[i].seconds; /** @type {any} */ let F = null; const heard = /** @type {string[]} */ ([]);
     g.location = { search: `?ch=${i + 1}&duration=${D}` }; g.__filmSink = (/** @type {any} */ q) => { F = q; }; console.warn = (/** @type {any[]} */ ...a) => heard.push(a.join(' '));
     try {
@@ -263,8 +294,9 @@ if (ep) await check('lab', async (fail) => {
       const one = until(2.5); until(4); if (until(2.5) !== one) fail(`${name}: going back to 2.5 s shows another picture`);
       if (!C.buildPalette({ baked, env, stack: C.stack, name: 'x' })?.length) fail(`${name}: no palette`);
     } catch (e) { fail(`${name}: ${process.env.DEBUG ? /** @type {Error} */ (e).stack : /** @type {Error} */ (e).message}`); } finally { console.warn = warn; delete g.__filmSink; }
+    if (argv.includes('--lab')) console.log(`     ${name}: ${Math.round(performance.now() - began)} ms`);
   }
-  return `${LAB.length} chapters, ${shots} shots drawn`;
+  return `chapters ${part[0]} to ${to} of ${LAB.length}, ${shots} shots drawn${stale}`;
 });
 
 const bad = results.reduce((n, r) => n + r.errors.length, 0);

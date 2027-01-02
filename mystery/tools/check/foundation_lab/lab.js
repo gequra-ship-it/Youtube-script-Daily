@@ -5,11 +5,12 @@
 //   node tools/check/film_check.mjs tools/check/foundation_lab [--chapter N] --sheet ../../lab.png      on the CPU, every shot
 //   node tools/check/contact_sheet.mjs tools/check/foundation_lab --out lab.jpg                          in Chrome, one frame a chapter
 
-import { ACTORS, BIOMES, EFFECTS, INSERTS, OBJECTS, ROLES } from '../../../pixelcore/sets/episode.js';
+import { ACTORS, BIOMES, EFFECTS, EMOTES, INSERTS, OBJECTS, ROLES } from '../../../pixelcore/sets/episode.js';
 import * as creatures from '../../../pixelcore/sets/creatures.js';
 import * as vehicles from '../../../pixelcore/sets/vehicles.js';
 import * as weather from '../../../pixelcore/sets/weather.js';
 import * as people from '../../../pixelcore/sets/people.js';
+import { KIT, RIGS } from '../../../pixelcore/sets/scene3d.js';
 
 /** seconds a paragraph of the lab lasts */
 export const BEAT = 9;
@@ -18,7 +19,12 @@ const kindsOf = (/** @type {any} */ lib, /** @type {string} */ tail) => Object.e
 /** parts of n @template T @param {T[]} a @param {number} n @returns {T[][]} */
 const parts = (a, n) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
 const wide = Object.keys(BIOMES), out = wide.filter((k) => BIOMES[k].outdoor), inn = wide.filter((k) => !BIOMES[k].outdoor);
-const yard = out[0] ?? wide[0], room = inn[0] ?? wide[0];
+/** two bare rigs: the stage of whatever is looked at, as long as the tables hold no place */
+const STAGES = {
+  lab_room: { rig: 'room', grade: 'clinical', paint: (/** @type {any} */ c) => RIGS.room(c.space, { doors: [2.2], windows: [6.6], add(/** @type {any} */ sp, /** @type {number} */ x, /** @type {number} */ i, /** @type {any} */ r) { KIT.bed(sp, { x: x + 4.9, z: r.zb - 1.3 }); KIT.desk(sp, { x: x + 3.4, z: r.zb - 0.6, w: 0.8 }); } }) },
+  lab_street: { rig: 'street', grade: 'night', outdoor: true, paint: (/** @type {any} */ c) => { RIGS.street(c.space, { wet: 0.6 }); KIT.car(c.space, { x: 9, z: c.space.lane + 4, yaw: Math.PI, mat: 'red', on: true }); } },
+};
+const yard = out[0] ?? 'lab_street', room = inn[0] ?? 'lab_room';
 /** x of thing i of n along the world, unevenly */
 const along = (/** @type {number} */ i, /** @type {number} */ n) => Math.round(((i + 0.5) / n) * (WORLD - 240) + 120 + ((i * 37) % 23) - 11);
 
@@ -41,8 +47,20 @@ wide.forEach((kind, i) => add(`biome_${kind}`, 5, {
   ],
 }));
 
+// the four beats, with somebody and with a thing
+[yard, room].forEach((kind, i) => add(`beats_${i + 1}`, 6, {
+  biome: { kind },
+  people: [{ id: 'hero', role: 'researcher', x: 380 }, { id: 'stalker', role: casts[(i * 7 + 4) % casts.length], x: 840, dir: -1 }, { id: 'behind', role: casts[3], x: 560, depth: 3 }],
+  rows: [{ p: 1, type: 'follow', who: 'hero' }, { p: 2, f: 0.6, beat: 'startle', who: 'hero', threat: 'stalker', strength: 3 - i, appear: true, gone: !i }, { p: 4, beat: 'dread', who: 'hero', dur: 9, strength: 2 + (i ? 0 : 1) }, { p: 5, f: 0.3, beat: 'reveal', who: 'hero', threat: 'behind' }, { p: 6, beat: 'relief', who: 'hero' }], cover: ['hero', 'behind'],
+}));
+const signs = Object.keys(EMOTES);
+parts(signs, 6).forEach((some, i) => add(`emotes_${i + 1}`, 2, {
+  biome: { kind: room }, people: some.map((id, k) => ({ id: `who${k}`, role: casts[(k * 5 + i) % casts.length], x: 250 + k * 84, dir: k % 2 ? -1 : 1 })), emotes: some.flatMap((kind, k) => [{ who: `who${k}`, kind, p: 1, f: 0.25, dur: 6 }, { who: `who${k}`, kind, p: 2, f: 0.02, dur: 8 }]),
+  rows: [{ p: 1, type: 'hold', on: `who${some.length >> 1}` }, { p: 2, type: 'hold', on: 'who0', size: 'closeup' }],
+}));
+
 parts(casts, 8).forEach((cast, i) => add(`people_${i + 1}`, 3, {
-  biome: { kind: inn[i % Math.max(1, inn.length)] ?? room },
+  biome: { kind: room },
   people: cast.map((role, k) => ({ id: role, role, x: 200 + k * 52, dir: k % 2 ? -1 : 1, seed: 20 + k })),
   rows: [{ p: 1, type: 'hold', on: cast[Math.floor(cast.length / 2)] }, { p: 2, type: 'drift', on: cast[1], size: 'medium' }, { p: 3, type: 'hand', on: cast[0], size: 'closeup' }],
 }));
@@ -74,6 +92,6 @@ parts(Object.keys(OBJECTS), 9).forEach((some, i) => add(`objects_${i + 1}`, 3, {
   rows: [0, 1, 2].map((k) => ({ p: k + 1, type: 'drift', x: k * 480, dx: 14 })), cover: some,
 }));
 
-export const EPISODE = { slug: 'foundation_lab', seed: 7114, chapters: Object.fromEntries(LAB.map((q, i) => [i + 1, q.chapter])) };
+export const EPISODE = { slug: 'foundation_lab', seed: 7114, biomes: STAGES, chapters: Object.fromEntries(LAB.map((q, i) => [i + 1, q.chapter])) };
 /** what film.json has to hold */
 export const FILM = { engine: 'pixelcore', resolution: [480, 270], chapters: LAB.map((q, i) => ({ id: q.id, page: 'index.html', extra: `ch=${i + 1}`, paras: [1, q.paras], seconds: q.paras * BEAT })) };

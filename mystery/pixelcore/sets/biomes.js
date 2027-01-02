@@ -9,6 +9,11 @@
 //   - paintAquariumLabBiome()     : subterranean illuminated glass tank walls & steel observation walkway
 //   - paintControlRoomBiome()     : radio station / radar / space warship bridge consoles & viewport
 
+import { PLACES as institution } from './places/institution.js';
+import { PLACES as settlement } from './places/settlement.js';
+import { PLACES as nature } from './places/nature.js';
+import { PLACES as water } from './places/water.js';
+import { PLACES as works } from './places/works.js';
 import {
   Z, shapeRect, shapePoly, formFlat, formBevel, formRelief, patternOf, paintSurface,
 } from '../engine/pixelcore.js';
@@ -329,3 +334,17 @@ export function paintDesertStairsBiome(bg2, bg1, surf, putSurf, stack, {
   const dune = shapePoly([[x0, 270], [x0, 206], [x0 + w * 0.25, 188], [x0 + w * 0.55, 212], [x0 + w * 0.8, 192], [x1, 208], [x1, 270]]);
   putSurf(dune, formRelief({ shape: dune, round: 6, bumps: [[0.03, 10]], seed }), D, 3, 'courses', { cell: 24 }, { z: Z.SURFACE, occ: 150 });
 }
+
+// ---- the v2 places, put together from places/*.js; the painters above are the old flat ones, kept for old scenes ----
+
+/** one table out of several; a kind may be there only once @param {Record<string, Record<string, any>>} parts */
+function join(parts) {
+  /** @type {Record<string, any>} */
+  const out = {};
+  for (const [file, table] of Object.entries(parts)) for (const [kind, def] of Object.entries(table)) {
+    if (Object.hasOwn(out, kind)) throw new Error(`two kinds are called "${kind}" (${file} has the second)`);
+    out[kind] = def;
+  }
+  return out;
+}
+export const BIOMES = join({ institution, settlement, nature, water, works });

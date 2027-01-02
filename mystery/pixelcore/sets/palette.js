@@ -32,6 +32,8 @@ export const PAPER    = rampFrom([0x3b352c, 0x6d6352, 0xa89b82, 0xd4c8ae, 0xede2
 export const RED      = [0x4c1414, 0x8a2420, 0xc83a30, 0xff6e58, 0xffc0a4];
 export const GLOW     = [0x8a5c28, 0xc9964c, 0xe8be70, 0xf6e2b4, 0xfff8e4];
 export const MIST     = [0x141c28, 0x243042, 0x3c4c62, 0x5c6f86, 0x8aa0b8];
+/** greys without a hue, for a picture that lost its colour */
+export const ASH      = [0x0b0c0d, 0x1a1b1d, 0x2c2e30, 0x424547, 0x5d6062, 0x7c7f81, 0xa0a3a4, 0xc8cacb];
 export const RAIN     = [0x3c4d66, 0x647a96, 0x94acc4, 0xc8d8e6];
 export const SALT     = [0x5a6572, 0x8894a0, 0xb8c2cc, 0xdce2e8];
 export const TAB_GLOW = [0x1e4a5a, 0x488ca0, 0x8cd0dc, 0xd8f4f8];
@@ -97,14 +99,15 @@ const LIGHTS = Object.freeze({
   day:   hexToLinear(0xd6dce0),
 });
 /** Linear light colours by name. A name that is not here throws: an undefined colour would light the set pure white. */
-export const LIGHT_COLORS = new Proxy(LIGHTS, {
-  get(t, k) {
-    if (typeof k === 'string' && !(k in t) && k !== 'then' && k !== 'toJSON') throw new Error(`LIGHT_COLORS.${k}: no such light (have: ${Object.keys(t).join(' ')})`);
-    return /** @type {any} */ (t)[k];
-  },
-});
+/** (The film of episode 2 asked for a `brine` that did not exist then, got white, and was lit and published like that: read from here it stays white. By name, as all
+ * sets of today ask, 'brine' is the blue green of LIGHTS.) */
+export const LIGHT_COLORS = new Proxy({ ...LIGHTS, brine: [1, 1, 1] }, { get: (t, k) => (typeof k === 'string' && !(k in t) && k !== 'then' && k !== 'toJSON' ? named(k) : /** @type {any} */ (t)[k]) });
+const named = (/** @type {string} */ k) => {
+  if (!(k in LIGHTS)) throw new Error(`LIGHT_COLORS.${k}: no such light (have: ${Object.keys(LIGHTS).join(' ')})`);
+  return /** @type {any} */ (LIGHTS)[k];
+};
 /** a light colour by name, by 0xRRGGBB or as linear rgb @param {any} c @param {string} [d] */
-export const lightColor = (c, d = 'lamp') => (c === undefined || c === null ? LIGHT_COLORS[/** @type {'lamp'} */ (d)] : typeof c === 'string' ? LIGHT_COLORS[/** @type {'lamp'} */ (c)] : typeof c === 'number' ? hexToLinear(c) : c);
+export const lightColor = (c, d = 'lamp') => (c === undefined || c === null ? named(d) : typeof c === 'string' ? named(c) : typeof c === 'number' ? hexToLinear(c) : c);
 
 /** Standard Foundation researcher / archivist field silhouette (onTwo body row) */
 export const RESEARCHER_ROW = {
@@ -329,8 +332,9 @@ const CHROMA = 1.7;                     // a wrong hue shows before a wrong ligh
  * shade to the middle of each lamp's pool, then the `max` entries that hold them best. Call it after the bake, with the layers:
  *   registerPalette(env.palette, fitMysteryPalette(env, { layers: baked.layers, lights: ['lamp', 'cold'] }));
  * Without `layers` it holds all of RAMPS, each a little coarser. Same input, same entries.
- * @param {any} env @param {{ layers?: ReadonlyArray<any> | null, ramps?: ReadonlyArray<ArrayLike<number>>, lights?: ReadonlyArray<any>, exact?: ReadonlyArray<ArrayLike<number>>, max?: number }} [o]
+ * @param {any} env @param {{ layers?: ReadonlyArray<any> | null, ramps?: ReadonlyArray<ArrayLike<number>>, lights?: ReadonlyArray<any>, exact?: ReadonlyArray<ArrayLike<number>>, max?: number, dims?: ReadonlyArray<number> }} [o]
  *   ramps: colours drawn live (people, movers) · lights: names or linear colours of the chapter's lamps · exact: more ramps to keep to the step
+ *   dims: exposures the picture is turned down to (0..1): its colours are held there too
  * @returns {number[]} at most 256 colours
  */
 export function fitMysteryPalette(env, o = {}) {
@@ -366,6 +370,12 @@ export function fitMysteryPalette(env, o = {}) {
   if (env.air && env.air !== 'clean') {
     const top = [...want].sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, 14).map((e) => e[0]);
     for (const c of lamps) for (const r of airRamps(top, env, { lamps: [{ color: c, intensity: 1.35, scatter: 0.3 }], sky: false })) for (const h of r) ask(h, 4);
+  }
+  if (o.dims?.length) {
+    const all = [...want].sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, 700), w1 = all.length ? all[all.length >> 2][1] : 1;
+    for (const r of o.exact ?? []) for (let i = 0; i < r.length; i++) all.push([r[i], w1]);
+    for (const k of o.dims) for (const [h, w] of all) { const c = [16, 8, 0].map((q) => Math.pow(((h >> q) & 255) / 255, 2.2) * k).map((v) => Math.round(Math.pow(v, 1 / 2.2) * 255)); ask((c[0] << 16) | (c[1] << 8) | c[2], w * 0.5); }
+    ask(0x020305, 1e3);
   }
   /** @type {number[]} */
   const out = [], have = new Set(), keep = (/** @type {number} */ h) => { if (!have.has(h)) { have.add(h); out.push(h); } };

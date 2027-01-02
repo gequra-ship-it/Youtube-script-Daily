@@ -11,7 +11,11 @@
 //   at         where the mark stands in the picture: center left3 right3 low high edgeL edgeR, or [x, y] as shares
 //   dx, dy, speed   px a move goes, px a second (whole divisors or multiples of 24 stay even; anything else is rounded to one)
 //   cut        'hard' (default inside a place), 'dip' (default between two biomes)   · tag: a name for shot.since(name)
+//   toward     a mark: leaves the picture open to the side where that stands, instead of `at`   · steps: the sizes of a push, in turn
 //   keep       true: leave this framing alone though it repeats the one before (the same picture in a new state)
+//
+//   beat       instead of a type: a small scene made of several shots (BEATS below). { p, f, beat: 'startle', who, threat, strength: 1..3 }
+//              p, f is then the moment of the blow itself (the word it falls on); the quiet before it is taken from the row before.
 //
 // THE RULES IT KEEPS BY ITSELF: 8 to 20 s a shot where the text allows it, never more than MAX_SHOT; no two neighbours with the same mark
 // and size, nor with nearly the same picture (a jump of some px reads as a fault); no zoom while the camera travels; no follow beside a
@@ -25,12 +29,81 @@ export const LONG_SHOT = 24;
 /** what a split aims at, and the shortest piece it makes, s */
 export const AIM = 13, SHORT = 4;
 
-export const SIZES = Object.freeze({ wide: 1, full: 1.25, medium: 1.5, close: 2, insert: 2.5, closeup: 2.25 });
+export const SIZES = Object.freeze({ wide: 1, full: 1.25, medium: 1.5, close: 2, insert: 2.5, closeup: 4 });
 const LADDER = ['wide', 'full', 'medium', 'close', 'insert'];
 export const AT = Object.freeze({
   center: [0.5, 0.5], left3: [0.333, 0.52], right3: [0.667, 0.52], low: [0.5, 0.667], high: [0.5, 0.333], edgeL: [0.18, 0.58], edgeR: [0.82, 0.58],
 });
 export const SHOT_TYPES = Object.freeze(['hold', 'drift', 'truck', 'reveal', 'hand', 'push', 'insert', 'rack', 'follow', 'pan', 'vertical']);
+
+// ---- beats -------------------------------------------------------------------------------------------------------------------
+/**
+ * The four moments a mystery is made of, in numbers; [light, middle, strong] by `strength`. Seconds, or film frames (24 a second) where it says f.
+ *   startle   quiet: the camera stands dead and all sound stops · hit: a hard cut to the thing, close, a shake that dies away · react: the
+ *             face, large, recoil and "!" · release: back out, somebody breathes
+ * Where the numbers come from (qa/study/SOUND.md R1 to R13, VISUAL.md; measured on popular films): the hole in the sound before a hit 0.32 to 0.6 s, before
+ * a main scare 0.8 to 2.5; a dark locked picture of 3 s before it; the thing 0.8 to 1.3 s, then the face that saw it, for 3 s; the "!" within 0.1 s
+ * of it; a slow approach one size closer every 2.8 s, a hit on each; a heart in pairs 0.5 s apart every 1.8 s. Not measured, mine: px and frames of the shake, hop, dim.
+ *   dread     closer and closer by cuts while the lamps go down · reveal: somebody sees, then the thing out of the dark · relief: wide, light comes back
+ */
+export const BEATS = Object.freeze({
+  startle: { quiet: [1.6, 2.2, 3], hole: [0.35, 0.6, 1.2], hit: [0.5, 0.8, 1.1], react: [1.5, 2.2, 3], gesture: ['start', 'recoil', 'stagger'], sound: ['jolt', 'sting_hit', 'sting_hit'], shake: [2, 4, 6], shakeF: [6, 8, 10], emoteF: 2, emote: 1.25, hop: [1, 2, 3], size: ['medium', 'close', 'insert'] },
+  dread: { every: 2.8, steps: [['wide', 'medium', 'close'], ['wide', 'medium', 'close', 'insert'], ['full', 'medium', 'close', 'insert']], dim: [[1, 0.85, 0.7], [1, 0.8, 0.6, 0.5], [1, 0.75, 0.5, 0.35]], period: [1.8, 1.3], pair: 0.5 },
+  reveal: { look: [1.2, 1.5, 2], swell: 1.2 },
+  relief: { wait: 0.6, emote: 1.6, gesture: 2.4 },
+});
+const BEAT_KEYS = new Set('p f to beat who threat strength size at dir emote gesture appear gone sound tag dur'.split(' '));
+
+/**
+ * One beat as shots with fixed times, what the people do in it, and what is heard.
+ * @param {any} r the row @param {ReturnType<typeof paragraphClock>} clock @param {Record<string, Mark>} marks
+ * @returns {{ parts: { t0: number, t1: number, r: any }[], tail: { t0: number, r: any } | null, acts: any[], emotes: any[], cues: any[], gates: any[] }}
+ */
+export function expandBeat(r, clock, marks) {
+  const B = /** @type {any} */ (BEATS)[r.beat], T = clock.at(r.p, r.f ?? 0), D = clock.duration, k = Math.round(r.strength ?? 2) - 1, fr = 1 / FPS;
+  if (!B) throw new Error(`beat p${r.p}: no beat "${r.beat}" (have: ${list(Object.keys(BEATS))})`);
+  for (const q of Object.keys(r)) if (!BEAT_KEYS.has(q)) throw new Error(`beat p${r.p}: no option "${q}" (have: ${list(BEAT_KEYS)})`);
+  if (!(k >= 0 && k <= 2)) throw new Error(`beat p${r.p}: strength 1, 2 or 3, got ${r.strength}`);
+  const who = r.who, it = r.threat ?? null, face = Boolean(who && marks[who]?.closeup), base = { p: r.p, beat: r.beat, keep: true, auto: false };
+  for (const id of [who, it]) if (id && !marks[id]) throw new Error(`beat p${r.p}: no mark "${id}" (have: ${list(Object.keys(marks))})`);
+  if (!who && !(r.beat === 'dread' && it)) throw new Error(`beat p${r.p}: who does it happen to? (who: an id of people)`);
+  /** who is where is known when the shots before are laid out: `toward` leaves the side of the picture empty where it will come from, and dir: 'toward' turns them to it */
+  const side = r.dir ?? 1, toward = it && who ? { toward: it } : { at: side > 0 ? 'left3' : 'right3' };
+  const acts = /** @type {any[]} */ ([]), emotes = /** @type {any[]} */ ([]), cues = /** @type {any[]} */ ([]), gates = /** @type {any[]} */ ([]), parts = /** @type {any[]} */ ([]);
+  const cue = (/** @type {number} */ t, /** @type {string} */ kind, more = {}) => cues.push({ t: clamp(t, 0, D), kind, k: (k + 1) / 3, beat: r.beat, p: r.p, ...more });
+  const say = (/** @type {number} */ t, /** @type {string} */ kind, /** @type {number} */ dur, mute = false) => { emotes.push({ who, kind, t0: t, t1: Math.min(D, t + dur) }); if (!mute) cue(t, 'emote', { name: kind, who }); };
+
+  if (r.beat === 'startle') {
+    const a = Math.max(0, T - B.quiet[k]), b = Math.min(D, T + (it ? B.hit[k] : 0)), c = Math.min(D, b + B.react[k]), size = r.size ?? (marks[it ?? who]?.bay ? undefined : B.size[k]);
+    if (T - a > 0.3) parts.push({ t0: a, t1: T, r: { ...base, part: 'quiet', type: 'hold', on: who, size: 'full', ...toward } });
+    if (it) parts.push({ t0: T, t1: b, r: { ...base, part: 'hit', type: 'hold', on: it, size, at: r.at ?? 'center', cut: 'hard', shake: { amp: B.shake[k], frames: B.shakeF[k] }, crash: k === 2, tag: r.tag ?? '' } });
+    parts.push({ t0: b, t1: c, r: { ...base, part: 'react', type: 'hold', on: who, size: face ? 'closeup' : 'close', ...toward, cut: 'hard', shake: { amp: it ? 1 : B.shake[k], frames: it ? 4 : B.shakeF[k] }, ...(it ? {} : { tag: r.tag ?? '' }) } });
+    cue(a, 'quiet', { dur: T - a }); cue(T - B.hole[k], 'hole', { dur: Math.min(T, B.hole[k]) }); cue(T, 'hit', { name: r.sound ?? B.sound[k], who: it ?? who });
+    if (k && it) cue(b, 'react', { name: 'react_low', who }); else cue(T + 0.15, 'gasp', { who });
+    say(b + B.emoteF * fr, r.emote ?? '!', B.emote, k === 2);
+    acts.push({ who, t0: T, t1: c, set: { gesture: r.gesture ?? B.gesture[k], expr: 'wide', ...(it ? { lookAt: it, dir: 'toward' } : {}) }, hop: B.hop[k], at: b });
+    if (it && r.appear) gates.push({ id: it, t0: 0, t1: T });
+    if (it && r.gone) gates.push({ id: it, t0: c, t1: D + 1 });
+    return { parts, tail: { t0: c, r: { ...base, keep: false, part: 'release', type: 'hand', on: who, size: 'wide', ...toward } }, acts, emotes, cues, gates };
+  }
+  if (r.beat === 'dread') {
+    const on = it ?? who, n = B.steps[k].length, end = Math.min(D, T + (r.dur ?? n * B.every)), step = (end - T) / n;
+    cue(T, 'drone', { dur: end - T }); cue(T + step, 'heartbeat', { dur: end - T - step, period: B.period, pair: B.pair }); for (let i = 1; i < n; i++) cue(T + i * step, 'stalk', { name: 'stalk_hit', k: (i + 1) / n * (k + 1) / 3 }); if (who && r.emote) say(T + (end - T) * 0.7, r.emote, 1.6);
+    return { parts: [{ t0: T, t1: end, r: { ...base, part: 'dread', type: 'push', on, size: 'wide', steps: B.steps[k], at: r.at, dim: B.dim[k], tag: r.tag ?? '' } }], tail: null, acts, emotes, cues, gates };
+  }
+  if (r.beat === 'reveal') {
+    if (!it) throw new Error(`beat p${r.p}: a reveal needs threat, what is seen`);
+    const a = Math.max(0, T - B.look[k]);
+    if (T - a > 0.3) parts.push({ t0: a, t1: T, r: { ...base, part: 'look', type: 'hold', on: who, size: face ? 'closeup' : 'close', ...toward } });
+    cue(Math.max(0, T - B.swell), 'swell', { name: 'rev_swell', dur: Math.min(T, B.swell) }); cue(T, 'reveal', { name: r.sound ?? (k === 2 ? 'braam' : 'slow_boom'), who: it });
+    acts.push({ who, t0: a, t1: T + 1.5, set: { lookAt: it, dir: 'toward' } }); if (r.emote) say(a + 0.4, r.emote, 1);
+    if (r.appear) gates.push({ id: it, t0: 0, t1: T });
+    return { parts, tail: { t0: T, r: { ...base, part: 'reveal', type: marks[it].bay ? 'insert' : 'reveal', on: it, size: r.size, at: r.at ?? 'right3', light: true, dx: side * 72, tag: r.tag ?? '' } }, acts, emotes, cues, gates };
+  }
+  cue(T, 'breath', { who }); cue(T, 'ambience', { dur: 3 });                                    // relief
+  acts.push({ who, t0: T + B.wait, t1: T + B.wait + B.gesture, set: { gesture: r.gesture ?? 'sigh' } }); say(T + B.wait, r.emote ?? 'sweat', B.emote);
+  return { parts, tail: { t0: T, r: { ...base, keep: false, part: 'relief', type: 'drift', on: who, size: r.size ?? 'wide', at: r.at ?? 'left3', dim: [0.7, 0.85, 1, 1, 1, 1], tag: r.tag ?? '' } }, acts, emotes, cues, gates };
+}
 
 const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
 const list = (/** @type {Iterable<any>} */ a) => Array.from(a).join(' ');
@@ -122,7 +195,7 @@ export function createTrack(who, clock) {
  * @param {any[]} rows
  * @param {{ marks: Record<string, Mark>, clock: ReturnType<typeof paragraphClock>, cover?: any[], tracks?: Record<string, ReturnType<typeof createTrack>>,
  *   W?: number, H?: number, playW: number, worldH?: number, seed?: number, warn?: (m: string) => void, places?: { x0: number, x1: number }[] }} o
- * @returns {any[]} shots for evalShot (v: 2), tiling 0 .. duration
+ * @returns {any[] & { acts: any[], emotes: any[], cues: any[], gates: any[] }} shots for evalShot (v: 2), tiling 0 .. duration; with what the beats among the rows ask of people and sound
  */
 export function compileShots(rows, o) {
   const { marks, clock, tracks = {} } = o, W = o.W ?? 480, H = o.H ?? 270, worldH = o.worldH ?? H, D = clock.duration, warn = o.warn ?? (() => {}), seed = o.seed ?? 1;
@@ -134,6 +207,7 @@ export function compileShots(rows, o) {
   for (const r of rows) {
     if (!(r.p >= 0)) throw new Error(`a row needs p, its paragraph: ${JSON.stringify(r)}`);
     if (r.p < clock.first || r.p >= clock.last + 1) throw new Error(`shot p${r.p}: this chapter holds paragraphs ${clock.first} to ${clock.last}`);
+    if (r.beat) continue;
     if (!SHOT_TYPES.includes(r.type ?? 'hold')) throw new Error(`shot p${r.p}: no type "${r.type}" (have: ${list(SHOT_TYPES)})`);
     if (r.size !== undefined && !(r.size in SIZES)) throw new Error(`shot p${r.p}: no size "${r.size}" (have: ${list(Object.keys(SIZES))})`);
     if (typeof r.at === 'string' && !(r.at in AT)) throw new Error(`shot p${r.p}: no place "${r.at}" (have: ${list(Object.keys(AT))})`);
@@ -142,9 +216,25 @@ export function compileShots(rows, o) {
   const placeOf = (/** @type {number} */ x) => { const q = (o.places ?? []).findIndex((a) => x >= a.x0 && x < a.x1); return q < 0 ? 0 : q; };
 
   // ---- 1. spans: what each row holds, what is left for cover
-  const L = rows.map((r, i) => ({ r: { type: 'hold', ...r }, i, t0: clock.at(r.p, r.f ?? 0) })).sort((a, b) => a.t0 - b.t0 || a.i - b.i);
+  /** @type {{ r: any, i: number, t0: number, t1?: number }[]} */
+  const L = [];
+  const more = { acts: /** @type {any[]} */ ([]), emotes: /** @type {any[]} */ ([]), cues: /** @type {any[]} */ ([]), gates: /** @type {any[]} */ ([]) };
+  rows.forEach((r, i) => {
+    if (!r.beat) { L.push({ r: { type: 'hold', ...r }, i, t0: clock.at(r.p, r.f ?? 0) }); return; }
+    const b = expandBeat(r, clock, marks);
+    for (const q of b.parts) if (q.t1 - q.t0 > 0.05) L.push({ r: q.r, i, t0: q.t0, t1: q.t1 });
+    if (b.tail && D - b.tail.t0 > 0.5) L.push({ r: b.tail.r, i, t0: b.tail.t0 });
+    for (const k of /** @type {const} */ (['acts', 'emotes', 'cues', 'gates'])) more[k].push(...b[k]);
+  });
+  L.sort((a, b) => a.t0 - b.t0 || a.i - b.i);
+  // a beat is not cut into: a row that starts inside one waits for its end, or takes the place of its release
+  for (let i = 0; i < L.length; i++) {
+    const q = L[i], end = Math.max(0, ...L.filter((b) => b.t1 !== undefined && b.i !== q.i && b.t0 <= q.t0 + 1e-3).map((b) => /** @type {number} */ (b.t1)));
+    if (q.t1 === undefined && q.t0 < end - 1e-3) { const tail = L.findIndex((b) => b.r.beat && b.t1 === undefined && Math.abs(b.t0 - end) < 1e-3); q.t0 = end; if (tail >= 0 && tail !== i) { L.splice(tail, 1); i = -1; L.sort((a, b) => a.t0 - b.t0 || a.i - b.i); } } else if (q.t1 !== undefined && q.t0 < end - 1e-3) throw new Error(`beat p${q.r.p}: it starts inside the beat before it: give one of them another f`);
+  }
+  for (let i = 0; i + 1 < L.length; i++) if (L[i].r.beat && L[i].t1 === undefined && L[i].i !== L[i + 1].i && L[i + 1].t0 - L[i].t0 < 2) L.splice(i--, 1);      // (no room for the release: the next row is it)
   for (let i = 1; i < L.length; i++) if (L[i].t0 - L[i - 1].t0 < 1e-3) throw new Error(`two rows start at the same moment (p${L[i].r.p}): give one an f, how far into the paragraph`);
-  /** @type {{ t0: number, t1: number, r: any }[]} */
+  /** @type {{ t0: number, t1: number, r: any, lock?: boolean }[]} */
   const spans = [];
   let now = 0;
   const gap = (/** @type {number} */ a, /** @type {number} */ b) => { if (b - a > 1e-3) spans.push({ t0: a, t1: b, r: null }); };
@@ -153,9 +243,12 @@ export function compileShots(rows, o) {
     if (t0 - now < SHORT && !spans.length) t0 = 0;                                          // (the film starts on its first row)
     gap(now, t0);
     const next = L[i + 1]?.t0 ?? D, own = clock.at(Math.floor(q.r.to ?? q.r.p) + 1);
-    let t1 = Math.min(next, Math.max(own, t0 + SHORT));
+    let t1 = q.t1 !== undefined ? Math.min(next, q.t1) : Math.min(next, Math.max(own, t0 + SHORT));
     if (next - t1 < SHORT) t1 = next;
-    spans.push({ t0, t1, r: q.r });
+    const last = spans[spans.length - 1];
+    if (last && last.r && !last.lock && t1 - t0 < 2 && q.r.beat === undefined) warn(`shot p${q.r.p}: only ${(t1 - t0).toFixed(1)} s`);
+    if (last && !last.lock && q.r.beat && last.t1 - last.t0 < 1.2 && last.t1 === t0 && spans.length > 1 && !last.r?.beat) { spans.pop(); t0 = last.t0; }     // (a sliver before a beat: part of its quiet)
+    spans.push({ t0, t1, r: q.r, lock: q.t1 !== undefined });
     now = t1;
   });
   gap(now, D);
@@ -228,8 +321,12 @@ export function compileShots(rows, o) {
     let zoom = SIZES[/** @type {'wide'} */ (size)];
     if (bay) {
       lo = hi = bay.x0; par = 1; s.bay = bay.id; s.type = ['hold', 'hand', 'push', 'drift', 'insert'].includes(r.type) ? r.type : 'insert';
-      if (bay.kind === 'closeup') { const c = marks[bay.id]; mx = c.x; my = c.y; zoom = SIZES.closeup; size = 'closeup'; if (!r.at) at = AT.center; } else if (!r.size) { mx = bay.x0 + W / 2; my = H / 2; at = AT.center; }
+      if (bay.kind === 'closeup') { const c = marks[bay.id]; mx = c.x; my = c.y; zoom = SIZES.closeup; size = 'closeup'; if (!r.at) at = [(c.faces?.(t0) ?? 1) > 0 ? 0.4 : 0.6, 0.44]; } else if (!r.size) { mx = bay.x0 + W / 2; my = H / 2; at = AT.center; }
       if (s.type === 'drift') s.type = 'hand';
+    }
+    if (r.toward) {
+      const far = marks[r.toward], x = far.at ? far.at(t0).x : far.x, to = Math.sign(x - (bay?.kind === 'closeup' && m ? (m.at ? m.at(t0).x : m.x) : mx)) || 1, edge = bay?.kind === 'closeup' ? [0.4, 0.44] : AT.left3;
+      at = [to > 0 ? edge[0] : 1 - edge[0], edge[1]];
     }
     const travels = s.type === 'truck' || s.type === 'pan' || s.type === 'reveal';
     if (travels && zoom > 1) { zoom = 1; size = 'wide'; }
@@ -245,10 +342,14 @@ export function compileShots(rows, o) {
     if (r.zoom) s.zoom = snapZoom(r.zoom);
     if (s.type === 'push') {                                                               // closer along the axis, by cuts
       const from = Math.max(0, LADDER.indexOf(size)), n = clamp(Math.floor(dur / 4), 2, Math.min(3, LADDER.length - from));
-      s.ladder = bay ? [1, 1.25, 1.5].slice(0, n).map((k) => aim(snapZoom(a.zoom * k))) : LADDER.slice(from, from + 5).filter((_, i) => i % 2 === 0 || n === 2).slice(0, n).map((k) => aim(SIZES[/** @type {'wide'} */ (k)]));
+      s.ladder = r.steps ? r.steps.map((/** @type {'wide'} */ k) => aim(SIZES[k])) : bay ? [1, 1.25, 1.5].slice(0, n).map((k) => aim(snapZoom(a.zoom * k))) : LADDER.slice(from, from + 5).filter((_, i) => i % 2 === 0 || n === 2).slice(0, n).map((k) => aim(SIZES[/** @type {'wide'} */ (k)]));
       for (const q of s.ladder) { delete q.camX; delete q.camY; }
       if (s.ladder.length < 2) { delete s.ladder; s.type = 'hand'; }
     }
+    s.beat = r.beat ?? null; s.part = r.part ?? null;
+    if (r.shake) { s.shake = r.shake; if (s.zoom < 1.25) Object.assign(s, (({ camX, camY, ...q }) => ({ ...q, x0: camX, y0: camY }))(aim(1.25))); }              // (the shake moves the crop: it needs a margin)
+    if (r.crash) s.crash = [0.6, 0.8, 1].map((q) => { const { camX, camY, ...z } = aim(snapZoom(Math.max(1.25, s.zoom * q))); return z; });
+    if (r.dim) s.dim = r.dim;
     // moves, in whole px at an even pace, the mark on its place in the middle of the shot
     const go = (/** @type {number} */ want, /** @type {number} */ centre) => {
       const room = hi - lo, n = Math.min(Math.abs(Math.round(want)), room);
@@ -308,6 +409,7 @@ export function compileShots(rows, o) {
         if (q.t1 - t0 < 1e-3) return;
       }
     }
+    if (q.lock && r) { put(t0, q.t1, r); return; }
     const dur = q.t1 - t0, limit = r ? (r.long ? MAX_SHOT : LONG_SHOT) : 18, n = dur <= limit + 1e-6 ? 1 : Math.max(2, Math.round(dur / AIM));
     for (let i = 0; i < n; i++) {
       const a = t0 + (dur * i) / n, b = i + 1 === n ? q.t1 : t0 + (dur * (i + 1)) / n, prev = S[S.length - 1];
@@ -318,7 +420,7 @@ export function compileShots(rows, o) {
     }
   });
   S[0].t0 = 0; S[0].u0 = 0; S[S.length - 1].t1 = D; S[S.length - 1].u1 = 1;
-  return S;
+  return Object.assign(S, more);
 }
 
 /**
@@ -336,7 +438,7 @@ export function auditShots(shots, duration, o = {}) {
     const len = t1(s) - t0(s), prev = shots[i - 1];
     if (!(len > 0)) errors.push(say(s, i, `lasts ${len} s`));
     if (len > MAX_SHOT + 1e-3) errors.push(say(s, i, `${len.toFixed(1)} s, the longest allowed is ${MAX_SHOT}`));
-    else if (len < SHORT - 0.5 && duration > SHORT) notes.push(say(s, i, `only ${len.toFixed(1)} s`));
+    else if (len < SHORT - 0.5 && duration > SHORT && !s.beat && !shots[i + 1]?.beat) notes.push(say(s, i, `only ${len.toFixed(1)} s`));
     if (prev && Math.abs(t0(s) - t1(prev)) > 1e-3) errors.push(say(s, i, `a hole or an overlap of ${(t0(s) - t1(prev)).toFixed(3)} s before it`));
     if (s.v === 2) for (const q of s.ladder ?? [s]) if (Math.abs((q.zoom ?? 1) * 4 - Math.round((q.zoom ?? 1) * 4)) > 1e-6) errors.push(say(s, i, `zoom ${q.zoom} is no quarter`));
     if ((s.type === 'follow' || s.type === 'truck') && (s.zoom ?? 1) > 1) errors.push(say(s, i, 'a zoom while the camera travels'));

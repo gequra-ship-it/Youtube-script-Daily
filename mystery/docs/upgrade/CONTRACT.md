@@ -5,7 +5,7 @@ LOOK TARGET (the user's own words: the protagonist style of episodes 1 and 2 is 
 - EVERY person is `createBody({ built: onTwo(), row, size })` in the style of RESEARCHER_ROW. Roles are rows (clothes, build, colours) on that body. The thin rig.js actor and block civilians are NOT used in films.
 - Improve by adding detail, objects, depth and composition inside that look. Never smooth, flatten, outline or modernise. No blotches, no concentric lamp rings on walls, no black void floors, no brick-patterned sky/snow/sand.
 
-RULES: do not edit pixelcore/engine/**. Deterministic and seekable (reset + replay at 1/60 gives identical pixels). No Math.random/Date. Whole-pixel motion. English only on screen. No SCP logo, no SCP-173 likeness, no frog, no jump-scare flashes, no gore.
+RULES: do not edit pixelcore/engine/**. Deterministic and seekable (reset + replay at 1/60 gives identical pixels). No Math.random/Date. Whole-pixel motion. English only on screen. No SCP logo, no SCP-173 likeness, no frog, no strobing or full-white flashes (photosensitive viewers), no gore.
 
 ## Files and owners (edit ONLY your own)
 - RUNTIME: sets/film.js, sets/director.js (new), sets/episode.js (new), tools/check/film_check.mjs (new), tools/check/foundation_lab/** , tools/check/verify_foundation.mjs
@@ -62,3 +62,10 @@ Look at your images with the Read tool, beside base_ep1.jpg/base_ep2.jpg, and ke
 All kept work and by-products live on drive D, not C. Runner cache: MYSTERY_CACHE=D:\Mystery-Work\cache ; finished films and other render output: D:\Mystery-Work\out (with a fallback to the repo folder when D: does not exist). Nothing in tools, workflows or docs may default to a cache or output folder on C:. The checkout is D:/Mystery-Work/repo and QA is D:/Mystery-Work/qa; the old copies on C: are dead, never touch them. Never hard-code the checkout path in the repo.
 
 Delivery stays as before: finished film, metadata and thumbnail go to Google Drive, same folders and names. D:\Mystery-Work\out is only a local staging copy.
+
+## Addendum: learn from popular videos (user requirement, 2027-01-02)
+The user finds self-invented results "too AI". Direction, startle moments, emotes, sound effects, scripts and picture quality must follow what popular existing videos and games demonstrably do. Evidence files: qa/study/VISUAL.md, qa/study/SOUND.md, qa/study/SCRIPT.md (each rule there carries its source with time codes). Where such a rule exists, follow it instead of inventing; cite its number in a code comment or STATUS. Take technique, timing and structure only: never another work's art, characters, recordings, music or sentences.
+Startle moments are now WANTED: setup, silence, hit, reaction, release. Characters react with pixel emotes (!, ?, sweat, ...) and body acting.
+
+## Addendum: split files (2027-01-02, many agents at once)
+biomes.js/objects.js/inserts.js only join tables. The work is in pixelcore/sets/places/{institution,settlement,nature,water,works}.js (export PLACES), things/{indoor,institution,outdoor,industry}.js (export THINGS), closeups/{papers,devices}.js (export CLOSEUPS). One owner per file; kind names are unique over all files. Entry formats: qa/RUNTIME.md. Everybody else's files are read-only for you; write wishes into qa/REQUESTS.md (one line, appended: `to OWNER: ...`) and read the lines addressed to you. At most 3 processes at a time per agent, each under a minute; CPU preview only (film_check.mjs --sheet); no GPU, no Chrome.

@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 // @ts-check
 // Frames of a film on one picture, taken where they say something: in the middle of shots, at the real chapter length,
-// with the zoom the capture applies. Uses the GPU (about a minute for the first page, then quick): one run at a time.
+// with the zoom the capture applies. Uses the GPU: one run at a time.
 //
 //   node tools/check/contact_sheet.mjs videos/<slug> --out qa.jpg [--frames 12]             the whole film, shots spread over all chapters
 //   node tools/check/contact_sheet.mjs videos/<slug> --out qa.jpg --chapter 3 [--frames 24]  one chapter (1 = the first): every shot in turn
 //   node tools/check/contact_sheet.mjs videos/<slug> --out qa.jpg --chapter all              one sheet per chapter (qa_ch01.jpg ...), one browser
-//   node tools/check/contact_sheet.mjs --qa <film.mp4> [--out qa.jpg]                        a finished film: streams, loudness, frames
+//   node tools/check/contact_sheet.mjs --qa <film.mp4> [--out qa.jpg]                        a finished film: streams, loudness, black or frozen stretches, frames
 //   [--at 2,14.5] seconds inside the chapter instead of shots · [--cols 4] · [--cell 480] · [--seconds S] chapter length
-//   [--gpu d3d11|vulkan|gl|hardware] [--allow-software]
+//   [--gpu auto|vulkan|d3d11] [--allow-software]
 //
 // Chapter seconds and paragraph times come from timing.json of the last narration (render.py --voice-only makes it in minutes);
 // without it they are estimated from the words of the script (129 a minute). The film is drawn by the page itself, never by a copy.
@@ -17,11 +17,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { launch, findChrome } from '../../pixelcore/scripts/harness.mjs';
 import { gotoPx } from '../../pixelcore/scripts/lib/px.mjs';
 import { ffmpegBin, ffprobeBin } from '../../pixelcore/scripts/lib/ffmpeg.mjs';
 import { createImage, drawText } from '../../pixelcore/scripts/lib/image.mjs';
 import { FRAME_SENDER, MYSTERY_ROOT, pageUrl, startPageServer } from '../build/page_server.mjs';
+import { openBrowser } from '../build/browser.mjs';
 import { cacheDir } from '../build/store.mjs';
 import { expandFrame } from '../build/zoom.mjs';
 
@@ -30,7 +30,7 @@ const WPM = 129, PAD = 4, LABEL = 11;
 function parseArgs(/** @type {string[]} */ argv) {
   const out = {
     target: '', out: '', qa: '', chapter: '', frames: 0, at: /** @type {number[]} */ ([]), cols: 0, cell: 480, seconds: 0,
-    allowSoftware: false, gpu: process.platform === 'win32' ? 'd3d11' : 'hardware',
+    allowSoftware: false, gpu: 'auto',
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -141,11 +141,25 @@ function qaVideo(/** @type {string} */ mp4, /** @type {string} */ outJpg) {
   console.log(`  video:  ${v?.width}x${v?.height} @ ${v?.r_frame_rate} (${v?.codec_name}, ${v?.pix_fmt}, color=${v?.color_space || 'unspecified'}) dur=${vd.toFixed(2)}s`);
   if (v?.color_space !== 'bt709') bad.push('colour space is not BT.709');
   if (a) {
-    const r = spawnSync(ff, ['-hide_banner', '-i', mp4, '-vn', '-af', 'volumedetect', '-f', 'null', '-'], { encoding: 'utf8', maxBuffer: 1 << 28 });
-    const db = (/** @type {string} */ k) => r.stderr.match(new RegExp(`${k}_volume:\\s*(-?[\\d.]+) dB`))?.[1] ?? 'n/a';
-    console.log(`  audio:  ${a.codec_name} ${a.sample_rate}Hz ${a.channels}ch dur=${ad.toFixed(2)}s (A/V drift=${Math.abs(vd - ad).toFixed(3)}s, mean=${db('mean')} dB, peak=${db('max')} dB)`);
+    console.log(`  audio:  ${a.codec_name} ${a.sample_rate}Hz ${a.channels}ch dur=${ad.toFixed(2)}s (A/V drift=${Math.abs(vd - ad).toFixed(3)}s)`);
     if (Math.abs(vd - ad) > 0.1) bad.push('picture and sound differ in length');
   } else bad.push('no sound');
+  // The whole film once, small: loudness, long black, a picture that stands still to the px
+  const r = spawnSync(ff, ['-hide_banner', '-nostats', '-i', mp4, '-vf', 'scale=480:270:flags=neighbor,blackdetect=d=2.5:pic_th=0.995:pix_th=0.03,freezedetect=n=-70dB:d=8',
+    ...(a ? ['-af', 'ebur128=peak=true'] : []), '-f', 'null', '-'], { encoding: 'utf8', maxBuffer: 1 << 28 }), log = r.stderr;
+  const all = (/** @type {RegExp} */ re) => [...log.matchAll(re)].map((m) => m.slice(1).map(Number)), sum = log.slice(log.lastIndexOf('Summary:'));
+  const at = (/** @type {number} */ t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
+  if (a) {
+    const [lufs, range, peak] = [/I:\s+(-?[\d.]+) LUFS/, /LRA:\s+(-?[\d.]+) LU/, /Peak:\s+(-?[\d.]+) dBFS/].map((re) => Number(sum.match(re)?.[1] ?? NaN));
+    console.log(`  sound:  ${lufs} LUFS, range ${range} LU, true peak ${peak} dBFS`);
+    if (!(Math.abs(lufs + 18) <= 1.5)) bad.push(`loudness ${lufs} LUFS, expected -18`);
+    if (!(peak <= -1)) bad.push(`true peak ${peak} dBFS, at most -1`);
+  }
+  const black = all(/black_start:([\d.]+) black_end:[\d.]+ black_duration:([\d.]+)/g), still = all(/freeze_start: ([\d.]+)[\s\S]*?freeze_duration: ([\d.]+)/g);
+  for (const [t, d] of black) console.log(`  black:  ${at(t)} for ${d.toFixed(1)} s`);
+  for (const [t, d] of still) console.log(`  still:  ${at(t)} for ${d.toFixed(1)} s`);
+  if (black.length) bad.push(`${black.length} black stretch(es) over 2.5 s`);
+  if (still.length) bad.push(`${still.length} stretch(es) over 8 s in which nothing moves`);
   if (outJpg) {
     fs.mkdirSync(path.dirname(path.resolve(outJpg)), { recursive: true });
     const n = 16, seek = Array.from({ length: n }, (_, i) => ['-ss', (((i + 0.5) / n) * vd).toFixed(2), '-i', mp4]).flat();
@@ -168,17 +182,15 @@ async function main() {
   const single = each || picked.length === 1, total = Math.max(picked.length, opt.frames || 12);
   console.log(`contact-sheet: chapter lengths from ${from}`);
 
-  const chrome = findChrome();
-  if (!chrome) throw new Error('Chrome not found');
   /** @type {{ raw: Buffer, zoom: any } | null} */ let got = null;
   const server = await startPageServer((raw, zoom) => { got = { raw, zoom }; });
   /** @type {any} */ let page;
   /** @type {{ img: Uint8Array, label: string }[]} */ let cells = [];
   try {
-    page = await launch({ chrome, gpu: opt.allowSoftware ? 'auto' : opt.gpu, uncapped: true, watchBusy: false });
+    ({ page } = await openBrowser(opt));
     for (const [i, ch] of picked.entries()) {
-      await gotoPx(page, pageUrl(server.base, ch.page, { paused: 1, duration: +ch.seconds.toFixed(3) }, ch.extra), { timeout: 180000 });
-      const shots = await page.eval('(window.__demo?.shots ?? []).map(({ t0, t1, u0, u1 }) => ({ t0, t1, u0, u1 }))');
+      await gotoPx(page, pageUrl(server.base, ch.page, { paused: 1, duration: +ch.seconds.toFixed(3) }, ch.extra), { timeout: 600000 });
+      const shots = await page.eval('(window.__demo?.shots ?? []).map(({ t0, t1, u0, u1 }) => ({ t0, t1, u0, u1 }))', { timeout: 600000 });
       const n = opt.frames && single ? opt.frames : single ? Math.max(12, shots.length) : Math.floor(((i + 1) * total) / picked.length) - Math.floor((i * total) / picked.length);
       const at = opt.at.length ? opt.at.map((t) => ({ shot: 0, t })) : moments(shots, ch.seconds, n);
       await page.eval('window.__px.app.renderer.captureShake = true, 0');
@@ -187,7 +199,7 @@ async function main() {
         const to = Math.round(Math.min(t, ch.seconds) * 60);
         got = null;
         await page.eval(`(async () => {
-          const px = window.__px, s = ${FRAME_SENDER}, n = ${to - tick};
+          const px = window.__px, s = (window.__sender ??= ${FRAME_SENDER}), n = ${to - tick};
           ${tick ? 'if (n > 0) px.step(n);' : `await px.time(${to / 60});`}
           await s.post(s.grab(px.app.renderer));
         })()`, { timeout: 600000 });
