@@ -1,21 +1,17 @@
 name: Mystery Render (Windows GPU Self-Hosted)
 
-# Triggered automatically when mystery/render/.render is updated on main (or claude/**),
-# or manually via workflow_dispatch.
-# Flow: Windows GPU Runner renders Pixelcore 1080p BT.709 MP4 + SRT + deliverables
-#       -> uploads to Google Drive via RCLONE_CONF (Drive-only by default; YouTube upload only when upload_youtube=true).
+# A push that changes mystery/render/.render (main or claude/**) makes every film named there, one after another, on this PC (the self-hosted runner)
+# and puts film, subtitles, metadata and thumbnail on Google Drive. YouTube is another workflow (mystery-youtube.yml) and never starts from here.
+# A film that was delivered and has not changed since is left alone, so finished lines may stay in the file. A film that fails does not stop the others.
+# An interrupted film goes on with its next chapter: push again, or "Re-run failed jobs". Everything large lies on D:\Mystery-Work (tools/store.py).
 on:
   workflow_dispatch:
     inputs:
       video:
-        description: 'slug (folder under mystery/videos/)'
-        required: true
+        description: 'slug (folder under mystery/videos/); empty = the whole queue of render/.render'
+        default: ''
       force:
-        description: 'ignore .cache and re-render all chapters'
-        type: boolean
-        default: false
-      upload_youtube:
-        description: 'also schedule private YouTube upload after Drive upload (default: false, Drive only)'
+        description: 'make voice and pictures again, even when nothing has changed'
         type: boolean
         default: false
   push:
@@ -27,25 +23,50 @@ permissions:
 
 concurrency:
   group: mystery-render-win
-  cancel-in-progress: false
+  queue: max # (a second push waits; without this it would throw away the one that waits already)
 
 jobs:
-  render:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      films: ${{ steps.queue.outputs.films }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: queue
+        working-directory: mystery
+        env:
+          ONLY: ${{ inputs.video }}
+        run: |
+          FILMS=$(python3 tools/build/render_queue.py render/.render ${ONLY:+--only "$ONLY"})
+          echo "$FILMS"
+          echo "films=$FILMS" >> "$GITHUB_OUTPUT"
+
+  film:
+    needs: plan
+    if: needs.plan.outputs.films != '[]'
+    name: ${{ matrix.film }}
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        film: ${{ fromJSON(needs.plan.outputs.films) }}
     runs-on: [self-hosted, windows]
-    timeout-minutes: 360
+    timeout-minutes: 720
+    env:
+      V: ${{ matrix.film }}
+      PYTHONUTF8: '1'
     defaults:
       run:
         shell: powershell -ExecutionPolicy Bypass -File {0}
         working-directory: mystery
-    outputs:
-      video: ${{ steps.plan.outputs.video }}
     steps:
       - uses: actions/checkout@v5
 
       - name: Ensure user-installed tools (Python, Node, ffmpeg, rclone) are on PATH
         run: |
           Write-Host "Runner user: $(whoami)"
-          $extra = @("C:\Program Files\nodejs", "C:\Program Files\Git\cmd")
+          $extra = @("C:\Program Files\nodejs", "C:\Program Files\Git\cmd", "D:\Mystery-Work\bin", "C:\actions-runner\bin")
           foreach ($userDir in (Get-ChildItem "C:\Users" -Directory -ErrorAction SilentlyContinue)) {
             $localApp = Join-Path $userDir.FullName "AppData\Local"
             $extra += @(
@@ -71,58 +92,45 @@ jobs:
               Write-Host "Added to PATH: $p"
             }
           }
+
+      - name: Is there anything to do
+        id: state
+        env:
+          FORCE: ${{ inputs.force }}
+        run: |
           foreach ($cmd in @("python", "node", "ffmpeg", "rclone")) {
             $found = Get-Command $cmd -ErrorAction SilentlyContinue
             Write-Host ("Tool {0}: {1}" -f $cmd, $(if ($found) { $found.Source } else { "MISSING" }))
           }
-
-      - id: plan
-        env:
-          INPUT_VIDEO: ${{ inputs.video }}
-        run: |
-          $v = $env:INPUT_VIDEO
-          if (-not $v -and (Test-Path "render/.render")) {
-            $lines = @(Get-Content "render/.render" | Where-Object { $_ -and ($_ -notmatch '^\s*#') })
-            if ($lines.Count -gt 0) { $v = "$($lines[-1])".Trim() }
-          }
-          if (-not $v) {
-            Write-Host "No slug in render/.render — skipping."
-            "video=" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-            exit 0
-          }
-          if ($v -notmatch '^[a-z0-9-]+$') {
-            throw "Invalid slug: $v"
-          }
-          if (-not (Test-Path "videos/$v/video.json")) {
-            throw "Missing videos/$v/video.json"
-          }
-          Write-Host "Target episode: $v"
-          "video=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-
-      - name: Pre-render checks (used_check & soundscape)
-        if: steps.plan.outputs.video != ''
-        env:
-          V: ${{ steps.plan.outputs.video }}
-        run: |
-          python tools/check/used_check.py $env:V
+          $state = "$(& python tools/build/drive.py state "videos/$env:V")".Trim()
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python tools/soundscape.py "videos/$env:V"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($env:FORCE -eq "true") { $state = "new" }
+          Write-Host "$env:V is $state"
+          if ($state -eq "same") { Write-Host "::notice::$env:V is on Drive already and nothing has changed since" }
+          "state=$state" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
 
-      - name: Enable NVIDIA CUDA for Kokoro TTS (best-effort)
-        if: steps.plan.outputs.video != ''
+      - name: Google Drive answers (asked before the work, not after it)
+        if: steps.state.outputs.state == 'new'
+        env:
+          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+        run: |
+          if (-not $env:RCLONE_CONF) { throw "Missing RCLONE_CONF secret." }
+          python tools/build/drive.py ready "videos/$env:V"
+          exit $LASTEXITCODE
+
+      - name: Enable NVIDIA CUDA for the voice (best effort)
+        if: steps.state.outputs.state == 'new'
         run: |
           $ErrorActionPreference = "Continue"
           try {
             if (Get-Command nvidia-smi -ErrorAction SilentlyContinue) {
-              $pyTest = "import os, glob, site; [os.add_dll_directory(d) for r in site.getsitepackages()+[site.getusersitepackages()] for d in glob.glob(os.path.join(r,'nvidia','*','bin')) if os.path.isdir(d)]; import onnxruntime as ort; (ort.preload_dlls() if hasattr(ort,'preload_dlls') else None); p=os.path.join(os.environ['USERPROFILE'],'tts','kokoro-v1.0.onnx'); s=ort.InferenceSession(p,providers=['CUDAExecutionProvider','CPUExecutionProvider']) if os.path.exists(p) else None; print('ACTIVE:', ','.join(s.get_providers()) if s else ','.join(ort.get_available_providers()))"
+              $pyTest = "import os, sys; sys.path[:0]=['tools','tools/build']; import render, store; render._register_nvidia_dlls(); import onnxruntime as ort; (ort.preload_dlls() if hasattr(ort,'preload_dlls') else None); p=os.path.join(store.models(),store.VOICE_MODEL); s=ort.InferenceSession(p,providers=['CUDAExecutionProvider','CPUExecutionProvider']) if os.path.exists(p) else None; print('ACTIVE:', ','.join(s.get_providers()) if s else ','.join(ort.get_available_providers()))"
               $out = (& python -c $pyTest 2>&1) -join "`n"
               Write-Host $out
               if ($out -notlike "*ACTIVE: CUDAExecutionProvider*") {
                 Write-Host "Installing onnxruntime-gpu[cuda,cudnn] (CUDA 13 + cuDNN 9 runtime DLLs)..."
                 & python -m pip install --quiet "onnxruntime-gpu[cuda,cudnn]" 2>&1 | Out-Host
-                $out2 = (& python -c $pyTest 2>&1) -join "`n"
-                Write-Host $out2
+                Write-Host ((& python -c $pyTest 2>&1) -join "`n")
               }
             }
           } catch {
@@ -130,113 +138,21 @@ jobs:
           }
           exit 0
 
-      - name: Render 1080p Pixelcore video on Windows GPU
-        if: steps.plan.outputs.video != ''
+      - name: Check the episode, then voice, pictures, sound, film
+        if: steps.state.outputs.state == 'new'
         env:
-          V: ${{ steps.plan.outputs.video }}
-          FORCE_RENDER: ${{ inputs.force }}
+          FORCE: ${{ inputs.force }}
         run: |
-          $deliverDir = Join-Path "out" $env:V
-          $params = @{
-            Slug    = $env:V
-            Deliver = $deliverDir
-          }
-          if ($env:FORCE_RENDER -eq "true") { $params["Force"] = $true }
+          $params = @{ Slug = $env:V }
+          if ($env:FORCE -eq "true") { $params["Force"] = $true }
           .\render_win.ps1 @params
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          exit $LASTEXITCODE
 
-      - name: Upload deliverables to Google Drive
-        if: steps.plan.outputs.video != ''
+      - name: Put it on Google Drive, compare, clean the work drive
+        if: steps.state.outputs.state == 'new'
         env:
-          V: ${{ steps.plan.outputs.video }}
           RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
         run: |
-          $DriveRootId = "1lBexNbmVvKNahw56d-s2rUVR5Qp76V3i"
-          if (-not $env:RCLONE_CONF) {
-            throw "Missing RCLONE_CONF secret."
-          }
-          $rcloneCmd = Get-Command rclone -ErrorAction SilentlyContinue
-          if (-not $rcloneCmd) {
-            $binDir = "C:\actions-runner\bin"
-            $localExe = Join-Path $binDir "rclone.exe"
-            if (-not (Test-Path $localExe)) {
-              Write-Host "Downloading standalone rclone.exe -> $localExe ..."
-              New-Item -ItemType Directory -Force -Path $binDir | Out-Null
-              $zip = Join-Path $env:TEMP "rclone-win.zip"
-              $ext = Join-Path $env:TEMP "rclone-ext"
-              Invoke-WebRequest -Uri "https://downloads.rclone.org/rclone-current-windows-amd64.zip" -OutFile $zip
-              if (Test-Path $ext) { Remove-Item $ext -Recurse -Force }
-              Expand-Archive -Path $zip -DestinationPath $ext -Force
-              $found = Get-ChildItem $ext -Recurse -Filter "rclone.exe" | Select-Object -First 1
-              Copy-Item $found.FullName $localExe -Force
-              Remove-Item $zip, $ext -Recurse -Force -ErrorAction SilentlyContinue
-            }
-            $rcloneExe = $localExe
-          } else {
-            $rcloneExe = $rcloneCmd.Source
-          }
-          $videoJson = Get-Content "videos/$env:V/video.json" -Raw | ConvertFrom-Json
-          $dest = $videoJson.dest
-          if ($dest -notmatch "^Miya's Exit Interview/\d{2}_") {
-            throw "Bad dest in video.json: $dest"
-          }
-          $tmpConf = Join-Path $env:TEMP ("rclone_" + [guid]::NewGuid().ToString("N") + ".conf")
-          try {
-            [System.IO.File]::WriteAllText($tmpConf, $env:RCLONE_CONF, [System.Text.UTF8Encoding]::new($false))
-            $deliverDir = Join-Path "out" $env:V
-            & $rcloneExe copy $deliverDir "gdrive:$dest/" `
-              --config $tmpConf `
-              --drive-root-folder-id $DriveRootId `
-              --drive-chunk-size 64M `
-              --retries 12 --retries-sleep 2m --low-level-retries 3 --timeout 3m
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            & $rcloneExe lsl "gdrive:$dest/" --config $tmpConf --drive-root-folder-id $DriveRootId
-          } finally {
-            if (Test-Path $tmpConf) { Remove-Item -Force $tmpConf }
-          }
-
-      - name: Clean up local render outputs to keep C drive free
-        if: steps.plan.outputs.video != ''
-        env:
-          V: ${{ steps.plan.outputs.video }}
-        run: |
-          foreach ($p in @(
-            (Join-Path "out" $env:V),
-            (Join-Path "out" "$($env:V).mp4"),
-            (Join-Path "out" "$($env:V).srt"),
-            (Join-Path "videos\$($env:V)" ".cache")
-          )) {
-            if (Test-Path $p) {
-              Write-Host "Cleaning local output: $p"
-              Remove-Item -LiteralPath $p -Recurse -Force -ErrorAction SilentlyContinue
-            }
-          }
-
-  youtube:
-    needs: render
-    if: needs.render.outputs.video != '' && inputs.upload_youtube == true
-    runs-on: ubuntu-24.04
-    timeout-minutes: 120
-    defaults:
-      run:
-        working-directory: mystery
-    steps:
-      - uses: actions/checkout@v5
-
-      - name: Download finished video from Drive
-        env:
-          V: ${{ needs.render.outputs.video }}
-          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
-        run: |
-          sudo apt-get update -y && sudo apt-get install -y rclone
-          bash tools/build/to_drive.sh "videos/$V" out --from-drive
-
-      - name: Schedule private YouTube upload
-        env:
-          V: ${{ needs.render.outputs.video }}
-          LAB_YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
-          LAB_YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
-          LAB_YT_REFRESH_TOKEN: ${{ secrets.LAB_YT_REFRESH_TOKEN }}
-        run: |
-          pip install --quiet google-api-python-client google-auth
-          python3 tools/publish/yt_upload.py "$V" out
+          $out = "$(& python tools/store.py out)".Trim()
+          python -u tools/build/drive.py push "videos/$env:V" (Join-Path $out $env:V)
+          exit $LASTEXITCODE

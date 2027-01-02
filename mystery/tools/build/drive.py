@@ -3,6 +3,7 @@
 usage: drive.py push <video dir> <folder> [--to TARGET] [--keep]    copies, compares every file with what arrived, then notes the film in
                                                                    <out>/delivered.json and frees the work drive (cache, film, folder)
        drive.py pull <video dir> <folder> [--to TARGET]            brings the files back (the YouTube step)
+       drive.py ready <video dir> [--to TARGET]                    rclone is there and the target answers: asked before hours of work (reads only)
        drive.py state <video dir>                                  prints "same" when this very film was delivered, else "new"
 TARGET: gdrive: (default) or a local folder, for a test without Drive.
 env RCLONE_CONF: the rclone config (Actions); without it rclone's own config of this PC is used. It is never printed.
@@ -62,10 +63,10 @@ class Target:
         if self.conf:
             os.remove(self.conf)
 
-    def run(self, *args):
+    def run(self, *args, quiet=False):
         own = ["--config", self.conf] if self.conf else [] if self.drive else ["--config", ""]
         own += ["--drive-root-folder-id", ROOT_ID, "--drive-chunk-size", "64M", *PATIENT] if self.drive else []
-        code = subprocess.run([rclone(), *args, *own]).returncode
+        code = subprocess.run([rclone(), *args, *own], stdout=subprocess.DEVNULL if quiet else None).returncode
         if code:
             sys.exit(f"rclone {args[0]}: exit {code}")
 
@@ -109,7 +110,7 @@ def clean(slug, folder):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=("push", "pull", "state"))
+    ap.add_argument("what", choices=("push", "pull", "ready", "state"))
     ap.add_argument("video")
     ap.add_argument("folder", nargs="?")
     ap.add_argument("--to", default="gdrive:")
@@ -119,6 +120,13 @@ def main():
     slug = os.path.basename(video)
     if a.what == "state":
         return print("same" if delivered()[1].get(slug, {}).get("build") == film_id(video) else "new")
+    if a.what == "ready":
+        with Target(a.to, video) as t:
+            if t.drive:
+                t.run("lsf", "gdrive:", "--max-depth", "1", "--dirs-only", quiet=True)
+            else:
+                rclone(), os.makedirs(a.to, exist_ok=True)
+        return print(f"{a.to} answers")
     if not a.folder:
         ap.error("which folder?")
     folder = os.path.abspath(a.folder)

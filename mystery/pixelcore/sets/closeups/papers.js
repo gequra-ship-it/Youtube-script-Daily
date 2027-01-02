@@ -6,6 +6,7 @@
 // EVERY KIND TAKES
 //   at      when its change begins: a paragraph, 12 or 12.4. Left out: a second after the cut, and again in every shot of it
 //   done    true: shown changed from the start · dur: seconds the change takes · delay: seconds after the cut (without `at`)
+//   hand    true: a hand does it. Left out: the writing comes by itself and the pen lies by (big drawn hands spoil the dots)
 //   role    whose hand it is (people.js ROLES: skin, sleeve, shirt) · seed
 //   Every text is an option. TYPE and HAND have A-Z a-z 0-9 and . , ' " ! ? - : ; / ( ) & # $ % + = *
 //
@@ -44,8 +45,9 @@
 //   type(), hand(), big()    letters: a typewriter with faults of its own, handwriting as strokes in writing order, engine letters for print
 //   sculpt()   hands, pens and other round things out of capsules, in the ramps people wear; drawn live, in whole px, 12 poses a second
 
-import { createLetters, font as FONTS, hash2, materialId, rampFrom, valueNoise } from '../../engine/pixelcore.js';
+import { createLetters, font as FONTS, hash2, rampFrom, valueNoise } from '../../engine/pixelcore.js';
 import { zToByte } from '../../engine/gfx/depth.js';
+import { materialId } from '../../engine/gfx/material.js';
 import { PAPER, SLATE } from '../palette.js';
 import { roleOf } from '../people.js';
 
@@ -62,10 +64,7 @@ const dark = (/** @type {number} */ c, /** @type {number} */ k) => mixHex(c, 0x0
 const held = (/** @type {number} */ t, n = 12) => Math.floor(t * n + 1e-4) / n;
 
 // ---- stuffs ---------------------------------------------------------------------------------------------------------------
-/** colour → the ramp it is a step of: light moves a px along its own stuff @type {Map<number, number[]>} */
-const STUFF = new Map();
-const stuff = (/** @type {number[]} */ r) => { for (const c of r) if (!STUFF.has(c)) STUFF.set(c, r); return r; };
-const P9 = (/** @type {number[]} */ r) => stuff(rampFrom(r, 9)), P6 = (/** @type {number[]} */ r) => stuff(rampFrom(r, 6));
+const P9 = (/** @type {number[]} */ r) => rampFrom(r, 9);
 /** papers, dark to light; 6 is a clean sheet */
 const STOCK = {
   cream: P9(PAPER),
@@ -79,6 +78,21 @@ const STOCK = {
 };
 const INK = { black: 0x1c1b20, blue: 0x22325c, red: 0x8e2a24, pencil: 0x4e4d50, sepia: 0x4a2f20, green: 0x24483a, purple: 0x46305c, white: 0xd8d6cc };
 const inkOf = (/** @type {any} */ c, /** @type {any} */ d = 'black') => (typeof (c ?? d) === 'number' ? c ?? d : /** @type {any} */ (INK)[c ?? d] ?? INK.black);
+
+// ---- its lamp: drawn, not computed ------------------------------------------------------------------------------------------
+/** light falls in four steps with a hard edge, each one tone darker and a little cooler: nothing is blended @type {((x: number, y: number, c: number) => number) | null} */
+let SHADE = null;
+const plainMat = () => materialId({ unlit: true, rim: false, cast: false, shafts: false });
+const TINT = /** @type {Record<string, number[]>} */ ({ lamp: [1, 0.86, 0.66], head: [0.94, 0.95, 0.92], fluor: [0.84, 0.94, 0.96], day: [0.9, 0.95, 0.96], cold: [0.7, 0.84, 1], moon: [0.66, 0.8, 1], red: [1, 0.24, 0.17] });
+/** @param {any} o @param {any[]} list the lights of its bay */
+function shadeOf(o, list) {
+  const l = list[0], T = TINT[l.color] ?? TINT.lamp, mx = l.x - o.x, my = l.y, r = l.radius, steps = [1, 0.7, 0.42].map((k, n) => T.map((v, i) => k * v * [1, 0.965, 0.95][i] ** (T[0] >= T[2] ? n : 0))), seen = new Map();
+  return (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ c) => {
+    const X = (x & ~1) - mx, Y = ((y & ~1) - my) * 1.15, d = Math.sqrt(X * X + Y * Y) / r, n = d < 0.72 ? 0 : d < 1.1 ? 1 : 2, key = c * 4 + n; let v = seen.get(key);
+    if (v === undefined) { const s = steps[n]; v = (Math.round(((c >> 16) & 255) * s[0]) << 16) | (Math.round(((c >> 8) & 255) * s[1]) << 8) | Math.round((c & 255) * s[2]); seen.set(key, v); }
+    return v;
+  };
+}
 
 // ---- a picture of its own ----------------------------------------------------------------------------------------------------
 class Cel {
@@ -127,13 +141,13 @@ class Cel {
     const W = this.w, H = this.h, n = W * H, R = typeof r === 'number' ? () => r : r;
     let src = new Float32Array(n * 4);
     for (let i = 0; i < n; i++) if (this.c[i] >= 0) { const c = this.c[i]; src[i * 4] = ((c >> 16) & 255) ** 2; src[i * 4 + 1] = ((c >> 8) & 255) ** 2; src[i * 4 + 2] = (c & 255) ** 2; src[i * 4 + 3] = 1; }
-    for (let pass = 0; pass < 2; pass++) for (const across of [true, false]) {
+    for (const across of [true, false]) {
       const out = new Float32Array(n * 4), N = across ? W : H, M = across ? H : W;
       const sum = new Float64Array((N + 1) * 4);
       for (let m = 0; m < M; m++) {
         for (let k = 0; k < N; k++) { const i = (across ? m * W + k : k * W + m) * 4; for (let q = 0; q < 4; q++) sum[(k + 1) * 4 + q] = sum[k * 4 + q] + src[i + q]; }
         for (let k = 0; k < N; k++) {
-          const q = Math.round(R(across ? m : k)), a = Math.max(0, k - q), b = Math.min(N, k + q + 1), i = (across ? m * W + k : k * W + m) * 4;
+          const q = Math.round(R(across ? m : k) * 0.7), a = Math.max(0, k - q), b = Math.min(N, k + q + 1), i = (across ? m * W + k : k * W + m) * 4;
           for (let h = 0; h < 4; h++) out[i + h] = (sum[b * 4 + h] - sum[a * 4 + h]) / (b - a);
         }
       }
@@ -141,85 +155,43 @@ class Cel {
     }
     const c2 = new Int32Array(n).fill(-1), e2 = this.e.slice();
     for (let y = 0; y < H; y++) {
-      const rr = R(y), b = rr >= 6 ? 3 : rr >= 2 ? 2 : 1;
+      const rr = R(y), b = rr >= 4 ? 4 : 2;
       if (rr < 0.5) { for (let x = 0; x < W; x++) c2[y * W + x] = this.c[y * W + x]; continue; }
       for (let x = 0; x < W; x++) {
-        const bx = x - (x % b), by = y - (y % b), i = (by * W + bx) * 4, a = src[i + 3], chk = ((bx / b + by / b) & 1) * 0.3 - 0.15;
+        const bx = x - (x % b), by = y - (y % b), i = (by * W + bx) * 4, a = src[i + 3], chk = 0;
         if (a < 0.5 + chk * (rr > 4 ? 0.3 : 1)) continue;
-        const l = [Math.sqrt(src[i] / a), Math.sqrt(src[i + 1] / a), Math.sqrt(src[i + 2] / a)], lum = 0.3 * l[0] + 0.59 * l[1] + 0.11 * l[2] + 1, step = 9, to = Math.max(2, Math.round(lum / step + chk * 0.5) * step), k = to / lum;
+        const l = [Math.sqrt(src[i] / a), Math.sqrt(src[i + 1] / a), Math.sqrt(src[i + 2] / a)], lum = 0.3 * l[0] + 0.59 * l[1] + 0.11 * l[2] + 1, step = 15, to = Math.max(2, Math.round(lum / step + chk * 0.5) * step), k = to / lum;
         c2[y * W + x] = (Math.min(255, Math.round(l[0] * k)) << 16) | (Math.min(255, Math.round(l[1] * k)) << 8) | Math.min(255, Math.round(l[2] * k));
       }
     }
     this.c = c2; this.e = e2; for (let y = 0; y < H; y++) if (R(y) >= 0.5) { this.nx.fill(0, y * W, (y + 1) * W); this.ny.fill(0, y * W, (y + 1) * W); }
     return this;
   }
-  /** into the play layer, at the bay, in the light of its lamp @param {any} pb @param {number} ox @param {((x: number, y: number) => void) | undefined} [keep] @param {Lamp | null} [lamp] */
-  lay(pb, ox, keep, lamp = null) {
-    const a = pb.albedo, u = pb.aux, m = lamp ? pb.needMat?.() ?? pb.mat : pb.mat, id = lamp && m ? ownMat() : 0;
+  /** dots of two px, as in the film: each takes the colour most of its px have, the darker when they are even; what is print or a drawn line keeps its px */
+  dots() {
+    const { w, h, c, hold } = this;
+    for (let y = 0; y + 1 < h; y += 2) for (let x = 0; x + 1 < w; x += 2) {
+      const i = y * w + x; if (hold[i] || hold[i + 1] || hold[i + w] || hold[i + w + 1]) continue;
+      const q = [c[i], c[i + 1], c[i + w], c[i + w + 1]]; let v = q[0], n = 0;
+      for (const a of q) { const m = q.filter((b) => b === a).length; if (m > n || (m === n && a < v)) { n = m; v = a; } }
+      c[i] = c[i + 1] = c[i + w] = c[i + w + 1] = v; this.z[i + 1] = this.z[i + w] = this.z[i + w + 1] = this.z[i]; this.e[i + 1] = this.e[i + w] = this.e[i + w + 1] = this.e[i];
+    }
+    return this;
+  }
+  /** into the play layer, at the bay @param {any} pb @param {number} ox @param {((x: number, y: number) => void) | undefined} [keep] */
+  lay(pb, ox, keep) {
+    this.dots(); const a = pb.albedo, u = pb.aux, m = pb.mat;
     for (let y = 0; y < Math.min(H, pb.h); y++) for (let x = 0; x < W; x++) {
-      const i = y * W + x, X = ox + x; let c = this.c[i]; if (c < 0 || X < 0 || X >= pb.w) continue;
-      const j = (y * pb.w + X) * 4, e = this.e[i]; if (lamp && !e) c = lamp.tone(c, lamp.level(x, y, this.nx[i] / 127, this.ny[i] / 127));
-      a[j] = (c >> 16) & 255; a[j + 1] = (c >> 8) & 255; a[j + 2] = c & 255; a[j + 3] = lamp && !e ? 1 : 0;
-      u[j] = this.z[i]; u[j + 1] = lamp ? Math.max(e, EMI) : e; u[j + 2] = 128 + this.nx[i]; u[j + 3] = 128 + this.ny[i];
-      if (m) { m[j >> 1] = id; m[(j >> 1) + 1] = lamp ? 255 : 0; }
+      const i = y * W + x, X = ox + x; let c = this.c[i]; if (c < 0 || X < 0 || X >= pb.w) continue; if (SHADE && this.e[i] < 40) c = SHADE(x, y, c);
+      const j = (y * pb.w + X) * 4;
+      a[j] = (c >> 16) & 255; a[j + 1] = (c >> 8) & 255; a[j + 2] = c & 255; a[j + 3] = 0;
+      u[j] = this.z[i]; u[j + 1] = this.e[i]; u[j + 2] = 128 + this.nx[i]; u[j + 3] = 128 + this.ny[i];
+      if (m) { m[j >> 1] = SHADE ? plainMat() : 0; m[(j >> 1) + 1] = 0; }
       if (pb.relief) pb.relief[j >> 2] = 0;
       if (keep && this.hold[i]) keep(X, y);
     }
   }
 }
-
-// ---- the lamp of a bay ----------------------------------------------------------------------------------------------------------
-// The light is painted, not added by the renderer: lamps of two hues over one pale sheet end in camouflage after the palette snap (pink, green and
-// ochre patches). Here a px stays in its own ramp: the lamp takes it from a cool shade to a warm tone in few flat levels, in one soft pool from one side.
-// The px then shows as painted (emission EMI, a material no other lamp reaches), so the exposure of a shot still dims it like the rest of the picture.
-const EMI = 102;
-let OWN = -1; const ownMat = () => (OWN < 0 ? (OWN = materialId({ rim: false, cast: false, shafts: false, lamps: 0, key: 0, receive: 0 })) : OWN);
-/** what full light and shade do to a colour @type {Record<string, number[][]>} */
-const HUES = { lamp: [[1.02, 0.95, 0.8], [0.33, 0.32, 0.4]], brass: [[1.02, 0.93, 0.74], [0.34, 0.31, 0.37]], fire: [[1.04, 0.87, 0.66], [0.34, 0.28, 0.34]], head: [[0.98, 0.95, 0.86], [0.29, 0.33, 0.41]], fluor: [[0.9, 0.97, 0.93], [0.27, 0.34, 0.4]], day: [[0.92, 0.96, 0.97], [0.3, 0.36, 0.44]], cold: [[0.78, 0.9, 1.02], [0.24, 0.31, 0.42]], tab: [[0.72, 0.92, 1], [0.22, 0.31, 0.4]], red: [[1.06, 0.4, 0.34], [0.34, 0.1, 0.12]] };
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-/** @typedef {{ side: number, level: (x: number, y: number, nx?: number, ny?: number) => number, tone: (c: number, l: number) => number }} Lamp */
-const lumaOf = (/** @type {number} */ c) => 0.3 * (c >> 16) + 0.59 * ((c >> 8) & 255) + 0.11 * (c & 255);
-/** the ramp a mixed colour belongs to, if one is near: a stain or a fold keeps to its sheet @type {Map<number, number[] | null>} */
-const NEAR = new Map();
-function nearStuff(/** @type {number} */ c) {
-  const own = STUFF.get(c); if (own) return own; let R = NEAR.get(c); if (R !== undefined) return R; R = null; let best = 300;
-  for (const [h, r] of STUFF) { const a = (h >> 16) - (c >> 16), b = ((h >> 8) & 255) - ((c >> 8) & 255), d = (h & 255) - (c & 255), q = a * a + b * b + d * d; if (q < best) { best = q; R = r; } }
-  NEAR.set(c, R); return R;
-}
-/** the colour a ramp has at a brightness @param {number[]} R @param {number} y */
-function atLuma(R, y) { let i = 0; while (i < R.length - 2 && lumaOf(R[i + 1]) < y) i++; const a = lumaOf(R[i]), b = lumaOf(R[i + 1]); return mixHex(R[i], R[i + 1], clamp((y - a) / Math.max(1, b - a))); }
-/** @param {any} o a bay's record: its kind says where the lamp is (lamp: x, y, radius, k, color, low) @returns {Lamp} */
-function lampOf(o) {
-  const q = CLOSEUPS[o.kind].lamp(o), [hi, lo] = HUES[q.color] ?? HUES.lamp, R = q.radius ?? 330, low = q.low ?? 0, s = seedOf(o), dx = q.x - 240 < 0 ? -1 : 1, memo = new Map(), yl = 0.3 * lo[0] + 0.59 * lo[1] + 0.11 * lo[2], yh = 0.3 * hi[0] + 0.59 * hi[1] + 0.11 * hi[2];
-  return {
-    side: dx,
-    // 0..1 in tenths: a pool longer than wide, its border uneven, a px of dither where two levels meet; what faces the lamp is a level up
-    level(x, y, nx = 0, ny = 0) {
-      const u = (x - q.x) / R, v = (y - q.y) / (R * 0.86), d = Math.hypot(u, v) + 0.07 * (valueNoise(x / 70, y / 50, s + 77) - 0.5), k = clamp((d - 0.3) / 0.95), f = nx * dx - ny * 0.8;
-      return clamp(Math.floor((1 - (1 - low) * 0.86 * k * k * (3 - 2 * k) + 0.55 * f) * 10 + 0.5 + (BAYER[(y & 3) * 4 + (x & 3)] / 15 - 0.5) * 0.3) / 10);
-    },
-    tone(c, l) {
-      const key = c * 16 + Math.round(l * 10); let t = memo.get(key);
-      if (t === undefined) {
-        // how bright: in steps of 6 of 255. What hue: that which its own ramp has at this brightness, a little to the lamp's side in the light, to the shade's in the dark.
-        // So a sheet has some twenty tones in all however it came by them, and the 250 colours of a chapter hold them
-        const y0 = lumaOf(c), y1 = y0 * lerp(0.34, 0.9, l), st = y1 > 84 ? 9 : 6, Y = Math.max(4, Math.round(y1 / st) * st), R = nearStuff(c), b = R ? atLuma(R, Y) : c, yb = Math.max(1, lumaOf(b)), k = clamp(Y / 165);
-        t = 0; for (let i = 0; i < 3; i++) t = (t << 8) | Math.round(clamp((((b >> (16 - i * 8)) & 255) / yb) * Y * lerp(lo[i] / yl, hi[i] / yh, k), 3, 232)); memo.set(key, t);
-      }
-      return t;
-    },
-  };
-}
-/** The batch of a frame in the bay's light. Style with `at`: each mark takes the light of the place it lies at (ink, what is stuck on); without: one light all over (what moves). `emis`: as it burns. */
-class Lit {
-  /** @param {any} b @param {number} ox @param {Lamp} lamp */
-  constructor(b, ox, lamp) { this.b = b; this.ox = ox; this.lamp = lamp; this.s = /** @type {any} */ ({}); }
-  style(/** @type {any} */ s) { this.s = s; this.b.style({ z: s.z, occ: s.occ ?? 0, emis: s.emis ? s.emis : EMI, noGI: !s.emis, mat: ownMat() }); return this; }
-  rect(/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {number} */ c) { const s = this.s; this.b.rect(x, y, w, h, s.emis ? c : this.lamp.tone(c, s.at ? this.lamp.level(x - this.ox + (w >> 1), y) : s.l ?? 0.9)); return this; }
-}
-/** @type {Map<string, Lamp>} */
-const LAMPS = new Map();
-const lit = (/** @type {any} */ r, /** @type {any} */ o) => { const k = keyOf(o) + (o.light ?? ''); let l = LAMPS.get(k); if (!l) LAMPS.set(k, l = lampOf(o)); return new Lit(r.batch, o.x, l); };
 
 // ---- a sheet in space ----------------------------------------------------------------------------------------------------------
 /**
@@ -262,7 +234,7 @@ function sheet(C, P, o = {}) {
     if (o.round) { const r = o.round, a = Math.max(r - u, u - w + r, 0), b = Math.max(r - v, v - h + r, 0); if (a * a + b * b > r * r) return false; }
     return !o.shape || o.shape(u, v);
   };
-  if (o.shadow !== null) { const q = o.shadow ?? [5, 6, 0.55]; shadow(C, P.box, inside, -SIDE * q[0], q[1], q[2] ?? 0.55); }
+  if (o.shadow !== null) { const q = o.shadow ?? [5, 6, 0.55]; shadow(C, P.box, inside, q[0], q[1], q[2] ?? 0.55); }
   const spots = Array.from({ length: o.fox ?? 0 }, (_, i) => [hash2(i, 1, s) * w, Math.pow(hash2(i, 2, s), 1.6) * h, 0.8 + 2.4 * hash2(i, 3, s) ** 3]);
   for (let y = Math.max(0, P.box[1]); y < Math.min(H, P.box[3]); y++) for (let x = Math.max(0, P.box[0]); x < Math.min(W, P.box[2]); x++) {
     if (!inside(x, y)) continue;
@@ -270,20 +242,19 @@ function sheet(C, P, o = {}) {
     let l = base + (o.lit?.(u, v) ?? 0), nx = 0, ny = 0;
     // (age comes from the edge, in tongues, not in a frame)
     const age = (o.tone ?? 1) * clamp(1 - (e - 10 * valueNoise(u / 31, v / 31, s + 3)) / 20); l -= age * 1.7;
-    const fib = valueNoise(u / 7, v / 1.5, s + 7); if (fib > 0.93) l += 0.55; else if (fib < 0.05) l -= 0.55;
     for (const [su, sv, sr] of o.stains ?? []) {
-      const d = Math.hypot(u - su, (v - sv) * 1.1) + 7 * (valueNoise(u / 15, v / 15, s + 11) - 0.5) + 3 * (valueNoise(u / 5, v / 5, s + 12) - 0.5);
-      if (d < sr) l -= d > sr - 1.8 ? 1.5 : d > sr - 5 ? 0.8 : 0.45;
+      const d = Math.hypot(u - su, (v - sv) * 1.1) + 5 * (valueNoise(u / 24, v / 24, s + 11) - 0.5);
+      if (d < sr) l -= d > sr - 2.4 ? 1.4 : 0.3;
     }
-    for (const [su, sv, sr] of spots) { const d = Math.hypot(u - su, v - sv); if (d < sr) l -= 1.6; else if (d < sr + 1.2) l -= 0.7; }
+    for (const [su, sv, sr] of spots) if (sr > 1.5 && Math.hypot(u - su, v - sv) < sr) l -= 1;
     // folds: each field of the sheet faces its own way; the ridge is rubbed bare
     let worn = 0;
     fv.forEach((f, i) => { const d = v - f - 1.6 * (valueNoise(u / 40, i, s) - 0.5); ny += (i % 2 ? -1 : 1) * (d < 0 ? 0.16 : -0.2) * clamp(1 - Math.abs(d) / 46); if (Math.abs(d) < 0.6) worn = hash2(Math.floor(u / 3), i, s) > 0.35 ? 1.3 : 0; else if (d > 0 && d < 1.7) l -= 1.2; });
     fu.forEach((f, i) => { const d = u - f - 1.6 * (valueNoise(v / 40, i + 7, s) - 0.5); nx += (i % 2 ? -1 : 1) * (d < 0 ? 0.16 : -0.2) * clamp(1 - Math.abs(d) / 46); if (Math.abs(d) < 0.6) worn = hash2(Math.floor(v / 3), i + 7, s) > 0.35 ? 1.3 : 0; else if (d > 0 && d < 1.7) l -= 1.2; });
     l += worn;
     if (o.bow) { ny += o.bow * (v / h - 0.45) * 0.7; nx += o.bow * (u / w - 0.5) * 0.5; }
-    if ((o.wear ?? 0.5) > hash2(Math.floor(u / 9), Math.floor(v / 9), s + 21) * 9) { const q = valueNoise(u / 3, v / 3, s + 22); if (q > 0.72) l -= 0.9; }
-    if (!inside(x, y + 1) || !inside(x - SIDE, y)) l -= 2; else if (!inside(x, y - 1) || !inside(x + SIDE, y)) l += 1.1;
+    if ((o.wear ?? 0.5) > hash2(Math.floor(u / 9), Math.floor(v / 9), s + 21) * 9) { const q = valueNoise(u / 12, v / 12, s + 22); if (q > 0.86) l -= 0.9; }
+    if (!inside(x, y + 1) || !inside(x + 1, y)) l -= 2; else if (!inside(x, y - 1) || !inside(x - 1, y)) l += 1.1;
     C.put(x, y, ramp[clamp(Math.round(l), 0, ramp.length - 1)], nx, ny);
   }
   return inside;
@@ -306,7 +277,7 @@ const TYPE_ART = /** @type {Record<string, string>} */ ({
   g: '../../.###.#/#...#./#...#./#...#./.####./....#./#...#./.###..', h: '##..../.#..../.#.##./.##..#/.#...#/.#...#/.#...#/##..##', i: '..#.../....../.##.../..#.../..#.../..#.../..#.../#####.',
   j: '....#./....../..###./....#./....#./....#./....#./....#./#...#./.###..', k: '##..../.#..../.#.##./.#.#../.##.../.#.#../.#..#./##..##', l: '.##.../..#.../..#.../..#.../..#.../..#.../..#.../#####.',
   m: '../../#####./#.#.##/#.#..#/#.#..#/#.#..#/#.#..#', n: '../../#.###./##...#/.#...#/.#...#/.#...#/##..##', o: '../../.####./#....#/#....#/#....#/#....#/.####.',
-  p: '../../##.##./.##..#/.#...#/.#...#/.##..#/.#.##./.#..../.#..../###...', q: '../../.##.##/#..##./#...#./#...#./#..##./.##.#./....#./....#./...###', r: '../../##.##./.##..#/.#..../.#..../.#..../####..',
+  p: '../../#.###./.#...#/.#...#/.#...#/.####./.#..../.#..../###...', q: '../../.###.#/#...#./#...#./#...#./.####./....#./....#./...###', r: '../../##.##./.##..#/.#..../.#..../.#..../####..',
   s: '../../.###.#/#...##/.##.../...##./##...#/#.###.', t: '../.#..../####../.#..../.#..../.#..../.#..#./..##..', u: '../../##..##/.#...#/.#...#/.#...#/.#..##/..##.#',
   v: '../../##..##/#....#/.#..#./.#..#./..##../..##..', w: '../../##..##/#....#/#.##.#/#.##.#/##..##/.#..#.', x: '../../##..##/.#..#./..##../..##../.#..#./##..##',
   y: '../../##..##/#....#/.#..#./.#..#./..##../..#.../.#..../##....', z: '../../######/#...#./..##../.#..../#....#/######',
@@ -355,7 +326,7 @@ function setLine(P, text, u, v, o = {}) {
   return out;
 }
 /** ink px onto a cel: the paper shows through a weak stroke @param {Cel} C @param {number[][]} px @param {number} ink */
-function press(C, px, ink) { for (const [x, y, k] of px) { const c = C.at(x, y); if (c >= 0) { C.tint(x, y, mixHex(c, ink, k > 0.8 ? 1 : k > 0.55 ? 0.88 : k > 0.35 ? 0.62 : 0.34)); C.mark(x, y); } } }
+function press(C, px, ink) { for (const [x, y, k] of px) { const c = C.at(x, y); if (c >= 0) { C.tint(x, y, mixHex(c, ink, k > 0.85 ? 0.94 : k > 0.6 ? 0.78 : k > 0.35 ? 0.55 : 0.34)); C.mark(x, y); } } }
 /** set lines one under the other @param {Cel} C @param {Plane} P @param {string[]} lines @param {number} u @param {number} v @param {any} [o] */
 function print(C, P, lines, u, v, o = {}) { lines.forEach((l, i) => press(C, setLine(P, l, u, v + i * (o.lead ?? 13), { ...o, seed: (o.seed ?? 5) + (o.machine ? 0 : i) }), inkOf(o.ink))); }
 /** words that are only seen, never read: columns of print too small for the eye @param {Cel} C @param {Plane} P @param {number} u @param {number} v @param {number} w @param {number} n rows @param {any} [o] */
@@ -469,7 +440,7 @@ function penAt(S, k) {
 }
 /** written px as rects [x, y, w, colour, when]: px side by side of one moment go together @param {Script} S @param {Cel} C the paper under them @param {number} ink */
 function inked(S, C, ink) {
-  const q = S.px.map(([x, y, k, t]) => { const c = C.at(x, y); return [x, y, 1, mixHex(c < 0 ? 0x807868 : c, ink, k > 0.85 ? 1 : k > 0.7 ? 0.9 : 0.76), Math.floor(t * 400) / 400]; }).filter((p) => p[0] >= 0 && p[0] < W);
+  const q = S.px.map(([x, y, k, t]) => { const c = C.at(x, y); return [x, y, 1, mixHex(c < 0 ? 0x807868 : c, ink, k > 0.9 ? 0.95 : k > 0.75 ? 0.84 : 0.7), Math.floor(t * 400) / 400]; }).filter((p) => p[0] >= 0 && p[0] < W);
   q.sort((a, b) => a[4] - b[4] || a[1] - b[1] || a[0] - b[0]);
   const out = /** @type {number[][]} */ ([]);
   for (const p of q) { const l = out[out.length - 1]; if (l && l[4] === p[4] && l[1] === p[1] && l[0] + l[2] === p[0] && l[3] === p[3]) l[2]++; else out.push(p); }
@@ -484,10 +455,7 @@ function write(b, ox, ink, k) { for (const q of ink) { if (q[4] > k) break; b.re
  *   p: [x, y, radius, height] along it · c its ramp · b middle step of the ramp · k how much form (1) · f folds of cloth · join: no line against the part before it
  * @typedef {{ x: number, y: number, w: number, h: number, c: Int32Array, runs: number[][], rows: number[][] }} Sprite
  */
-/** where the light on sculpted things comes from; SIDE: -1 the lamp stands on the left, 1 on the right. Set for a bay before it is painted */
-let KEY = [-0.62, -0.78], SIDE = -1;
-/** which side the lamp of a bay stands on @param {any} o */
-const sideOf = (o) => (CLOSEUPS[o.kind].lamp(o).x < 240 ? -1 : 1);
+const KEY = [-0.62, -0.78];
 /**
  * Round things out of chains of balls, lit in whole steps of their own ramp from the upper left, with a dark line where one lies over another.
  * @param {Part[]} parts @param {(s: { get: (x: number, y: number) => number, set: (x: number, y: number, c: number) => void, id: (x: number, y: number) => number }) => void} [detail] @returns {Sprite}
@@ -520,8 +488,17 @@ function sculpt(parts, detail) {
   }
   const inb = (/** @type {number} */ x, /** @type {number} */ y) => x >= x0 && y >= y0 && x < x0 + w && y < y0 + h;
   detail?.({ get: (x, y) => (inb(x, y) ? c[(y - y0) * w + x - x0] : -1), set: (x, y, q) => { x = Math.round(x); y = Math.round(y); if (inb(x, y) && c[(y - y0) * w + x - x0] >= 0) c[(y - y0) * w + x - x0] = q; }, id: (x, y) => (inb(x, y) ? id[(y - y0) * w + x - x0] : -1) });
-  return bitmap(x0, y0, w, h, c);
+  return coarse(bitmap(x0, y0, w, h, c));
 }
+/** a sprite in dots of two, three tones a stuff @param {Sprite} s @returns {Sprite} */
+function coarse(s) {
+  const X = Math.floor(s.x / 2) * 2, Y = Math.floor(s.y / 2) * 2, w = Math.ceil((s.x + s.w - X) / 2) * 2, h = Math.ceil((s.y + s.h - Y) / 2) * 2, c = new Int32Array(w * h).fill(-1);
+  const at = (/** @type {number} */ x, /** @type {number} */ y) => { const a = x + X - s.x, b = y + Y - s.y; return a < 0 || b < 0 || a >= s.w || b >= s.h ? -1 : s.c[b * s.w + a]; };
+  for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) { const q = [at(x, y), at(x + 1, y), at(x, y + 1), at(x + 1, y + 1)]; let v = q[0], n = 0; for (const a of q) { const m = q.filter((b) => b === a).length; if (m > n) { n = m; v = a; } } c[y * w + x] = c[y * w + x + 1] = c[y * w + w + x] = c[y * w + w + x + 1] = v; }
+  return bitmap(X, Y, w, h, c);
+}
+/** nothing: where a hand would be */
+const NONE = bitmap(0, 0, 2, 2, new Int32Array(4).fill(-1));
 /** px as runs for the batch, and the spans of its rows for its shadow @returns {Sprite} */
 function bitmap(/** @type {number} */ x0, /** @type {number} */ y0, /** @type {number} */ w, /** @type {number} */ h, /** @type {Int32Array} */ c) {
   const runs = /** @type {number[][]} */ ([]), rows = /** @type {number[][]} */ ([]), open = new Map();
@@ -544,17 +521,17 @@ function lift(C, x, y, w, h, cx = 0, cy = 0) { const c = new Int32Array(w * h).f
 function flip(s) { const c = new Int32Array(s.w * s.h); for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) c[y * s.w + x] = s.c[y * s.w + s.w - 1 - x]; return bitmap(-s.x - s.w + 1, s.y, s.w, s.h, c); }
 /** draw a sprite at whole px, cut at the bay's sides @param {any} b a styled batch @param {Sprite} s @param {number} x @param {number} y @param {number} ox the bay */
 function stamp(b, s, x, y, ox) {
-  x = Math.round(x); y = Math.round(y);
+  x = Math.round(x / 2) * 2; y = Math.round(y / 2) * 2;
   for (const q of s.runs) { let a = x + q[0], e = a + q[2]; if (a < 0) a = 0; if (e > W) e = W; if (e <= a || y + q[1] >= H || y + q[1] + q[3] <= 0) continue; b.rect(ox + a, y + q[1], e - a, q[3], q[4]); }
 }
 /** the shadow a sprite throws on what lies under it @param {any} r @param {Sprite} s @param {number} x @param {number} y @param {number} ox @param {number} [a] @param {number} [z] nothing nearer than this takes it */
 function cast(r, s, x, y, ox, a = 0.42, z = 0.395) {
-  if (!r.fx) return; x = Math.round(x); y = Math.round(y); r.fx.style({ blend: 'alpha', z, lit: false, gain: 1 });
+  if (!r.fx) return; x = Math.round(x / 2) * 2; y = Math.round(y / 2) * 2; r.fx.style({ blend: 'alpha', z, lit: false, gain: 1 });
   for (const q of s.rows) { let u = x + q[0], e = u + q[2]; if (u < 0) u = 0; if (e > W) e = W; if (e <= u || y + q[1] < 0 || y + q[1] >= H) continue; r.fx.rect(ox + u, y + q[1], e - u, 1, 0x05070b, a); }
 }
 
 /** skin, sleeve and shirt of a role @param {any} o */
-function wear(o) { const c = /** @type {any} */ (roleOf(o.role ?? 'researcher')).row.colors, seven = P6; return { skin: seven(c.skin), sleeve: seven(c.over ?? c.coat ?? c.robe ?? c.shawl ?? c.top), cuff: seven(c.over || c.coat ? c.top : c.top), bare: false }; }
+function wear(o) { const c = /** @type {any} */ (roleOf(o.role ?? 'researcher')).row.colors, seven = (/** @type {number[]} */ r) => rampFrom(r, 6); return { skin: seven(c.skin), sleeve: seven(c.over ?? c.coat ?? c.robe ?? c.shawl ?? c.top), cuff: seven(c.over || c.coat ? c.top : c.top), bare: false }; }
 const nail = (/** @type {any} */ s, /** @type {number[]} */ sk, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ dx, /** @type {number} */ dy, L = 5, wide = 3) => {
   // (a nail: a plate a step lighter with a shine, its root a darker curve)
   for (let a = -L; a <= L; a += 0.5) for (let b = -wide; b <= wide; b += 0.5) { if ((a / L) ** 2 + (b / wide) ** 2 > 1) continue; const X = x + dx * a - dy * b, Y = y + dy * a + dx * b; s.set(X, Y, a < -L + 1.6 ? sk[2] : b <= -wide + 1.4 && a > 0 ? 0xe6cdb8 : sk[5]); }
@@ -563,21 +540,23 @@ const crease = (/** @type {any} */ s, /** @type {number} */ c, /** @type {number
 
 const TOOL = {
   /** how a thing one writes with looks, tip at 0, 0, up to the right: [parts] */
-  pen: () => [{ p: [[0, 0, 0.8, 30], [5, -7, 2, 31]], c: P9([0x3a2c18, 0x7a5c2e, 0xc09a52, 0xe8d09a]), b: 5, kind: 'round' }, { p: [[5, -7, 3.2, 31], [22, -30, 4.2, 33], [64, -88, 4.4, 38]], c: P6([0x0c0d12, 0x1a1c26, 0x343a4c, 0x7c889c]), b: 1.6, k: 1.5 }, { p: [[40, -55, 4.9, 36.5], [42, -58, 4.9, 36.7]], c: P6([0x4a341e, 0x8a6a3b, 0xe8d0a0]), b: 3.4 }],
-  pencil: () => [{ p: [[0, 0, 0.7, 30], [3, -4, 1.2, 30.5]], c: [0x1a1a1e, 0x2c2c32, 0x44444c, 0x5a5a64], b: 1 }, { p: [[3, -4, 1.3, 30.5], [9, -12, 3, 31]], c: P6([0x6a4e30, 0xa8845a, 0xd8b88a]), b: 3.4, join: true }, { p: [[10, -14, 3.3, 31], [62, -85, 3.5, 38]], c: P6([0x4a300c, 0x8a5f1c, 0xc2923a, 0xe6c878]), b: 2.9, k: 1.3, join: true }, { p: [[63, -86, 3.6, 38.2], [66, -90, 3.6, 38.4]], c: P6([0x3a3c40, 0x8a8e94, 0xc8ccd0]), b: 3 }, { p: [[67, -92, 3.5, 38.4], [70, -96, 3.2, 38.4]], c: P6([0x5a2c2a, 0x9a5650, 0xca8a7e]), b: 3 }],
-  red: () => [{ p: [[0, 0, 1, 30], [5, -7, 2.4, 30.5]], c: P6([0x4c1414, 0x8a2420, 0xc83a30]), b: 3 }, { p: [[6, -8, 3, 31], [60, -82, 3.8, 38]], c: P6([0x3c1012, 0x7a2420, 0xb0443a, 0xdc8470]), b: 2.6, k: 1.3 }, { p: [[50, -69, 4, 37], [52, -71, 4, 37]], c: P6([0x4a341e, 0xc9a46a, 0xe8d0a0]), b: 4 }],
-  chalk: () => [{ p: [[0, 0, 2.6, 30], [13, -17, 3.6, 31], [22, -30, 3.6, 32]], c: P6([0x6c7076, 0xa2a5a6, 0xd0d0ca, 0xecebe2]), b: 3.6 }],
-  crayon: () => [{ p: [[0, 0, 1.6, 30], [5, -7, 3.8, 30.6]], c: P6([0x101216, 0x24262e, 0x464a56]), b: 3 }, { p: [[6, -8, 4.8, 31], [34, -46, 5, 34]], c: P6([0x0e1016, 0x20242e, 0x3a4050, 0x6c7488]), b: 2.4, k: 1.2, join: true }, { p: [[16, -22, 5.2, 32], [18, -25, 5.2, 32]], c: P6([0x6c6a62, 0xa2a096, 0xccc9bc]), b: 3 }],
+  pen: () => [{ p: [[0, 0, 0.8, 30], [5, -7, 2, 31]], c: P9([0x3a2c18, 0x7a5c2e, 0xc09a52, 0xe8d09a]), b: 5, kind: 'round' }, { p: [[5, -7, 3.2, 31], [22, -30, 4.2, 33], [64, -88, 4.4, 38]], c: rampFrom([0x0c0d12, 0x1a1c26, 0x343a4c, 0x7c889c], 6), b: 1.6, k: 1.5 }, { p: [[40, -55, 4.9, 36.5], [42, -58, 4.9, 36.7]], c: rampFrom([0x4a341e, 0x8a6a3b, 0xe8d0a0], 6), b: 3.4 }],
+  pencil: () => [{ p: [[0, 0, 0.7, 30], [3, -4, 1.2, 30.5]], c: [0x1a1a1e, 0x2c2c32, 0x44444c, 0x5a5a64], b: 1 }, { p: [[3, -4, 1.3, 30.5], [9, -12, 3, 31]], c: rampFrom([0x6a4e30, 0xa8845a, 0xd8b88a], 6), b: 3.4, join: true }, { p: [[10, -14, 3.3, 31], [62, -85, 3.5, 38]], c: rampFrom([0x4a300c, 0x8a5f1c, 0xc2923a, 0xe6c878], 6), b: 2.9, k: 1.3, join: true }, { p: [[63, -86, 3.6, 38.2], [66, -90, 3.6, 38.4]], c: rampFrom([0x3a3c40, 0x8a8e94, 0xc8ccd0], 6), b: 3 }, { p: [[67, -92, 3.5, 38.4], [70, -96, 3.2, 38.4]], c: rampFrom([0x5a2c2a, 0x9a5650, 0xca8a7e], 6), b: 3 }],
+  red: () => [{ p: [[0, 0, 1, 30], [5, -7, 2.4, 30.5]], c: rampFrom([0x4c1414, 0x8a2420, 0xc83a30], 6), b: 3 }, { p: [[6, -8, 3, 31], [60, -82, 3.8, 38]], c: rampFrom([0x3c1012, 0x7a2420, 0xb0443a, 0xdc8470], 6), b: 2.6, k: 1.3 }, { p: [[50, -69, 4, 37], [52, -71, 4, 37]], c: rampFrom([0x4a341e, 0xc9a46a, 0xe8d0a0], 6), b: 4 }],
+  chalk: () => [{ p: [[0, 0, 2.6, 30], [13, -17, 3.6, 31], [22, -30, 3.6, 32]], c: rampFrom([0x6c7076, 0xa2a5a6, 0xd0d0ca, 0xecebe2], 6), b: 3.6 }],
+  crayon: () => [{ p: [[0, 0, 1.6, 30], [5, -7, 3.8, 30.6]], c: rampFrom([0x101216, 0x24262e, 0x464a56], 6), b: 3 }, { p: [[6, -8, 4.8, 31], [34, -46, 5, 34]], c: rampFrom([0x0e1016, 0x20242e, 0x3a4050, 0x6c7488], 6), b: 2.4, k: 1.2, join: true }, { p: [[16, -22, 5.2, 32], [18, -25, 5.2, 32]], c: rampFrom([0x6c6a62, 0xa2a096, 0xccc9bc], 6), b: 3 }],
 };
 /**
  * A hand. 0, 0 is what it works with: the tip of its pen, the end of its finger, the edge it holds.
- * @param {'write' | 'point' | 'hold' | 'grip' | 'flat'} pose @param {any} o role, tool, k (size), turn (radians: how the one who writes sits to the sheet)
+ * @param {'write' | 'point' | 'hold' | 'grip' | 'flat'} pose @param {any} o role, tool, k (size)
  */
 function handOf(pose, o = {}) {
-  const { skin: s, sleeve, cuff } = wear(o), K = o.k ?? 1, parts = /** @type {Part[]} */ ([]), tc = Math.cos(o.turn ?? 0), ts = Math.sin(o.turn ?? 0);
+  if (!o.hand && pose !== 'write') return NONE;
+  const { skin: s, sleeve, cuff } = wear(o), K = o.k ?? 1, parts = /** @type {Part[]} */ ([]);
   const add = (/** @type {number[][]} */ p, /** @type {number[]} */ c, /** @type {any} */ more = {}) => parts.push({ p: p.map((q) => [q[0] * K, q[1] * K, q[2] * K, (q[3] ?? 0) * K]), c, ...more });
   const arm = (/** @type {number[][]} */ p) => { const [a, b] = p, dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), m = (/** @type {number} */ k, /** @type {number} */ r, /** @type {number} */ z) => [a[0] + (dx / L) * k, a[1] + (dy / L) * k, r, z]; add([m(0, a[2] + 2, a[3]), m(8, a[2] + 3, a[3] + 1)], cuff, { b: 3.1, k: 0.7 }); add([m(12, a[2] + 7, a[3] + 2), m(18, a[2] + 8, a[3] + 3), [b[0], b[1], b[2], b[3]]], sleeve, { b: 2.5, k: 1.1, f: 7 }); };
   if (pose === 'write') {
+    if (o.hand) {
     // the heel of the hand on the paper, three fingers curled under, the pen between thumb, first and second finger
     add([[112, 92, 26, 0], [84, 66, 20, 0], [70, 54, 15, 0]], s, { b: 2.3 });                       // heel
     add([[80, 66, 12, 2], [56, 58, 10.5, 3], [43, 49, 9, 3]], s, { b: 2.1 });                        // little finger
@@ -587,6 +566,7 @@ function handOf(pose, o = {}) {
     add([[98, 10, 15.5, 24], [68, -13, 13, 28], [38, -13, 10.4, 29], [15, -6, 7.4, 27]], s, { b: 2.9 }); // first finger
     add([[112, 64, 20, 22], [78, 44, 14.5, 34], [46, 18, 11.5, 40], [24, -1, 8.6, 41]], s, { b: 3 });  // thumb
     arm([[138, 104, 24, 10], [236, 196, 44, 14]]);
+    }
     const tool = (/** @type {any} */ (TOOL)[o.tool ?? 'pen'] ?? TOOL.pen)(); const ca = Math.cos(0.3), sa = Math.sin(0.3); for (const q of tool) parts.push({ ...q, p: q.p.map((/** @type {number[]} */ a) => [a[0] * ca - a[1] * sa, a[0] * sa + a[1] * ca, a[2], a[3] * K]) });
   } else if (pose === 'point') {
     add([[104, 96, 25, 0], [78, 76, 18, 0]], s, { b: 2.3 });
@@ -611,11 +591,9 @@ function handOf(pose, o = {}) {
     add([[86, -14, 13, 6], [44, -14, 11.5, 9], [10, -8, 9, 7]], s, { b: 2.9 }); add([[88, 6, 13.5, 6], [40, 10, 12, 10], [2, 10, 9.4, 7]], s, { b: 2.9 }); add([[88, 26, 13, 5], [46, 33, 11.4, 8], [12, 30, 9, 6]], s, { b: 2.7 }); add([[90, 42, 12, 3], [60, 53, 10, 5], [34, 52, 8, 4]], s, { b: 2.5 });
     arm([[150, -18, 30, 6], [250, -70, 46, 10]]);
   }
-  if (o.turn) for (const q of parts) q.p = q.p.map((a) => [a[0] * tc - a[1] * ts, a[0] * ts + a[1] * tc, a[2], a[3]]);
-  return sculpt(parts, (q0) => {
-    const q = { ...q0, set: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ c) => q0.set(x * tc - y * ts, x * ts + y * tc, c) };
+  return sculpt(parts, (q) => {
     const at = (/** @type {number} */ v) => v * K;
-    if (pose === 'write') { nail(q, s, at(27), at(-3), -0.72, -0.69, 6 * K, 4 * K); nail(q, s, at(18), at(-10), -0.95, 0.3, 4.5 * K, 2.6 * K); crease(q, s[1], [[at(52), at(12)], [at(57), at(17)], [at(59), at(24)]]); crease(q, s[2], [[at(56), at(11)], [at(61), at(17)]]); crease(q, s[2], [[at(66), at(-25)], [at(70), at(-20)], [at(70), at(-13)]]); crease(q, s[2], [[at(63), at(-25)], [at(66), at(-19)]]); crease(q, s[2], [[at(40), at(-22)], [at(42), at(-16)]]); crease(q, s[2], [[at(106), at(10)], [at(112), at(28)], [at(122), at(46)]]); crease(q, s[4], [[at(103), at(11)], [at(109), at(29)]]); }
+    if (!o.detail) return; if (pose === 'write') { nail(q, s, at(27), at(-3), -0.72, -0.69, 6 * K, 4 * K); nail(q, s, at(18), at(-10), -0.95, 0.3, 4.5 * K, 2.6 * K); crease(q, s[1], [[at(52), at(12)], [at(57), at(17)], [at(59), at(24)]]); crease(q, s[2], [[at(56), at(11)], [at(61), at(17)]]); crease(q, s[2], [[at(66), at(-25)], [at(70), at(-20)], [at(70), at(-13)]]); crease(q, s[2], [[at(63), at(-25)], [at(66), at(-19)]]); crease(q, s[2], [[at(40), at(-22)], [at(42), at(-16)]]); crease(q, s[2], [[at(106), at(10)], [at(112), at(28)], [at(122), at(46)]]); crease(q, s[4], [[at(103), at(11)], [at(109), at(29)]]); }
     if (pose === 'point') { nail(q, s, at(11), at(2), -0.93, -0.36, 6 * K, 4 * K); crease(q, s[2], [[at(54), at(8)], [at(58), at(14)], [at(57), at(22)]]); crease(q, s[2], [[at(28), at(-1)], [at(31), at(5)]]); crease(q, s[1], [[at(66), at(54)], [at(70), at(62)]]); }
     if (pose === 'hold') { nail(q, s, at(-1), at(-2), -0.76, -0.64, 8 * K, 6 * K); crease(q, s[2], [[at(22), at(24)], [at(28), at(20)], [at(32), at(13)]]); crease(q, s[2], [[at(25), at(28)], [at(32), at(23)]]); }
     if (pose === 'grip') for (const [x, y] of [[3, 3], [5, 23], [7, 44], [11, 63]]) nail(q, s, at(x), at(y), -1, 0.05, 5.5 * K, 4 * K);
@@ -637,12 +615,11 @@ function table(C, o = {}) {
   return C.each(0, y0, W, H - y0, (x, y) => {
     const k = (H - hz) / (y - hz), X = (x - 240) * k, Y = (y - hz) * 1.0 + (H - y) * (k - 1) * 0.4 + y * 0.0, u = X * Math.cos(turn) + Y * Math.sin(turn) * 1.4, v = Y * Math.cos(turn) * 1.4 - X * Math.sin(turn);
     let l = base;
-    if (kind === 'plain') { if (valueNoise(u / 2.2, v / 2.2, s + 1) > 0.9) l += 0.6; if (valueNoise(u / 90, v / 1.3, s + 2) > 0.955) l += 1; if (valueNoise((u + v) / 60, (u - v) / 1.3, s + 3) > 0.965) l -= 1; return ramp[clamp(Math.round(l), 0, 8)]; }
+    if (kind === 'plain') { const m = valueNoise(u / 60, v / 60, s); l += m > 0.72 ? 0.5 : m < 0.24 ? -0.5 : 0; return ramp[clamp(Math.round(l), 0, 8)]; }
     const n = Math.floor(v / wide), f = v - n * wide, sh = hash2(n, 1, s); l += (sh - 0.5) * 1.5;
-    const g = valueNoise(u / 46 + sh * 90, f / 2.4, s + n), g2 = valueNoise(u / 90 + sh * 50, f / 7, s + n + 9), knot = Math.hypot((u - hash2(n, 2, s) * 500 + 250) / 2.6, f - wide * (0.3 + 0.4 * hash2(n, 3, s)));
-    l += g > 0.74 ? 0.9 : g < 0.24 ? -1 : 0; l += g2 > 0.6 ? 0.5 : g2 < 0.35 ? -0.5 : 0; if (knot < 8) l -= knot < 3 ? 2 : knot % 3 < 1.2 ? 1.2 : 0.3;
-    if (kind === 'boards' && (f < 1.3)) l = 0.6; else if (kind === 'boards' && f < 2.6) l += 1;
-    if (valueNoise(u / 24, v / 1.1, s + 30) > 0.92) l += 1.3;                                  // scratches
+    const g = valueNoise(u / 46 + sh * 90, f / 5, s + n), g2 = valueNoise(u / 90 + sh * 50, f / 7, s + n + 9), knot = Math.hypot((u - hash2(n, 2, s) * 500 + 250) / 2.6, f - wide * (0.3 + 0.4 * hash2(n, 3, s)));
+    l += g < 0.2 ? -1 : 0; l += g2 > 0.7 ? 0.5 : g2 < 0.28 ? -0.5 : 0; if (knot < 7) l -= knot < 3 ? 2 : 0.8;
+    if (kind === 'boards' && f < 2.2) l = 0.6; else if (kind === 'boards' && f < 4.4) l += 1;
     return ramp[clamp(Math.round(l), 0, 8)];
   });
 }
@@ -659,12 +636,12 @@ const FAR = {
 };
 /** round px lights out of focus: a flat disc with a brighter rim, laid on after the blur @param {Cel} C @param {number[][]} list [x, y, r, colour, strength] */
 function bokeh(C, list) {
-  list.forEach(([cx, cy, r, c, k = 0.5], i) => {
+  list.forEach(([cx, cy, r0, c, k = 0.5], i) => { const r = Math.min(9, r0 * 0.5);
     // (toward the frame's edge the lens cuts a light to an almond; no two have the same rim)
     const ax = (240 - cx) / 240, ay = (135 - cy) / 135, cut = 0.5 * r * Math.min(1, Math.hypot(ax, ay) * 0.8), a = Math.atan2(ay, ax), rim = hash2(Math.round(cx), Math.round(cy), i) > 0.5;
     for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) {
       const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.max(Math.hypot(dx, dy), Math.hypot(dx + Math.cos(a) * cut, dy + Math.sin(a) * cut)) / r; if (d > 1) continue;
-      const b = C.at(x, y), s = k * (rim && d > 0.8 ? 0.94 : 0.7) * (valueNoise(x / 5, y / 5, i) > 0.66 ? 0.88 : 1); C.glow(Math.round(38 * k)); C.put(x, y, mixHex(b < 0 ? 0x10141c : b, c, clamp(s)));
+      const b = C.at(x, y), s = k * (rim ? 0.9 : 0.75); C.glow(Math.round(38 * k)); C.put(x, y, mixHex(b < 0 ? 0x10141c : b, c, clamp(s)));
     }
   }); C.glow(0);
 }
@@ -688,13 +665,16 @@ function motes(r, t, ox, s, box = [20, 10, 300, 200], n = 9) {
 /** someone or something goes by the lamp: a soft-edged band of shade that crosses @param {any} r @param {number} ox @param {number} x @param {number} w @param {number} a */
 function passing(r, ox, x, w, a = 0.3) { if (!r.fx) return; r.fx.style({ blend: 'alpha', z: 0.25, lit: false, gain: 1 }); for (const [g, k] of [[0, 0.4], [7, 0.35], [15, 0.35]]) { const x0 = clamp(Math.round(x + g), 0, W), x1 = clamp(Math.round(x + w - g), 0, W); if (x1 > x0) r.fx.quad(ox + x0, 0, ox + x1, 0, ox + Math.max(0, x1 - 30), H, ox + Math.max(0, x0 - 30), H, 0x05070b, a * k); } }
 /** a hand at work: lifts while the pen is off the paper, rests a little beside its work before and after @param {Script} S @param {number} k @param {number} t @param {number[]} [away] where it waits */
-function working(S, k, t, away = [34, 26]) {
+function working(S, k, t, away = [34, 26], o = /** @type {any} */ ({ hand: true })) {
+  if (!o.hand) return [o.tool === 'chalk' ? 352 : o.kind === 'letter_written' ? 262 : 386, 250, 0];
   const [x, y, down] = penAt(S, k), T = held(t);
   if (k <= 0 || k >= 1) { const b = Math.round(Math.sin(T * 1.7) * 1.2); return [x + away[0], y + away[1] + b, 0]; }
   return [x, y - (down ? 0 : 3), down];
 }
+const lampAt = (/** @type {any} */ o, /** @type {number} */ x, /** @type {number} */ y, /** @type {any} */ more = {}) => ({ kind: 'fill', x: o.x + x, y, radius: 300, k: 2.1, color: o.light ?? 'lamp', aspect: 0.8, gi: 0, ...more });
+const cool = (/** @type {any} */ o, x = 440, y = 210, k = 0.45) => ({ kind: 'fill', x: o.x + x, y, radius: 220, k, color: 'cold', gi: 0 });
 /** soft first, sharp on top @param {any} ctx @param {any} o @param {Cel[]} cels */
-const layAll = (ctx, o, ...cels) => { const l = lampOf(o); for (const c of cels) c.lay(ctx.L.surface, o.x, ctx.bake?.keep, l); };
+const layAll = (ctx, o, ...cels) => { for (const c of cels) c.lay(ctx.L.surface, o.x, ctx.bake?.keep); };
 /** something dark and close to the lens: one corner, out of focus @param {number[][]} poly @param {number} c @param {number} [r] */
 function near(poly, c, r = 7) { const C = new Cel(); C.poly(poly, c); C.soften(r); C.z.fill(zToByte(0.22)); return C; }
 
@@ -748,20 +728,14 @@ function portrait(Q, cx, cy, s, R, o = {}) {
 }
 /** somebody small, head to foot, in a print. h px tall @param {Cel} Q @param {number} x @param {number} y the feet @param {number} h @param {number[]} R @param {any} [o] skirt, hat, dark, child, arm, blank */
 function small(Q, x, y, h, R, o = {}) {
-  const T = (/** @type {number} */ l) => R[clamp(Math.round(l), 0, 8)], head = h * (o.child ? 0.19 : 0.14), b = o.dark ? 0.3 : o.tone ?? 2.2, w = h * (o.child ? 0.12 : 0.118), top = y - h, sh = top + head * 1.3, hip = y - h * 0.47, lean = (o.lean ?? 0) * h, form = (/** @type {number} */ a) => (o.dark ? 0 : ((a - x) / w) * 0.8);
-  const leg = (/** @type {number} */ e, /** @type {number} */ l) => { Q.poly([[x + e * w * 0.1 - (e < 0 ? w * 0.62 : 0), hip - 2], [x + e * w * 0.1 + (e > 0 ? w * 0.62 : 0), hip - 2], [x + e * w * 0.56 + w * 0.2, y - 1], [x + e * w * 0.56 - w * 0.24, y - 1]], T(l)); Q.rect(x + e * w * 0.56 - w * 0.28 + (e > 0 ? 0 : -1), y - 2, w * 0.62, 2, T(b - 1.2)); };
-  if (o.skirt) { Q.rect(x - w * 0.5, y - h * 0.15, Math.max(2, w * 0.28), h * 0.15, T(b + 2.8)); Q.rect(x + w * 0.26, y - h * 0.15, Math.max(2, w * 0.28), h * 0.15, T(b + 2)); Q.poly([[x - w * 0.62, hip - 3], [x + w * 0.62, hip - 3], [x + w * 1.16, y - h * 0.15], [x - w * 1.1, y - h * 0.13]], (a) => T(b + 2.2 - form(a) - (Math.round(a - x) % 5 === 0 ? 0.8 : 0))); }
-  else { leg(1, b - 0.5); leg(-1, b + 0.1); }
-  // arms first, then the coat: shoulders that fall, a waist, its hem below the hip
-  const arm = (/** @type {number} */ e, /** @type {number} */ l, up = false) => { const k = Math.max(2, Math.round(w * 0.42)); if (up) { Q.line(x + e * w * 0.9 + lean, sh + h * 0.03, x + e * w * 1.9 + lean, sh - h * 0.1, T(l), k); return; } Q.line(x + e * w * 0.92 + lean, sh + h * 0.03, x + e * w * 1.26 + lean * 0.6, sh + h * 0.2, T(l), k); Q.line(x + e * w * 1.26 + lean * 0.6, sh + h * 0.2, x + e * w * 1.1, hip + h * 0.05, T(l), k); Q.rect(x + e * w * 1.1 - 1, hip + h * 0.05, k, k, T(o.dark ? 1.2 : 6)); };
-  arm(-1, b + 0.6); arm(1, b - 0.5, o.arm === 'up');
-  Q.poly([[x - w * 0.3 + lean, sh - head * 0.24], [x + w * 0.3 + lean, sh - head * 0.24], [x + w * 0.96 + lean, sh + h * 0.035], [x + w * 0.74 + lean * 0.5, sh + h * 0.2], [x + w * 0.9, hip + (o.skirt ? 0 : h * 0.06)], [x - w * 0.9, hip + (o.skirt ? 0 : h * 0.06)], [x - w * 0.74 + lean * 0.5, sh + h * 0.2], [x - w * 0.96 + lean, sh + h * 0.035]], (a) => T(b + (o.skirt ? 2.4 : 0.7) - form(a)));
-  if (!o.dark) { if (!o.skirt) { Q.poly([[x - w * 0.26, sh - 2], [x + w * 0.26, sh - 2], [x, sh + h * 0.13]], T(7)); Q.line(x, sh + h * 0.13, x, hip + h * 0.04, T(b - 0.6)); } else Q.rect(x - w * 0.4, sh - 1, w * 0.8, 2, T(7)); }
-  // neck and head; the hair, or the hat and its shade on the brow
-  const hx = x + lean * 1.3, hy = top + head * 0.56; Q.rect(hx - head * 0.17, hy + head * 0.3, head * 0.36, head * 0.5, T(o.dark ? 0.6 : 5)); Q.ellipse(hx, hy, head * 0.38, head * 0.52, (u) => T(o.dark ? 0.6 : 6.2 - u * 1.4));
-  if (!o.dark && !o.blank && head > 7) { Q.put(hx - head * 0.16, hy, T(1.5)); Q.put(hx + head * 0.18, hy, T(1.5)); Q.rect(hx - head * 0.1, hy + head * 0.26, head * 0.24, 1, T(3.4)); }
-  if (o.hat) { Q.rect(hx - head * 0.36, top - head * 0.16, head * 0.76, head * 0.34, T(b - 0.5)); Q.rect(hx - head * 0.68, top + head * 0.16, head * 1.4, Math.max(1, head * 0.1), T(b - 1)); if (!o.dark) Q.rect(hx - head * 0.34, top + head * 0.27, head * 0.7, 1, T(3.6)); }
-  else Q.each(hx - head * 0.46, top - head * 0.04, head * 0.94, head * (o.skirt ? 0.9 : 0.5), (a, c) => { const u = (a + 0.5 - hx) / (head * 0.46), v = (c + 0.5 - hy) / (head * 0.58); return u * u + v * v > 1 || (v > -0.42 && Math.abs(u) < 0.7) ? -1 : T(o.dark ? 0.3 : 1.2 - u * 0.4); });
+  const T = (/** @type {number} */ l) => R[clamp(Math.round(l), 0, 8)], head = h * (o.child ? 0.2 : 0.15), b = o.dark ? 0.4 : o.tone ?? 2.2, sh = y - h + head * 1.15, hip = y - h * 0.46, w = h * (o.child ? 0.13 : 0.125);
+  if (o.skirt) Q.poly([[x - w * 0.75, hip - 2], [x + w * 0.75, hip - 2], [x + w * 1.35, y - h * 0.16], [x - w * 1.35, y - h * 0.16]], (a) => T(b + 2.2 - (a > x ? 1 : 0))); else Q.poly([[x - w * 0.8, hip - 2], [x + w * 0.8, hip - 2], [x + w * 0.75, y], [x - w * 0.75, y]], (a) => (Math.abs(a - x) < 0.8 ? T(b - 1.6) : T(b - (a > x ? 0.8 : 0))));
+  if (o.skirt) { Q.rect(x - w * 0.55, y - h * 0.16, 2, h * 0.16, T(b + 3)); Q.rect(x + w * 0.3, y - h * 0.16, 2, h * 0.16, T(b + 2)); }
+  Q.poly([[x - w, sh + 1], [x - w * 0.4, sh - 2], [x + w * 0.4, sh - 2], [x + w, sh + 1], [x + w * 0.85, hip], [x - w * 0.85, hip]], (a) => T(b + (o.skirt ? 2.4 : 0.7) - ((a - x) / w) * 0.9));
+  Q.line(x - w * 1.15, sh + 2, x - w * 1.3, hip + 2, T(b + 0.9), 2); if (o.arm === 'up') Q.line(x + w, sh + 2, x + w * 2.4, sh - h * 0.12, T(b), 2); else Q.line(x + w * 1.05, sh + 2, x + w * 1.15, hip + 2, T(b - 0.6), 2);
+  if (!o.skirt && !o.dark) Q.poly([[x - w * 0.3, sh - 2], [x + w * 0.3, sh - 2], [x, sh + h * 0.14]], T(7));
+  Q.ellipse(x, y - h + head * 0.55, head * 0.42, head * 0.56, (u, v) => T(o.dark ? 0.9 : 6.2 - u * 1.4)); if (!o.dark && !o.blank && head > 7) { Q.put(x - 1.5, y - h + head * 0.55, T(1.5)); Q.put(x + 1.5, y - h + head * 0.55, T(1.5)); }
+  if (o.hat) { Q.rect(x - head * 0.42, y - h - head * 0.2, head * 0.9, head * 0.36, T(b - 0.5)); Q.rect(x - head * 0.75, y - h + head * 0.12, head * 1.55, 2, T(b - 1)); } else Q.ellipse(x, y - h + head * 0.24, head * 0.46, head * 0.34, T(o.dark ? 0.4 : 1.2));
 }
 /**
  * What a photograph shows, in the tones of its print.
@@ -774,7 +748,7 @@ function snapshot(w, h, o = {}) {
   if (kind === 'corridor') {
     const vx = w * 0.56, vy = h * 0.42;
     Q.each(0, 0, w, h, (x, y) => { const a = (x - vx) / w, b = (y - vy) / h, d = Math.max(Math.abs(a) * 1.35, Math.abs(b)), up = Math.abs(b) > Math.abs(a) * 1.35, z = 0.1 / Math.max(0.05, d); let l = 1 + d * 7.5; if (d < 0.1) l = 0.6; else if (up) l += b > 0 ? (Math.floor(z * 9) + Math.floor((a / d) * 3 + 9)) % 2 ? 0.9 : -0.2 : Math.abs(a / d) < 0.3 && (z * 7) % 1 < 0.5 ? 3 : 0.4; else l += (z * 5) % 1 < 0.28 && b > -0.3 * d ? -2 : 0.3; return T(l + grain(x, y)); });
-    if (o.extra) small(Q, vx - w * 0.01 + w * 0.05 * (o.far ?? 0), vy + h * (0.13 + 0.4 * (o.far ?? 0)), h * (0.24 + 0.52 * (o.far ?? 0)), R, { dark: true, lean: 0.018 }); return Q;
+    if (o.extra) small(Q, vx - w * 0.01 + w * 0.05 * (o.far ?? 0), vy + h * (0.13 + 0.4 * (o.far ?? 0)), h * (0.24 + 0.52 * (o.far ?? 0)), R, { dark: true }); return Q;
   }
   // sky, a far line of trees, then the place
   Q.each(0, 0, w, h, (x, y) => T(y > g ? 4.2 + (y - g) / h * 2 - (valueNoise(x / 7, y / 2.5, s) > 0.6 ? 1 : 0) : 7 - (y / h) * 1.2 + (valueNoise(x / 40, y / 9, s + 2) > 0.66 ? 0.7 : 0) + grain(x, y) * 0.15));
@@ -789,8 +763,6 @@ function snapshot(w, h, o = {}) {
     const n = kind === 'class' ? 5 : 3, ww = hw / (n * 2.1); for (let i = 0; i < n; i++) { const x = hx + hw * ((i + 0.5) / n) - ww / 2, y = ht + h * 0.07, wh = h * 0.16, odd = o.extra && i === n - 1; Q.rect(x - 1, y - 1, ww + 2, wh + 2, T(7.4)); Q.rect(x, y, ww, wh, T(1)); if (odd) { const e = o.far ?? 1; Q.ellipse(x + ww * 0.5, y + wh * 0.46, ww * 0.2, wh * 0.17, T(2 + 4.4 * e)); Q.rect(x + ww * 0.22, y + wh * 0.66, ww * 0.56, wh * 0.34, T(2 + 1.6 * e)); } Q.line(x + ww / 2, y, x + ww / 2, y + wh, T(6.6)); Q.line(x, y + wh / 2, x + ww, y + wh / 2, T(6.6)); }
     if (kind === 'house') { Q.rect(hx + hw * 0.42, g - h * 0.2, w * 0.07, h * 0.2, T(1.4)); Q.rect(hx - 4, g - h * 0.23, hw + 8, 3, T(6)); for (let i = 0; i < 4; i++) Q.rect(hx + (hw * i) / 3 - 1, g - h * 0.22, 2, h * 0.22, T(6.6)); }
   }
-  // (news: everything behind the people as pale as a press leaves it)
-  if (o.news) Q.each(0, 0, w, h, (x, y) => { const c = Q.at(x, y), l = R.indexOf(c); return T(y > g ? 5.2 + l * 0.14 : l < 2.5 ? 3.4 : Math.min(8, l * 0.3 + 5.4)); });
   const n = o.people ?? 4, tall = kind === 'class' ? 0.46 : kind === 'pier' ? 0.6 : 0.44;
   for (let i = 0; i < n; i++) { if (i === o.gone) continue; const a = hash2(i, 1, s), child = kind === 'class' ? true : i % 3 === 2, x = w * (0.5 + ((i - (n - 1) / 2) / n) * (kind === 'class' ? 0.86 : 0.66)) + (a - 0.5) * 4, H2 = h * tall * (child ? 0.72 : 1) * (0.94 + 0.1 * a); small(Q, x, h * 0.9 + (i % 2) * 3, H2, R, { child, skirt: i % 2 === 1, hat: !child && i === 0, tone: 1.6 + a * 1.4 }); }
   return Q;
@@ -800,17 +772,13 @@ function mount(C, P, Q, u, v, o = {}) {
   for (let y = P.box[1]; y < P.box[3]; y++) for (let x = P.box[0]; x < P.box[2]; x++) {
     const [a, b] = P.uv(x, y), i = Math.floor(a - u), j = Math.floor(b - v); if (i < 0 || j < 0 || i >= Q.w || j >= Q.h) continue;
     let c = Q.c[j * Q.w + i]; if (c < 0 || C.at(x, y) < 0) continue;
-    if (o.halftone) {
-      // four flat inks, and dots on the slant only where a tone lies between two of them
-      const l = clamp((lumaOf(c) / 255 - 0.08) / 0.76) * 3, f = Math.floor(l), g = l - f, dot = ((x + y) & 3) === 0 && ((x - y) & 3) === 0 ? 0.25 : ((x + y) & 1) === 0 ? 0.5 : 0.8;
-      c = mixHex(o.halftone[0], o.halftone[1], Math.min(3, f + (g > dot ? 1 : 0)) / 3);
-    }
+    if (o.halftone) { const l = clamp(((0.3 * ((c >> 16) & 255) + 0.59 * ((c >> 8) & 255) + 0.11 * (c & 255)) / 255 - 0.42) * 1.5 + 0.5), q = (x + y) % 4, p = (x - y + 400) % 4, d = (Math.cos((q - 1) * 1.571) + Math.cos((p - 1) * 1.571)) * 0.16; c = l + d > 0.62 ? o.halftone[1] : l + d > 0.36 ? mixHex(o.halftone[0], o.halftone[1], 0.45) : o.halftone[0]; }
     C.tint(x, y, o.tint ? o.tint(c, a, b) : c);
   }
 }
 /** px that differ between two cels, as runs to draw over the first [x, y, w, colour] @param {Cel} A @param {Cel} B */
 function change(A, B) { const out = /** @type {number[][]} */ ([]); for (let y = 0; y < A.h; y++) for (let x = 0; x < A.w;) { const c = B.c[y * A.w + x]; if (c < 0 || A.c[y * A.w + x] === c) { x++; continue; } let e = x + 1; while (e < A.w && B.c[y * A.w + e] === c && A.c[y * A.w + e] !== c) e++; out.push([x, y, e - x, c]); x = e; } return out; }
-const S_INK = { z: 0.4, at: true }, S_HAND = { z: 0.33, occ: 0 }, S_TOOL = { z: 0.36, occ: 0 };
+const S_INK = { z: 0.4, occ: 0, emis: 0 }, S_HAND = { z: 0.33, occ: 0, emis: 0 }, S_TOOL = { z: 0.36, occ: 0, emis: 0 };
 /** focus: sharp from row y on, softer above it */
 const focus = (/** @type {number} */ y, k = 9) => (/** @type {number} */ q) => (q < y ? Math.min(9, (y - q) / k) : 0);
 
@@ -828,13 +796,13 @@ CLOSEUPS.letter_written = {
     press(C, S0.px, ink); C.soften(focus(88, 11));
     // what somebody took off to write
     for (let a = 0; a < 90; a++) { const q = a / 14.3, x = 46 + Math.cos(q) * 10, y = 196 + Math.sin(q) * 7; C.shade(x + 2, y + 3, 0.5); C.put(x, y, Math.cos(q + 2.3) > 0.3 ? 0xe8d0a0 : 0xa8823f); C.put(x, y + 1, Math.cos(q + 2.3) > 0.3 ? 0xc9a46a : 0x6a4a24); }
-        layAll(ctx, o, C);
-    KEPT.set(keyOf(o), { clock: ctx.clock, S, ink: inked(S, C, ink), hand: handOf('write', { role: 'sailor', turn: 0.0, ...o, tool: o.tool ?? 'pen', k: 0.94 }) });
+        layAll(ctx, o, C, near([[392, 270], [410, 206], [480, 176], [480, 270]], 0x17130f, 9));
+    KEPT.set(keyOf(o), { clock: ctx.clock, S, ink: inked(S, C, ink), hand: handOf('write', { ...o, tool: o.tool ?? 'pen', k: 0.94 }) });
   },
-  lamp: (/** @type {any} */ o) => ({ x: 70, y: 30, radius: 330, color: o.light ?? 'lamp' }),
+  lights: (/** @type {any} */ o) => [lampAt(o, 70, 30, { radius: 330 }), cool(o)],
   draw(r, t, o, shot) {
-    const M = KEPT.get(keyOf(o)); if (!M) return; const k = stage(M, o, held(t), shot, 9), [x, y] = working(M.S, k, t);
-    write(lit(r, o).style(S_INK), o.x, M.ink, k); cast(r, M.hand, x - 9 * sideOf(o), y + 8, o.x, 0.34); stamp(lit(r, o).style(S_HAND), M.hand, x, y, o.x); motes(r, t, o.x, seedOf(o));
+    const M = KEPT.get(keyOf(o)); if (!M) return; const k = stage(M, o, held(t), shot, 9), [x, y] = working(M.S, k, t, undefined, o);
+    write(r.batch.style(S_INK), o.x, M.ink, k); cast(r, M.hand, x + 9, y + 8, o.x, 0.34); stamp(r.batch.style(S_HAND), M.hand, x, y, o.x); motes(r, t, o.x, seedOf(o));
   },
 };
 
@@ -856,36 +824,31 @@ CLOSEUPS.report_stamped = {
     print(C, P, [o.more ?? 'No further action required.'], 24, 74 + lines.length * 15 + 8, { machine: true, worn: 0.3, seed: s });
     // a clip, and what it has left on the sheet
     const clip = (/** @type {number} */ dx, /** @type {number} */ dy, /** @type {number} */ c) => { for (const q of [[[150, 8], [150, 46], [160, 46], [160, 2], [146, 2], [146, 38]]]) for (let i = 0; i + 1 < q.length; i++) C.line(q[i][0] + dx, q[i][1] + dy, q[i + 1][0] + dx, q[i + 1][1] + dy, c, 2); }; clip(-15, 3, 0x4a4438); clip(-18, 0, 0xa4aeb6);
-    tin(C, 432, 196, s); C.soften(focus(46, 10)); const mark = big(plane({ x: 232, y: 214, w: 150, h: 40, slope: -0.16, lean: -0.1 }), o.stamp ?? 'CLOSED', 62, 7, 24, { style: 'block', align: 'center', worn: 0.2, seed: s }), Bx = plane({ x: 232, y: 214, w: 124, h: 38, slope: -0.16, lean: -0.1 });
+    C.soften(focus(46, 10));     const mark = big(plane({ x: 232, y: 214, w: 150, h: 40, slope: -0.16, lean: -0.1 }), o.stamp ?? 'CLOSED', 62, 7, 24, { style: 'block', align: 'center', worn: 0.2, seed: s }), Bx = plane({ x: 232, y: 214, w: 124, h: 38, slope: -0.16, lean: -0.1 });
     for (let u = 0; u < 124; u++) for (let v = 0; v < 38; v++) if ((u < 3 || v < 3 || u > 120 || v > 34) && valueNoise(u / 3, v / 3, s + 6) > 0.36) { const [x, y] = Bx.at(u, v); mark.push([Math.round(x), Math.round(y), 1, 0]); }
-    layAll(ctx, o, C);
+    layAll(ctx, o, C, near([[0, 270], [0, 190], [40, 206], [74, 270]], 0x14100e, 8));
     const ink = inkOf(o.ink, 'red'), seen = new Set(), px = mark.filter(([x, y]) => { const k = y * 480 + x; if (seen.has(k)) return false; seen.add(k); return C.at(x, y) >= 0; });
     KEPT.set(keyOf(o), { clock: ctx.clock, mark: inked({ px: px.map((q) => [q[0], q[1], q[2] * 0.9, 0]), way: [], n: 1 }, C, ink), hand: stampHand(o) });
   },
-  lamp: (/** @type {any} */ o) => ({ x: 90, y: 20, radius: 320, color: o.light ?? 'head' }),
+  lights: (/** @type {any} */ o) => [lampAt(o, 90, 20, { color: o.light ?? 'head', k: 1.9 }), cool(o, 430, 220, 0.5)],
   draw(r, t, o, shot) {
-    const M = KEPT.get(keyOf(o)); if (!M) return; const k = stage(M, o, held(t), shot, 1.6, 2), b = lit(r, o);
+    const M = KEPT.get(keyOf(o)); if (!M) return; const k = stage(M, o, held(t), shot, 1.6, 2), b = r.batch;
     if (k >= 0.42) { b.style(S_INK); for (const q of M.mark) b.rect(o.x + q[0], q[1], q[2], 1, q[3]); }
     // waits over the sheet, comes down in three poses, rests, is pulled off
     if (k < 1) { const up = k < 0.3 ? 46 - Math.round(ease(k / 0.3) * -8) : k < 0.42 ? Math.round(54 * (1 - (k - 0.3) / 0.12)) : k < 0.62 ? 0 : Math.round(150 * ease((k - 0.62) / 0.38)), sway = k <= 0 ? Math.round(Math.sin(held(t) * 1.6) * 1.4) : 0; if (up < 150) { cast(r, M.hand, 294 + up * 0.4, 232 + up * 0.25, o.x, 0.36); stamp(b.style(S_HAND), M.hand, 292 + sway, 228 - up + sway, o.x); } }
     motes(r, t, o.x, seedOf(o));
   },
 };
-/** the tin of a stamp pad, open, its felt inked and worn where the stamp lands @param {Cel} C @param {number} x @param {number} y @param {number} s */
-function tin(C, x, y, s) {
-  const P = plane({ x, y, w: 92, h: 62, slope: 0.16, lean: -0.1 }), m = TOP.steel, T = (/** @type {number} */ l) => m[clamp(Math.round(l), 0, 8)]; C.poly([[x - 6, y + 10], [x + 92, y + 22], [x + 88, y + 82], [x - 10, y + 74]], 0x0a0e10);
-  C.each(x - 10, y - 4, 60, 90, (a, b) => { const [u, v] = P.uv(a, b); if (u < 0 || v < 0 || u > 92 || v > 62) return -1; if (u < 2 || v < 2) return T(7); if (u < 5 || v < 5 || v > 58) return T(v > 58 ? 2 : 4); if (u < 7 || v < 7) return 0x14080a; const d = Math.hypot((u - 34) / 24, (v - 34) / 15) + 0.2 * valueNoise(u / 6, v / 6, s); return d < 1 ? (d < 0.85 ? 0x5c1f1e : 0x7a2824) : valueNoise(u / 2, v / 2, s + 1) > 0.8 ? 0xa03c34 : 0x8a2e28; });
-}
 /** a fist round the handle of a stamp, 0, 0 the middle of its foot @param {any} o */
 function stampHand(o) {
-  const { skin: s, sleeve, cuff } = wear(o), wood = P6([0x2a1810, 0x5c3a22, 0x946440, 0xc89a68]), steel = P6([0x1a1c22, 0x3c4048, 0x707882, 0xb0b8c0]);
+  const hand = !!o.hand, { skin: s, sleeve, cuff } = wear(o), wood = rampFrom([0x2a1810, 0x5c3a22, 0x946440, 0xc89a68], 6), steel = rampFrom([0x1a1c22, 0x3c4048, 0x707882, 0xb0b8c0], 6);
   return sculpt([
     { p: [[-44, -4, 7, 0], [46, -12, 7, 0]], c: wood, b: 2.2 }, { p: [[-46, 3, 3.4, 4], [48, -5, 3.4, 4]], c: [0x24100e, 0x4c1414, 0x702020, 0x8a2420], b: 1.6 }, { p: [[0, -12, 9, 2], [-2, -24, 6, 2]], c: steel, b: 3 }, { p: [[-3, -26, 9, 3], [-6, -66, 11, 3], [-7, -78, 14, 4]], c: wood, b: 3 },
-    { p: [[46, -66, 26, 2], [26, -56, 22, 4]], c: s, b: 2.6, k: 0.9 },
+    ...(hand ? [{ p: [[46, -66, 26, 2], [26, -56, 22, 4]], c: s, b: 2.6, k: 0.9 },
     { p: [[28, -36, 10, 6], [4, -33, 9, 16], [-16, -33, 7.6, 12]], c: s, b: 2.3 }, { p: [[30, -50, 11, 7], [4, -48, 10, 18], [-19, -46, 8.4, 13]], c: s, b: 2.5 }, { p: [[30, -65, 11.4, 8], [4, -64, 10.4, 19], [-20, -61, 8.6, 14]], c: s, b: 2.7 }, { p: [[32, -80, 11, 8], [8, -82, 10, 20], [-14, -78, 8.4, 16]], c: s, b: 2.9 },
     { p: [[36, -94, 13, 12], [10, -98, 10.4, 22], [-8, -94, 8.6, 21]], c: s, b: 3 },
-    { p: [[62, -76, 27, 6], [70, -80, 27, 7]], c: cuff, b: 3.1, k: 0.7 }, { p: [[74, -82, 31, 8], [84, -88, 33, 9], [190, -150, 48, 12]], c: sleeve, b: 2.5, k: 1.1, f: 7 },
-  ], (q) => { nail(q, s, -11, -96, -0.98, 0.1, 5, 3.6); for (const [x, y] of [[4, -48], [4, -64], [8, -82], [4, -33]]) { crease(q, s[2], [[x, y - 6], [x + 2, y], [x, y + 5]]); } });
+    { p: [[62, -76, 27, 6], [70, -80, 27, 7]], c: cuff, b: 3.1, k: 0.7 }, { p: [[74, -82, 31, 8], [84, -88, 33, 9], [190, -150, 48, 12]], c: sleeve, b: 2.5, k: 1.1, f: 7 }] : []),
+  ], (q) => { if (!o.detail) return; nail(q, s, -11, -96, -0.98, 0.1, 5, 3.6); for (const [x, y] of [[4, -48], [4, -64], [8, -82], [4, -33]]) { crease(q, s[2], [[x, y - 6], [x + 2, y], [x, y + 5]]); } });
 }
 
 // 3. A LINE STRUCK OUT OF A LEDGER. title, rows [date, entry, sum], strike: which row; ink
@@ -907,10 +870,10 @@ CLOSEUPS.ledger_struck = {
     rows.forEach((/** @type {string[]} */ q, /** @type {number} */ i) => { const v = top + i * lead + lead - 8 * size - 3; q.forEach((z, j) => press(C, script(P, [z], j === 0 ? 62 : j === 1 ? 130 : 326, v, { size: j === 0 ? size * 0.86 : size, seed: s + i * 5 + j }).px, i % 3 === 1 ? INK.black : INK.sepia)); if (i === at) y = v + 5.4 * size; });
     const len = 134 + handWidth(rows[at]?.[1] ?? '', size), S = drawn(P, [[[126, y + 1], [170, y - 1], [len - 30, y + 1], [len, y]], [[len - 2, y + 4], [200, y + 3], [130, y + 5]]], { thick: 2, seed: s });
     C.soften(focus(80, 12));     layAll(ctx, o, C);
-    KEPT.set(keyOf(o), { clock: ctx.clock, S, ink: inked(S, C, inkOf(o.ink, 'red')), hand: handOf('write', { role: 'businessman', turn: -0.16, ...o, tool: o.tool ?? 'pen', k: 0.94 }) });
+    KEPT.set(keyOf(o), { clock: ctx.clock, S, ink: inked(S, C, inkOf(o.ink, 'red')), hand: handOf('write', { ...o, tool: o.tool ?? 'pen', k: 0.94 }) });
   },
-  lamp: (/** @type {any} */ o) => ({ x: 250, y: 40, radius: 320, color: o.light ?? 'lamp' }),
-  draw(r, t, o, shot) { const M = KEPT.get(keyOf(o)); if (!M) return; const k = stage(M, o, held(t), shot, 3.4, 1.5), [x, y] = working(M.S, k, t, [44, 30]); write(lit(r, o).style(S_INK), o.x, M.ink, k); cast(r, M.hand, x - 10 * sideOf(o), y + 9, o.x, 0.34); stamp(lit(r, o).style(S_HAND), M.hand, x, y, o.x); motes(r, t, o.x, seedOf(o), [160, 10, 260, 200]); },
+  lights: (/** @type {any} */ o) => [lampAt(o, 250, 40, { radius: 320 }), cool(o, 30, 230, 0.4)],
+  draw(r, t, o, shot) { const M = KEPT.get(keyOf(o)); if (!M) return; const k = stage(M, o, held(t), shot, 3.4, 1.5), [x, y] = working(M.S, k, t, [44, 30], o); write(r.batch.style(S_INK), o.x, M.ink, k); cast(r, M.hand, x + 10, y + 9, o.x, 0.34); stamp(r.batch.style(S_HAND), M.hand, x, y, o.x); motes(r, t, o.x, seedOf(o), [160, 10, 260, 200]); },
 };
 
 // 4. A MARK ON A MAP. places [[name, u, v]] in px of the sheet (380 x 250), mark [u, v], ring px, note: written beside it; cross: false
@@ -934,16 +897,18 @@ CLOSEUPS.map_marked = {
     for (const [u, v] of [[222, 150], [230, 138], [236, 150], [216, 140], [300, 160], [306, 172], [64, 136], [58, 148], [238, 156]]) { const [x, y] = P.at(u, v); for (let j = 0; j < 4; j++) for (let i = 0; i < 5; i++) C.tint(x + i, y + j, 0x26242a); }
     for (const [n, u, v, f] of o.places ?? [['HOLLOW', 242, 160, 'print'], ['ASHBY', 314, 176, 'print'], ['Old Mine', 52, 196, 'print'], ['St. Agnes', 40, 122, 'print'], ['1140', 336, 74, 'ui'], ['Mill Creek', 130, 232, 'print']]) print(C, P, [n], u, v, { face: f ?? 'print', worn: 0.1, seed: s });
     print(C, P, [o.sheet ?? 'SHEET 19 - HOLLOW & ASHBY'], 16, 14, { face: 'ui' });
-    C.soften(focus(70, 13));
+    C.soften(focus(70, 13)); bokeh(C, [[458, 18, 20, 0xe8be70, 0.34], [414, 8, 11, 0xd8a85c, 0.3]]);
     const rr = o.ring ?? 27, ring = Array.from({ length: 30 }, (_, i) => { const a = -2.4 + (i / 26) * Math.PI * 2, q = rr * (1 + 0.05 * Math.sin(a * 2 + 1) + i * 0.004); return [mu + Math.cos(a) * q * 1.14, mv + Math.sin(a) * q * 0.9]; });
     const X = o.cross === false ? [] : [[[mu - 8, mv - 8], [mu + 9, mv + 9]], [[mu + 9, mv - 9], [mu - 8, mv + 8]]], S = drawn(P, [ring, ...X], { thick: 3, dry: 0.16, seed: s });
     const N = o.note === '' ? null : script(P, [o.note ?? 'not on any map'], mu + rr + 12, mv - 10, { size: 1.7, seed: s, thick: 1.5, dry: 0.08 });
     if (N) { const a = S.n / (S.n + N.n + 30), w = S.way, e = w[w.length - 1]; for (const q of S.px) q[3] *= a; for (const q of w) q[2] *= a; for (const q of N.px) S.px.push([q[0], q[1], q[2], 1 - (1 - a) * 0.95 * (1 - q[3])]); w.push([e[0], e[1] - 6, a + 0.01, 0]); for (const q of N.way) w.push([q[0], q[1], 1 - (1 - a) * 0.95 * (1 - q[2]), q[3]]); }
-    layAll(ctx, o, C);
-    KEPT.set(keyOf(o), { clock: ctx.clock, S, ink: inked(S, C, inkOf(o.ink, 'red')), hand: handOf('write', { role: 'policeman', turn: 0.12, ...o, tool: o.tool ?? 'red', k: 0.94 }) });
+    // a compass, close to the lens
+    const K = new Cel(); K.ellipse(66, 262, 78, 46, 0x2c2010); K.ellipse(64, 256, 72, 42, (u, v) => (u * u + v * v > 0.8 ? 0x8a6a3b : 0xa89b82)); K.poly([[20, 262], [64, 250], [62, 258]], 0x7a2420); K.poly([[108, 246], [64, 250], [66, 258]], 0x1c202a); K.soften(5); K.z.fill(zToByte(0.24));
+    layAll(ctx, o, C, K);
+    KEPT.set(keyOf(o), { clock: ctx.clock, S, ink: inked(S, C, inkOf(o.ink, 'red')), hand: handOf('write', { ...o, tool: o.tool ?? 'red', k: 0.94 }) });
   },
-  lamp: (/** @type {any} */ o) => ({ x: 330, y: 30, radius: 330, color: o.light ?? 'lamp' }),
-  draw(r, t, o, shot) { const M = KEPT.get(keyOf(o)); if (!M) return; const k = stage(M, o, held(t), shot, 7, 1.2), [x, y] = working(M.S, k, t, [46, 30]); write(lit(r, o).style(S_INK), o.x, M.ink, k); cast(r, M.hand, x - 10 * sideOf(o), y + 9, o.x, 0.34); stamp(lit(r, o).style(S_HAND), M.hand, x, y, o.x); motes(r, t, o.x, seedOf(o), [170, 10, 290, 180]); },
+  lights: (/** @type {any} */ o) => [lampAt(o, 330, 30, { radius: 330 }), cool(o, 20, 200, 0.45)],
+  draw(r, t, o, shot) { const M = KEPT.get(keyOf(o)); if (!M) return; const k = stage(M, o, held(t), shot, 7, 1.2), [x, y] = working(M.S, k, t, [46, 30], o); write(r.batch.style(S_INK), o.x, M.ink, k); cast(r, M.hand, x + 10, y + 9, o.x, 0.34); stamp(r.batch.style(S_HAND), M.hand, x, y, o.x); motes(r, t, o.x, seedOf(o), [170, 10, 290, 180]); },
 };
 
 // ---- things that hang, turn and slide, drawn live ------------------------------------------------------------------------------------
@@ -962,8 +927,8 @@ function hang(b, s, x, y, ox, lean, turn = 1, dim = 0) {
 }
 /** a hand that writes: most bays of this file @param {any} r @param {number} t @param {any} o @param {any} shot @param {any} M @param {number} dur @param {{ delay?: number, away?: number[], motes?: number[] }} [q] */
 function writes(r, t, o, shot, M, dur, q = {}) {
-  const k = stage(M, o, held(t), shot, dur, q.delay ?? 1), [x, y] = working(M.S, k, t, q.away); write(lit(r, o).style(S_INK), o.x, M.ink, k);
-  if (M.hand) { cast(r, M.hand, x - 10 * sideOf(o), y + 9, o.x, 0.34); stamp(lit(r, o).style(S_HAND), M.hand, x, y, o.x); } motes(r, t, o.x, seedOf(o), q.motes); return k;
+  const k = stage(M, o, held(t), shot, dur, q.delay ?? 1), [x, y] = working(M.S, k, t, q.away, o); write(r.batch.style(S_INK), o.x, M.ink, k);
+  if (M.hand) { cast(r, M.hand, x + 10, y + 9, o.x, 0.34); stamp(r.batch.style(S_HAND), M.hand, x, y, o.x); } motes(r, t, o.x, seedOf(o), q.motes); return k;
 }
 /** the gloss of a print: a band of light that slides over it as it is tipped @param {any} r @param {number} ox @param {number[]} box x y w h @param {number} at 0..1 @param {number} [a] */
 function gloss(r, ox, [x, y, w, h], at, a = 0.1) { if (!r.fx) return; r.fx.style({ blend: 'add', z: 0.39, lit: false, gain: 1 }); for (let j = 0; j < h; j += 2) for (const [g, n] of [[0, 26], [34, 7]]) { const c = Math.round(x - 60 + at * (w + 90) + g - j * 0.45), p = Math.max(x, c), e = Math.min(x + w, c + n); if (e > p) r.fx.rect(ox + p, y + j, e - p, 2, 0xb8c4cc, a); } }
@@ -991,12 +956,12 @@ CLOSEUPS.typewriter_line = {
     C.rect(28, 205, 90, 15, 0x1a1512); press(C, big(plane({ x: 32, y: 208, w: 90, h: 12 }), o.maker ?? 'ALDERNEY', 41, 0, 9, { style: 'slab', align: 'center' }), 0xc09a52);
     const g = setLine(plane({ x: 92, y: v1 - 96, w: 300, h: 20 }), line, 30, 0, { machine: true, worn: 0.14, seed: s }), total = line.length;
     const S = { px: g.map((q) => [q[0], q[1], q[2], (q[3] + 0.5) / total]), way: [[0, 0, 0, 1]], n: 1 };
-    layAll(ctx, o, C);
+    layAll(ctx, o, C, near([[0, 270], [0, 238], [90, 250], [170, 270]], 0x0a0a0d, 6));
     KEPT.set(keyOf(o), { clock: ctx.clock, ink: inked(S, C, inkOf(o.ink)), total, line, v: v1 - 96, steel: iron });
   },
-  lamp: (/** @type {any} */ o) => ({ x: 96, y: 24, radius: 330, color: o.light ?? 'lamp' }),
+  lights: (/** @type {any} */ o) => [lampAt(o, 96, 24, { radius: 330 }), cool(o, 440, 180, 0.6)],
   draw(r, t, o, shot) {
-    const M = KEPT.get(keyOf(o)); if (!M) return; const n = M.total, k = stage(M, o, t, shot, n / (o.speed ?? 6.5), 0.8), b = lit(r, o), at = k * n, i = Math.floor(at), f = at - i, T = M.steel;
+    const M = KEPT.get(keyOf(o)); if (!M) return; const n = M.total, k = stage(M, o, t, shot, n / (o.speed ?? 6.5), 0.8), b = r.batch, at = k * n, i = Math.floor(at), f = at - i, T = M.steel;
     write(b.style(S_INK), o.x, M.ink, (i + (f > 0.42 ? 0.9 : 0)) / n);
     // the type guide stands where the next letter falls; the bar flies up, strikes, drops
     const x = 92 + 30 + Math.min(i, n) * 7 + 3, y = M.v; b.style(S_TOOL);
@@ -1008,7 +973,7 @@ CLOSEUPS.typewriter_line = {
 };
 
 /** the fingers behind what a hand holds: seen past its lower edge @param {any} o */
-function fingersBehind(o) { const { skin: s } = wear(o); return sculpt([{ p: [[70, 74, 34, 0], [40, 44, 24, 0]], c: s, b: 1.4 }, ...[[-34, 24, 11], [-12, 32, 12], [10, 40, 12.6], [32, 48, 12]].map(([x, y, q], i) => ({ p: [[x - 8, y - 22, q * 0.9, 2], [x, y, q, 5], [x + 26, y + 22, q * 1.1, 2]], c: s, b: 1.5 + i * 0.12 }))], () => {}); }
+function fingersBehind(o) { if (!o.hand) return NONE; const { skin: s } = wear(o); return sculpt([{ p: [[70, 74, 34, 0], [40, 44, 24, 0]], c: s, b: 1.4 }, ...[[-34, 24, 11], [-12, 32, 12], [10, 40, 12.6], [32, 48, 12]].map(([x, y, q], i) => ({ p: [[x - 8, y - 22, q * 0.9, 2], [x, y, q, 5], [x + 26, y + 22, q * 1.1, 2]], c: s, b: 1.5 + i * 0.12 }))], () => {}); }
 
 // 6. A PHOTOGRAPH IN A HAND. The thumb lies on a face, and slides off it. scene, people, caption
 CLOSEUPS.photo_held = {
@@ -1021,13 +986,16 @@ CLOSEUPS.photo_held = {
     for (let i = 0; i < 60; i++) { const [x, y] = P.at(190 + i * 0.9 + (valueNoise(i / 5, 1, s) - 0.5) * 3, 6 + i * 0.62); C.tint(x, y, 0xd8ccb0); C.mark(x, y); C.shade(x, y + 1, 0.3); }
     press(C, script(P, [o.caption ?? 'Hollow House, 1913'], 30, 165, { size: 1.5, seed: s + 2 }).px, INK.sepia);
     layAll(ctx, o, C);
-    const w = wear(o); KEPT.set(keyOf(o), { clock: ctx.clock, hand: handOf('hold', { ...o, k: 1.12 }), back: fingersBehind(o), w, box: [P.box[0] + 20, 46, 212, 136] });
+    // (a torn slip lies on one of them, and is drawn aside)
+    const slip = new Cel(); sheet(slip, plane({ x: 20, y: 20, w: 62, h: 74, slope: 0.12, lean: -0.08 }), { ramp: STOCK.white, base: 6, seed: s + 4, torn: 'tb', shadow: null, tone: 0, wear: 0 }); slip.dots();
+    const w = wear(o); KEPT.set(keyOf(o), { clock: ctx.clock, slip: lift(slip, 0, 0, 120, 120, 50, 56), hand: handOf('hold', { ...o, k: 1.12 }), back: fingersBehind(o), w, box: [P.box[0] + 20, 46, 212, 136] });
   },
-  lamp: (/** @type {any} */ o) => ({ x: 330, y: 40, radius: 290, color: o.light ?? 'lamp' }),
+  lights: (/** @type {any} */ o) => [lampAt(o, 330, 40, { radius: 290, k: 2.3 }), cool(o, 40, 220, 0.6)],
   draw(r, t, o, shot) {
     const M = KEPT.get(keyOf(o)); if (!M) return; const k = ease(stage(M, o, held(t), shot, 2.4, 2.2)), T = held(t, 8), [fx, fy] = o.thumb ?? [243, 158];
     gloss(r, o.x, M.box, 0.5 + 0.34 * Math.sin(T * 0.55 + 0.8), 0.07); const X = fx + 68 * k + Math.round(Math.sin(T * 0.9)), Y = fy + 40 * k;
-    stamp(lit(r, o).style({ z: 0.47, occ: 0 }), M.back, 300 + Math.round(Math.sin(T * 0.9)), 176, o.x); cast(r, M.hand, X - 5 * sideOf(o), Y + 6, o.x, 0.4); stamp(lit(r, o).style(S_HAND), M.hand, X, Y, o.x); motes(r, t, o.x, seedOf(o), [220, 10, 240, 160], 6);
+    if (!o.hand) { const a = 150 * k; cast(r, M.slip, fx + a + 4, fy + a * 0.5 + 4, o.x, 0.4); stamp(r.batch.style(S_HAND), M.slip, fx + a, fy + a * 0.5, o.x); motes(r, t, o.x, seedOf(o), [220, 10, 240, 160], 6); return; }
+    stamp(r.batch.style({ z: 0.47, occ: 0, emis: 0 }), M.back, 300 + Math.round(Math.sin(T * 0.9)), 176, o.x); cast(r, M.hand, X + 5, Y + 6, o.x, 0.4); stamp(r.batch.style(S_HAND), M.hand, X, Y, o.x); motes(r, t, o.x, seedOf(o), [220, 10, 240, 160], 6);
   },
 };
 
@@ -1043,15 +1011,15 @@ CLOSEUPS.photo_changes = {
     const mk = (/** @type {any} */ q) => { const D = new Cel(); D.c.set(C.c); mount(D, P, snapshot(244, 168, { scene, people: o.people ?? 4, seed: s, ramp: PRINT_COLD, ...q }), 13, 13); return D; };
     const steps = list.slice(1).map((q) => change(C, mk(q)));
     // (the clip over its edge, and the far side of the table)
-    C.soften(focus(44, 9));
+    C.soften(focus(44, 9)); bokeh(C, [[30, 24, 20, 0xe8be70, 0.4], [70, 10, 10, 0xd8a85c, 0.3]]);
     for (const q of [[[292, 30], [292, 76], [304, 76], [304, 24], [288, 24], [288, 68]]]) for (let i = 0; i + 1 < q.length; i++) { C.line(q[i][0] + 2, q[i][1] + 3, q[i + 1][0] + 2, q[i + 1][1] + 3, 0x3a3a3c, 2); } for (const q of [[[292, 30], [292, 76], [304, 76], [304, 24], [288, 24], [288, 68]]]) for (let i = 0; i + 1 < q.length; i++) C.line(q[i][0], q[i][1], q[i + 1][0], q[i + 1][1], 0x9aa4ac, 2);
-    layAll(ctx, o, C); KEPT.set(keyOf(o), { clock: ctx.clock, steps, box: [110, 40, 236, 160] });
+    layAll(ctx, o, C, near([[480, 270], [480, 196], [430, 214], [400, 270]], 0x120f0e, 8)); KEPT.set(keyOf(o), { clock: ctx.clock, steps, box: [110, 40, 236, 160] });
   },
-  lamp: (/** @type {any} */ o) => ({ x: 110, y: 30, radius: 320, color: o.light ?? 'head' }),
+  lights: (/** @type {any} */ o) => [lampAt(o, 110, 30, { color: o.light ?? 'head', k: 2 }), cool(o, 430, 230, 0.5)],
   draw(r, t, o, shot) {
-    const M = KEPT.get(keyOf(o)); if (!M) return; const n = M.steps.length, k = stage(M, o, t, shot, n * 2.1, 2), i = k >= 1 ? n : Math.floor(k * n + (k > 0 ? 0.999 : 0)), b = lit(r, o);
+    const M = KEPT.get(keyOf(o)); if (!M) return; const n = M.steps.length, k = stage(M, o, t, shot, n * 2.1, 2), i = k >= 1 ? n : Math.floor(k * n + (k > 0 ? 0.999 : 0)), b = r.batch;
     // (somebody goes past the lamp, and after it the picture is another one)
-    if (i > 0) { b.style({ z: 0.44, occ: 0 }); for (const q of M.steps[i - 1]) b.rect(o.x + q[0], q[1], q[2], 1, q[3]); }
+    if (i > 0) { b.style({ z: 0.44, occ: 0, emis: 0 }); for (const q of M.steps[i - 1]) b.rect(o.x + q[0], q[1], q[2], 1, q[3]); }
     const f = k > 0 && k < 1 ? (k * n) % 1 : 1; if (f < 0.3 || (k <= 0 && !o.done)) { const u = k > 0 ? f / 0.3 : 0; if (k > 0) passing(r, o.x, lerp(520, -220, u), 180, 0.34); }
     gloss(r, o.x, M.box, 0.5 + 0.4 * Math.sin(held(t, 8) * 0.4), 0.05); motes(r, t, o.x, seedOf(o));
   },
@@ -1066,13 +1034,13 @@ CLOSEUPS.newspaper_ringed = {
     press(C, big(P, o.paper ?? 'The Ashby Courier', 200, 10, 22, { style: 'flared', align: 'center', worn: 0.04, seed: s }), ink);
     const rule = (/** @type {number} */ u0, /** @type {number} */ u1, /** @type {number} */ v) => { for (let u = u0; u < u1; u++) { const [x, y] = P.at(u, v); C.tint(x, y, 0x4c463c); C.mark(x, y); } }; rule(12, 388, 38); rule(12, 388, 50); print(C, P, [o.date ?? 'MONDAY, OCTOBER 13, 1947'], 200, 41, { face: 'ui', align: 'center' }); print(C, P, ['No. 8,114'], 16, 41, { face: 'ui' }); print(C, P, ['5 CENTS'], 384, 41, { face: 'ui', align: 'right' });
     const head = o.head ?? ['FERRY FOUND', 'WITH TABLES LAID'], hh = o.headH ?? 23; let hv = 57; head.forEach((/** @type {string} */ l, /** @type {number} */ i) => { const g = big(P, l, 200, hv,  hh, { style: 'slab', align: 'center', worn: 0.05, seed: s + i, fit: 372, grow: 34 }); press(C, g, ink); hv += (g.length ? Math.max(...g.map((q) => P.uv(q[0], q[1])[1])) - hv : hh) + 6; });
-    const v0 = Math.round(hv) + 4, pw = 176, ph = 120; mount(C, P, snapshot(pw, ph, { scene: o.scene ?? 'pier', people: o.people ?? 6, seed: s, face: o.face, news: true }), 112, v0 + 2, { halftone: [0x2e2b27, 0xc8bea6] });
+    const v0 = Math.round(hv) + 4, pw = 176, ph = 120; mount(C, P, snapshot(pw, ph, { scene: o.scene ?? 'pier', people: o.people ?? 6, seed: s, face: o.face }), 112, v0 + 2, { halftone: [0x2e2b27, 0xc8bea6] });
     print(C, P, [o.caption ?? 'The crew on Friday. Six were hired.'], 112, v0 + ph + 6, { face: 'tiny' }); greek(C, P, 14, v0 + 4, 88, 36, { seed: s, lead: 5, k: 0.5 }); greek(C, P, 298, v0 + 4, 88, 36, { seed: s + 1, lead: 5, k: 0.5 }); greek(C, P, 112, v0 + ph + 17, 176, 12, { seed: s + 2, lead: 5, k: 0.5 });
-    C.soften(focus(30, 10));
+    C.soften(focus(30, 10)); bokeh(C, [[458, 22, 19, 0xe8be70, 0.4], [20, 12, 13, 0x6d84a8, 0.2]]);
     const [mu, mv, ru, rv] = o.ring ?? [254, v0 + 82, 17, 34], S = drawn(P, [Array.from({ length: 38 }, (_, i) => { const a = -2.2 + (i / 30) * Math.PI * 2, q = 1 + 0.05 * Math.sin(a * 2) + i * 0.003; return [mu + Math.cos(a) * ru * q, mv + Math.sin(a) * rv * q]; })], { thick: 2, dry: 0.12, seed: s });
-    layAll(ctx, o, C); KEPT.set(keyOf(o), { clock: ctx.clock, S, ink: inked(S, C, inkOf(o.ink, 'red')), hand: handOf('write', { role: 'guard', turn: -0.1, ...o, tool: o.tool ?? 'red', k: 0.94 }) });
+    layAll(ctx, o, C); KEPT.set(keyOf(o), { clock: ctx.clock, S, ink: inked(S, C, inkOf(o.ink, 'red')), hand: handOf('write', { ...o, tool: o.tool ?? 'red', k: 0.94 }) });
   },
-  lamp: (/** @type {any} */ o) => ({ x: 330, y: 24, radius: 340, color: o.light ?? 'lamp' }),
+  lights: (/** @type {any} */ o) => [lampAt(o, 330, 24, { radius: 340 }), cool(o, 30, 200, 0.5)],
   draw(r, t, o, shot) { const M = KEPT.get(keyOf(o)); if (M) writes(r, t, o, shot, M, 2.2, { delay: 1.8, away: [54, 40], motes: [180, 6, 280, 170] }); },
 };
 
@@ -1101,12 +1069,12 @@ CLOSEUPS.badge_turns = {
     for (let i = 0; i < 6; i++) { C.rect(20 + i * 44, 30, 40, 240, i === 3 ? 0x3c525c : 0x22323a); C.rect(20 + i * 44 + 8, 60, 22, 3, 0x141c22); C.rect(20 + i * 44 + 8, 68, 22, 3, 0x141c22); } C.rect(372, 20, 76, 250, 0x6c8c94); C.rect(384, 34, 52, 90, 0x7c9ca4); C.soften(13); bokeh(C, [[408, 66, 18, 0x9cc0c8, 0.3], [320, 44, 11, 0xb8d4dc, 0.3], [70, 40, 13, 0x8a2a24, 0.5], [456, 150, 12, 0xe8be70, 0.3]]); C.z.fill(zToByte(0.49));
     layAll(ctx, o, C); const front = side(true), back = side(false); KEPT.set(keyOf(o), { clock: ctx.clock, front, back });
   },
-  lamp: (/** @type {any} */ o) => ({ x: 120, y: 50, radius: 320, color: o.light ?? 'fluor' }),
+  lights: (/** @type {any} */ o) => [{ ...lampAt(o, 120, 50, { color: o.light ?? 'fluor', k: 2.1 }) }, cool(o, 420, 130, 0.45)],
   draw(r, t, o, shot) {
-    const M = KEPT.get(keyOf(o)); if (!M) return; const T = held(t), k = stage(M, o, T, shot, 2.6, 2.4), b = lit(r, o), sw = Math.sin(T * 1.35) * 0.085 * (k > 0 && k < 1 ? 1.5 : 1), a = o.back === false ? 0 : ease(k) * Math.PI, wob = Math.cos(a + 0.16 * Math.sin(T * 0.8)), X = 196, S = Math.abs(wob) < 0.06 ? null : wob > 0 ? M.front : M.back;
+    const M = KEPT.get(keyOf(o)); if (!M) return; const T = held(t), k = stage(M, o, T, shot, 2.6, 2.4), b = r.batch, sw = Math.sin(T * 1.35) * 0.085 * (k > 0 && k < 1 ? 1.5 : 1), a = o.back === false ? 0 : ease(k) * Math.PI, wob = Math.cos(a + 0.16 * Math.sin(T * 0.8)), X = 196, S = Math.abs(wob) < 0.06 ? null : wob > 0 ? M.front : M.back;
     // (the cord: two bands from above to the clip)
-    b.style({ z: 0.4, occ: 0 }); for (let y = 0; y < 34; y++) { const q = Math.round((34 - y) * 0.42), d = Math.round(y * sw * 0.6); b.rect(o.x + X - q - 3 + d, y, 6, 1, y % 4 < 2 ? 0x24465c : 0x1c384c); b.rect(o.x + X + q - 3 + d, y, 6, 1, y % 4 < 2 ? 0x1c384c : 0x142a3a); }
-    b.style({ z: 0.36, occ: 0 }); const dx = Math.round(34 * sw * 0.6); if (S) hang(b, S, X + dx, 34, o.x, sw, Math.abs(wob), Math.abs(wob) < 0.4 ? 0.35 : Math.abs(wob) < 0.75 ? 0.14 : 0); else b.rect(o.x + X + dx - 1, 34, 3, 200, 0x6a6a64);
+    b.style({ z: 0.4, occ: 0, emis: 0 }); for (let y = 0; y < 34; y++) { const q = Math.round((34 - y) * 0.42), d = Math.round(y * sw * 0.6); b.rect(o.x + X - q - 3 + d, y, 6, 1, y % 4 < 2 ? 0x24465c : 0x1c384c); b.rect(o.x + X + q - 3 + d, y, 6, 1, y % 4 < 2 ? 0x1c384c : 0x142a3a); }
+    b.style({ z: 0.36, occ: 0, emis: 0 }); const dx = Math.round(34 * sw * 0.6); if (S) hang(b, S, X + dx, 34, o.x, sw, Math.abs(wob), Math.abs(wob) < 0.4 ? 0.35 : Math.abs(wob) < 0.75 ? 0.14 : 0); else b.rect(o.x + X + dx - 1, 34, 3, 200, 0x6a6a64);
     motes(r, t, o.x, seedOf(o), [250, 20, 220, 200], 6);
   },
 };
@@ -1122,13 +1090,13 @@ CLOSEUPS.telegram_pasted = {
     const lines = o.lines ?? ['ARRIVED SAFE STOP', 'ALL WELL HERE STOP', 'WHO IS THE FOURTH MAN', 'IN THE BOAT'], lead = 34, strips = lines.map((/** @type {string} */ l, /** @type {number} */ i) => { const B = new Cel(), a = 0.035 + (hash2(i, 1, s) - 0.5) * 0.035, w = widthOf(l, 'type', 1) + 16, [X, Y] = P.at(20 + hash2(i, 2, s) * 10, 74 + i * lead), q = plane({ x: X, y: Y, w, h: 21, slope: a, lean: -0.05 }); sheet(B, q, { ramp: STOCK.white, base: 6.6, seed: s + i * 3, tone: 0.5, shadow: null, rough: 1.4, wear: 0.4 }); print(B, q, [l], 8, 6, { track: 1, machine: true, worn: 0.14, double: false, seed: s }); return { s: lift(B, 0, 0, 480, 270), x: X + w * 0.72, y: Y + 8, w }; });
     print(C, P, ['The company is not liable for errors in this message.'], 20, 222, { face: 'tiny' }); C.soften(focus(34, 9));     layAll(ctx, o, C); KEPT.set(keyOf(o), { clock: ctx.clock, strips, hand: handOf('flat', { ...o, k: 0.96 }) });
   },
-  lamp: (/** @type {any} */ o) => ({ x: 320, y: 24, radius: 330, color: o.light ?? 'lamp' }),
+  lights: (/** @type {any} */ o) => [lampAt(o, 320, 24, { radius: 330 }), cool(o, 30, 210, 0.5)],
   draw(r, t, o, shot) {
-    const M = KEPT.get(keyOf(o)); if (!M) return; const n = M.strips.length, k = stage(M, o, held(t), shot, n * 2.1, 0.8), at = k * n, i = Math.min(n - 1, Math.floor(at)), f = k >= 1 ? 1 : at - i, b = lit(r, o);
+    const M = KEPT.get(keyOf(o)); if (!M) return; const n = M.strips.length, k = stage(M, o, held(t), shot, n * 2.1, 0.8), at = k * n, i = Math.min(n - 1, Math.floor(at)), f = k >= 1 ? 1 : at - i, b = r.batch;
     // each strip is carried in under the fingers, pressed, smoothed along
     for (let j = 0; j < i + (f > 0.34 || k >= 1 ? 1 : 0); j++) { const q = M.strips[j]; cast(r, q.s, 1, 2, o.x, 0.3, 0.45); stamp(b.style(S_INK), q.s, 0, 0, o.x); }
     const q = M.strips[i], inn = ease(f / 0.34), dx = f < 0.34 ? Math.round((1 - inn) * 210) : 0, dy = f < 0.34 ? Math.round((1 - inn) * -70) : 0; if (k > 0 && k < 1 && f < 0.34) { cast(r, q.s, dx + 5, dy + 8, o.x, 0.25); stamp(b.style(S_TOOL), q.s, dx, dy, o.x); }
-    const sl = f < 0.34 ? 0 : f < 0.7 ? -Math.round(q.w * 0.45 * (1 - ease((f - 0.34) / 0.36))) : 0, out = k >= 1 || k <= 0 ? 1 : f > 0.74 ? ease((f - 0.74) / 0.26) : 0, hx = q.x + dx + (f >= 0.34 && f < 0.7 ? sl : 0) + out * 210, hy = q.y + dy - out * 64; if (hx < 470) { cast(r, M.hand, hx - 6 * sideOf(o), hy + 9, o.x, 0.32); stamp(b.style(S_HAND), M.hand, hx, hy, o.x); }
+    const sl = f < 0.34 ? 0 : f < 0.7 ? -Math.round(q.w * 0.45 * (1 - ease((f - 0.34) / 0.36))) : 0, out = k >= 1 || k <= 0 ? 1 : f > 0.74 ? ease((f - 0.74) / 0.26) : 0, hx = q.x + dx + (f >= 0.34 && f < 0.7 ? sl : 0) + out * 210, hy = q.y + dy - out * 64; if (hx < 470) { cast(r, M.hand, hx + 6, hy + 9, o.x, 0.32); stamp(b.style(S_HAND), M.hand, hx, hy, o.x); }
     motes(r, t, o.x, seedOf(o), [170, 10, 280, 170]);
   },
 };
@@ -1138,7 +1106,7 @@ CLOSEUPS.calendar_torn = {
   paint(ctx, o) {
     const s = seedOf(o), C = new Cel(), P = plane({ x: 142, y: 62, w: 172, h: 186, slope: 0.012, lean: -0.01 });
     // the wall: old paper with a stripe, a lighter patch where something larger hung, a nail, the edge of a door
-    C.each(0, 0, 480, 270, (x, y) => { const a = TOP.plaster, st = ((x + 7) % 34) < 3 ? 1 : ((x + 24) % 34) < 1 ? 0.6 : 0, patch = x > 334 && x < 420 && y > 26 && y < 150 ? 1 : 0; return mixHex(a[clamp(Math.round(3.4 - st + patch + (patch && (x < 337 || x > 417 || y < 29 || y > 147) ? 0.5 : 0) - (y < 40 + 70 * valueNoise(x / 15, 1, s + 2) * clamp((x - 20) / 30) * clamp((140 - x) / 30) ? 1 : 0) + (valueNoise(x / 3, y / 3, s + 1) > 0.9 ? 0.6 : 0)), 0, 8)], 0x5a5238, 0.3); });
+    C.each(0, 0, 480, 270, (x, y) => { const a = TOP.plaster, st = ((x + 7) % 34) < 3 ? 1 : ((x + 24) % 34) < 1 ? 0.6 : 0, patch = x > 334 && x < 420 && y > 26 && y < 150 ? 1 : 0; return mixHex(a[clamp(Math.round(3.4 - st + patch + (valueNoise(x / 40, y / 50, s) > 0.66 ? 0.6 : 0) - (valueNoise(x / 22, y / 90, s + 2) > 0.8 ? 1 : 0) + (valueNoise(x / 3, y / 3, s + 1) > 0.9 ? 0.6 : 0)), 0, 8)], 0x5a5238, 0.3); });
     C.poly([[430, 0], [480, 0], [480, 270], [444, 270]], (x, y) => (x < 437 + y * 0.052 ? 0x6a5a40 : x < 442 + y * 0.05 ? 0x1c1610 : 0x3a2c1e)); C.line(376, 16, 376, 24, 0x1a1a1c, 2); C.put(375, 15, 0xa4a8a8); C.put(376, 15, 0x6c7076); C.soften((y) => 0);
     const back = plane({ x: 134, y: 24, w: 188, h: 232, slope: 0.012, lean: -0.01 }); sheet(C, back, { ramp: P9([0x1e140e, 0x45301f, 0x6e5034, 0x947048, 0xb89468]), base: 4, seed: s + 5, shadow: [8, 9, 0.55], tone: 0.6, fox: 0, wear: 1.4 }); press(C, big(back, o.shop ?? 'HARROW & SONS', 94, 10, 15, { style: 'flared', align: 'center', fit: 168 }), 0xc9a46a); print(C, back, [o.trade ?? 'LAMP OIL - ROPE - COFFINS'], 94, 29, { face: 'ui', align: 'center', ink: 0xb08c58 });
     const leaf = (/** @type {Cel} */ D, /** @type {any} */ q, /** @type {any} */ more) => { sheet(D, P, { ramp: STOCK.cream, base: 6.5, seed: s + 2, tone: 0.6, fox: 2, ...more }); press(D, big(P, String(q.month).toUpperCase(), 86, 12, 15, { style: 'slab', align: 'center' }), 0x7a2420); press(D, big(P, String(q.day), 86, 42, 92, { style: 'fat', align: 'center', worn: 0.02, fit: 150 }), q.red ? 0x8a2a24 : 0x221f20); press(D, big(P, String(q.week).toUpperCase(), 86, 148, 14, { style: 'block', align: 'center' }), 0x221f20); };
@@ -1148,11 +1116,11 @@ CLOSEUPS.calendar_torn = {
     const D = new Cel(); leaf(D, now, { shadow: null }); const cut = (/** @type {number} */ x) => 64 + 5 * valueNoise(x / 7, 1, s + 7) + 2 * valueNoise(x / 2, 2, s + 8);
     for (let x = 130; x < 330; x++) for (let y = 56; y < 80; y++) { const c = D.at(x, y); if (c >= 0 && y < cut(x)) { C.put(x, y, c); D.c[y * 480 + x] = -1; } else if (c >= 0 && y < cut(x) + 1.5) D.tint(x, y, STOCK.cream[8]); }
     C.each(140, 55, 178, 8, (x, y) => [0x6c6a62, 0x8c8a80, 0x54524c, 0x3a3834][Math.min(3, (y - 55) >> 1)]); for (const x of [156, 228, 300]) { C.ellipse(x, 59, 3, 3, 0xb4b2a4); C.put(x, 59, 0x2a2a28); }
-    layAll(ctx, o, C); KEPT.set(keyOf(o), { clock: ctx.clock, leaf: lift(D, 120, 50, 220, 210, 228, 64) });
+    layAll(ctx, o, C, near([[0, 0], [0, 270], [26, 270], [54, 120], [30, 0]], 0x1e1a18, 12)); KEPT.set(keyOf(o), { clock: ctx.clock, leaf: lift(D, 120, 50, 220, 210, 228, 64) });
   },
-  lamp: (/** @type {any} */ o) => ({ x: 250, y: 10, radius: 290, color: o.light ?? 'lamp' }),
+  lights: (/** @type {any} */ o) => [lampAt(o, 250, 10, { radius: 290, k: 2.2 }), cool(o, 440, 200, 0.5)],
   draw(r, t, o, shot) {
-    const M = KEPT.get(keyOf(o)); if (!M) return; const T = held(t), k = stage(M, o, T, shot, 2.4, 2.2), b = lit(r, o); if (k >= 1) { motes(r, t, o.x, seedOf(o)); return; }
+    const M = KEPT.get(keyOf(o)); if (!M) return; const T = held(t), k = stage(M, o, T, shot, 2.4, 2.2), b = r.batch; if (k >= 1) { motes(r, t, o.x, seedOf(o)); return; }
     // its lower edge lifts in the draught; then it comes off along the wire, tips, and goes down past us
     const f = clamp((k - 0.28) / 0.72), g = clamp(k / 0.28), breathe = k <= 0 ? Math.max(0, Math.sin(T * 1.1)) * 0.05 : 0, x = 228 + Math.round(34 * ease(f) + 10 * Math.sin(f * 7)), y = 64 + Math.round(330 * f * f + g * 3), lean = breathe * 0.4 + g * 0.06 + f * 0.24 * Math.cos(f * 5), turn = 1 - 0.55 * Math.sin(f * 3.1);
     if (f <= 0) { const sh = Math.round(3 + 40 * breathe + g * 6); cast(r, M.leaf, x + sh, y + sh, o.x, 0.3, 0.45); }
@@ -1175,10 +1143,10 @@ CLOSEUPS.notebook_pencil = {
     const tally = []; for (let g = 0; g < 4; g++) for (let i = 0; i < 5; i++) { const a = 204 + g * 21, b = 180 + (g % 2); tally.push(i < 4 ? [[a + i * 4, b], [a + i * 4 - 1 + (hash2(g, i, s) > 0.5 ? 1 : 0), b + 13]] : [[a - 4, b + 11], [a + 15, b + 2]]); } press(C, drawn(P, tally, { thick: 1, seed: s }).px, pencil);
     const art = { door: [[[62, 218], [62, 148], [102, 146], [103, 219], [62, 219]], [[62, 148], [84, 156], [84, 230], [62, 219]], [[79, 192], [80, 196]], [[50, 220], [62, 219]], [[103, 219], [176, 218]], [[67, 158], [81, 162]], [[66, 222], [90, 236], [120, 240]]], eye: [Array.from({ length: 27 }, (_, i) => { const a = (i / 26) * 6.283; return [92 - 38 * Math.cos(a), 184 - 19 * Math.sin(a) * (1 - 0.35 * Math.abs(Math.cos(a)))]; }), ...[13, 12.4, 5, 3.4, 2].map((q, j) => Array.from({ length: 20 }, (_, i) => [92 + Math.cos(i * 0.36 + j) * q, 183 + Math.sin(i * 0.36 + j) * q])), ...[-3, -2, -1, 0, 1, 2, 3].map((i) => [[92 + i * 11, 164 + i * i * 1.5], [92 + i * 14, 154 + i * i * 2]])], stairs: [[[56, 228], [56, 216], [74, 216], [74, 203], [92, 203], [92, 190], [110, 190], [110, 177], [128, 177], [128, 164], [156, 164]], [[56, 178], [150, 118]]] }[/** @type {'door'} */ (o.draws ?? 'door')]; const A = drawn(P, art, { thick: 2, seed: s, dry: 0.16 }); press(C, A.px, pencil);
     const dark1 = []; for (let i = 0; i < 26; i++) { const u = 86 + (i % 13) * 1.3; dark1.push([[u, 156 + (i % 5)], [u - 1 + (i % 3), 214 - (i % 7)]]); } if ((o.draws ?? 'door') === 'door') press(C, drawn(P, dark1, { thick: 1, dry: 0.3, seed: s + 1 }).px, pencil);
-    C.soften(focus(56, 9)); layAll(ctx, o, C);
-    KEPT.set(keyOf(o), { clock: ctx.clock, S, ink: inked(S, C, pencil), hand: handOf('write', { role: 'miner', turn: 0.2, ...o, tool: o.tool ?? 'pencil', k: 0.9 }) });
+    C.soften(focus(56, 9)); layAll(ctx, o, C, near([[0, 270], [0, 200], [26, 214], [40, 270]], 0x0d0d12, 8));
+    KEPT.set(keyOf(o), { clock: ctx.clock, S, ink: inked(S, C, pencil), hand: handOf('write', { ...o, tool: o.tool ?? 'pencil', k: 0.9 }) });
   },
-  lamp: (/** @type {any} */ o) => ({ x: 340, y: 20, radius: 340, color: o.light ?? 'lamp' }),
+  lights: (/** @type {any} */ o) => [lampAt(o, 340, 20, { radius: 340 }), cool(o, 30, 210, 0.5)],
   draw(r, t, o, shot) { const M = KEPT.get(keyOf(o)); if (M) writes(r, t, o, shot, M, 6, { motes: [180, 10, 280, 170] }); },
 };
 
@@ -1198,9 +1166,9 @@ CLOSEUPS.child_drawing = {
     const u = o.tallAt ?? 304, h = o.tall ?? 150, v = 234, scr = Array.from({ length: 46 }, (_, i) => [u - 8 + 16 * ((i % 2) * 0.9 + 0.1 * hash2(i, 1, s)), v - h + 30 + (i / 45) * (h * 0.52)]), head = Array.from({ length: 34 }, (_, i) => [u + Math.cos(i * 0.9) * 12 * (i / 33), v - h + 14 + Math.sin(i * 0.9) * 14 * (i / 33)]);
     const S = drawn(P, [head, scr, [[u - 7, v - h + 36], [u - 21, v - h + 78], [u - 24, v - h + 116], [u - 30, v - h + 124]], [[u + 8, v - h + 36], [u + 22, v - h + 80], [u + 23, v - h + 118], [u + 30, v - h + 126]], [[u - 5, v - h * 0.3], [u - 8, v], [u - 14, v + 1]], [[u + 5, v - h * 0.3], [u + 7, v], [u + 14, v + 1]]], { thick: 4, dry: 0.2, seed: s });
     for (const [x, y, a, c] of [[28, 208, 0.7, 0xb03c50], [40, 236, -0.3, 0x3a5a9c]]) for (let i = -20; i < 20; i++) for (let j = -4; j < 4; j++) { const X = x + i * Math.cos(a) - j * Math.sin(a), Y = y + i * Math.sin(a) + j * Math.cos(a); C.put(X, Y, i > 14 && Math.abs(j) > 20 - i ? C.at(X, Y) : j < -1 ? mixHex(c, 0xffffff, 0.24) : j > 2 ? dark(c, 0.4) : i % 30 > -3 && Math.abs(i) < 9 ? 0xc8bea6 : c); }
-    C.soften(focus(34, 9)); layAll(ctx, o, C); KEPT.set(keyOf(o), { clock: ctx.clock, S, ink: inked(S, C, inkOf(o.ink, 'black')), hand: handOf('write', { role: 'child', turn: -0.2, ...o, tool: o.tool ?? 'crayon', k: 0.78 }) });
+    C.soften(focus(34, 9)); layAll(ctx, o, C); KEPT.set(keyOf(o), { clock: ctx.clock, S, ink: inked(S, C, inkOf(o.ink, 'black')), hand: handOf('write', { role: 'child', ...o, tool: o.tool ?? 'crayon', k: 0.78 }) });
   },
-  lamp: (/** @type {any} */ o) => ({ x: 120, y: 24, radius: 350, color: o.light ?? 'lamp' }),
+  lights: (/** @type {any} */ o) => [lampAt(o, 120, 24, { radius: 350, k: 1.9 }), { kind: 'fill', x: o.x + 430, y: 210, radius: 230, k: 0.55, color: 'cold', gi: 0 }],
   draw(r, t, o, shot) { const M = KEPT.get(keyOf(o)); if (M) writes(r, t, o, shot, M, 8, { delay: 1.2, away: [30, 34] }); },
 };
 
@@ -1220,14 +1188,14 @@ CLOSEUPS.door_sign = {
     const B = new Cel(), P = plane({ x: 60, y: 60, w: 210, h: 92 }), side = (/** @type {any} */ txt, /** @type {number} */ c, /** @type {number} */ k) => { B.c.fill(-1); sheet(B, P, { ramp: STOCK.buff, base: 6, seed: s + k, tone: 1, fox: 8, round: 8, shadow: null, wear: 1.6, rough: 0.3 }); for (let u = 5; u < 205; u++) for (let v = 5; v < 87; v++) if (u < 7 || u > 202 || v < 7 || v > 84) { if (valueNoise(u / 4, v / 4, s) > 0.24) { const [x, y] = P.at(u, v); B.tint(x, y, c); } } if (txt[1]) { press(B, big(P, txt[0], 105, 15, 15, { style: 'slab', align: 'center', worn: 0.1, seed: s + k, fit: 176 }), c); press(B, big(P, txt[1], 105, 38, 40, { style: 'slab', align: 'center', worn: 0.14, seed: s + k, fit: 180 }), c); } else press(B, big(P, txt[0], 105, 22, 50, { style: 'slab', align: 'center', worn: 0.14, seed: s + k, fit: 180 }), c); return lift(B, 0, 0, 300, 170, 165, 60); };
     layAll(ctx, o, C); KEPT.set(keyOf(o), { clock: ctx.clock, a: side(o.front ?? ['YES, WE ARE', 'OPEN'], 0x24483a, 0), b: side(o.back ?? ['SORRY, WE ARE', 'CLOSED'], 0x8a2a24, 1), hand: handOf('point', { ...o, k: 0.95 }) });
   },
-  lamp: (/** @type {any} */ o) => ({ x: 300, y: 20, radius: 300, color: o.light ?? 'lamp' }),
+  lights: (/** @type {any} */ o) => [lampAt(o, 300, 20, { radius: 300, k: 1.9 }), cool(o, 60, 120, 0.9)],
   draw(r, t, o, shot) {
-    const M = KEPT.get(keyOf(o)); if (!M) return; const T = held(t), k = stage(M, o, T, shot, 2.2, 2), q = clamp((k - 0.24) / 0.42), a = ease(q) * Math.PI, settle = k > 0.66 || k <= 0 ? 1 : 0, age = k >= 1 ? 1 : clamp((k - 0.66) / 0.34), sw = settle ? Math.sin(T * 5.2) * 0.07 * (k > 0 ? 1 - age * 0.8 : 0.14) : 0.03 * Math.sin(q * 9), c = Math.cos(a), b = lit(r, o), X = 214, Y = 92;
-    b.style({ z: 0.46, occ: 0 }); for (const e of [-1, 1]) for (let y = 0; y < 48; y++) b.rect(o.x + X + Math.round(e * (y / 48) * 76 * Math.abs(c) + (y - 48) * sw * 0.3), 46 + y, 1, 1, y % 3 ? 0x8a7a5c : 0xb8a47c);
-    const S = c > 0 ? M.a : M.b; if (Math.abs(c) > 0.07) { cast(r, S, X + 7, Y + 7, o.x, Math.abs(c) > 0.7 ? 0.3 : 0.1, 0.47); hang(b.style({ z: 0.42, occ: 0 }), S, X, Y, o.x, sw, Math.abs(c), Math.abs(c) < 0.5 ? 0.35 : Math.abs(c) < 0.85 ? 0.14 : 0); } else b.style({ z: 0.42, occ: 0 }).rect(o.x + X - 1, Y, 3, 92, 0x6a5d40);
+    const M = KEPT.get(keyOf(o)); if (!M) return; const T = held(t), k = stage(M, o, T, shot, 2.2, 2), q = clamp((k - 0.24) / 0.42), a = ease(q) * Math.PI, settle = k > 0.66 || k <= 0 ? 1 : 0, age = k >= 1 ? 1 : clamp((k - 0.66) / 0.34), sw = settle ? Math.sin(T * 5.2) * 0.07 * (k > 0 ? 1 - age * 0.8 : 0.14) : 0.03 * Math.sin(q * 9), c = Math.cos(a), b = r.batch, X = 214, Y = 92;
+    b.style({ z: 0.46, occ: 0, emis: 0 }); for (const e of [-1, 1]) for (let y = 0; y < 48; y++) b.rect(o.x + X + Math.round(e * (y / 48) * 76 * Math.abs(c) + (y - 48) * sw * 0.3), 46 + y, 1, 1, y % 3 ? 0x8a7a5c : 0xb8a47c);
+    const S = c > 0 ? M.a : M.b; if (Math.abs(c) > 0.07) { cast(r, S, X + 7, Y + 7, o.x, Math.abs(c) > 0.7 ? 0.3 : 0.1, 0.47); hang(b.style({ z: 0.42, occ: 0, emis: 0 }), S, X, Y, o.x, sw, Math.abs(c), Math.abs(c) < 0.5 ? 0.35 : Math.abs(c) < 0.85 ? 0.14 : 0); } else b.style({ z: 0.42, occ: 0, emis: 0 }).rect(o.x + X - 1, Y, 3, 92, 0x6a5d40);
     if (k > 0 && k < 1) { const u = k < 0.24 ? ease(k / 0.24) : k < 0.6 ? 1 : 1 - ease((k - 0.6) / 0.4), hx = lerp(470, 300 - 150 * ease(q), u), hy = lerp(330, 160, u); stamp(b.style(S_HAND), M.hand, hx, hy, o.x); }
     // rain on the other side of the glass
-    for (let i = 0; i < 12; i++) { const x = Math.floor(hash2(i, 1, 5) * 396), y = Math.floor((hash2(i, 2, 5) * 260 + T * (34 + 50 * hash2(i, 3, 5)) * (Math.sin(T * 0.8 + i * 2) > -0.3 ? 1 : 0.98)) % 232); b.style({ z: 0.485, occ: 0 }); b.rect(o.x + x, y, 1, 2, 0x8aa4b8); b.rect(o.x + x, y - 5, 1, 5, 0x34485a); }
+    for (let i = 0; i < 12; i++) { const x = Math.floor(hash2(i, 1, 5) * 396), y = Math.floor((hash2(i, 2, 5) * 260 + T * (34 + 50 * hash2(i, 3, 5)) * (Math.sin(T * 0.8 + i * 2) > -0.3 ? 1 : 0.98)) % 232); b.style({ z: 0.485, occ: 0, emis: 0 }); b.rect(o.x + x, y, 1, 2, 0x8aa4b8); b.rect(o.x + x, y - 5, 1, 5, 0x34485a); }
   },
 };
 
@@ -1243,10 +1211,10 @@ CLOSEUPS.chalkboard_line = {
     press(C, script(P, lines.slice(0, kept), 66, 34, opt).px, chalk); const S = script(P, lines.slice(kept), 66, 34 + kept * lead, { ...opt, seed: s + kept });
     // the ledge, in front: wood, dust, ends of chalk, the felt
     C.each(0, 236, 480, 34, (x, y) => TOP.oak[clamp(Math.round(y < 239 ? 6.4 : y < 246 ? 4.6 - (valueNoise(x / 30, y / 2, s) > 0.7 ? 1 : 0) : 2.4 + (valueNoise(x / 40, y / 2, s) > 0.66 ? 0.7 : 0)), 0, 8)]); for (let i = 0; i < 240; i++) { const x = hash2(i, 1, s) ** 1.2 * 480; C.put(x, 239 + hash2(i, 2, s) * 6, 0xa8a89c); } for (const [x, w, c] of [[60, 22, 0xdcdcd0], [90, 9, 0xd0d0c6], [118, 15, 0xc08a84]]) { C.rect(x, 233, w, 6, c); C.rect(x, 237, w, 2, dark(c, 0.3)); C.rect(x, 233, w, 1, mixHex(c, 0xffffff, 0.3)); }
-    C.rect(14, 214, 34, 8, 0x8a6a42); C.rect(14, 222, 34, 17, 0x3a3c40); for (let x = 14; x < 48; x += 3) C.rect(x, 222, 1, 17, 0x5c5e60); C.soften((y) => (y > 236 ? 2 : 0)); layAll(ctx, o, C);
-    KEPT.set(keyOf(o), { clock: ctx.clock, S, ink: inked(S, C, chalk), hand: handOf('write', { role: 'priest', turn: -0.3, ...o, tool: 'chalk', k: 1.06 }) });
+    C.rect(14, 214, 34, 8, 0x8a6a42); C.rect(14, 222, 34, 17, 0x3a3c40); for (let x = 14; x < 48; x += 3) C.rect(x, 222, 1, 17, 0x5c5e60); C.soften((y) => (y > 236 ? 2 : 0)); layAll(ctx, o, C, near([[480, 0], [480, 120], [452, 90], [430, 0]], 0x0a0c0d, 10));
+    KEPT.set(keyOf(o), { clock: ctx.clock, S, ink: inked(S, C, chalk), hand: handOf('write', { ...o, tool: 'chalk', k: 1.06 }) });
   },
-  lamp: (/** @type {any} */ o) => ({ x: 120, y: 40, radius: 340, color: o.light ?? 'day' }),
+  lights: (/** @type {any} */ o) => [lampAt(o, 120, 40, { color: o.light ?? 'day', radius: 340, k: 2 }), cool(o, 440, 190, 0.45)],
   draw(r, t, o, shot) {
     const M = KEPT.get(keyOf(o)); if (!M) return; const k = writes(r, t, o, shot, M, 4.5, { delay: 1.2, away: [176, 64], motes: [30, 10, 320, 180] });
     // dust falls from the chalk while it touches
@@ -1270,15 +1238,15 @@ CLOSEUPS.ticket_clipped = {
     const hole = new Cel(), [hx, hy] = P.at(o.bite ?? 246, 96); for (let j = -9; j <= 9; j++) for (let i = -8; i <= 30; i++) if ((i > 0 && Math.abs(j) < 7) || i * i + j * j < 50) { const X = Math.round(hx + i), Y = Math.round(hy + j); if (on(X, Y)) hole.put(X, Y, i * i + j * j > 40 && i < 1 ? STOCK.buff[3] : night[Y * 480 + X]); }
     const q = lift(hole, 0, 0, 480, 270); layAll(ctx, o, C); const steel = P9([0x12141a, 0x2a2f37, 0x59626c, 0x98a2aa, 0xdce2e4]);
     const jaw = (/** @type {number} */ e) => sculpt([{ p: [[0, e * 7, 7, 4], [40, e * 12, 9, 6], [78, e * 15, 12, 8]], c: steel, b: 3.2 }, { p: [[78, e * 15, 10, 8], [150, e * 46 + 10, 10, 6], [240, e * 74 + 40, 11, 4]], c: steel, b: 3 }, ...(e > 0 ? [{ p: [[76, 0, 13, 16], [78, 0, 13, 16]], c: steel, b: 4 }] : [])], (g) => { if (e > 0) for (let a = 0; a < 20; a++) g.set(76 + Math.cos(a / 3.2) * 5, Math.sin(a / 3.2) * 5, steel[1]); });
-    KEPT.set(keyOf(o), { clock: ctx.clock, hole: q, up: jaw(-1), low: jaw(1), at: [hx, hy], hand: handOf('hold', { role: o.holder ?? o.role ?? 'researcher', k: 1.05 }), behind: fingersBehind({ role: o.holder ?? o.role }) });
+    KEPT.set(keyOf(o), { clock: ctx.clock, hole: q, up: jaw(-1), low: jaw(1), at: [hx, hy], hand: handOf('hold', { hand: o.hand, role: o.holder ?? o.role ?? 'researcher', k: 1.05 }), behind: fingersBehind({ hand: o.hand, role: o.holder ?? o.role }) });
   },
-  lamp: (/** @type {any} */ o) => ({ x: 90, y: 30, radius: 330, color: o.light ?? 'lamp' }),
+  lights: (/** @type {any} */ o) => [lampAt(o, 90, 30, { radius: 330, k: 2.1 }), cool(o, 380, 60, 0.9)],
   draw(r, t, o, shot) {
-    const M = KEPT.get(keyOf(o)); if (!M) return; const T = held(t), k = stage(M, o, T, shot, 2.3, 2), b = lit(r, o), [hx, hy] = M.at, rock = Math.round(Math.sin(T * 7.3) * 0.7);
-    if (k > 0.5) stamp(b.style({ z: 0.42, occ: 0 }), M.hole, 0, 0, o.x); { const q = flip(M.hand); M.flip ??= q; M.flipB ??= flip(M.behind); }
-    stamp(b.style({ z: 0.475, occ: 0 }), M.flipB, 110, 176, o.x); cast(r, M.flip, 112, 178 + rock, o.x, 0.3); stamp(b.style(S_HAND), M.flip, 106, 172 + rock, o.x);
+    const M = KEPT.get(keyOf(o)); if (!M) return; const T = held(t), k = stage(M, o, T, shot, 2.3, 2), b = r.batch, [hx, hy] = M.at, rock = Math.round(Math.sin(T * 7.3) * 0.7);
+    if (k > 0.5) stamp(b.style({ z: 0.42, occ: 0, emis: 0 }), M.hole, 0, 0, o.x); { const q = flip(M.hand); M.flip ??= q; M.flipB ??= flip(M.behind); }
+    stamp(b.style({ z: 0.475, occ: 0, emis: 0 }), M.flipB, 110, 176, o.x); cast(r, M.flip, 112, 178 + rock, o.x, 0.3); stamp(b.style(S_HAND), M.flip, 106, 172 + rock, o.x);
     const inn = k < 0.4 ? ease(k / 0.4) : k < 0.66 ? 1 : 1 - ease((k - 0.66) / 0.34), dx = Math.round((1 - inn) * 250), bite = k < 0.42 ? 9 : k < 0.5 ? 4 : k < 0.58 ? 0 : 8, X = hx + 6 + dx, Y = hy + Math.round((1 - inn) * 30);
-    if (dx < 246) { stamp(b.style({ z: 0.475, occ: 0 }), M.low, X, Y + bite * 0.6, o.x); cast(r, M.up, X + 4, Y - bite + 6, o.x, 0.35); stamp(b.style(S_TOOL), M.up, X, Y - bite, o.x); }
+    if (dx < 246) { stamp(b.style({ z: 0.475, occ: 0, emis: 0 }), M.low, X, Y + bite * 0.6, o.x); cast(r, M.up, X + 4, Y - bite + 6, o.x, 0.35); stamp(b.style(S_TOOL), M.up, X, Y - bite, o.x); }
     // (lights of a station go by behind the window; the piece falls)
     if (r.fx) { r.fx.style({ blend: 'add', z: 0.48, lit: false, gain: 1 }); const u = (T * 90) % 900; for (const q of [0, 60, 74]) { const x = Math.round(460 - u + q * 2); if (x > 252 && x < 436) for (const [d, a] of [[0, 0.12], [5, 0.1]]) r.fx.rect(o.x + x + d, 20 + d, 26 - d * 2, 44 - d * 2, 0xe8be70, a); } }
     if (k > 0.5 && k < 0.8) { const f = (k - 0.5) / 0.3; b.style(S_TOOL).rect(o.x + Math.round(hx + 8 - f * 12), Math.round(hy + 6 + f * f * 200), 7 - Math.round(3 * Math.abs(Math.sin(f * 12))), 6, STOCK.buff[6]); }
@@ -1298,16 +1266,16 @@ CLOSEUPS.book_underlined = {
     const lines = o.lines ?? ['When the ninth guest sat', 'down, the clock in the hall', 'struck thirteen. Nobody', 'looked up. They had been', 'told not to count aloud,', 'and so they did not ask', 'who had set the table', 'for him.'], v0 = 56, lead = o.lead ?? 20, at = o.mark ?? 4;
     lines.forEach((/** @type {string} */ l, /** @type {number} */ i) => print(C, P, [l], i ? 40 : 50, v0 + i * lead, { face: 'print', worn: 0.08, seed: s + i, track: 1 })); print(C, P, [String(o.no ?? 131)], 250, 24, { face: 'print', align: 'right' });
     const w = widthOf(lines[at], 'print', 1), y = v0 + at * lead + 12, S = drawn(P, [[[38, y], [90, y + 1], [140, y - 1], [40 + w, y + 1]], [[40 + w, y + 4], [120, y + 3], [40, y + 4]], ...(o.exclaim === false ? [] : [[[26, y - 14], [25, y - 4]], [[25, y + 1], [25, y + 2]]])], { thick: 2, seed: s, dry: 0.12 });
-    C.soften(focus(40, 10));
+    C.soften(focus(40, 10)); bokeh(C, [[440, 26, 23, 0xe8be70, 0.5], [404, 62, 11, 0xd8a85c, 0.3], [462, 78, 13, 0xe09a44, 0.34]]);
     // a ribbon, and a pressed leaf that somebody kept there
     for (let y2 = 120; y2 < 270; y2++) { const x = 104 + 5 * Math.sin(y2 / 24) + (y2 - 120) * 0.12; for (let i = 0; i < 6; i++) C.put(x + i, y2, i < 1 ? 0xb0443a : i > 4 ? 0x4c1414 : 0x8a2420); }
-    layAll(ctx, o, C); KEPT.set(keyOf(o), { clock: ctx.clock, S, ink: inked(S, C, INK.pencil), hand: handOf('write', { role: 'oldWoman', turn: 0.1, ...o, tool: o.tool ?? 'pencil', k: 0.92 }), P });
+    layAll(ctx, o, C); KEPT.set(keyOf(o), { clock: ctx.clock, S, ink: inked(S, C, INK.pencil), hand: handOf('write', { ...o, tool: o.tool ?? 'pencil', k: 0.92 }), P });
   },
-  lamp: (/** @type {any} */ o) => ({ x: 340, y: 26, radius: 340, color: o.light ?? 'lamp' }),
+  lights: (/** @type {any} */ o) => [lampAt(o, 340, 26, { radius: 340 }), cool(o, 30, 220, 0.5)],
   draw(r, t, o, shot) {
     const M = KEPT.get(keyOf(o)); if (!M) return; writes(r, t, o, shot, M, 2.8, { delay: 1.6, away: [130, 96], motes: [180, 10, 280, 170] });
     // the corner of the page: three poses of a lift
-    const T = held(t, 8), q = Math.max(0, Math.sin(T * 0.9) + 0.35 * Math.sin(T * 2.3) - 0.2), n = Math.round(14 + 16 * q), b = lit(r, o).style({ z: 0.41, occ: 0 }), [x0, y0] = M.P.at(268, 0); for (let i = 0; i < n; i++) { b.rect(o.x + Math.round(x0 - n + i * 0.3), Math.round(y0 + i), Math.max(1, Math.round((n - i) * 0.9)), 1, STOCK.cream[i < 2 ? 3 : 5 + (i % 5 === 0 ? 1 : 0)]); }
+    const T = held(t, 8), q = Math.max(0, Math.sin(T * 0.9) + 0.35 * Math.sin(T * 2.3) - 0.2), n = Math.round(14 + 16 * q), b = r.batch.style({ z: 0.41, occ: 0, emis: 0 }), [x0, y0] = M.P.at(268, 0); for (let i = 0; i < n; i++) { b.rect(o.x + Math.round(x0 - n + i * 0.3), Math.round(y0 + i), Math.max(1, Math.round((n - i) * 0.9)), 1, STOCK.cream[i < 2 ? 3 : 5 + (i % 5 === 0 ? 1 : 0)]); }
     if (r.fx) { r.fx.style({ blend: 'alpha', z: 0.45, lit: false, gain: 1 }); for (let i = 0; i < n; i++) r.fx.rect(o.x + Math.round(x0 - n - 3), Math.round(y0 + i + 2), Math.max(1, n - i), 1, 0x05070b, 0.18); }
   },
 };
@@ -1316,7 +1284,7 @@ CLOSEUPS.book_underlined = {
 CLOSEUPS.envelope_opened = {
   paint(ctx, o) {
     const s = seedOf(o), C = new Cel(), P = plane({ x: 70, y: 122, w: 320, h: 190, slope: 0.05, lean: -0.03 }), ramp = STOCK[/** @type {'cream'} */ (o.stock ?? 'manila')];
-    table(C, { mat: 'walnut', y: 0, base: 2.8, turn: -0.3, seed: s, far: 220 }); FAR.books(C, 60, 78, 1.2, s); FAR.ink(C, 420, 78, 1.2); C.soften(focus(150, 15));
+    table(C, { mat: 'walnut', y: 0, base: 2.8, turn: -0.3, seed: s, far: 220 }); FAR.books(C, 60, 78, 1.2, s); FAR.ink(C, 420, 78, 1.2); C.soften(focus(150, 15)); bokeh(C, [[440, 24, 22, 0xe8be70, 0.46], [396, 46, 11, 0xd8a85c, 0.34]]);
     // a knife that was used
     for (let i = 0; i < 128; i++) { const x = 398 + i * 0.28, y = 262 - i * 1.02, w = i < 46 ? 6 : 5 * (1 - (i - 46) / 84) ** 0.5; for (let j = -w; j < w; j++) { C.shade(x + j + 5, y + 5, 0.4); } for (let j = -w; j < w; j++) C.put(x + j, y, i < 46 ? [0x5c3a22, 0x946440, 0x2a1810][j < -2 ? 0 : j < 2 ? 1 : 2] : i < 49 ? 0xc9a46a : j < 0 ? 0xb0b8c0 : 0x59626c); }
     shadow(C, P.box, (x, y) => { const [u, v] = P.uv(x, y); return u > 0 && v > 0 && u < P.w && v < P.h; }, 6, 8, 0.55);
@@ -1329,12 +1297,12 @@ CLOSEUPS.envelope_opened = {
     for (let u = 5; u < 37; u++) for (let v = 5; v < 47; v++) { const [x, y] = Q.at(u, v), w = 3 + (v - 12) * 0.12; front.tint(x, y, v > 38 ? 0x24465c : Math.abs(u - 20) < w && v > 14 ? (v % 10 < 5 ? 0xc8beac : 0x8a2a24) : v > 9 && v < 15 && Math.abs(u - 20) < 4 ? 0xe8be70 : mixHex(0x3a648c, 0x8a9aa4, v / 60)); } print(front, Q, [o.worth ?? '3'], 7, 7, { face: 'bold', ink: 'white' });
     for (let a = 0; a < 200; a++) for (const q of [19, 20, 12]) { const g = a / 31.8, u = 246 + Math.cos(g) * q, v = 52 + Math.sin(g) * q; if (valueNoise(a / 9, q, s) < 0.25) continue; const [x, y] = P.at(u, v); const c = front.at(x, y); if (c >= 0) { front.tint(x, y, mixHex(c, 0x1c1b20, 0.72)); front.mark(x, y); } } for (let i = 0; i < 3; i++) for (let u = 190; u < 226; u++) { const [x, y] = P.at(u, 44 + i * 7 + 1.8 * Math.sin(u / 4)); const c = front.at(x, y); if (c >= 0) { front.tint(x, y, mixHex(c, 0x1c1b20, 0.7)); front.mark(x, y); } } print(front, P, [o.post ?? '9 DEC'], 246, 48, { face: 'tiny', align: 'center' });
     front.z.fill(zToByte(0.42)); const D = new Cel(), L = plane({ x: 112, y: 40, w: 236, h: 150, slope: 0.03, lean: -0.03 }); sheet(D, L, { ramp: STOCK.white, base: 6.3, seed: s + 4, tone: 0.5, fox: 2, folds: { v: [70] }, shadow: null, rough: 0.4 }); press(D, script(L, o.inside ?? ['You were never', 'born here.'], 24, 20, { size: 2.5, lead: 31, seed: s + 3, thick: 2 }).px, INK.blue);
-    layAll(ctx, o, C, front); KEPT.set(keyOf(o), { clock: ctx.clock, sheet: lift(D, 0, 0, 480, 270), hand: handOf('hold', { ...o, k: 1 }), behind: fingersBehind(o) });
+    layAll(ctx, o, C, front, near([[0, 0], [60, 0], [20, 40], [0, 120]], 0x0e0b0a, 9)); KEPT.set(keyOf(o), { clock: ctx.clock, sheet: lift(D, 0, 0, 480, 270), hand: handOf('hold', { ...o, k: 1 }), behind: fingersBehind(o) });
   },
-  lamp: (/** @type {any} */ o) => ({ x: 350, y: 30, radius: 330, color: o.light ?? 'lamp' }),
+  lights: (/** @type {any} */ o) => [lampAt(o, 350, 30, { radius: 330 }), cool(o, 30, 200, 0.5)],
   draw(r, t, o, shot) {
-    const M = KEPT.get(keyOf(o)); if (!M) return; const T = held(t), k = stage(M, o, T, shot, 3.4, 1.4), grab = clamp(k / 0.22), up = ease((k - 0.24) / 0.6), y = Math.round(118 * (1 - up)) + (k > 0.3 && k < 0.8 ? Math.round(Math.sin(T * 9) * 0.6) : 0), rest = k >= 1 ? Math.round(Math.sin(T * 1.2)) : 0, b = lit(r, o);
-    const hx = 334 + (1 - ease(grab)) * 190, hy = 62 + y + rest + (1 - ease(grab)) * 110; if (up > 0.5) stamp(b.style({ z: 0.45, occ: 0 }), M.behind, hx - 2, hy + 4, o.x); stamp(b.style({ z: 0.44, occ: 0 }), M.sheet, 0, y + rest, o.x); cast(r, M.hand, hx - 5 * sideOf(o), hy + 7, o.x, 0.3, 0.43); stamp(b.style(S_HAND), M.hand, hx, hy, o.x); motes(r, t, o.x, seedOf(o), [180, 10, 280, 130]);
+    const M = KEPT.get(keyOf(o)); if (!M) return; const T = held(t), k = stage(M, o, T, shot, 3.4, 1.4), grab = clamp(k / 0.22), up = ease((k - 0.24) / 0.6), y = Math.round(118 * (1 - up)) + (k > 0.3 && k < 0.8 ? Math.round(Math.sin(T * 9) * 0.6) : 0), rest = k >= 1 ? Math.round(Math.sin(T * 1.2)) : 0, b = r.batch;
+    const hx = 334 + (1 - ease(grab)) * 190, hy = 62 + y + rest + (1 - ease(grab)) * 110; if (up > 0.5) stamp(b.style({ z: 0.45, occ: 0, emis: 0 }), M.behind, hx - 2, hy + 4, o.x); stamp(b.style({ z: 0.44, occ: 0, emis: 0 }), M.sheet, 0, y + rest, o.x); cast(r, M.hand, hx + 5, hy + 7, o.x, 0.3, 0.43); stamp(b.style(S_HAND), M.hand, hx, hy, o.x); motes(r, t, o.x, seedOf(o), [180, 10, 280, 130]);
   },
 };
 
@@ -1344,7 +1312,7 @@ CLOSEUPS.punch_card = {
     const s = seedOf(o), C = new Cel(), steel = TOP.steel, T = (/** @type {number} */ l) => steel[clamp(Math.round(l), 0, 8)], text = String(o.text ?? 'SUBJECT 31 DID NOT WAKE').toUpperCase(), cw = 12, n = Math.max(30, text.length + 6), D = new Cel(n * cw + 50, 196);
     // what a letter is in holes: a zone row and a digit row (12, 11, 0 and 1-9)
     const holes = (/** @type {string} */ ch) => { const c = ch.charCodeAt(0); if (ch >= '0' && ch <= '9') return [Number(ch) + 2]; if (c >= 65 && c <= 73) return [0, c - 64 + 2]; if (c >= 74 && c <= 82) return [1, c - 73 + 2]; if (c >= 83 && c <= 90) return [2, c - 81 + 2]; return []; };
-    D.each(0, 0, D.w, 196, (x, y) => { if (x + y < 26) return -1; const e = Math.min(x + y - 26, y, 195 - y, D.w - 1 - x), m = valueNoise(x / 46, y / 26, s); return STOCK.buff[clamp(Math.round(6.2 + (y > 92 && y < 100 && m > 0.4 ? -0.5 : 0) - (e < 2 ? 1.4 : 0) - (valueNoise(x / 4, y / 1.6, s + 1) > 0.9 ? 0.6 : 0)), 0, 8)]; });
+    D.each(0, 0, D.w, 196, (x, y) => { if (x + y < 26) return -1; const e = Math.min(x + y - 26, y, 195 - y, D.w - 1 - x), m = valueNoise(x / 46, y / 26, s); return STOCK.buff[clamp(Math.round(6.2 + (m > 0.72 ? 0.5 : 0) - (e < 2 ? 1.4 : 0) - (valueNoise(x / 4, y / 1.6, s + 1) > 0.9 ? 0.6 : 0)), 0, 8)]; });
     const F = plane({ x: 0, y: 0, w: D.w, h: 196 }), out = /** @type {number[][]} */ ([]); for (let c = 0; c < n; c++) { const ch = text[c - 2] ?? ' ', h = holes(ch); print(D, F, [ch], 26 + c * cw, 9, { face: 'type' }); for (let q = 0; q < 12; q++) { const x = 27 + c * cw, y = 26 + q * 13.4; if (h.includes(q)) { out.push([x - 1, Math.round(y) - 1, c]); } else if (q > 1) print(D, F, [String(q - 2)], x + 1, y, { face: 'tiny', ink: 0x8a7a60 }); } }
     print(D, F, [o.form ?? 'RECORDS DIV.  FORM 80-C'], 40, 187, { face: 'tiny', ink: 0x8a2a24 });
     for (const [x, y] of out) { for (let j = 0; j < 10; j++) for (let i = 0; i < 6; i++) D.c[(y + j) * D.w + x + i] = -1; for (let i = 0; i < 6; i++) D.put(x + i, y + 10, STOCK.buff[8]); }
@@ -1354,13 +1322,13 @@ CLOSEUPS.punch_card = {
     press(C, big(plane({ x: 60, y: 250, w: 200, h: 14 }), o.maker ?? 'READER B', 0, 0, 11, { style: 'block', worn: 0.1, seed: s }), 0xa8a89c); C.each(0, 52, 480, 188, (x, y) => T(0.6 + (y > 230 ? 0.5 : 0)));
     layAll(ctx, o, C); const card = bitmap(0, 0, D.w, D.h, D.c.slice()); KEPT.set(keyOf(o), { clock: ctx.clock, card, out, cw, n, len: text.length, steel });
   },
-  lamp: (/** @type {any} */ o) => ({ x: 90, y: 30, radius: 300, color: o.light ?? 'lamp' }),
+  lights: (/** @type {any} */ o) => [lampAt(o, 90, 30, { radius: 300, k: 1.9 }), { kind: 'glow', x: o.x + 250, y: 150, radius: 120, k: 0.9, color: 'fluor', gi: 0 }, cool(o, 430, 220, 0.6)],
   draw(r, t, o, shot) {
-    const M = KEPT.get(keyOf(o)); if (!M) return; const k = stage(M, o, t, shot, (M.len + 3) / (o.speed ?? 2.4), 1), q = k * (M.len + 3), c = Math.floor(q), f = Math.min(1, (q - c) / 0.3), pos = c - 1 + (k < 1 ? ease(f) : 1), head = 248, X = Math.round(head - 27 - 2 - (pos + 1) * M.cw), Y = 48, b = lit(r, o), T = M.steel;
+    const M = KEPT.get(keyOf(o)); if (!M) return; const k = stage(M, o, t, shot, (M.len + 3) / (o.speed ?? 2.4), 1), q = k * (M.len + 3), c = Math.floor(q), f = Math.min(1, (q - c) / 0.3), pos = c - 1 + (k < 1 ? ease(f) : 1), head = 248, X = Math.round(head - 27 - 2 - (pos + 1) * M.cw), Y = 48, b = r.batch, T = M.steel;
     // the lamp under the slot shows in the holes that stand over it
-    b.style({ z: 0.45, occ: 0, emis: 230 }); b.rect(o.x + head - 3, 56, 9, 182, 0xc8d8cc); b.rect(o.x + head - 1, 56, 5, 182, 0xe8f0e0);
-    stamp(b.style({ z: 0.42, occ: 0 }), M.card, X, Y, o.x);
-    b.style({ z: 0.36, occ: 0 }); for (const e of [-1, 1]) { const x = head + 1 + e * 15; b.rect(o.x + x - 4, 44, 9, 200, T[3]); b.rect(o.x + x - 4, 44, 2, 200, T[6]); b.rect(o.x + x + 4, 44, 1, 200, T[1]); }
+    b.style({ z: 0.45, occ: 0, emis: 0.9 }); b.rect(o.x + head - 3, 56, 9, 182, 0xc8d8cc); b.rect(o.x + head - 1, 56, 5, 182, 0xe8f0e0);
+    stamp(b.style({ z: 0.42, occ: 0, emis: 0 }), M.card, X, Y, o.x);
+    b.style({ z: 0.36, occ: 0, emis: 0 }); for (const e of [-1, 1]) { const x = head + 1 + e * 15; b.rect(o.x + x - 4, 44, 9, 200, T[3]); b.rect(o.x + x - 4, 44, 2, 200, T[6]); b.rect(o.x + x + 4, 44, 1, 200, T[1]); }
     for (let i = 0; i < 12; i++) { const y = 82 + Math.round(i * 13.4) - 8, on = k > 0 && k < 1 && f >= 1 && M.out.some((/** @type {number[]} */ h) => h[2] === c && Math.abs(h[1] + Y - y) < 7); b.rect(o.x + head - 11, y + 2 + (on ? 2 : 0), 24, 2, on ? 0xe8c080 : T[5]); }
     b.rect(o.x + head - 26, 40, 54, 12, T[4]); b.rect(o.x + head - 26, 40, 54, 2, T[7]); b.rect(o.x + head - 26, 234, 54, 10, T[3]);
     if (r.fx) { const sh = r.fx; sh.style({ blend: 'alpha', z: 0.41, lit: false, gain: 1 }); for (const q2 of [[head + 21, 8, 0.4], [head - 26, 7, 0.24]]) sh.rect(o.x + q2[0], 52, q2[1], 184, 0x05070b, q2[2]); } motes(r, t, o.x, seedOf(o), [20, 40, 260, 180], 6);
@@ -1370,12 +1338,12 @@ CLOSEUPS.punch_card = {
 // 20. AN X-RAY ON ITS BOX. The tube stutters, then burns. part: 'chest' | 'hand' | 'skull'; odd: what should not be in there 'key' | 'hand' | 'none'; name, date
 CLOSEUPS.xray_box = {
   paint(ctx, o) {
-    const s = seedOf(o), C = new Cel(), part0 = o.part ?? 'chest', odd0 = o.odd ?? 'key', FILM = P9([0x04080d, 0x0c1a26, 0x1f3c50, 0x5c8698, 0xc4dcdc]), B = new Cel(), P = plane({ x: 92, y: 26, w: 224, h: 220, slope: 0, lean: 0 });
+    const s = seedOf(o), C = new Cel(), part = o.part ?? 'chest', odd = o.odd ?? 'key', FILM = P9([0x04080d, 0x0c1a26, 0x1f3c50, 0x5c8698, 0xc4dcdc]), B = new Cel(), P = plane({ x: 92, y: 26, w: 224, h: 220, slope: 0, lean: 0 });
     C.each(0, 0, 480, 270, (x, y) => TOP.steel[clamp(Math.round(1.4 + (valueNoise(x / 90, y / 60, s) > 0.6 ? 0.4 : 0)), 0, 8)]); C.each(54, 8, 380, 254, (x, y) => TOP.steel[clamp(Math.round(x < 58 || y < 12 ? 6 : x > 428 || y > 256 ? 1.2 : 4 + (valueNoise(x / 50, y / 3, s + 1) > 0.74 ? 0.6 : 0)), 0, 8)]); C.each(66, 20, 356, 230, () => 0x1c262c);
     for (const [x, y] of [[60, 14], [428, 14], [60, 256], [428, 256]]) { C.rect(x - 1, y - 1, 4, 4, TOP.steel[6]); C.rect(x, y, 2, 2, TOP.steel[1]); } C.rect(440, 90, 26, 44, 0x23282e); C.rect(448, 98, 10, 16, 0x0c0e12); C.rect(449, 104, 8, 8, 0xb0a890);
     // the picture, as light that gets through: d = how much stays in the body
     const g = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ cx, /** @type {number} */ cy, /** @type {number} */ rx, /** @type {number} */ ry) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2, band = (/** @type {number} */ d, /** @type {number} */ w) => clamp(1 - Math.abs(d) / w);
-    const see = (/** @type {number} */ u, /** @type {number} */ v, main = true) => { const part = main ? part0 : part0 === 'hand' ? 'skull' : 'hand', odd = main ? odd0 : 'none';
+    const see = (/** @type {number} */ u, /** @type {number} */ v) => {
       let l = 0.4; const X = (u - 112) / 112, Y = (v - 110) / 110, e = Math.abs(X);
       if (part === 'chest') {
         const body = e < 0.86 - 0.12 * Math.sin(Y * 2) ? 1 : 0; l += body * (2.5 - e * 0.9); for (const q of [-1, 1]) { const lung = g(X, Y, q * 0.4, -0.02, 0.3, 0.68) < 1 - (q > 0 && Y > 0.1 ? 0.24 : 0); if (lung) l -= 1.5; }
@@ -1396,17 +1364,17 @@ CLOSEUPS.xray_box = {
     const film = (/** @type {Cel} */ D, /** @type {boolean} */ on) => { for (let y = 20; y < 250; y++) for (let x = 66; x < 422; x++) { const [u, v] = P.uv(x, y), inF = u >= 0 && v >= 0 && u < P.w && v < P.h && !(u + v < 9); if (!inF) { const k = 1 - Math.abs(x - 244) / 300 - Math.abs(y - 135) / 500; D.glow(on ? 140 : 0); D.put(x, y, on ? mixHex(0x8ca8ac, 0xd4e4de, clamp(k * 1.1) * (((x + y) % 2) * 0.12 + 0.88)) : mixHex(0x1c262c, 0x3a484e, k * 0.6)); continue; } const l = see(u, v); D.glow(on ? Math.round(20 + l * 17) : 0); D.put(x, y, on ? FILM[clamp(Math.round(l), 0, 8)] : mixHex(FILM[clamp(Math.round(l * 0.35), 0, 8)], 0x1a2228, 0.35)); } D.glow(on ? 64 : 0); };
     film(C, false); film(B, true); for (const D of [C, B]) { const c = D === B ? 0xc4dcdc : 0x4a5a62; print(D, P, [o.name ?? 'VALE, T.   WARD 3'], 12, 200, { face: 'ui', ink: c }); print(D, P, [o.date ?? '4 MAR 1962'], 212, 200, { face: 'ui', ink: c, align: 'right' }); press(D, big(P, 'R', 14, 12, 13, { style: 'block' }), c); }
     // the clips that hold it, a second film half out of the picture, somebody's note in grease pencil
-    for (const D of [C, B]) { for (const x of [140, 268]) { D.glow(0); D.rect(x, 14, 26, 15, TOP.steel[5]); D.rect(x, 14, 26, 2, TOP.steel[7]); D.rect(x, 27, 26, 2, TOP.steel[1]); } D.glow(D === B ? 24 : 0); for (let y = 52; y < 250; y++) for (let x = 346; x < 422; x++) { const l = y < 55 || x < 348 ? 0 : see((x - 346) * 0.94 + (y - 52) * 0.07 + 4, (y - 52) * 0.94 - (x - 346) * 0.07 + 6, false); D.glow(D === B ? Math.round(16 + l * 10) : 0); D.put(x, y, D === B ? FILM[clamp(Math.round(l * 0.8), 0, 8)] : mixHex(FILM[clamp(Math.round(l * 0.3), 0, 8)], 0x1a2228, 0.35)); } D.glow(D === B ? 60 : 0); print(D, plane({ x: 352, y: 232, w: 70, h: 12 }), ['WARD 3'], 2, 2, { face: 'ui', ink: D === B ? 0x9cc0c8 : 0x3c4a52 }); D.glow(D === B ? 70 : 0); }
-    const ring = drawn(plane({ x: 0, y: 0, w: 480, h: 270 }), [Array.from({ length: 30 }, (_, i) => { const a = -1 + i * 0.235; return odd0 === 'hand' ? [246 + Math.cos(a) * 42, 180 + Math.sin(a) * 38] : [204 + Math.cos(a) * 37, 180 + Math.sin(a) * 22]; })], { thick: 2, dry: 0.16, seed: s }); if (odd0 !== 'none' && o.ring !== false) for (const D of [C, B]) press(D, ring.px, D === B ? 0xd8524a : 0x5c2220);
-    layAll(ctx, o, C); const runs = []; for (let y = 14; y < 250; y++) for (let x = 66; x < 422;) { const c = B.c[y * 480 + x], e0 = B.e[y * 480 + x]; if (c < 0 || c === C.c[y * 480 + x]) { x++; continue; } let e = x + 1; while (e < 422 && B.c[y * 480 + e] === c && B.e[y * 480 + e] === e0) e++; runs.push([x, y, e - x, c, e0]); x = e; } runs.sort((a, b) => a[4] - b[4]);
+    for (const D of [C, B]) { for (const x of [140, 268]) { D.glow(0); D.rect(x, 14, 26, 15, TOP.steel[5]); D.rect(x, 14, 26, 2, TOP.steel[7]); D.rect(x, 27, 26, 2, TOP.steel[1]); } D.glow(D === B ? 24 : 0); D.each(346, 52, 76, 198, (x, y) => mixHex(D === B ? 0x1f3c50 : 0x141d24, D === B ? 0x5c8698 : 0x1c262c, clamp(valueNoise(x / 22, y / 14, s + 8) * 1.3 - 0.3))); D.glow(D === B ? 70 : 0); }
+    const ring = drawn(plane({ x: 0, y: 0, w: 480, h: 270 }), [Array.from({ length: 30 }, (_, i) => { const a = -1 + i * 0.235; return odd === 'hand' ? [246 + Math.cos(a) * 42, 180 + Math.sin(a) * 38] : [204 + Math.cos(a) * 37, 180 + Math.sin(a) * 22]; })], { thick: 2, dry: 0.16, seed: s }); if (odd !== 'none' && o.ring !== false) for (const D of [C, B]) press(D, ring.px, D === B ? 0xd8524a : 0x5c2220);
+    layAll(ctx, o, C, near([[0, 270], [0, 150], [40, 190], [66, 270]], 0x07090c, 10)); const runs = []; for (let y = 14; y < 250; y++) for (let x = 66; x < 422;) { const c = B.c[y * 480 + x], e0 = B.e[y * 480 + x]; if (c < 0 || c === C.c[y * 480 + x]) { x++; continue; } let e = x + 1; while (e < 422 && B.c[y * 480 + e] === c && B.e[y * 480 + e] === e0) e++; runs.push([x, y, e - x, c, e0]); x = e; } runs.sort((a, b) => a[4] - b[4]);
     KEPT.set(keyOf(o), { clock: ctx.clock, runs });
   },
-  lamp: (/** @type {any} */ o) => ({ x: 244, y: 120, radius: 260, color: o.light ?? 'fluor' }),
+  lights: (/** @type {any} */ o) => [{ kind: 'fill', x: o.x + 230, y: 130, radius: 300, k: 0.7, color: 'fluor', gi: 0 }, { kind: 'glow', x: o.x + 244, y: 136, radius: 210, k: 0.5, color: 'fluor', gi: 0 }],
   draw(r, t, o, shot) {
     const M = KEPT.get(keyOf(o)); if (!M) return; const k = stage(M, o, t, shot, 1.5, 1), T = held(t);
     // (the tube: two weak tries, a pause, then it holds; after that it only dips a little, slowly: no strobe)
     const on = k >= 1 || (k > 0.12 && k < 0.24) || (k > 0.5 && k < 0.62) || k > 0.8, weak = k < 1 ? 0.55 : 1 - 0.1 * clamp(Math.sin(T * 0.7) * Math.sin(T * 1.9) * 2 - 1.1); if (!on) return;
-    const b = lit(r, o); let last = -1; for (const q of M.runs) { if (q[4] !== last) { last = q[4]; b.style({ z: 0.44, occ: 0, emis: Math.round(q[4] * weak) }); } b.rect(o.x + q[0], q[1], q[2], 1, weak < 0.9 ? dark(q[3], 0.42) : q[3]); } motes(r, t, o.x, seedOf(o), [60, 10, 360, 230], 8);
+    const b = r.batch; let last = -1; for (const q of M.runs) { if (q[4] !== last) { last = q[4]; b.style({ z: 0.44, occ: 0, emis: (q[4] / 255) * weak }); } b.rect(o.x + q[0], q[1], q[2], 1, weak < 0.9 ? dark(q[3], 0.42) : q[3]); } motes(r, t, o.x, seedOf(o), [60, 10, 360, 230], 8);
     if (o.passes !== false && k >= 1) { const u = ((shot?.localT ?? t) - 7) / 2.2; if (u > 0 && u < 1) passing(r, o.x, lerp(-220, 520, u), 170, 0.42); }
   },
 };
@@ -1426,14 +1394,14 @@ CLOSEUPS.wanted_poster = {
     C.soften((y) => 0); const S = o.over === '' ? null : script(plane({ x: 146, y: 139, w: 260, h: 90, slope: -0.16, lean: 0 }), [o.over ?? 'FOUND'], 0, 0, { size: 5.4, seed: s, thick: 4, dry: 0.14, slant: 0.06, tremble: 0.7 }); if (S) { const seen = new Set(), more = []; for (const q of S.px) for (const [i, j] of [[0, 0], [2, 1], [1, 3], [-2, 1], [0, -2]]) { const key = (q[1] + j) * 480 + q[0] + i; if (!seen.has(key)) { seen.add(key); more.push([q[0] + i, q[1] + j, 1, q[3]]); } } S.px = more; }
     layAll(ctx, o, C); KEPT.set(keyOf(o), { clock: ctx.clock, S, ink: S ? inked(S, C, 0x7c1c1a) : [], P });
   },
-  lamp: (/** @type {any} */ o) => ({ x: 110, y: 20, radius: 300, color: o.light ?? 'lamp' }),
+  lights: (/** @type {any} */ o) => [lampAt(o, 110, 20, { radius: 300, k: 2.2, flicker: 'flame' }), cool(o, 420, 200, 0.8)],
   draw(r, t, o, shot) {
-    const M = KEPT.get(keyOf(o)); if (!M) return; const T = held(t, 10), k = stage(M, o, held(t), shot, 3.6, 2), b = lit(r, o); write(b.style(S_INK), o.x, M.ink, k);
+    const M = KEPT.get(keyOf(o)); if (!M) return; const T = held(t, 10), k = stage(M, o, held(t), shot, 3.6, 2), b = r.batch; write(b.style(S_INK), o.x, M.ink, k);
     // paint runs from the letters, slowly, each at its own pace
     if (M.S && k > 0.3) { const n = 7; for (let i = 0; i < n; i++) { const q = M.S.px[Math.floor(hash2(i, 1, 4) * M.S.px.length * 0.9)], age = clamp((k - q[3]) * 1.6) * (0.4 + 0.6 * hash2(i, 2, 4)), h = Math.round(age * 44); if (h > 2) { b.rect(o.x + q[0], q[1], 2, h, 0x6c1a18); b.rect(o.x + q[0], q[1] + h, 2, 2, 0x9a302a); } } }
     // the loose corner (the nail there is gone) beats in the wind
-    const w = Math.max(0, Math.sin(T * 2.1) * 0.6 + Math.sin(T * 5.3) * 0.4), n = Math.round(20 + 20 * w), [cx, cy] = M.P.at(197, 250); b.style({ z: 0.38, occ: 0 }); for (let i = 0; i < n; i++) { const a = Math.round(cx - i * 1.02), e = Math.round((n - i) * 0.85); b.rect(o.x + a - Math.round(e * 0.5), Math.round(cy - n + i), e, 1, STOCK.buff[i % 7 === 3 ? 3 : 4]); } if (r.fx) { r.fx.style({ blend: 'alpha', z: 0.45, lit: false, gain: 1 }); r.fx.rect(o.x + Math.round(cx - n - 6), Math.round(cy - n * 0.7), n, Math.round(n * 0.8), 0x05070b, 0.2); }
-    for (let i = 0; i < 16; i++) { const x = Math.floor(hash2(i, 1, 9) * 480), y = Math.floor((hash2(i, 2, 9) * 300 + held(t, 24) * (330 + 90 * hash2(i, 3, 9))) % 300) - 16; b.style({ z: 0.3, occ: 0 }); b.rect(o.x + x, y, 1, 9 + (i % 4) * 2, 0x54687a); }
+    const w = Math.max(0, Math.sin(T * 2.1) * 0.6 + Math.sin(T * 5.3) * 0.4), n = Math.round(20 + 20 * w), [cx, cy] = M.P.at(197, 250); b.style({ z: 0.38, occ: 0, emis: 0 }); for (let i = 0; i < n; i++) { const a = Math.round(cx - i * 1.02), e = Math.round((n - i) * 0.85); b.rect(o.x + a - Math.round(e * 0.5), Math.round(cy - n + i), e, 1, STOCK.buff[i % 7 === 3 ? 3 : 4]); } if (r.fx) { r.fx.style({ blend: 'alpha', z: 0.45, lit: false, gain: 1 }); r.fx.rect(o.x + Math.round(cx - n - 6), Math.round(cy - n * 0.7), n, Math.round(n * 0.8), 0x05070b, 0.2); }
+    for (let i = 0; i < 16; i++) { const x = Math.floor(hash2(i, 1, 9) * 480), y = Math.floor((hash2(i, 2, 9) * 300 + held(t, 24) * (330 + 90 * hash2(i, 3, 9))) % 300) - 16; b.style({ z: 0.3, occ: 0, emis: 0 }); b.rect(o.x + x, y, 1, 9 + (i % 4) * 2, 0x54687a); }
   },
 };
 
@@ -1442,10 +1410,7 @@ CLOSEUPS.evidence_tag = {
   paint(ctx, o) {
     const s = seedOf(o), C = new Cel(), B = new Cel(), P = plane({ x: 60, y: 60, w: 216, h: 118 });
     // steel shelves and boxes far behind; in front a clear bag with a shoe-sized dark thing in it
-    C.each(0, 0, 480, 270, (x, y) => mixHex(0x0b1015, 0x263640, clamp(1 - Math.hypot(x - 90, y - 60) / 380) * 0.9)); [[64, 1], [158, 2], [238, 3]].forEach(([sy, j]) => {
-      C.rect(0, sy, 480, 6, 0x33414a); C.rect(0, sy + 6, 480, 9, 0x080b0f);
-      for (let x = -10 - 14 * j, i = 0; x < 480; i++) { const a = hash2(i, j, s), q = hash2(i, j + 9, s), w = a > 0.72 ? 12 + 8 * q : 40 + 46 * q, h = a > 0.72 ? 44 + 14 * q : 26 + 30 * a; if (a < 0.16) { x += w; continue; } C.rect(x, sy - h, w, h, a > 0.72 ? [0x3a2422, 0x22323a, 0x2e3a30][i % 3] : [0x4a3c2c, 0x3c3226, 0x54442f, 0x2c3238][Math.floor(q * 4)]); if (a <= 0.72) { C.rect(x, sy - h, w, 7, 0x5c4c36); if (q > 0.3) C.rect(x + w * 0.2, sy - h + 13, 16, 8, 0x6c6654); } x += w + 1 + 3 * q; }
-    }); C.soften(6); C.z.fill(zToByte(0.49)); C.depth(0.47);
+    C.each(0, 0, 480, 270, (x, y) => mixHex(0x0b1015, 0x263640, clamp(1 - Math.hypot(x - 90, y - 60) / 380) * 0.9)); for (let j = 0; j < 3; j++) { C.rect(0, 74 + j * 86, 480, 7, 0x3c4a54); for (let i = 0; i < 6; i++) { const w = 46 + 22 * hash2(i, j, s), h = 38 + 22 * hash2(i, j, s + 1); C.rect(8 + i * 82, 74 + j * 86 - h, w, h, [0x5c4a34, 0x4a3c2c, 0x6a563a][(i + j) % 3]); C.rect(16 + i * 82, 74 + j * 86 - h + 12, 20, 11, 0xa09880); } } C.soften(11); bokeh(C, [[420, 30, 19, 0xb8d4dc, 0.36], [60, 20, 13, 0xb8d4dc, 0.28], [452, 120, 10, 0x8a2a24, 0.5]]); C.z.fill(zToByte(0.49)); C.depth(0.47);
     C.each(226, 0, 230, 262, (x, y) => {
       const L = 232 + 5 * valueNoise(y / 30, 1, s) + (y < 20 ? 0 : 0), R = 450 - 6 * valueNoise(y / 26, 2, s), B0 = 252 - 7 * valueNoise(x / 30, 3, s); if (x < L || x > R || y > B0) return -1;
       const c = C.at(x, y), obj = g2(x, y), base = obj >= 0 ? obj : mixHex(c, 0x8aa0a8, 0.2); if (y >= 20 && y < 27) return y < 22 || y === 26 ? 0x8a2a24 : mixHex(base, 0xb03c34, 0.4); if (x < L + 2 || x > R - 2 || y > B0 - 2) return mixHex(base, 0xc4d4d8, 0.5); if (x < L + 7 || x > R - 7) return (y % 4 < 1 ? mixHex(base, 0xc4d4d8, 0.36) : mixHex(base, 0x0a1014, 0.2));
@@ -1458,11 +1423,11 @@ CLOSEUPS.evidence_tag = {
     const side = (/** @type {boolean} */ f) => { B.c.fill(-1); sheet(B, P, { ramp: STOCK.manila, base: 6, seed: s + (f ? 0 : 2), tone: 1.1, fox: 7, wear: 1.5, rough: 0.4, shadow: null, shape: (u, v) => v > 20 - Math.min(u, 216 - u) * 0.5 || Math.min(u, 216 - u) > 40 }); B.ellipse(168, 76, 9, 9, 0x8a2a24); B.ellipse(168, 76, 4.5, 4.5, 0x10151a); if (f) { press(B, big(P, o.head ?? 'EVIDENCE', 108, 30, 15, { style: 'block', align: 'center', worn: 0.08, seed: s }), 0x8a2a24); [['CASE', o.no ?? '0417-B'], ['ITEM', o.item ?? 'Watch, still going'], ['FOUND', o.place ?? 'In the sealed room']].forEach(([a, b], i) => { print(B, P, [a], 14, 54 + i * 21, { face: 'ui' }); for (let u = 48; u < 204; u++) { const [x, y] = P.at(u, 65 + i * 21); B.tint(x, y, 0x8a7350); B.mark(x, y); } press(B, script(P, [b], 54, 49 + i * 21, { size: 1.6, seed: s + i, thick: 1.4 }).px, INK.blue); }); } else press(B, script(P, o.back ?? ['It was mine.', 'I lost it in 1987.'], 18, 40, { size: 2.2, lead: 32, seed: s + 5, thick: 1.6 }).px, INK.red); return lift(B, 0, 0, 320, 220, 168, 76); };
     layAll(ctx, o, C); KEPT.set(keyOf(o), { clock: ctx.clock, a: side(true), b: side(false) });
   },
-  lamp: (/** @type {any} */ o) => ({ x: 110, y: 24, radius: 320, color: o.light ?? 'head' }),
+  lights: (/** @type {any} */ o) => [lampAt(o, 110, 24, { color: o.light ?? 'head', radius: 320, k: 2.1 }), cool(o, 420, 60, 0.8)],
   draw(r, t, o, shot) {
-    const M = KEPT.get(keyOf(o)); if (!M) return; const T = held(t), k = stage(M, o, T, shot, 2.8, 4), a = ease(k) * Math.PI + 0.2 * Math.sin(T * 0.7), c = Math.cos(a), sw = Math.sin(T * 1.6) * 0.05 * (1 + (k > 0 && k < 1 ? 1 : 0)), X = 176, Y = 84, b = lit(r, o);
-    b.style({ z: 0.45, occ: 0 }); for (let i = 0; i < 90; i++) { const u = i / 90; b.rect(o.x + Math.round(X + u * 90), Math.round(Y - u * 74 + 16 * Math.sin(u * 3.1)), 2, 1, i % 5 < 2 ? 0xc8b48c : 0x8a7350); }
-    if (Math.abs(c) > 0.06) { const S = c > 0 ? M.a : M.b; if (Math.abs(c) > 0.5) cast(r, S, X + 9, Y + 10, o.x, 0.3, 0.46); hang(b.style({ z: 0.38, occ: 0 }), S, X, Y, o.x, sw, Math.abs(c), Math.abs(c) < 0.45 ? 0.34 : Math.abs(c) < 0.8 ? 0.14 : 0); } else b.style({ z: 0.38, occ: 0 }).rect(o.x + X - 1, Y - 12, 3, 112, 0x664c30);
+    const M = KEPT.get(keyOf(o)); if (!M) return; const T = held(t), k = stage(M, o, T, shot, 2.8, 4), a = ease(k) * Math.PI + 0.2 * Math.sin(T * 0.7), c = Math.cos(a), sw = Math.sin(T * 1.6) * 0.05 * (1 + (k > 0 && k < 1 ? 1 : 0)), X = 176, Y = 84, b = r.batch;
+    b.style({ z: 0.45, occ: 0, emis: 0 }); for (let i = 0; i < 90; i++) { const u = i / 90; b.rect(o.x + Math.round(X + u * 90), Math.round(Y - u * 74 + 16 * Math.sin(u * 3.1)), 2, 1, i % 5 < 2 ? 0xc8b48c : 0x8a7350); }
+    if (Math.abs(c) > 0.06) { const S = c > 0 ? M.a : M.b; if (Math.abs(c) > 0.5) cast(r, S, X + 9, Y + 10, o.x, 0.3, 0.46); hang(b.style({ z: 0.38, occ: 0, emis: 0 }), S, X, Y, o.x, sw, Math.abs(c), Math.abs(c) < 0.45 ? 0.34 : Math.abs(c) < 0.8 ? 0.14 : 0); } else b.style({ z: 0.38, occ: 0, emis: 0 }).rect(o.x + X - 1, Y - 12, 3, 112, 0x664c30);
     gloss(r, o.x, [240, 20, 210, 220], 0.5 + 0.4 * Math.sin(T * 0.35), 0.06); motes(r, t, o.x, seedOf(o), [30, 10, 300, 220], 6);
   },
 };
@@ -1478,12 +1443,12 @@ CLOSEUPS.darkroom_print = {
     const pic = snapshot(212, 148, { scene: o.scene ?? 'class', people: o.people ?? 7, extra: o.extra ?? true, far: 1, seed: s, face: o.face, ramp: RD }), steps = []; let prev = C;
     // five stages: the darks come first
     for (let q = 1; q <= 5; q++) { const D = new Cel(); D.c.set(base.c); mount(D, P, pic, 10, 10, { tint: (c, a, b) => { const lum = ((c >> 8) & 255) / 255, n = valueNoise(a / 26, b / 26, s + 7) * 0.24, v = clamp((q / 5) * 1.3 - lum * 0.5 - n + 0.06); return mixHex(RD[7], c, q === 5 ? 1 : Math.round(v * 4) / 4); } }); steps.push(change(base, D)); prev = D; }
-    void prev; layAll(ctx, o, C); const steel = TOP.steel;
-    KEPT.set(keyOf(o), { clock: ctx.clock, steps, tongs: sculpt([{ p: [[0, 0, 5, 6], [60, 34, 5, 12], [190, 110, 7, 20]], c: steel, b: 3 }, { p: [[8, 14, 5, 2], [66, 46, 5, 8], [190, 118, 7, 18]], c: steel, b: 2.4 }, { p: [[-4, -3, 6, 7], [6, 3, 6, 7]], c: P6([0x2a1010, 0x5c2220, 0x8a3a34]), b: 3 }], () => {}) });
+    void prev; layAll(ctx, o, C, near([[0, 270], [0, 170], [30, 200], [44, 270]], 0x060304, 9)); const steel = TOP.steel;
+    KEPT.set(keyOf(o), { clock: ctx.clock, steps, tongs: sculpt([{ p: [[0, 0, 5, 6], [60, 34, 5, 12], [190, 110, 7, 20]], c: steel, b: 3 }, { p: [[8, 14, 5, 2], [66, 46, 5, 8], [190, 118, 7, 18]], c: steel, b: 2.4 }, { p: [[-4, -3, 6, 7], [6, 3, 6, 7]], c: rampFrom([0x2a1010, 0x5c2220, 0x8a3a34], 6), b: 3 }], () => {}) });
   },
-  lamp: (/** @type {any} */ o) => ({ x: 400, y: 10, radius: 360, color: o.light ?? 'red' }),
+  lights: (/** @type {any} */ o) => [lampAt(o, 400, 10, { color: 'red', radius: 360, k: 2.1 }), { kind: 'fill', x: o.x + 90, y: 200, radius: 260, k: 0.9, color: 'red', gi: 0 }],
   draw(r, t, o, shot) {
-    const M = KEPT.get(keyOf(o)); if (!M) return; const n = M.steps.length, k = stage(M, o, t, shot, 7.5, 1), i = Math.min(n, Math.floor(k * n + (k > 0 ? 0.3 : 0))), b = lit(r, o), T = held(t); if (i > 0) { b.style({ z: 0.44, occ: 0 }); for (const q of M.steps[i - 1]) b.rect(o.x + q[0], q[1], q[2], 1, q[3]); }
+    const M = KEPT.get(keyOf(o)); if (!M) return; const n = M.steps.length, k = stage(M, o, t, shot, 7.5, 1), i = Math.min(n, Math.floor(k * n + (k > 0 ? 0.3 : 0))), b = r.batch, T = held(t); if (i > 0) { b.style({ z: 0.44, occ: 0, emis: 0 }); for (const q of M.steps[i - 1]) b.rect(o.x + q[0], q[1], q[2], 1, q[3]); }
     // the bath rocks: bands of red light run over it; the tongs push the sheet under
     if (r.fx) { r.fx.style({ blend: 'add', z: 0.43, lit: false, gain: 1 }); for (let y = 48; y < 238; y += 2) { const x0 = 96 - (y - 42) * 0.13 + 4, x1 = 394 + (y - 47) * 0.13 - 4; for (let q = 0; q < 3; q++) { const c = ((q * 130 + T * 26 + 26 * Math.sin(y / 15 + T * 1.3 + q) + y * 0.7) % 390) + 60, w = 8 + 9 * (0.5 + 0.5 * Math.sin(y / 9 + q * 2 + T)), a = Math.max(x0, Math.round(c)), e = Math.min(x1, Math.round(c + w)); if (e > a) r.fx.rect(o.x + Math.round(a), y, Math.round(e - a), 1, 0xd84a3a, 0.13); } } }
     const px = 322 + Math.round(6 * Math.sin(T * 0.9)), py = 176 + Math.round(4 * Math.sin(T * 0.9 + 1)); cast(r, M.tongs, px + 7, py + 10, o.x, 0.35); stamp(b.style(S_TOOL), M.tongs, px, py, o.x);
@@ -1500,10 +1465,10 @@ CLOSEUPS.checklist_ticked = {
     items.forEach((/** @type {string} */ l, /** @type {number} */ i) => { const v = 64 + i * lead; for (let q = 0; q < 14; q++) for (const [u, w] of [[20 + q, v], [20 + q, v + 14], [20, v + q], [34, v + q]]) { const [x, y] = P.at(u, w); C.tint(x, y, 0x4a4844); C.mark(x, y); } press(C, setLine(P, l, 46, v + 3, { machine: true, worn: 0.14, seed: s, double: true }), 0x24242a); for (let u = 46; u < 216; u++) { const [x, y] = P.at(u, v + 17); if (u % 3) C.tint(x, y, mixHex(C.at(x, y), 0x5c5a54, 0.4)); } if (i !== open) strokes.push([[20, v + 6], [26, v + 13], [39, v - 4]]); });
     if (o.query !== false) { const a = 54 + widthOf(items[open]), q = 62 + open * lead; strokes.push([[a, q + 5], [a + 4, q], [a + 11, q], [a + 13, q + 5], [a + 7, q + 10], [a + 6, q + 14]], [[a + 6, q + 19], [a + 6, q + 20]]); }
     // the clamp
-    C.poly([[196, 0], [318, 0], [310, 46], [200, 42]], (x, y) => TOP.steel[clamp(Math.round(5.4 - (x - 196) / 60 - (y > 36 ? 2 : 0) + (y < 4 ? 1 : 0) + (valueNoise(x / 30, y / 2, s) > 0.72 ? 0.7 : 0)), 0, 8)]); C.ellipse(256, 20, 9, 9, TOP.steel[1]); C.ellipse(256, 21, 7, 7, TOP.cloth[2]); C.soften(focus(56, 10));
-    const S = drawn(P, strokes, { thick: 3, dry: 0.08, seed: s }); layAll(ctx, o, C); KEPT.set(keyOf(o), { clock: ctx.clock, S, ink: inked(S, C, inkOf(o.ink, 'blue')), hand: handOf('write', { role: 'nurse', turn: 0.24, ...o, tool: o.tool ?? 'pen', k: 0.94 }) });
+    C.poly([[196, 0], [318, 0], [310, 46], [200, 42]], (x, y) => TOP.steel[clamp(Math.round(5.4 - (x - 196) / 60 - (y > 36 ? 2 : 0) + (y < 4 ? 1 : 0) + (valueNoise(x / 30, y / 2, s) > 0.72 ? 0.7 : 0)), 0, 8)]); C.ellipse(256, 20, 9, 9, TOP.steel[1]); C.ellipse(256, 21, 7, 7, TOP.cloth[2]); C.soften(focus(56, 10)); bokeh(C, [[440, 30, 22, 0xb8d4dc, 0.36], [404, 64, 10, 0xb8d4dc, 0.24], [30, 24, 14, 0xe8be70, 0.4]]);
+    const S = drawn(P, strokes, { thick: 3, dry: 0.08, seed: s }); layAll(ctx, o, C); KEPT.set(keyOf(o), { clock: ctx.clock, S, ink: inked(S, C, inkOf(o.ink, 'blue')), hand: handOf('write', { ...o, tool: o.tool ?? 'pen', k: 0.94 }) });
   },
-  lamp: (/** @type {any} */ o) => ({ x: 100, y: 30, radius: 330, color: o.light ?? 'head' }),
+  lights: (/** @type {any} */ o) => [lampAt(o, 100, 30, { color: o.light ?? 'head', radius: 330 }), cool(o, 430, 60, 0.7)],
   draw(r, t, o, shot) { const M = KEPT.get(keyOf(o)); if (M) writes(r, t, o, shot, M, 7, { delay: 1, away: [44, 34] }); },
 };
 
@@ -1521,31 +1486,34 @@ CLOSEUPS.plan_room = {
     const [u, v, w, h] = o.room ?? [274, 92, 88, 92], S = drawn(P, [[[u, v + 1], [u + w, v - 2], [u + w + 2, v + h], [u, v + h + 1]], [[u - 4, v + h * 0.42], [u + 8, v + h * 0.4]], [[u - 4, v + h * 0.58], [u + 8, v + h * 0.6]]], { thick: 3, dry: 0.1, seed: s }), N = script(P, o.note ?? ['there is', 'a light', 'in here'], u + 12, v + 10, { size: 1.8, lead: 24, seed: s, thick: 2, dry: 0.06, slant: 0.1 }), a = S.n / (S.n + N.n + 30); for (const q of S.px) q[3] *= a; for (const q of S.way) q[2] *= a; for (const q of N.px) S.px.push([q[0], q[1], q[2], a + (1 - a) * q[3]]); for (const q of N.way) S.way.push([q[0], q[1], a + 0.001 + (0.999 - a) * q[2], q[3]]);
     // a brass rule and weights at the edge of the sheet
     C.each(0, 250, 300, 20, (x, y) => (y > 251 + x * 0.02 ? [0xe8d0a0, 0xc9a46a, 0x8a6a3b][y < 254 + x * 0.02 ? 0 : x % 12 < 1 && y < 262 + x * 0.02 ? 2 : 1] : -1)); C.soften(focus(70, 12)); layAll(ctx, o, C);
-    KEPT.set(keyOf(o), { clock: ctx.clock, S, ink: inked(S, C, inkOf(o.ink, 0xd05a48)), hand: handOf('write', { role: 'engineer', turn: -0.14, ...o, tool: o.tool ?? 'red', k: 0.92 }) });
+    KEPT.set(keyOf(o), { clock: ctx.clock, S, ink: inked(S, C, inkOf(o.ink, 0xd05a48)), hand: handOf('write', { ...o, tool: o.tool ?? 'red', k: 0.92 }) });
   },
-  lamp: (/** @type {any} */ o) => ({ x: 300, y: 30, radius: 340, color: o.light ?? 'lamp' }),
+  lights: (/** @type {any} */ o) => [lampAt(o, 300, 30, { radius: 340, k: 2.4 }), cool(o, 40, 210, 0.7)],
   draw(r, t, o, shot) { const M = KEPT.get(keyOf(o)); if (M) writes(r, t, o, shot, M, 7.5, { delay: 1.2, away: [50, 40], motes: [180, 10, 290, 190] }); },
 };
 
 // Where a tighter shot of a bay looks (px of the bay): the thing that changes
-/**
- * The colours of what moves (hands, pens, cards), as single px among those most like them: the palette of a chapter is fitted to what was
- * painted, so a hand keeps its own skin and does not borrow the brown of the paper. @param {any} ctx @param {any} o
- */
-function crumbs(ctx, o) {
-  const M = KEPT.get(keyOf(o)), pb = ctx.L.surface, l = lampOf(o), n = new Map(); if (!M) return;
-  const see = (/** @type {any} */ q, deep = 0) => { if (!q || typeof q !== 'object' || deep > 2) return; if (q.c instanceof Int32Array) { for (let i = 0; i < q.c.length; i += 3) if (q.c[i] >= 0) { const t = l.tone(q.c[i], 0.9); n.set(t, (n.get(t) ?? 0) + 1); } } else if (Array.isArray(q) ? q.length < 40 : q.constructor === Object) for (const v of Object.values(q)) see(v, deep + 1); };
-  see(M); const a = pb.albedo, used = new Set();
-  for (const [t] of [...n].sort((p, q) => q[1] - p[1] || p[0] - q[0]).slice(0, 44)) {
-    let best = 1e9, at = -1;
-    for (let i = 0; i < 2400; i++) { const y = Math.floor(hash2(i, 5, 31) * 134) * 2, x = Math.floor(hash2(i, 6, 31) * 238) * 2 + (((y >> 1) & 1) ^ (o.x & 1)), j = (y * pb.w + o.x + x) * 4, d = (a[j] - (t >> 16)) ** 2 + (a[j + 1] - ((t >> 8) & 255)) ** 2 + (a[j + 2] - (t & 255)) ** 2; if (d < best && !used.has(j)) { best = d; at = j; } }
-    if (at >= 0) { used.add(at); a[at] = t >> 16; a[at + 1] = (t >> 8) & 255; a[at + 2] = t & 255; }
-  }
-}
 const MARKS = /** @type {Record<string, number[]>} */ ({
   letter_written: [165, 160], report_stamped: [270, 180], ledger_struck: [150, 170], map_marked: [270, 150], typewriter_line: [195, 150], photo_held: [225, 125], photo_changes: [235, 125], newspaper_ringed: [285, 190], badge_turns: [196, 135], telegram_pasted: [165, 150],
   calendar_torn: [228, 150], notebook_pencil: [165, 130], child_drawing: [320, 165], door_sign: [214, 130], chalkboard_line: [145, 110], ticket_clipped: [270, 135], book_underlined: [185, 150], envelope_opened: [230, 110], punch_card: [248, 140], xray_box: [205, 140],
   wanted_poster: [225, 150], evidence_tag: [215, 140], darkroom_print: [245, 140], checklist_ticked: [195, 150], plan_room: [320, 150],
 });
-for (const [kind, def] of Object.entries(CLOSEUPS)) { const paint = def.paint; def.paint = (/** @type {any} */ ctx, /** @type {any} */ o) => { SIDE = sideOf(o); KEY = [SIDE * 0.62, -0.78]; paint(ctx, o); crumbs(ctx, o); }; def.mark = (/** @type {any} */ o) => [o.x + MARKS[kind][0], MARKS[kind][1]]; def.lights = () => []; }   // (their light is painted: Lamp)
+for (const [kind, def] of Object.entries(CLOSEUPS)) def.mark = (/** @type {any} */ o) => [o.x + MARKS[kind][0], MARKS[kind][1]];
 // Colours that are drawn live and lie on no baked layer: the hand, its sleeve and cuff (for the palette of the chapter)
+for (const def of Object.values(CLOSEUPS)) def.ramps = (/** @type {any} */ o) => { const w = wear(o); return [w.skin, w.sleeve, w.cuff]; };
+
+// Every bay by its own drawn lamp: what it bakes and what it draws live take the same four steps, and the engine's light leaves it alone
+for (const def of Object.values(CLOSEUPS)) {
+  const paint = def.paint, draw = def.draw, own = def.lights, shades = new Map(), shade = (/** @type {any} */ o) => { const k = keyOf(o); let s = shades.get(k); if (!s) shades.set(k, s = shadeOf(o, own(o))); return s; };
+  def.lights = () => [];
+  def.paint = (/** @type {any} */ ctx, /** @type {any} */ o) => { ctx.L.surface.needMat?.(); SHADE = shade(o); try { paint(ctx, o); } finally { SHADE = null; } };
+  def.draw = (/** @type {any} */ r, /** @type {number} */ t, /** @type {any} */ o, /** @type {any} */ shot) => {
+    const S = shade(o), B = r.batch, mat = plainMat(); let glow = false;
+    const b = { style(/** @type {any} */ s) { glow = (s.emis ?? 0) >= 40; B.style({ ...s, mat }); return b; }, rect(/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {number} */ c) {
+      if (glow) { B.rect(x, y, w, h, c); return b; } x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
+      for (let v = y; v < y + h;) { const dv = Math.min(y + h - v, 2 - (v & 1)); let a = x, q = S(x - o.x, v, c); for (let u = x + 2 - (x & 1); u < x + w; u += 2) { const n = S(u - o.x, v, c); if (n !== q) { B.rect(a, v, u - a, dv, q); a = u; q = n; } } B.rect(a, v, x + w - a, dv, q); v += dv; }
+      return b;
+    } };
+    draw(new Proxy(r, { get: (q, k) => (k === 'batch' ? b : k === 'fx' ? q.fx : typeof q[k] === 'function' ? q[k].bind(q) : q[k]) }), t, o, shot); B.style({ mat: 0 });
+  };
+}

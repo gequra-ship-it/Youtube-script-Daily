@@ -10,9 +10,12 @@ inside the renderer:
   takes, report = voice_check.guard(takes, voice_check.kokoro_maker(k, VOICE, SPEED))     # speaks the bad ones again, keeps the best take
 
 AGAIN (speak it again): length, silence, repeat, clip, click, dc, hiss, loud, pitch, buzz, cut, empty, words
-WARN  (listen once):     flat, tune (neighbours with the same melody), breath (long sentence without a pause)"""
+WARN  (listen once):     flat, tune (neighbours with the same melody), breath (long sentence without a pause),
+                         heard (a word that sounds like another one in every take: the recogniser's ear or ours, a person decides)"""
 import argparse
+import atexit
 import difflib
+import functools
 import importlib.util
 import json
 import math
@@ -27,8 +30,10 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import say  # noqa: E402
+import store  # noqa: E402
+import tts_text  # noqa: E402
 
-WARN_ONLY = {"flat", "tune", "breath"}
+WARN_ONLY = {"flat", "tune", "breath", "heard"}
 # seconds = weights x (1, vowels, long vowels, stresses, consonants, commas); fitted on 261 sentences of bm_george at 0.85.
 # Another voice or speed only needs one factor, which is the median of the file itself.
 WEIGHTS = np.array([.4584, .1082, .0404, .0978, .06, .0473])
@@ -261,9 +266,7 @@ def check(takes, sr=24000, asr=None, ref=None):
         print(f"voice_check: the whole voice has noise {-ref['hiss']:.0f} dB under it; speaking again will not help")
     if asr:
         for (t, x), f in zip(takes, found):
-            wrong = compare(t, asr(np.asarray(x, np.float32), sr))
-            if wrong:
-                f.append(("words", "; ".join(f"'{a or '-'}' heard as '{b or '-'}'" for a, b in wrong[:6])))
+            add_words(f, misheard(t, asr(np.asarray(x, np.float32), sr, t)))
     row = lambda i, keep: {"n": i, "text": takes[i][0], "why": [f"{k}: {w}" for k, w in found[i] if (k in WARN_ONLY) != keep]}  # noqa: E731
     return {"sentences": len(takes), "ref": ref, "measures": ms,
             "again": [row(i, True) for i, f in enumerate(found) if any(k not in WARN_ONLY for k, _ in f)],
@@ -271,27 +274,50 @@ def check(takes, sr=24000, asr=None, ref=None):
 
 
 # ---------- word for word, when a speech recogniser is present ----------
-def listener(model):
-    """A function (audio, sr) -> text. model: a faster-whisper folder or a whisper.cpp .bin file, both already on disk."""
+def _worker(model, device):
+    """faster-whisper in its own Python (asr_worker.py beside this file)"""
+    from scipy.signal import resample_poly
+    python = next((p for p in (os.path.join(os.path.dirname(os.path.abspath(model)), "venv", *q) for q in (("Scripts", "python.exe"), ("bin", "python"))) if os.path.exists(p)), None)
+    if not python:
+        if not importlib.util.find_spec("faster_whisper"):
+            raise OSError(f"no Python with faster-whisper: wanted a venv beside {model}")
+        python = sys.executable
+    p = subprocess.Popen([python, os.path.join(os.path.dirname(os.path.abspath(__file__)), "asr_worker.py"), model, device], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    atexit.register(p.kill)
+    first = p.stdout.readline()
+    if not first:
+        raise OSError("the speech recogniser did not start")
+
+    def hear(x, sr, text=""):
+        g = math.gcd(sr, 16000)
+        y = resample_poly(np.asarray(x, np.float32), 16000 // g, sr // g).astype("<f4") if sr != 16000 else np.asarray(x, "<f4")
+        p.stdin.write(json.dumps({"n": len(y), "text": say.spoken(text) if text else ""}).encode() + b"\n" + y.tobytes())
+        p.stdin.flush()
+        line = p.stdout.readline()
+        if not line:
+            raise RuntimeError("the speech recogniser stopped")
+        return json.loads(line)
+    hear.device = json.loads(first)["ready"]
+    hear.close = p.kill
+    return hear
+
+
+ASR_HOME = os.path.join(store.models(), "asr")  # small.en/ and the venv that runs it
+
+
+def listener(model=None, device="cuda"):
+    """A function (audio, sr, sentence) -> what the recogniser made of it, for misheard().
+    model: a faster-whisper folder (default: small.en on the D drive) or a whisper.cpp .bin file, both already on disk."""
+    model = model or os.path.join(ASR_HOME, "small.en")
     if not os.path.exists(model):
         raise OSError(f"no speech model at {model}; nothing is downloaded from here")
     if os.path.isdir(model):
-        if not importlib.util.find_spec("faster_whisper"):
-            raise OSError("this model needs the faster-whisper package")
-        from faster_whisper import WhisperModel
-        w = WhisperModel(model, device="auto", compute_type="default", local_files_only=True)
-
-        def hear(x, sr):
-            from scipy.signal import resample_poly
-            y = resample_poly(x, 2, 3).astype(np.float32) if sr == 24000 else x
-            parts, _ = w.transcribe(y, language="en", beam_size=5, condition_on_previous_text=False, without_timestamps=True)
-            return " ".join(p.text.strip() for p in parts)
-        return hear
+        return _worker(model, device)
     exe = os.environ.get("WHISPER_CLI") or shutil.which("whisper-cli")
     if not exe:
         raise OSError("this model needs whisper-cli (whisper.cpp); put its path into WHISPER_CLI")
 
-    def hear(x, sr):
+    def hear(x, sr, text=""):
         import soundfile as sf
         from scipy.signal import resample_poly
         with tempfile.TemporaryDirectory() as d:
@@ -302,23 +328,68 @@ def listener(model):
     return hear
 
 
-def compare(text, heard):
-    """[(expected, heard)] where the two differ for the ear: spelling, homophones and close names count as the same"""
+NO = re.compile(r"n't$|^(?:no|not|never|none|nobody|nothing|nor)$")
+
+
+def compare(text, heard, sure=()):  # heard may also be the whole reply of listener()
+    """[(expected, heard)] where the two differ for the ear: spelling, homophones and close names count as the same.
+    sure: [[word, probability], ...] of the recogniser; with it a word that only sounds close (back / black, had / has) is found too"""
+    if isinstance(heard, dict):
+        heard, sure = heard["heard"], heard["sure"]
+
     def split(t):
         return re.findall(r"[a-z']+", say.spoken(t).lower().replace("-", " "))
     a, b = split(text), split(heard)
+    fit = [(w, p) for word, p in sure for w in re.findall(r"[a-z']+", word.lower())]
+    fit = [p for _, p in fit] if [w for w, _ in fit] == a else None
+    known, written = _known(), set(re.findall(r"[A-Za-z']+", text.replace("’", "'")))
     sound = lambda ws: re.sub(r"[ˈˌː ]", "", "".join(say.ipa([" ".join(ws)])))  # noqa: E731
     out = []
     for tag, i, j, k, n in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
         if tag == "equal":
             continue
         x, y = sound(a[i:j]) if j > i else "", sound(b[k:n]) if n > k else ""
-        if x and y and difflib.SequenceMatcher(None, x, y, autojunk=False).ratio() >= .66:
-            continue
-        if {*a[i:j], *b[k:n]} <= {"a", "the", "an", "and", "of"}:  # recognisers drop these themselves
+        like = difflib.SequenceMatcher(None, x, y, autojunk=False).ratio() if x and y else 0
+        if like >= .66:
+            plain = [q for q in range(i, j) if a[q] in known and a[q] in written]  # a name is never written the way it was respelled
+            if x == y or not (sum(bool(NO.search(w)) for w in a[i:j]) != sum(bool(NO.search(w)) for w in b[k:n]) or fit and any(fit[q] < .035 for q in plain)):
+                continue
+        elif {*a[i:j], *b[k:n]} <= {"a", "the", "an", "and", "of"}:  # recognisers drop these themselves
             continue
         out.append((" ".join(a[i:j]), " ".join(b[k:n])))
     return out
+
+
+@functools.lru_cache(1)
+def _known():
+    with open(tts_text.WORDS_FILE, encoding="utf-8") as f:
+        return {w.lower() for w in f.read().split()}
+
+
+def misheard(text, reply):
+    """reply: what listener() gave back for this sentence -> [(expected, heard)]"""
+    if isinstance(reply, str):
+        return compare(text, reply)
+    bare = [re.sub(r"[^a-z']", "", w) for w in say.spoken(text).lower().split()] + [""]
+    clean = lambda w: re.sub(r"[^a-z']", "", w.lower())  # noqa: E731
+    # the sentence itself may double a word (had had), and a name may begin like the word before it (her Hefa)
+    twice = [clean(w) for i, w, p in reply["twice"] if p > (-2 if bare[i + 1][:2] == clean(w)[:2] else -4.5) and bare[i + 1] != clean(w) and (not bare[i + 1] or bare[i + 1] in _known())]
+    found = compare(text, reply["heard"], reply["sure"])
+    return found + [(w, f"{w} {w}") for w in twice if not any(w in b.split() for _, b in found)]
+
+
+def add_words(faults, wrong):
+    """puts what the recogniser found into the faults of a sentence, in place"""
+    if wrong:
+        faults.append(("words", "; ".join(f"'{a or '-'}' heard as '{b or '-'}'" for a, b in wrong[:6])))
+    else:  # every word once and in order: two alike sounds are the sentence itself (didn't even / sound sad)
+        faults[:] = [q for q in faults if q[0] != "repeat"]
+
+
+def alike(a, b):
+    """do two pieces of text nearly sound the same? quarry / query"""
+    x, y = (re.sub(r"[ˈˌː ]", "", say.ipa([w])[0]) if w else "" for w in (a, b))
+    return bool(x and y) and difflib.SequenceMatcher(None, x, y, autojunk=False).ratio() >= .5
 
 
 # ---------- speaking again ----------
@@ -349,7 +420,7 @@ def retake(make, text, ref, sr=24000, asr=None, first=None, tries=6):
     if two:
         plans.insert(2, ("two halves", lambda: np.concatenate([make(two[0], 1., 0), np.zeros(int(.12 * sr), np.float32), make(two[1], 1., 0)])))
     plans.append(("speed 1.05", lambda: make(text, 1.05, 0)))
-    best, paces = None, []
+    best, paces, ears = None, [], []
     for name, go in ([("as it was", lambda: first)] if first is not None else []) + plans[:tries]:
         x = np.asarray(go(), np.float32)
         faults = judge(text, measure(text, x, sr), want, ref)
@@ -358,7 +429,13 @@ def retake(make, text, ref, sr=24000, asr=None, first=None, tries=6):
         if len(paces) > 2 and max(paces) / min(paces) < 1.06 and [k for k, _ in faults] == ["length"]:
             faults = []  # three different ways all take this long: the sentence is like that
         if asr:
-            faults += [("words", f"'{a}' heard as '{b}'") for a, b in compare(text, asr(x, sr))]
+            wrong = misheard(text, asr(x, sr, text))
+            ears.append({w for w, h in wrong if alike(w, h)})
+            always = set.intersection(*ears) if len(ears) > 3 else set()
+            if wrong and all(w in always for w, _ in wrong):  # spoken four times in different ways, always heard so
+                faults.append(("heard", "; ".join(f"'{a}' sounds like '{b}'" for a, b in wrong)))
+            else:
+                add_words(faults, wrong)
         cost = sum(1 if k in WARN_ONLY else 10 for k, _ in faults)
         if best is None or cost < best[0]:
             best = (cost, x, faults, name)
@@ -377,6 +454,9 @@ def guard(takes, make, sr=24000, asr=None, tries=6):
         x, faults, how = retake(make, text, report["ref"], sr, asr, old, tries)
         takes[row["n"]] = (text, x)
         hard = [f"{k}: {w}" for k, w in faults if k not in WARN_ONLY]
+        soft = [f"{k}: {w}" for k, w in faults if k == "heard"]
+        if soft:
+            report["warn"].append({"n": row["n"], "text": text, "why": soft})
         report["left" if hard else "fixed"].append({"n": row["n"], "text": text, "was": row["why"], "how": how, **({"why": hard} if hard else {})})
     return takes, report
 

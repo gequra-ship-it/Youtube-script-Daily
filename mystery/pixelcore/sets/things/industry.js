@@ -98,28 +98,28 @@ class Pad {
     if (F > 0 && m.k !== 'plain') {
       const c = h2(lx >> 1, ly >> 1, s);
       switch (m.k) {
-        case 'cast': if (c < 0.035 * F) t -= 0.7; else if (c > 0.98) t += 0.6; break;
-        case 'sheet': { const g = h2(lx >> 2, ly, s + 1); if (g < 0.05 * F) t -= 0.7; else if (g > 0.965) t += 0.8; break; }
-        case 'paint': { const n = noise(lx / 2.1, ly / 23, s + 2); if (F > 0.4) t += n > 0.84 ? 0.45 : n < 0.17 ? -0.5 : 0; if (ly > H * 0.8 && c < 0.12 * F) t -= 0.5; break; }   // (rain and hands wear paint in streaks)
-        case 'rust': { const n = noise(lx / 2.8, ly / 9, s) * 0.5 + noise(lx / 12, ly / 9, s + 4) * 0.5; t += n > 0.64 ? 0.5 : n < 0.36 ? -0.6 : 0; if (c < 0.05 * F) t -= 0.7; break; }
+        case 'cast': break;
+        case 'sheet': break;
+        case 'paint': if (H > 14 && ly > H - 3) t -= 0.6; break;   // (one band of dirt along the foot)
+        case 'rust': { const n = noise(lx / 2.8, ly / 9, s) * 0.5 + noise(lx / 12, ly / 9, s + 4) * 0.5; t += n > 0.64 ? 0.5 : n < 0.36 ? -0.6 : 0; break; }
         case 'wood': {
           const v = o.dir === 'v', along = v ? ly : lx, across = v ? lx : ly, u = Math.max(3, Math.round(m.u * this.k)), b = Math.floor(across / u), e = h2(b, 5, s);
-          t += (e - 0.5) * 0.9;
-          if (across % u === 0 && b > 0) t -= 1.5; else if (F > 0.3 && h2(Math.floor((along + e * 19) / 5), across, s + 3) < 0.12) t -= 0.8; else if (across % u === 1 && u > 3) t += 0.5;
+          t += e > 0.8 ? 0.5 : e < 0.2 ? -0.5 : 0;
+          if (across % u === 0 && b > 0) t -= 1.5; else if (F > 0.3 && u > 4 && across % u === u >> 1 && h2(Math.floor((along + e * 19) / 9), b, s + 3) < 0.3) t -= 0.7;
           break;
         }
         case 'rope': t += ((lx + ly * 2) % 4 < 2 ? 0.55 : -0.75); break;
-        case 'sack': if (((lx + ly) & 1) === 0 && c < 0.3 * F) t -= 0.6; else if (noise(lx / 6, ly / 4, s) > 0.68) t -= 0.6; break;
+        case 'sack': if (noise(lx / 6, ly / 4, s) > 0.68) t -= 0.6; break;
         case 'cloth': { const n = noise(lx / 3.4 + ly / 26, ly / 24, s); t += n > 0.68 ? 0.5 : n < 0.34 ? -0.7 : 0; break; }   // (folds that hang)
         case 'brick': {
           const ch = Math.max(3, Math.round(3.2 * this.k)), cw = Math.max(5, Math.round(8 * this.k)), row = Math.floor(ly / ch), q = lx + (row & 1) * (cw >> 1) + Math.floor(h1(row + s) * 2), col = Math.floor(q / cw), e = h2(col, row, s);
-          t += e < 0.16 ? -0.9 : e > 0.84 ? 0.8 : 0;
+          t += e < 0.08 ? -0.9 : e > 0.94 ? 0.8 : 0;
           if (ly % ch === ch - 1 || q % cw === 0) t -= 1.3;
           break;
         }
         case 'block': {
           const ch = Math.max(4, Math.round(m.u * this.k)), cw = Math.round(ch * 1.9), row = Math.floor(ly / ch), q = lx + Math.floor(h1(row * 3 + s) * cw), e = h2(Math.floor(q / cw), row, s);
-          t += (e - 0.5) * 1.3; if (ly % ch === ch - 1 || q % cw === 0) t -= 1.3; else if (c < 0.06) t -= 0.7;
+          t += e < 0.12 ? -0.6 : e > 0.9 ? 0.6 : 0; if (ly % ch === ch - 1 || q % cw === 0) t -= 1.3;
           break;
         }
         case 'lump': { const n = noise(lx / 2.4, ly / 2, s); t += n > 0.62 ? 1 : n < 0.38 ? -1.1 : 0; break; }
@@ -131,11 +131,11 @@ class Pad {
     // age: rust and bare places start at edges and seams and run down; the middle of a sheet stays whole
     const wear = o.wear ?? this.wear;
     if (m.age > 0 && wear > 0 && F > 0) {
-      const edge = Math.min(lx, ly, W - 1 - lx, H - 1 - ly), nn = noise(x / 4.6, y / 3.4, this.seed + 9), run = noise(x / 1.7, y / 11, this.seed + 12);
-      const q = nn * 0.56 + run * 0.22 + (edge <= 0 ? 0.2 : edge <= 1 ? 0.12 : 0) + 0.16 * (ly / Math.max(1, H)) ** 2, lim = 1.02 - 0.47 * wear * (0.5 + 0.5 * m.age);
+      const edge = Math.min(lx, ly, W - 1 - lx, H - 1 - ly), nn = noise(x / 7, y / 5, this.seed + 9), run = noise(x / 2.6, y / 14, this.seed + 12);
+      const q = nn * 0.56 + run * 0.22 + (edge <= 0 ? 0.2 : edge <= 1 ? 0.12 : 0) + 0.16 * (ly / Math.max(1, H)) ** 2, lim = 1.06 - 0.44 * wear * (0.5 + 0.5 * m.age);
       if (q > lim) {
-        if (m.k === 'wood') t -= 1; else { const deep = q > lim + 0.07; id = M.rust.r; t = (deep ? 1.8 : 2.8) + (c2(lx, ly, s) - 0.5) * 1.2 + (t - m.t) * 0.5; }
-      } else if (m.k === 'paint' && q > lim - 0.028) t += 0.9;
+        if (m.k === 'wood') { if (edge < 3) t -= 0.7; } else { const deep = q > lim + 0.07; id = M.rust.r; t = (deep ? 2 : 2.8) + (t - m.t) * 0.5; }
+      }
     }
     this.id[i] = id; this.tone[i] = t; if (!o.same) { this.nx[i] = nx; this.ny[i] = ny; this.lv[i] = this.level; }
     this.em[i] = o.emis ?? 0; this.fast[i] = this.pen;

@@ -47,16 +47,20 @@ wide.forEach((kind, i) => add(`biome_${kind}`, 5, {
   ],
 }));
 
-// the four beats, with somebody and with a thing
+// the four beats, with somebody and with a thing: the blow as a lunge and as a cut, then a tear, a whip and a thing that comes nearer by itself
 [yard, room].forEach((kind, i) => add(`beats_${i + 1}`, 6, {
   biome: { kind },
   people: [{ id: 'hero', role: 'researcher', x: 380 }, { id: 'stalker', role: casts[(i * 7 + 4) % casts.length], x: 840, dir: -1 }, { id: 'behind', role: casts[3], x: 560, depth: 3 }],
-  rows: [{ p: 1, type: 'follow', who: 'hero' }, { p: 2, f: 0.6, beat: 'startle', who: 'hero', threat: 'stalker', strength: 3 - i, appear: true, gone: !i }, { p: 4, beat: 'dread', who: 'hero', dur: 9, strength: 2 + (i ? 0 : 1) }, { p: 5, f: 0.3, beat: 'reveal', who: 'hero', threat: 'behind' }, { p: 6, beat: 'relief', who: 'hero' }], cover: ['hero', 'behind'],
+  rows: [{ p: 1, type: 'follow', who: 'hero' }, { p: 2, f: 0.6, beat: 'startle', who: 'hero', threat: 'stalker', strength: 3 - i, appear: Boolean(i), gone: !i, physical: Boolean(i) }, { p: 4, beat: 'dread', who: 'hero', dur: 9, strength: 2 + (i ? 0 : 1) }, { p: 5, f: 0.3, beat: 'reveal', who: 'hero', threat: 'behind' }, { p: 6, beat: 'relief', who: 'hero' }], cover: ['hero', 'behind'],
 }));
+add('beats_3', 6, {
+  biome: { kind: yard }, people: [{ id: 'hero', role: 'nurse', x: 300 }, { id: 'stalker', role: 'monk', x: 560, dir: -1 }, { id: 'far', role: 'farmer', x: 1100, dir: -1, depth: 3 }],
+  rows: [{ p: 1, type: 'hold', on: 'hero', at: 'left3' }, { p: 1, f: 0.5, type: 'whip', on: 'far' }, { p: 2, f: 0.5, beat: 'startle', who: 'hero', threat: 'stalker', strength: 1, shape: 'tear' }, { p: 3, f: 0.6, beat: 'startle', who: 'hero', strength: 2, shape: 'black' }, { p: 4, f: 0.6, beat: 'dread', mode: 'rise', who: 'hero', threat: 'stalker', dur: 12 }, { p: 6, f: 0.3, beat: 'relief', who: 'hero', emote: 'breath' }], cover: ['hero', 'far'],
+});
 const signs = Object.keys(EMOTES);
 parts(signs, 6).forEach((some, i) => add(`emotes_${i + 1}`, 2, {
-  biome: { kind: room }, people: some.map((id, k) => ({ id: `who${k}`, role: casts[(k * 5 + i) % casts.length], x: 250 + k * 84, dir: k % 2 ? -1 : 1 })), emotes: some.flatMap((kind, k) => [{ who: `who${k}`, kind, p: 1, f: 0.25, dur: 6 }, { who: `who${k}`, kind, p: 2, f: 0.02, dur: 8 }]),
-  rows: [{ p: 1, type: 'hold', on: `who${some.length >> 1}` }, { p: 2, type: 'hold', on: 'who0', size: 'closeup' }],
+  biome: { kind: room }, people: some.map((id, k) => ({ id: `who${k}`, role: casts[(k * 5 + i) % casts.length], x: 300 + k * 58, dir: k % 2 ? -1 : 1 })), emotes: some.flatMap((kind, k) => [{ who: `who${k}`, kind, p: 1, f: 0.25, dur: 6, ...(kind === 'picture' ? { items: ['eye', 'no', 'door'] } : {}) }, { who: `who${k}`, kind, p: 2, f: 0.02, dur: 8, ...(kind === 'picture' ? { items: ['lamp', 'stairs'], mood: 'danger' } : {}) }]),
+  rows: [{ p: 1, type: 'hold', on: `who${some.length >> 1}`, keep: true, long: true }, { p: 2, type: 'hold', on: `who${some.length >> 1}`, at: 'center', size: 'medium', keep: true, long: true }],
 }));
 
 parts(casts, 8).forEach((cast, i) => add(`people_${i + 1}`, 3, {
@@ -92,6 +96,6 @@ parts(Object.keys(OBJECTS), 9).forEach((some, i) => add(`objects_${i + 1}`, 3, {
   rows: [0, 1, 2].map((k) => ({ p: k + 1, type: 'drift', x: k * 480, dx: 14 })), cover: some,
 }));
 
-export const EPISODE = { slug: 'foundation_lab', seed: 7114, biomes: STAGES, chapters: Object.fromEntries(LAB.map((q, i) => [i + 1, q.chapter])) };
+export const EPISODE = { slug: 'foundation_lab', seed: 7114, lead: 'researcher', biomes: STAGES, chapters: Object.fromEntries(LAB.map((q, i) => [i + 1, q.chapter])) };
 /** what film.json has to hold */
 export const FILM = { engine: 'pixelcore', resolution: [480, 270], chapters: LAB.map((q, i) => ({ id: q.id, page: 'index.html', extra: `ch=${i + 1}`, paras: [1, q.paras], seconds: q.paras * BEAT })) };

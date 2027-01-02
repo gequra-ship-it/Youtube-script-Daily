@@ -207,7 +207,7 @@ def run(yt, uploads, slug=None, folder=None, really=False, now=None):
         print(f"::error::NOT UPLOADED, used up: {limit(e)}. {title} is not on the channel; run the same line again tomorrow")
         return 3
     print(f"uploaded: {title} https://youtu.be/{vid} scheduled {slot.astimezone(KST):%Y-%m-%d %H:%M} KST")
-    print(f"for docs/upload-log.md: | {slot.astimezone(KST):%Y-%m-%d} | {slug} | [{title}](https://youtu.be/{vid}) | |")
+    print(f"for docs/upload-log.md: | {slot.astimezone(KST):%Y-%m-%d} | {slug} | [{title}](https://youtu.be/{vid}) | | |")
     bad = 0
     steps = {"captions": lambda: captions(yt, vid, f[".srt"]), "playlist": lambda: add_to_playlist(yt, vid), "thumbnail": lambda: thumbnail(yt, vid, f["_thumbnail.png"])}
     for name, step in steps.items():  # the video is already up; a failure here is reported and fixed by hand

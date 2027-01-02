@@ -17,6 +17,9 @@
 // and nothing shimmers. Lines between bricks, boards and tiles are found from px to px: always one px wide, at every distance.
 //
 // LIGHT: a surface holds albedo (a step of a ramp, tinted by the lamps that reach it) and `emis` (how much baked light falls on it, in steps).
+// DRAWN, NOT RENDERED: light falls in a few flat steps with a clean edge, a unit (a stone, a tile) takes one tone, and texture is a motif that is placed
+// (a patch of bricks, a crack, a tuft, a pebble) with calm between: most where light falls, hardly any in the dark (qa/study/VISUAL.md D1, D10). No px is
+// ever lighter or darker by chance alone.
 // Ambient, key and the lamps of addLight come on top. The occluder byte is 1: such a px feeds nothing into the bounce light (gfx/shaders/extract.glsl.js).
 // Same numbers in, same px out: no clock and no Math.random.
 
@@ -30,6 +33,9 @@ const clamp = (/** @type {number} */ v, /** @type {number} */ a, /** @type {numb
 const S2L = new Float64Array(256);
 for (let i = 0; i < 256; i++) { const c = i / 255; S2L[i] = c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
 const toByte = (/** @type {number} */ c) => (c <= 0 ? 0 : c >= 1 ? 255 : Math.round(255 * (c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055)));
+/** the same from a table, for what is worked out per dot @type {Uint8Array} */
+const TB = Uint8Array.from({ length: 4097 }, (_, i) => toByte(i / 4096)), Q6 = Uint8Array.from({ length: 4097 }, (_, i) => Math.min(252, Math.round(toByte(i / 4096) / 6) * 6));
+const byteOf = (/** @type {number} */ v) => TB[v <= 0 ? 0 : v >= 1 ? 4096 : (v * 4096 + 0.5) | 0];
 /** a whole number → 0..1 */
 const h1 = (/** @type {number} */ n) => { let x = Math.imul(n | 0, 0x9E3779B1); x ^= x >>> 15; x = Math.imul(x, 0x85EBCA6B); x ^= x >>> 13; x = Math.imul(x, 0xC2B2AE35); return ((x ^ (x >>> 16)) >>> 0) / 4294967296; };
 const mixId = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ s) => (Math.imul(a | 0, 73856093) ^ Math.imul(b | 0, 19349663) ^ Math.imul(s | 0, 83492791)) | 0;
@@ -39,6 +45,14 @@ function noise(/** @type {number} */ x, /** @type {number} */ y, /** @type {numb
   const i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b);
   const p = h2(i, j, s), q = h2(i + 1, j, s), r = h2(i, j + 1, s), t = h2(i + 1, j + 1, s);
   return p + (q - p) * u + (r - p) * v + (p - q - r + t) * u * v;
+}
+
+/** noise() that keeps the corners of the cell it was in, one memory per slot: the next dot is nearly always in the same one */
+const NM = Array.from({ length: 12 }, () => ({ i: NaN, j: NaN, s: NaN, p: 0, q: 0, r: 0, t: 0 }));
+function noiseAt(/** @type {number} */ slot, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ s) {
+  const m = NM[slot], i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b);
+  if (m.i !== i || m.j !== j || m.s !== s) { m.i = i; m.j = j; m.s = s; m.p = h2(i, j, s); m.q = h2(i + 1, j, s); m.r = h2(i, j + 1, s); m.t = h2(i + 1, j + 1, s); }
+  return m.p + (m.q - m.p) * u + (m.r - m.p) * v + (m.p - m.q - m.r + m.t) * u * v;
 }
 
 // ---- materials -------------------------------------------------------------------------------------------------------
@@ -135,122 +149,179 @@ function matOf(m) {
 export const materialRamps = (names) => [...new Set(names.flatMap((n) => { const m = matOf(n); return [m.R, ...(m.O ? [m.O.R] : []), ...(m.D ? [m.D.R] : [])]; }))];
 
 // what a texel is, written by texel(): cell id, step of the ramp, ramp, own light, joint darkness, and whether it takes joints
-let gCell = 0, gTone = 0, gGlow = 0, gJoint = 0, gJu = true, gJv = true, gSeed = 0, gFlat = false;
+let gCell = 0, gJu = true, gJv = true, gFlat = false;
+/** (numbers with a fraction stand in one record: a plain `let` of them would be made anew at every dot) */
+const TX = { tone: 0.5, glow: 0.5, joint: 0.5, seed: 0.5, pu: 0.5, pv: 0.5 };
 /** @type {ArrayLike<number>} */ let gRamp = RAMPS.SLATE;
 let gTick = 0;
+/** how well lit the dot is, 0 in the dark, 1 half light, 2 in the light; whether its face lies flat; whether its px cover the same metres all over */
+let gLit = 2, gDeep = false, gEven = true, gOver = false;
+/** a patch of texture shows where the noise is over this: rare in the dark, half of a lit wall */
+const SHOW = [0.72, 0.6, 0.5];
+
+/** Motifs of 8 x 4 dots: # a step up, - a step down. A picture of them is laid on a grid and only some places of it are taken. */
+const motif = (/** @type {string[][]} */ list) => list.map((g) => Int8Array.from(g.join(''), (c) => (c === '#' ? 1 : c === '-' ? -1 : 0)));
+const MOTIFS = {
+  chip: motif([['........', '..---...', '........', '........'], ['........', '...---..', '..--....', '........'], ['........', '........', '.--.....', '........'], ['........', '.###....', '.---....', '........']]),
+  grass: motif([['..#..#..', '..#.#...', '...##...', '...--...'], ['....#...', '.#..#...', '..#.#...', '...--...'], ['.....#..', '..#.#...', '..##....', '..--....'], ['........', '...#....', '.#.#.#..', '..---...']]),
+  stone: motif([['........', '..###...', '.#....-.', '..----..'], ['........', '........', '...##...', '...--...'], ['...##...', '..#...-.', '..#...-.', '...---..'], ['........', '...###..', '...---..', '........']]),
+  clod: motif([['........', '..##....', '...---..', '........'], ['........', '........', '..---...', '........'], ['........', '.....#..', '.---....', '........']]),
+  sand: motif([['........', '.----...', '.....---', '........'], ['........', '..####..', '........', '........'], ['........', '...---..', '........', '........']]),
+  snow: motif([['........', '..###...', '........', '........'], ['........', '..---...', '.....--.', '........']]),
+};
+/** px a metre covers, in steps of two: on a floor the grid of the motifs stands still over a band of rows instead of shearing from row to row */
+const even = (/** @type {number} */ p) => (gEven ? p : Math.pow(2, Math.round(Math.log2(p))));
+/** is there a motif at u, v: -1, 0 or 1 step. share = how many places of the grid are taken */
+function mark(/** @type {Int8Array[]} */ set, /** @type {number} */ u, /** @type {number} */ v, /** @type {number} */ share, /** @type {number} */ seed) {
+  const y = v * TX.pv / 4, b = Math.floor(y), x = u * TX.pu / 8 + h1(b * 5 + seed), a = Math.floor(x), k = h2(a, b, seed);
+  if (k >= share) return 0;
+  return set[Math.floor((k / share) * set.length)][(3 - Math.floor((y - b) * 4)) * 8 + Math.floor((x - a) * 8)];
+}
+/** a crack in a wall: one dark line that runs down in short straight pieces, in about one field of three */
+function crack(/** @type {number} */ u, /** @type {number} */ v, /** @type {number} */ pu, /** @type {number} */ seed) {
+  const a = Math.floor(u / 2.6), b = Math.floor(v / 1.7), k = h2(a, b, seed + 31);
+  if (k > 0.3 || pu < 12) return false;
+  const y = v / 1.7 - b, top = 0.95 - k, low = top - 0.25 - 0.4 * h1(a * 7 + b + seed);
+  if (y > top || y < low) return false;
+  const n = y * 9, i = Math.floor(n), p = h2(a * 16 + i, b, seed + 32), q = h2(a * 16 + i + 1, b, seed + 32);
+  return Math.abs((u / 2.6 - a) * 2.6 - 1.3 - (k - 0.15) * 4 - (p + (q - p) * (n - i) - 0.5) * 0.34) * pu < 0.55;
+}
 
 /** One dot of a material at u, v metres. pu, pv = px a metre covers there along u and v. */
 function texel(/** @type {any} */ m, /** @type {number} */ u, /** @type {number} */ v, /** @type {number} */ pu, /** @type {number} */ pv, /** @type {number} */ seed) {
   if (m.D && v < m.dado[0]) {
-    if (v > m.dado[0] - Math.max(0.07, 1.2 / pv)) { gCell = -5; gRamp = m.R; gTone = m.tone - 1.6; gGlow = 0; gJoint = 0; gSeed = 0.5; return; }
+    if (v > m.dado[0] - Math.max(0.07, 1.2 / pv)) { gCell = -5; gRamp = m.R; TX.tone = m.tone - 1.6; TX.glow = 0; TX.joint = 0; TX.seed = 0.5; return; }
     m = m.D; seed += 9;
   }
-  gRamp = m.R; gGlow = 0; gJoint = m.joint; gJu = gJv = true; gFlat = false;
-  let a = 0, b = 0, h = 0;
+  gRamp = m.R; TX.glow = 0; TX.joint = m.joint; gJu = gJv = true; gFlat = false; TX.seed = 0.5; TX.tone = m.tone; gCell = 1;
+  let a = 0, b = 0, h = 0, cw = m.cw, ch = m.ch;
   switch (m.k) {
     case 'course': {
-      let ch = m.ch, cw = m.cw;
-      while (ch * pv < 3.6) ch *= 2;
-      while (cw * pu < 5.5) cw *= 2;
-      if (ch * pv > 60) gJoint *= 0.6;
+      if (ch * pv < 1.7 || cw * pu < 3) { TX.joint = 0; return; }                                    // (too small to draw: one flat tone)
+      while (ch * pv < 5.6) ch *= 2;
+      while (cw * pu < 10) cw *= 2;
       b = Math.floor(v / ch); const w = u / cw + (b & 1) * 0.5 + h1(b * 7 + seed) * 0.22;
       a = Math.floor(w);
       // now and then two units are one long one
       if (h2(a >> 1, b, seed + 3) > 0.72) a = (a >> 1) * 2;
       break;
     }
-    case 'grid': case 'check': {
-      let ch = m.ch, cw = m.cw;
-      while (ch * pv < 3.6) ch *= 2;
-      while (cw * pu < 4.5) cw *= 2;
+    case 'grid': {
+      if (ch * pv < 2 || cw * pu < 2.4) { TX.joint = 0; return; }
+      while (ch * pv < 6.6) ch *= 2;
+      while (cw * pu < 7.6) cw *= 2;
       a = Math.floor(u / cw); b = Math.floor(v / ch);
-      if (m.k === 'check') { gCell = mixId(a, b, seed); h = h1(gCell); gSeed = h; gTone = m.tone + ((a + b) & 1 ? 0.62 : -0.3) + (h - 0.5) * m.vary - (h < 0.045 ? 1.1 : 0); if (cw * pu > 9 && h2(Math.floor(u * pu / 2), Math.floor(v * pv), seed + 6) > 0.985) gTone -= 0.9; return; }
       break;
     }
+    case 'check': {
+      if (ch * pv < 1.7 || cw * pu < 4) { TX.joint = 0; return; }
+      a = Math.floor(u / cw); b = Math.floor(v / ch);
+      // (the chequers are laid in patches too, wider ones: where they stop the floor is the darker tile)
+      TX.tone = Math.round(m.tone - 0.2);
+      if (noiseAt(10, (a * cw) / 2.6, (b * ch) / 2.2, seed + 11) < SHOW[gLit] - 0.1) { if (ch * pv < 4) TX.joint = 0; return; }
+      gCell = mixId(a, b, seed); h = h1(gCell);
+      TX.tone += ((a + b) & 1 ? 1 : 0) - (h < 0.07 ? 1 : 0);
+      if (gLit === 0 || ch * pv < 4) TX.joint = 0;                                                   // (the change of tone is the line)
+      else if (h > 0.93 && ch * pv > 7) TX.tone += mark(MOTIFS.chip, u, v, 0.3, seed + 6);
+      return;
+    }
     case 'board': {
-      let cw = m.cw;
-      while (cw * pu < 3.4) cw *= 2;
-      a = Math.floor(u / cw); b = Math.floor(v / m.ch + h1(a + seed * 3) * 5);
-      if (m.ch * pv < 9) { b = 0; gJv = false; }
-      gCell = mixId(a, b, seed); h = h1(gCell); gSeed = h;
-      gTone = m.tone + (h - 0.5) * m.vary;
-      // grain: long dashes along the board
-      if (cw * pu > 6) { const g = h2(Math.floor(u * pu / 2), Math.floor(v * 1.7 + h * 9), seed + 5); if (g > 0.86) gTone -= 0.9; }
+      if (cw * pu < 2) { TX.joint = 0; return; }
+      while (cw * pu < (gOver ? 9 : 5)) cw *= 2;
+      a = Math.floor(u / cw); b = Math.floor(v / ch + h1(a + seed * 3) * 5);
+      if (ch * pv < 9) { b = 0; gJv = false; }
+      if (gLit < 2 && noiseAt(10, (a * cw) / 2.3, (b * ch) / 2.6, seed + 11) < (gOver ? 0.7 : gLit ? 0.46 : 0.56)) return;
+      gCell = mixId(a, b, seed); h = h1(gCell);
+      TX.tone = m.tone + (h < 0.17 ? -0.6 : h > 0.84 ? 0.6 : 0) * m.vary;
+      if (gLit === 0) TX.joint *= 0.7;
+      // grain: here and there a long dash along the board
+      if (gLit > 0 && cw * pu > 6 && h > 0.6) { const g = h2(Math.floor((u / cw - a) * cw * pu / 2), Math.floor(v * 1.7 + h * 9), seed + 5); if (g > 0.9) TX.tone -= 1; }
       return;
     }
     case 'log': {
-      let ch = m.ch;
       while (ch * pv < 4) ch *= 2;
-      b = Math.floor(v / ch); a = Math.floor(u / m.cw + h1(b + seed) * 4);
-      gCell = mixId(0, b, seed); h = h2(a, b, seed); gSeed = h;
+      b = Math.floor(v / ch); a = Math.floor(u / cw + h1(b + seed) * 4);
+      gCell = mixId(0, b, seed); h = h2(a, b, seed);
       const r = v / ch - b;
-      gTone = m.tone + (h - 0.5) * m.vary + (r > 0.68 ? 0.9 : r < 0.26 ? -0.9 : 0);
+      TX.tone = m.tone + (h < 0.2 ? -0.5 : h > 0.85 ? 0.5 : 0) * m.vary + (r > 0.68 ? 0.9 : r < 0.26 ? -0.9 : 0);
       return;
     }
     case 'rib': {
-      let cw = m.cw;
-      while (cw * pu < 4) cw *= 2;
-      a = Math.floor(u / cw); b = Math.floor(v / m.ch);
+      if (cw * pu < 2) { TX.joint = 0; return; }
+      while (cw * pu < (gOver ? 9 : 5)) cw *= 2;
+      a = Math.floor(u / cw); b = Math.floor(v / ch);
       const r = u / cw - a;
-      gCell = mixId(a, b, seed); h = h1(gCell); gSeed = h;
-      gTone = m.tone + (h - 0.5) * m.vary * 0.6 + (r > 0.55 ? 0.7 : 0);
-      if (m.marks && noise(u * 1.3, v * 0.7, seed + 4) > 0.72) gTone -= 0.8;
+      if (gLit === 0 && noiseAt(10, (a * cw) / 2.3, (b * ch) / 2.6, seed + 11) < (gOver ? 0.7 : 0.56)) return;
+      gCell = mixId(a, b, seed); h = h1(gCell);
+      TX.tone = m.tone + (h < 0.1 ? -0.9 : h > 0.92 ? 0.6 : 0) * m.vary + (r > 0.55 && gLit > 0 ? 0.7 : 0);
+      if (gLit === 0) TX.joint *= 0.7;
+      if (m.marks && noiseAt(3, u * 1.3, v * 0.7, seed + 4) > 0.74) TX.tone -= 0.8;
       return;
     }
     case 'rock': {
       // jittered cells: irregular stones
-      let cw = m.cw, ch = m.ch;
-      while (ch * pv < 4.5) { ch *= 2; cw *= 2; }
+      while (ch * pv < 7) { ch *= 2; cw *= 2; }
       const x = u / cw, y = v / ch, i0 = Math.floor(x), j0 = Math.floor(y);
-      let best = 9, ia = 0, ja = 0;
-      for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) {
-        const p = i0 + i + 0.15 + 0.7 * h2(i0 + i, j0 + j, seed), q = j0 + j + 0.15 + 0.7 * h2(i0 + i, j0 + j, seed + 1), d = Math.abs(x - p) + Math.abs(y - q) * 1.15;
-        if (d < best) { best = d; ia = i0 + i; ja = j0 + j; }
-      }
-      a = ia; b = ja;
+      let best = 9;
+      rockAt(i0, j0, seed);
+      for (let k = 0; k < 9; k++) { const d = Math.abs(x - rockX[k]) + Math.abs(y - rockY[k]) * 1.15; if (d < best) { best = d; a = k; } }
+      b = j0 + Math.floor(a / 3) - 1; a = i0 + (a % 3) - 1;
       break;
     }
     case 'rough': {
-      // large calm patches, sparse marks of 2 px or more
-      const n = noise(u / m.cw * 0.5, v / m.ch * 0.5, seed);
-      gCell = 1; gJoint = 0;
-      const cu = 2.4 / pu, cv = 1.4 / pv, k = h2(Math.floor(u / cu), Math.floor(v / cv), seed + 7);
-      const worn = m.marks * clamp((noise(u * 0.9, v * 0.9, seed + 3) - 0.52) * 9, 0.06, 2.6);
-      gTone = m.tone + (n - 0.5) * m.vary + (k < worn ? -1 : k > 1 - worn * 0.4 ? 0.9 : 0);
-      gSeed = h2(Math.floor(u / (cu * 2)), Math.floor(v / (cv * 2)), seed + 8);
+      // one calm tone, large worn patches of another, and in them some motifs
+      TX.joint = 0;
+      const n = noiseAt(4, (u / cw) * 0.5, (v / ch) * 0.5, seed) - 0.5, w = noiseAt(5, u * 0.9, v * 0.9, seed + 3);
+      TX.tone = m.tone + (n > 0.24 ? 0.6 : n < -0.24 ? -0.6 : 0) * Math.min(1.4, m.vary);
+      if (gDeep) { const far = pv < 1.3 ? 0 : pv < 3 ? 0.5 : 1; if (far && w > SHOW[gLit]) TX.tone += mark(m.vary > 1.5 ? MOTIFS.stone : MOTIFS.clod, u, v, far * (0.14 + m.marks * 1.5), seed + 7); } else if (m.marks) {
+        if (gLit > 0 && w > 0.6) TX.tone += mark(MOTIFS.chip, u, v, 0.1 + m.marks, seed + 7);
+        if (crack(u, v, pu, seed)) TX.tone -= 1.3;
+      }
       return;
     }
     case 'tuft': {
-      const n = noise(u / m.cw * 0.35, v / m.ch * 0.35, seed), cu = 2 / pu, cv = 2.2 / pv, k = h2(Math.floor(u / cu), Math.floor(v / cv), seed + 7);
-      gCell = 1; gJoint = 0;
-      gTone = m.tone + (n - 0.5) * m.vary * 1.6 + (k < m.marks ? -1.1 : k > 1 - m.marks ? 1.1 : 0);
-      gSeed = k;
+      TX.joint = 0;
+      const n = noiseAt(6, (u / cw) * 0.3, (v / ch) * 0.3, seed), far = !gDeep ? 1 : pv < 1 ? 0 : pv < 2.4 ? 0.5 : 1;
+      TX.tone = m.tone + (n > 0.68 ? 0.6 : n < 0.34 ? -0.6 : 0) * Math.min(1.4, m.vary);
+      if (far && n > SHOW[gLit] - 0.14) TX.tone += mark(MOTIFS.grass, u, v, far * (0.2 + m.marks), seed + 7);
       return;
     }
     case 'drift': {
-      const w = v / m.ch + noise(u / m.cw * 0.4, v * 0.3, seed) * 2.2, r = w - Math.floor(w), n = noise(u / m.cw * 0.3, v / m.ch * 0.25, seed + 2);
-      gCell = 1; gJoint = 0;
-      gTone = m.tone + (n - 0.5) * m.vary + (m.ch * pv > 5 ? (r < 0.16 ? -0.8 : r > 0.84 ? 0.6 : 0) : 0);
-      gSeed = h2(Math.floor(u * pu / 4), Math.floor(v * pv / 2), seed + 8);
-      if (gSeed < m.marks) gTone += 1;
+      const w = v / ch + noiseAt(7, (u / cw) * 0.4, v * 0.3, seed) * 2.2, r = w - Math.floor(w), n = noiseAt(8, (u / cw) * 0.3, (v / ch) * 0.25, seed + 2);
+      TX.joint = 0;
+      TX.tone = m.tone + (n > 0.7 ? 0.5 : n < 0.3 ? -0.5 : 0) * m.vary;
+      // (the edge of a drift: a dark line that runs out, a light one under it)
+      if (ch * pv > 5 && n > 0.36) TX.tone += r < 0.16 ? -0.9 : r > 0.84 && gLit > 0 ? 0.7 : 0;
+      if (gLit > 0 && pv > 2 && n > 0.5) TX.tone += mark(m.ramp === 'SAND' ? MOTIFS.sand : MOTIFS.snow, u, v, 0.05 + m.marks, seed + 8);
       return;
     }
     case 'water': {
+      // dashes that come and go in rows, in fields: between the fields it lies still
       const row = Math.floor(v * pv / 1.01), dx = u + Math.sin(gTick * 0.35 + row * 1.9) * 0.35 + h1(row) * 7;
-      const w = Math.floor(dx / Math.max(m.cw * (0.5 + h1(row + 5)), 5 / pu)), k = h2(w, row, seed + (Math.floor(gTick / 5 + h1(row + 2) * 8)));
-      gCell = 1; gJoint = 0; gSeed = k;
-      gTone = m.tone + (k > 0.8 ? 1.4 : k < 0.28 ? -0.8 : 0);
+      const w = Math.floor(dx / Math.max(cw * (0.5 + h1(row + 5)), 7 / pu)), k = h2(w, row, seed + (Math.floor(gTick / 5 + h1(row + 2) * 8))), n = noiseAt(9, u * 0.16 + gTick * 0.01, v * 0.3, seed + 3);
+      TX.joint = 0;
+      TX.tone = m.tone + (k > (n > 0.5 ? 0.78 : 0.93) ? 1.4 : k < (n < 0.5 ? 0.2 : 0.06) ? -0.8 : 0);
       return;
     }
     case 'front': return front(m, u, v, pu, pv, seed);
-    default: gCell = 1; gJoint = 0; gTone = m.tone; gFlat = true; gSeed = 0.38 + 0.24 * h2(Math.floor(u * pu / 3), Math.floor(v * pv / 3), seed); return;
+    default: TX.joint = 0; gFlat = true; return;
   }
-  gCell = mixId(a, b, seed); h = h1(gCell); gSeed = h;
-  // most units are near the body tone, a few stand out by a whole step or more
-  gTone = m.tone + (h < 0.14 ? -0.75 : h > 0.86 ? 0.75 : (h - 0.5) * 0.5) * m.vary;
-  if (m.marks && h2(Math.floor(u * pu / 3), Math.floor(v * pv / 2), seed + 7) < m.marks * clamp((noise(u * 0.9, v * 0.9, seed + 3) - 0.52) * 9, 0, 2.6)) gTone -= 0.9;
-  // (inside a big unit the edge of a pool of light is broken in clusters, not drawn as a ring)
-  if (m.calm) gSeed = 0.42 + h * 0.16; else if (m.ch * pv > 11) gSeed = h * (m.k === 'rock' ? 0.66 : 0.8) + (m.k === 'rock' ? 0.34 : 0.2) * h2(Math.floor(u * pu / 3), Math.floor(v * pv / 2), seed + 8);
+  // a unit is drawn where a patch of texture lies, big ones always; the rest is the calm tone of the wall, and a patch ends along its units
+  const big = ch * pv > 24 || gDeep && ch * pv > 9;
+  if (!big && noiseAt(10, (a * cw) / 2.3, (b * ch) / 1.5, seed + 11) < SHOW[gLit]) return;
+  gCell = mixId(a, b, seed); h = h1(gCell);
+  // most units have the body tone, a few stand out by a whole step; near light the edge of a pool follows them
+  TX.tone = m.tone + (h < 0.13 ? -0.8 : h > 0.88 ? 0.8 : 0) * Math.min(1.3, m.vary);
+  if (!m.calm) TX.seed = h < 0.3 ? 0.3 : h > 0.7 ? 0.7 : 0.5;
+  if (gLit === 0 || ch * pv > 60) TX.joint *= 0.65;
+  if (m.marks && !gDeep) { if (crack(u, v, pu, seed)) TX.tone -= 1.2; else if (gLit > 0 && h > 0.5) TX.tone += mark(MOTIFS.chip, u, v, 0.05, seed + 7); }
+}
+/** the stones round cell i0, j0 of a rock face, kept until another cell is asked for */
+const rockX = new Float64Array(9), rockY = new Float64Array(9); let rockI = NaN, rockJ = NaN, rockS = NaN;
+function rockAt(/** @type {number} */ i0, /** @type {number} */ j0, /** @type {number} */ seed) {
+  if (i0 === rockI && j0 === rockJ && seed === rockS) return;
+  rockI = i0; rockJ = j0; rockS = seed;
+  for (let j = -1, k = 0; j < 2; j++) for (let i = -1; i < 2; i++, k++) { rockX[k] = i0 + i + 0.15 + 0.7 * h2(i0 + i, j0 + j, seed); rockY[k] = j0 + j + 0.15 + 0.7 * h2(i0 + i, j0 + j, seed + 1); }
 }
 
 /** The front of a house: bays and storeys, a shop or a base at street level, a cornice. */
@@ -260,22 +331,22 @@ function front(/** @type {any} */ m, /** @type {number} */ u, /** @type {number}
   // a window
   if (v > m.storey * 0.16 && fx > x0 && fx < 1 - x0 && fy > 0.26 && fy < 0.82) {
     const lit = h < m.lit, px = (fx - x0) / g, py = (fy - 0.26) / 0.56;
-    gCell = id ^ 77; gJoint = far ? 0 : 1; gSeed = h; gJu = gJv = true;
+    gCell = id ^ 77; TX.joint = far ? 0 : 1; TX.seed = 0.5; gJu = gJv = true;
     if (lit) {
       const G = m.G, n = G.length - 1, warm = h1(id + 5);
-      gRamp = G; gTone = clamp(n - 1.4 - warm * 1.3, 1, n); gGlow = 0.9 + warm * 0.9;
+      gRamp = G; TX.tone = clamp(Math.round(n - 1.4 - warm * 1.3), 1, n); TX.glow = 0.9 + Math.round(warm * 2) * 0.45;
       if (!far) {
-        if (py > 0.6 && h1(id + 9) > 0.5) gTone -= 1;                                             // a blind half down
-        if (py < 0.34 && h2(Math.floor(px * 3), 1, id) > 0.55) { gTone = 0.6; gGlow *= 0.4; }       // things on the sill
-        if (Math.abs(px - 0.5) < 0.6 / (m.bay * pu * g)) { gTone = 0; gGlow = 0.2; }                 // the mullion
+        if (py > 0.6 && h1(id + 9) > 0.5) TX.tone -= 1;                                             // a blind half down
+        if (py < 0.34 && h2(Math.floor(px * 3), 1, id) > 0.55) { TX.tone = 0.6; TX.glow *= 0.4; }       // things on the sill
+        if (Math.abs(px - 0.5) < 0.6 / (m.bay * pu * g)) { TX.tone = 0; TX.glow = 0.2; }                 // the mullion
       }
-    } else { gRamp = RAMPS.NAVY; gTone = 1.1 + (py > 0.55 ? 0.8 : 0) + (h > 0.9 ? 0.7 : 0); }
+    } else { gRamp = RAMPS.NAVY; TX.tone = 1.1 + (py > 0.55 ? 0.8 : 0) + (h > 0.9 ? 0.7 : 0); }
     return;
   }
-  if (m.O) { texel(m.O, u, v, pu, pv, seed); gTone += m.tone - m.O.tone; } else { gRamp = m.R; gTone = m.tone + (h1(sy + seed) - 0.5) * 0.4; gCell = 3; gJoint = 0; gSeed = h; gJu = gJv = true; }
+  if (m.O) { texel(m.O, u, v, pu, pv, seed); TX.tone += m.tone - m.O.tone; } else { gRamp = m.R; TX.tone = m.tone; gCell = 3; TX.joint = 0; TX.seed = 0.5; gJu = gJv = true; }
   if (!far) {
-    if (fx > x0 - 0.05 && fx < 1 - x0 + 0.05 && fy > 0.2 && fy <= 0.26) { gTone = m.tone + 1.2; gCell = -2; gJoint = 0; }      // sill
-    else if (fy > 0.94) { gTone = m.tone + 0.8; gCell = -3; gJoint = 0; } else if (fy < 0.03 && sy > 0) { gTone = m.tone - 1.2; gCell = -4; gJoint = 0; }
+    if (fx > x0 - 0.05 && fx < 1 - x0 + 0.05 && fy > 0.2 && fy <= 0.26) { TX.tone = m.tone + 1.2; gCell = -2; TX.joint = 0; }      // sill
+    else if (fy > 0.94) { TX.tone = m.tone + 0.8; gCell = -3; TX.joint = 0; } else if (fy < 0.03 && sy > 0) { TX.tone = m.tone - 1.2; gCell = -4; TX.joint = 0; }
   }
 }
 
@@ -320,26 +391,13 @@ export function spaceStack({ grade = 'night', haze, ...more } = {}) {
   return { ...st, layers, env: { ...st.env, fog }, apply: (/** @type {any} */ t) => { const e = st.apply(t), had = t?.rim; e.fog = { ...fog }; if (!had || (had.plane && had.width === undefined && had.color === undefined)) e.rim = { ...rim }; return e; } };
 }
 
-const LV = [0, 0.05, 0.1, 0.17, 0.26, 0.38, 0.54, 0.75, 1.02, 1.36, 1.8, 2.4, 3.2], LVN = LV.length - 1;
+/** the steps light falls in: few, each half as strong again as the last or more */
+const LV = [0, 0.08, 0.17, 0.32, 0.56, 0.92, 1.45, 2.2, 3.2], LVB = LV.map((v) => Math.min(255, Math.round(v * 63.75))), LVN = LV.length - 1;
 /** light → place on the ladder of steps, with a fraction */
 function stepOf(/** @type {number} */ L) { let i = 0; while (i < LVN && LV[i + 1] <= L) i++; return i >= LVN ? LVN : i + (L - LV[i]) / (LV[i + 1] - LV[i]); }
 /** shade table: light 0..3.2 in 1/80 → step @type {Float32Array} */
 const STEP_AT = Float32Array.from({ length: 264 }, (_, i) => stepOf(i / 80));
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
-
-/** the tinted step of a ramp as 0xRRGGBB, made once. tint: r, g, b in twelfths */
-/** @type {Map<ArrayLike<number>, Int32Array>} */ const TINTED = new Map();
-function tintedRow(/** @type {ArrayLike<number>} */ ramp) {
-  let t = TINTED.get(ramp);
-  if (!t) TINTED.set(ramp, t = new Int32Array(ramp.length * 2197).fill(-1));
-  return t;
-}
-function tinted(/** @type {ArrayLike<number>} */ ramp, /** @type {Int32Array} */ row, /** @type {number} */ step, /** @type {number} */ q) {
-  const i = step * 2197 + q, have = row[i];
-  if (have >= 0) return have;
-  const c = ramp[step], r = Math.floor(q / 169) / 12, g = (Math.floor(q / 13) % 13) / 12, b = (q % 13) / 12;
-  return (row[i] = (toByte(S2L[c >> 16] * r) << 16) | (toByte(S2L[(c >> 8) & 255] * g) << 8) | toByte(S2L[c & 255] * b));
-}
 
 /** @typedef {[number, number, number]} V3 */
 const sub = (/** @type {ArrayLike<number>} */ a, /** @type {ArrayLike<number>} */ b) => /** @type {V3} */ ([a[0] - b[0], a[1] - b[1], a[2] - b[2]]);
@@ -370,9 +428,10 @@ export function createSpace(o) {
   /** @type {any[]} */ const lamps = [];
   /** @type {any[]} */ const stands = [];
   /** @type {any} */ let sky = null;
+  const skyW = W + Math.ceil(worldW * 0.03) + 2, skyV = new Float64Array(skyW * (hy + 6)).fill(NaN);
   let dirty = true, buf = /** @type {any} */ (null), R = /** @type {any} */ (null), LNAME = 'space', lastKey = '', mirrorMat = 0, plainMat = 0, blurMat = 0, nearMat = 0, laneMat = 0, anim = false, wetAny = false;
   /** @type {Map<string, number>} */ const level = new Map();
-  const N = W * H, iz0 = new Float32Array(N), id0 = new Int16Array(N), iz1 = new Float32Array(N), id1 = new Int16Array(N), cell = new Int32Array(N), rawT = new Float32Array(N);
+  const N = W * H, iz0 = new Float32Array(N), id0 = new Int16Array(N), iz1 = new Float32Array(N), id1 = new Int16Array(N), cell = new Int32Array(N);
 
   // ---- depth
   /** engine depth 0..1 of a distance */
@@ -384,9 +443,13 @@ export function createSpace(o) {
     const far = Math.max(clear, lane * 1.15);
     // (what stands behind the lane is behind the play plane for the engine too: the hero's edge has something to stand out from)
     if (Z <= far) return BACK + ((Z - lane * 1.03) / (far - lane * 1.03)) * (FAR - BACK);
-    return zOfHaze(hazeAt(Z));
+    // (inside a band of haze the depth still grows a little, so that who stands before a wall of the same band stays before it)
+    const x = hazeShare(Z), k = Math.round(x / 0.15) * 0.15;
+    return zOfHaze(k + (x - k) * 0.3);
   };
-  const hazeAt = (/** @type {number} */ Z) => { const far = Math.max(clear, lane * 1.15); return Z <= far ? 0 : Math.round((1 - Math.exp(-(Z - far) / thick)) * FOG_MAX * 20) / 20; };
+  const hazeShare = (/** @type {number} */ Z) => { const far = Math.max(clear, lane * 1.15); return Z <= far ? 0 : (1 - Math.exp(-(Z - far) / thick)) * FOG_MAX; };
+  /** how much of a dot is haze at a distance: in six flat steps, never a gradient */
+  const hazeAt = (/** @type {number} */ Z) => Math.round(hazeShare(Z) / 0.15) * 0.15;
 
   // ---- building: every face is a flat piece with its own u, v in metres
   /**
@@ -398,7 +461,7 @@ export function createSpace(o) {
     for (const v of [...p0, ...eu, ...ev, U, V]) if (!Number.isFinite(v)) throw new Error(`scene3d: a face with a number that is none (${q.mat ?? 'sprite'})`);
     const n = q.n ?? unit(cross(ev, eu)), m = matOf(q.mat ?? 'iron');
     const s = { p0, eu, ev, U, V, n, m, poly: q.poly ?? [[0, 0], [U, 0], [U, V], [0, V]], tu: q.tu ?? 0, tv: q.tv ?? 0, seed: (q.seed ?? surfs.length * 17 + seed) | 0, cull: !q.both, cut: q.cut ?? null, spr: q.spr ?? null,
-      decals: q.decals ?? null, wet: q.wet ?? m.wet, flat: Math.abs(n[1]) > 0.8 && n[1] > 0, shadow: q.shadow ?? (!q.cut && !q.spr), far: !!q.far, keep: !!q.keep, tone: q.tone ?? 0, paint: q.paint ?? null, glow: q.glow ?? 0, sway: 0,
+      decals: q.decals ?? null, wet: q.wet ?? m.wet, flat: Math.abs(n[1]) > 0.8 && n[1] > 0, shadow: q.shadow ?? (!q.cut && !q.spr), far: !!q.far, keep: !!q.keep, tone: q.tone ?? 0, paint: q.paint ?? null, glow: q.glow ?? 0, sway: 0, lamp: q.lamp ?? null, grp: -1, mix: /** @type {any} */ (null), mixAt: -1, had: /** @type {any} */ (null), /** @type {any} */ P3: null, cx: 0, cy: 0, cz: 0, cr: 0,
       ku: Math.abs(eu[0]) + Math.abs(eu[1]) + Math.abs(eu[2]) * 0.45, kv: Math.abs(ev[1]) + Math.abs(ev[0]) + Math.abs(ev[2]) * 0.45, deep: Math.abs(n[1]) > 0.8,
       nx: Math.round(clamp(n[0] * 0.8, -1, 1) * 127 + 128), ny: Math.round(clamp(-n[1] * 0.8, -1, 1) * 127 + 128), lw: 0, lh: 0, /** @type {any} */ lm: null, /** @type {any} */ lg: null, k: 0, a: 0, b: 0, c: 0, u0: 0, ux: 0, uy: 0, uz: 0, v0: 0, vx: 0, vy: 0, vz: 0 };
     if (s.wet > 0 && s.flat && p0[1] > -0.01 && p0[1] < 0.02) wetAny = true; else if (!(s.flat && p0[1] < 0.02)) s.wet = 0;
@@ -508,7 +571,7 @@ export function createSpace(o) {
       const s = f / q.z, w = Math.max(1, Math.round(q.w * s)), h = Math.max(1, Math.round(q.h * s)), pb = new PixelBuf(w, h);
       pb.brush({ z: 0.42, occ: 0, emis: 0 });
       q.paint(pb, w, h, s);
-      face([q.x - w / s / 2, q.y ?? 0, q.z], [1, 0, 0], [0, 1, 0], w / s, h / s, { spr: { pb, w, h, s }, n: [0, 0, -1], mat: 'black', both: true, cut: true, keep: q.keep, tone: q.tone });
+      face([q.x - w / s / 2, q.y ?? 0, q.z], [1, 0, 0], [0, 1, 0], w / s, h / s, { spr: { pb, w, h, s }, n: [0, 0, -1], mat: 'black', both: true, cut: true, keep: q.keep, tone: q.tone, lamp: q.lamp });
       return space;
     },
     /** A flat thing with holes in it: a rail, a fence, a net, bars. from, to [X, Z]; kind of the openings. */
@@ -547,7 +610,7 @@ export function createSpace(o) {
     sky(/** @type {any} */ q = {}) {
       const ramp = q.ramp ?? mood.skyRamp ?? GRADES.night.skyRamp;
       sky = { ramp, stars: q.stars ?? (mood.day ? 0 : 0.012), clouds: q.clouds ?? 0.45, moon: q.moon ?? null, glow: q.glow ?? 0, moonR: q.moonR ?? 9 };
-      lastKey = '';
+      skyV.fill(NaN); lastKey = '';
       return space;
     },
     /** A far edge of the land: hills, forest or a city of blocks, as a flat piece at distance z. */
@@ -562,7 +625,7 @@ export function createSpace(o) {
       const spur = kind !== 'hills' ? null : (/** @type {number} */ u, /** @type {number} */ v, /** @type {number} */ U, /** @type {number} */ V, /** @type {number} */ pu) => {
         // spurs that run down slantwise from the edge: a lit flank, a dark one, in whole clusters
         const B = matOf(mat), dt = top[clamp(Math.floor(u * px), 0, n - 1)] - v, x = Math.floor(u * pu / 3) * 3 / pu, y = Math.floor(dt * pu / 2) * 2 / pu, e = noise((x + y * 1.1) / (h * 0.3), y / (h * 1.3), s + 5) * 0.72 + noise((x - y * 0.6) / (h * 0.12), y / (h * 0.5), s + 6) * 0.28;
-        gJoint = 0; gGlow = 0; gCell = 1; gRamp = B.R; gSeed = 0.5; gTone = B.tone + (h < 6 ? 0.35 : 0.9) * (e > 0.56 ? 1 : e < 0.4 ? -1 : 0) + (dt < 1.2 / pu ? 0.8 : 0) - clamp(dt / h, 0, 1) * 0.5;
+        TX.joint = 0; TX.glow = 0; gCell = 1; gRamp = B.R; TX.seed = 0.5; TX.tone = B.tone + (h < 6 ? 0.35 : 0.9) * (e > 0.56 ? 1 : e < 0.4 ? -1 : 0) + (dt < 1.2 / pu ? 0.8 : 0) - clamp(dt / h, 0, 1) * 0.5;
       };
       const mat = q.mat ?? (kind === 'city' ? { ...MATERIALS.tower, lit: q.lit ?? 0.3 } : kind === 'forest' ? { k: 'rough', ramp: 'FOLIAGE', tone: 1.6, cw: h * 0.2, ch: h * 0.2, vary: 1.4, marks: 0.05 } : { k: 'rough', ramp: 'SLATE', tone: 2.4, cw: h * 0.5, ch: h * 0.2, vary: 1.6, marks: 0.02 });
       // (its height is worked out once per dot of its own width)
@@ -587,7 +650,7 @@ export function createSpace(o) {
   /** a lit pane seen from outside or inside: a blind, a shelf, a shape */
   function paintPane(/** @type {any} */ lit, /** @type {number} */ glow) {
     const G = typeof lit === 'string' ? /** @type {any} */ (RAMPS)[lit] : RAMPS.GLOW, n = G.length - 1;
-    return (/** @type {number} */ u, /** @type {number} */ v, /** @type {number} */ U, /** @type {number} */ V) => { gRamp = G; gGlow = glow; gJoint = 0; gCell = 1; gTone = v / V > 0.72 ? n - 2 : v / V < 0.16 && h1(Math.floor(u * 5)) > 0.5 ? 0 : n - 1; if (gTone === 0) gGlow = 0.3; };
+    return (/** @type {number} */ u, /** @type {number} */ v, /** @type {number} */ U, /** @type {number} */ V) => { gRamp = G; TX.glow = glow; TX.joint = 0; gCell = 1; TX.tone = v / V > 0.72 ? n - 2 : v / V < 0.16 && h1(Math.floor(u * 5)) > 0.5 ? 0 : n - 1; if (TX.tone === 0) TX.glow = 0.3; };
   }
   function fixture(/** @type {any} */ l, /** @type {string} */ kind) {
     const C = l.rgb, warm = C[0] > C[2] * 1.15, G = C[1] < 0.5 && C[0] > 0.9 ? RAMPS.RED : warm ? RAMPS.GLOW : RAMPS.SALT, hi = G[G.length - 1], mid = G[G.length - 2], I = RAMPS.IRON;
@@ -595,13 +658,13 @@ export function createSpace(o) {
     if (kind === 'tube') {
       const w = l.along === 'z' ? 0.14 : l.len, d = l.along === 'z' ? l.len : 0.14;
       space.box({ x: l.x, y: l.y + 0.05, z: l.z, w: w + 0.1, h: 0.08, d: d + 0.1, mat: 'ironLight', shadow: false });
-      const L = { mat: 'paper', shadow: false, paint: () => { gRamp = G; gTone = G.length - 1; gGlow = 1.5; gCell = 1; gJoint = 0; } };
+      const L = { mat: 'paper', shadow: false, lamp: l, paint: () => { gRamp = G; TX.tone = G.length - 1; TX.glow = 1.5; gCell = 1; TX.joint = 0; } };
       face([l.x - w / 2, l.y, l.z - d / 2], [1, 0, 0], [0, 0, 1], w, d, { ...L, n: [0, -1, 0] });
       face([l.x - w / 2, l.y, l.z - d / 2], [1, 0, 0], [0, 1, 0], w, 0.07, { ...L, n: [0, 0, -1] });
       return;
     }
     const cord = kind === 'bulb' ? l.cord ?? 0.9 : 0, w = kind === 'street' ? 0.5 : 0.46, h = 0.3 + cord;
-    space.sprite({ x: l.x, y: l.y - 0.08, z: l.z - 0.01, w, h, paint(/** @type {any} */ pb, /** @type {number} */ W1, /** @type {number} */ H1, /** @type {number} */ s) {
+    space.sprite({ x: l.x, y: l.y - 0.08, z: l.z - 0.01, w, h, lamp: l, paint(/** @type {any} */ pb, /** @type {number} */ W1, /** @type {number} */ H1, /** @type {number} */ s) {
       const c = W1 >> 1, by = H1 - Math.max(2, Math.round(0.1 * s));
       if (cord) pb.vline(c, 0, by - Math.round(0.16 * s), I[1]);
       const sh = Math.max(1, Math.round(0.16 * s));
@@ -614,79 +677,156 @@ export function createSpace(o) {
   }
 
   // ---- light, baked once per face ------------------------------------------------------------------------------------
+  /** the groups of lamps, by number, and how bright each is now */
+  /** @type {string[]} */ let groups = [];
+  let glev = new Float64Array(1), glevAt = 1;
   function bakeLight() {
-    const occ = surfs.filter((s) => s.shadow).map((s) => ({ s, p: s.p0, d: dot(s.n, s.p0), c: [0, 1, 2].map((i) => s.p0[i] + s.eu[i] * s.U / 2 + s.ev[i] * s.V / 2), r: Math.hypot(s.U, s.V) / 2, poly: s.poly.length !== 4 || s.poly[0][0] !== 0 || s.poly[0][1] !== 0 || s.poly[2][0] !== s.U ? s.poly : null }));
-    /** does something stand between P and P + d (0..1)? */
-    const blocked = (/** @type {number} */ px, /** @type {number} */ py, /** @type {number} */ pz, /** @type {number} */ dx, /** @type {number} */ dy, /** @type {number} */ dz, /** @type {any[]} */ list, /** @type {any} */ self) => {
-      for (let i = 0; i < list.length; i++) {
-        const q = list[i], s = q.s;
-        if (s === self) continue;
-        const den = s.n[0] * dx + s.n[1] * dy + s.n[2] * dz;
+    const occ = surfs.filter((s) => s.shadow).map((s) => {
+      const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+      for (const [u, v] of [[0, 0], [s.U, 0], [0, s.V], [s.U, s.V]]) for (let i = 0; i < 3; i++) { const c = s.p0[i] + s.eu[i] * u + s.ev[i] * v; lo[i] = Math.min(lo[i], c - 1e-3); hi[i] = Math.max(hi[i], c + 1e-3); }
+      return { s, px: s.p0[0], py: s.p0[1], pz: s.p0[2], nx: s.n[0], ny: s.n[1], nz: s.n[2], ux: s.eu[0], uy: s.eu[1], uz: s.eu[2], vx: s.ev[0], vy: s.ev[1], vz: s.ev[2], U: s.U, V: s.V, lo, hi, d: dot(s.n, s.p0), poly: s.poly.length !== 4 || s.poly[0][0] !== 0 || s.poly[0][1] !== 0 || s.poly[2][0] !== s.U ? s.poly : null };
+    });
+    /** does something stand between P and P + d (0..1)? What was hit last is asked first: the next dot is mostly in the same shadow */
+    const blocked = (/** @type {number} */ px, /** @type {number} */ py, /** @type {number} */ pz, /** @type {number} */ dx, /** @type {number} */ dy, /** @type {number} */ dz, /** @type {any[]} */ list, /** @type {number} */ n) => {
+      for (let i = 0; i < n; i++) {
+        const q = list[i], den = q.nx * dx + q.ny * dy + q.nz * dz;
         if (den > -1e-5 && den < 1e-5) continue;
-        const t = (q.d - s.n[0] * px - s.n[1] * py - s.n[2] * pz) / den;
+        const t = (q.d - q.nx * px - q.ny * py - q.nz * pz) / den;
         if (t < 0.004 || t > 0.985) continue;
-        const x = px + dx * t - q.p[0], y = py + dy * t - q.p[1], z = pz + dz * t - q.p[2], u = x * s.eu[0] + y * s.eu[1] + z * s.eu[2];
-        if (u < 0 || u > s.U) continue;
-        const v = x * s.ev[0] + y * s.ev[1] + z * s.ev[2];
-        if (v < 0 || v > s.V) continue;
+        const x = px + dx * t - q.px, y = py + dy * t - q.py, z = pz + dz * t - q.pz, u = x * q.ux + y * q.uy + z * q.uz;
+        if (u < 0 || u > q.U) continue;
+        const v = x * q.vx + y * q.vy + z * q.vz;
+        if (v < 0 || v > q.V) continue;
         if (q.poly && !inside(q.poly, u, v)) continue;
+        if (i) { list[i] = list[0]; list[0] = q; }
         return true;
       }
       return false;
     };
-    const groups = [...new Set(lamps.map((l) => l.group).filter(Boolean))];
-    const reach = lamps.map((l) => (l.kind === 'sun' ? occ : occ.filter((q) => Math.hypot(q.c[0] - l.x, q.c[1] - l.y, q.c[2] - l.z) < l.r + q.r)));
-    const DIRS = [[0.62, 0], [-0.31, 0.54], [-0.31, -0.54], [0.2, 0.9], [0.2, -0.9], [-0.9, 0.1]];
+    // the faces in a tree of boxes: halves of halves along the longest side
+    /** @type {(list: any[]) => any} */ const tree = (list) => {
+      const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+      for (const q of list) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], q.lo[k]); hi[k] = Math.max(hi[k], q.hi[k]); }
+      if (list.length <= 4) return { lo, hi, list, a: null, b: null };
+      const mid = [0, 1, 2].map((k) => list.reduce((v, q) => v + q.lo[k] + q.hi[k], 0) / list.length), dev = [0, 1, 2].map((k) => list.reduce((v, q) => v + Math.abs(q.lo[k] + q.hi[k] - mid[k]), 0)), k = dev[0] >= dev[1] && dev[0] >= dev[2] ? 0 : dev[1] >= dev[2] ? 1 : 2;
+      const A = list.filter((q) => q.lo[k] + q.hi[k] < mid[k]), B = list.filter((q) => q.lo[k] + q.hi[k] >= mid[k]);
+      return A.length && B.length ? { lo, hi, list: null, a: tree(A), b: tree(B) } : { lo, hi, list, a: null, b: null };
+    };
+    const root = tree(occ);
+    /** does a box miss everything between box a and box b? */
+    const misses = (/** @type {number[]} */ lo, /** @type {number[]} */ hi, /** @type {number[]} */ a0, /** @type {number[]} */ a1, /** @type {number[]} */ b0, /** @type {number[]} */ b1) => {
+      for (let k = 0; k < 3; k++) if (hi[k] < Math.min(a0[k], b0[k]) || lo[k] > Math.max(a1[k], b1[k])) return true;
+      // (seen along each axis: it lies beside the strip from the one to the other)
+      for (let i1 = 0; i1 < 3; i1++) {
+        const i2 = (i1 + 1) % 3, ax = (a0[i1] + a1[i1]) / 2, ay = (a0[i2] + a1[i2]) / 2, dx = Math.abs((b0[i1] + b1[i1]) / 2 - ax), dy = Math.abs((b0[i2] + b1[i2]) / 2 - ay), sx = (b0[i1] + b1[i1]) / 2 - ax, sy = (b0[i2] + b1[i2]) / 2 - ay;
+        const room = Math.max(dy * (a1[i1] - a0[i1]) + dx * (a1[i2] - a0[i2]), dy * (b1[i1] - b0[i1]) + dx * (b1[i2] - b0[i2])) / 2;
+        if (Math.abs(sy * ((lo[i1] + hi[i1]) / 2 - ax) - sx * ((lo[i2] + hi[i2]) / 2 - ay)) > (dy * (hi[i1] - lo[i1]) + dx * (hi[i2] - lo[i2])) / 2 + room + 1e-3) return true;
+      }
+      return false;
+    };
+    const stack = /** @type {any[]} */ ([]);
+    /**
+     * What can stand between a tile of dots (box a) and where its rays end (box b): it touches the strip from the one to the other, and something of them lies on
+     * either side of its plane. Written into `to`. @param {any[]} to @param {number[]} a0 @param {number[]} a1 @param {number[]} b0 @param {number[]} b1 @param {any} self
+     */
+    const between = (to, a0, a1, b0, b1, self) => {
+      let n = 0; stack.length = 0; stack.push(root);
+      while (stack.length) {
+        const t = stack.pop();
+        if (misses(t.lo, t.hi, a0, a1, b0, b1)) continue;
+        if (!t.list) { stack.push(t.a, t.b); continue; }
+        for (const q of t.list) {
+          if (q.s === self) continue;
+          let lo = Infinity, hi = -Infinity;
+          for (let k = 0; k < 2; k++) {
+            const p = k ? b0 : a0, r = k ? b1 : a1, m = (q.nx * (p[0] + r[0]) + q.ny * (p[1] + r[1]) + q.nz * (p[2] + r[2])) / 2, e = (Math.abs(q.nx) * (r[0] - p[0]) + Math.abs(q.ny) * (r[1] - p[1]) + Math.abs(q.nz) * (r[2] - p[2])) / 2;
+            if (m - e < lo) lo = m - e; if (m + e > hi) hi = m + e;
+          }
+          if (q.d < lo - 1e-3 || q.d > hi + 1e-3 || misses(q.lo, q.hi, a0, a1, b0, b1)) continue;
+          to[n++] = q;
+        }
+      }
+      return n;
+    };
+    groups = [...new Set(lamps.map((l) => l.group).filter(Boolean))]; glev = new Float64Array(groups.length + 1).fill(1); huesOf();
+    const spot = lamps.map((l) => { const h = l.kind === 'tube' ? l.len / 2 : 0, x = l.along === 'z' ? 0 : h, z = l.along === 'z' ? h : 0; return l.kind === 'sun' ? null : { lo: [l.x - x, l.y, l.z - z], hi: [l.x + x, l.y, l.z + z] }; });
+    const DIRS = [[0.62, 0], [-0.31, 0.54], [-0.31, -0.54], [0.2, 0.9], [0.2, -0.9], [-0.9, 0.1]], TILE = 10, close = /** @type {any[]} */ ([]), lists = lamps.map(() => /** @type {any[]} */ ([])), counts = new Int32Array(lamps.length);
     for (const s of surfs) {
+      s.grp = s.lamp?.group ? groups.indexOf(s.lamp.group) : -1;
       const nearZ = Math.max(Math.min(...s.poly.map((/** @type {number[]} */ p) => s.p0[2] + s.eu[2] * p[0] + s.ev[2] * p[1])), lane * 0.4), one = s.far || s.spr;
       let c = Math.max(0.24, 3.2 / (f / nearZ));
       while ((s.U / c + 2) * (s.V / c + 2) > 26000) c *= 1.25;
       const lw = one ? 2 : Math.max(2, Math.min(400, Math.ceil(s.U / c) + 1)), lh = one ? (s.spr ? 4 : 2) : Math.max(2, Math.min(400, Math.ceil(s.V / c) + 1));
-      s.lw = lw; s.lh = lh; s.lm = new Float32Array(lw * lh * 3); s.lg = null;
+      s.lw = lw; s.lh = lh; s.lm = new Float32Array(lw * lh * 3); s.lg = null; s.mix = null; s.mixAt = -1; s.had = null;
       const n = s.n, cen = [0, 1, 2].map((i) => s.p0[i] + s.eu[i] * s.U / 2 + s.ev[i] * s.V / 2), rad = Math.hypot(s.U, s.V) / 2, wrap = s.spr || s.cut ? 0.7 : 0.16;
-      const mine = lamps.filter((l) => l.kind === 'sun' || Math.hypot(cen[0] - l.x, cen[1] - l.y, cen[2] - l.z) < l.r + rad), close = one ? [] : occ.filter((q) => q.s !== s && Math.hypot(q.c[0] - cen[0], q.c[1] - cen[1], q.c[2] - cen[2]) < 1 + rad + q.r);
+      const mine = lamps.filter((l) => l.kind === 'sun' || Math.hypot(cen[0] - l.x, cen[1] - l.y, cen[2] - l.z) < l.r + rad);
       const hemi = n[1] > 0.8 ? 1.15 : n[1] < -0.8 ? 0.62 : 1 - 0.18 * Math.abs(n[0]), side = Math.abs(n[0]) > 0.5 ? n[0] : 0;
-      for (const g of groups) if (mine.some((l) => l.group === g)) (s.lg ??= new Map()).set(g, new Float32Array(lw * lh * 3));
-      for (let j = 0; j < lh; j++) for (let i = 0; i < lw; i++) {
-        const u = clamp((i / (lw - 1)) * s.U, 0.02, s.U - 0.02), v = clamp((j / (lh - 1)) * s.V, 0.02, s.V - 0.02);
-        const px = s.p0[0] + s.eu[0] * u + s.ev[0] * v + n[0] * 0.02, py = s.p0[1] + s.eu[1] * u + s.ev[1] * v + n[1] * 0.02, pz = s.p0[2] + s.eu[2] * u + s.ev[2] * v + n[2] * 0.02, o = (j * lw + i) * 3;
-        // contact: how much of what is near is shut off
-        let ao = 1;
-        if (close.length) {
-          let hit = 0;
-          for (const q of DIRS) { const a = q[0] * 0.95, b = q[1] * 0.95; if (blocked(px, py, pz, s.eu[0] * a + s.ev[0] * b + n[0] * 0.35, s.eu[1] * a + s.ev[1] * b + n[1] * 0.35, s.eu[2] * a + s.ev[2] * b + n[2] * 0.35, close, s)) hit++; }
-          ao = 1 - 0.13 * hit;
-        }
-        const key = hemi * ao * (1 + side * 0.14);
-        for (let k = 0; k < 3; k++) s.lm[o + k] = fill[k] * key;
-        for (const l of mine) {
-          let dx = 0, dy = 0, dz = 0, A = 0;
-          if (l.kind === 'sun') {
-            dx = -l.dir[0] * 60; dy = -l.dir[1] * 60; dz = -l.dir[2] * 60;
-            A = l.k * clamp((n[0] * dx + n[1] * dy + n[2] * dz) / 60 + (s.spr || s.cut ? 0.5 : 0), 0, 1);
-          } else {
-            dx = l.x - px; dy = l.y - py; dz = l.z - pz;
-            if (l.kind === 'tube') { const h = l.len / 2; if (l.along === 'z') { const t = clamp(-dz, -h, h); dz += t; } else { const t = clamp(-dx, -h, h); dx += t; } }
-            const D = Math.hypot(dx, dy, dz) || 1e-3;
-            if (D >= l.r) continue;
-            const fall = 1 - (D / l.r) * (D / l.r), att = (fall * fall) / (1 + (D * D) / (l.r * l.r * 0.07));
-            let cone = 1;
-            if (l.kind === 'down') { const c0 = dy / D, e = Math.cos((l.angle * Math.PI) / 180); cone = clamp((c0 - e) / 0.16, 0, 1) * 0.92 + 0.08; } else if (l.kind === 'pane') cone = Math.max(0, -(dx * l.dir[0] + dy * l.dir[1] + dz * l.dir[2]) / D); else if (l.kind === 'bulb' && l.fixture !== false) cone = 0.07 + 0.93 * clamp((dy / D) * 2 + 0.9, 0, 1); else if (l.kind === 'tube') cone = 0.45 + 0.55 * clamp(dy / D + 0.55, 0, 1); else if (dy < 0) cone = clamp(1 + dy / D * 0.85, 0.15, 1);
-            const ndl = (n[0] * dx + n[1] * dy + n[2] * dz) / D;
-            A = l.k * 2.6 * att * cone * clamp((ndl + wrap) / (1 + wrap), 0, 1);
-            // what the room gives back of it
-            const back = l.k * 0.16 * fall * fall * ao;
-            const T = l.group ? s.lg.get(l.group) : s.lm;
-            for (let k = 0; k < 3; k++) T[o + k] += l.rgb[k] * back * (D < l.r * 0.7 || !outdoor ? 1 : 0.5);
+      for (let g = 0; g < groups.length; g++) if (mine.some((l) => l.group === groups[g])) (s.lg ??= []).push({ g, M: new Float32Array(lw * lh * 3) });
+      const into = mine.map((l) => (l.group ? s.lg.find((/** @type {any} */ q) => groups[q.g] === l.group).M : s.lm));
+      const at = (/** @type {number} */ i, /** @type {number} */ j, /** @type {number[]} */ out) => { const u = clamp((i / (lw - 1)) * s.U, 0.02, s.U - 0.02), v = clamp((j / (lh - 1)) * s.V, 0.02, s.V - 0.02); for (let k = 0; k < 3; k++) out[k] = s.p0[k] + s.eu[k] * u + s.ev[k] * v + n[k] * 0.02; return out; };
+      const P = [0, 0, 0], a0 = [0, 0, 0], a1 = [0, 0, 0], b0 = [0, 0, 0], b1 = [0, 0, 0];
+      for (let j0 = 0; j0 < lh; j0 += TILE) for (let i0 = 0; i0 < lw; i0 += TILE) {
+        const j1 = Math.min(lh, j0 + TILE), i1 = Math.min(lw, i0 + TILE);
+        // the box round this tile, and who can throw a shadow into it
+        a0.fill(Infinity); a1.fill(-Infinity);
+        for (const [i, j] of [[i0, j0], [i1 - 1, j0], [i0, j1 - 1], [i1 - 1, j1 - 1]]) { at(i, j, P); for (let k = 0; k < 3; k++) { a0[k] = Math.min(a0[k], P[k]); a1[k] = Math.max(a1[k], P[k]); } }
+        let nc = 0;
+        if (!one) { for (let k = 0; k < 3; k++) { b0[k] = a0[k] - 1.3; b1[k] = a1[k] + 1.3; } nc = between(close, b0, b1, b0, b1, s); counts.fill(-1); }
+        for (let j = j0; j < j1; j++) for (let i = i0; i < i1; i++) {
+          at(i, j, P);
+          const px = P[0], py = P[1], pz = P[2], o = (j * lw + i) * 3;
+          // contact: how much of what is near is shut off
+          let ao = 1;
+          if (nc) {
+            let hit = 0;
+            for (const q of DIRS) { const a = q[0] * 0.95, b = q[1] * 0.95; if (blocked(px, py, pz, s.eu[0] * a + s.ev[0] * b + n[0] * 0.35, s.eu[1] * a + s.ev[1] * b + n[1] * 0.35, s.eu[2] * a + s.ev[2] * b + n[2] * 0.35, close, nc)) hit++; }
+            ao = 1 - 0.13 * hit;
           }
-          if (A < 0.004) continue;
-          if (!one && l.shadow !== false && blocked(px, py, pz, dx, dy, dz, reach[l.i], s)) continue;
-          const T = l.group ? s.lg.get(l.group) : s.lm, w = A * (0.5 + 0.5 * ao);
-          for (let k = 0; k < 3; k++) T[o + k] += l.rgb[k] * w;
+          const key = hemi * ao * (1 + side * 0.14);
+          for (let k = 0; k < 3; k++) s.lm[o + k] = fill[k] * key;
+          for (let m = 0; m < mine.length; m++) {
+            const l = mine[m], T = into[m];
+            let dx = 0, dy = 0, dz = 0, A = 0;
+            if (l.kind === 'sun') {
+              dx = -l.dir[0] * 60; dy = -l.dir[1] * 60; dz = -l.dir[2] * 60;
+              A = l.k * clamp((n[0] * dx + n[1] * dy + n[2] * dz) / 60 + (s.spr || s.cut ? 0.5 : 0), 0, 1);
+            } else {
+              dx = l.x - px; dy = l.y - py; dz = l.z - pz;
+              if (l.kind === 'tube') { const h = l.len / 2; if (l.along === 'z') { const t = clamp(-dz, -h, h); dz += t; } else { const t = clamp(-dx, -h, h); dx += t; } }
+              const D = Math.hypot(dx, dy, dz) || 1e-3;
+              if (D >= l.r) continue;
+              const fall = 1 - (D / l.r) * (D / l.r), att = (fall * fall) / (1 + (D * D) / (l.r * l.r * 0.07));
+              let cone = 1;
+              if (l.kind === 'down') { const c0 = dy / D, e = Math.cos((l.angle * Math.PI) / 180); cone = clamp((c0 - e) / 0.16, 0, 1) * 0.92 + 0.08; } else if (l.kind === 'pane') cone = Math.max(0, -(dx * l.dir[0] + dy * l.dir[1] + dz * l.dir[2]) / D); else if (l.kind === 'bulb' && l.fixture !== false) cone = 0.07 + 0.93 * clamp((dy / D) * 2 + 0.9, 0, 1); else if (l.kind === 'tube') cone = 0.45 + 0.55 * clamp(dy / D + 0.55, 0, 1); else if (dy < 0) cone = clamp(1 + dy / D * 0.85, 0.15, 1);
+              const ndl = (n[0] * dx + n[1] * dy + n[2] * dz) / D;
+              A = l.k * 2.6 * att * cone * clamp((ndl + wrap) / (1 + wrap), 0, 1);
+              // what the room gives back of it
+              const back = l.k * 0.16 * fall * fall * ao;
+              for (let k = 0; k < 3; k++) T[o + k] += l.rgb[k] * back * (D < l.r * 0.7 || !outdoor ? 1 : 0.5);
+            }
+            if (A < 0.004) continue;
+            if (!one && l.shadow !== false) {
+              if (counts[l.i] < 0) {
+                const e = spot[l.i];
+                if (e) counts[l.i] = between(lists[l.i], a0, a1, e.lo, e.hi, s);
+                else { for (let k = 0; k < 3; k++) { b0[k] = a0[k] - l.dir[k] * 60; b1[k] = a1[k] - l.dir[k] * 60; } counts[l.i] = between(lists[l.i], a0, a1, b0, b1, s); }
+              }
+              if (counts[l.i] && blocked(px, py, pz, dx, dy, dz, lists[l.i], counts[l.i])) continue;
+            }
+            const w = A * (0.5 + 0.5 * ao);
+            for (let k = 0; k < 3; k++) T[o + k] += l.rgb[k] * w;
+          }
         }
       }
+      // what the raster asks for
+      const Q = new Float64Array(s.poly.length * 3); let r = 0;
+      s.poly.forEach((/** @type {number[]} */ p, /** @type {number} */ i) => { for (let k = 0; k < 3; k++) Q[i * 3 + k] = s.p0[k] + s.eu[k] * p[0] + s.ev[k] * p[1]; });
+      for (let i = 0; i < Q.length; i += 3) r = Math.max(r, Math.hypot(Q[i] - cen[0], Q[i + 1] - cen[1], Q[i + 2] - cen[2]));
+      s.P3 = Q; s.cx = cen[0]; s.cy = cen[1]; s.cz = cen[2]; s.cr = r + 1e-3;
+      if (Q.length / 3 + 8 > VX.length) { VX = new Float64Array(Q.length); VY = new Float64Array(Q.length); VZ = new Float64Array(Q.length); SX = new Float64Array(Q.length); SY = new Float64Array(Q.length); }
     }
   }
+  let VX = new Float64Array(32), VY = new Float64Array(32), VZ = new Float64Array(32), SX = new Float64Array(32), SY = new Float64Array(32);
   const inside = (/** @type {number[][]} */ P, /** @type {number} */ u, /** @type {number} */ v) => {
     let pos = false, neg = false;
     for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const c = (P[i][0] - P[j][0]) * (v - P[j][1]) - (P[i][1] - P[j][1]) * (u - P[j][0]); if (c > 1e-6) pos = true; else if (c < -1e-6) neg = true; if (pos && neg) return false; }
@@ -697,55 +837,65 @@ export function createSpace(o) {
   /** everything that faces the camera into iz, id; mir = -1: the picture a level floor shows upside down */
   function raster(/** @type {Float32Array} */ izb, /** @type {Int16Array} */ idb, /** @type {number} */ cx, /** @type {number} */ eye, /** @type {1 | -1} */ mir) {
     izb.fill(0); idb.fill(-1);
-    const Oy = mir > 0 ? eye : -eye, ox = W / 2, sg = mir > 0 ? -1 : 1, y0 = mir > 0 ? 0 : Math.max(0, hy);
-    /** @type {number[][]} */ let P = [], Q = [];
+    const Oy = mir > 0 ? eye : -eye, ox = W / 2, sg = mir > 0 ? -1 : 1, y0 = mir > 0 ? 0 : Math.max(0, hy), wide = Math.hypot(f, ox), half = ox + 1;
     for (let i = 0; i < surfs.length; i++) {
       const s = surfs[i], p = s.p0, n = s.n, k = n[0] * (p[0] - cx) + n[1] * (p[1] - Oy) + n[2] * p[2];
       s.k = k;
       if (mir < 0 && p[1] < 0.015 && s.flat) continue;
-      if (Math.abs(k) < 1e-5 || (s.cull && k >= 0)) continue;
-      P.length = 0;
-      for (const q of s.poly) P.push([p[0] + s.eu[0] * q[0] + s.ev[0] * q[1] - cx, p[1] + s.eu[1] * q[0] + s.ev[1] * q[1] - Oy, p[2] + s.eu[2] * q[0] + s.ev[2] * q[1]]);
+      if ((k > -1e-5 && k < 1e-5) || (s.cull && k >= 0)) continue;
+      // (what is beside the picture or behind the lens as a whole)
+      const sx = s.cx - cx;
+      if (s.cz + s.cr <= near || (sx < 0 ? -sx : sx) * f > half * s.cz + s.cr * (wide + 1)) continue;
       // the part before the lens
-      let any = false, all = true;
-      for (const q of P) if (q[2] > near) any = true; else all = false;
-      if (!any) continue;
-      if (!all) {
-        Q = [];
-        for (let a = 0; a < P.length; a++) {
-          const A = P[a], B = P[(a + 1) % P.length], ia = A[2] > near, ib = B[2] > near;
-          if (ia) Q.push(A);
-          if (ia !== ib) { const t = (near - A[2]) / (B[2] - A[2]); Q.push([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, near]); }
+      const Q = s.P3, m = Q.length / 3;
+      let nv = 0;
+      if (s.cz - s.cr > near) { for (let a = 0, o = 0; a < m; a++, o += 3) { VX[a] = Q[o] - cx; VY[a] = Q[o + 1] - Oy; VZ[a] = Q[o + 2]; } nv = m; } else {
+        for (let a = 0, o = 0; a < m; a++, o += 3) {
+          const e = a + 1 < m ? o + 3 : 0, az = Q[o + 2], bz = Q[e + 2], ia = az > near, ib = bz > near;
+          if (ia) { VX[nv] = Q[o] - cx; VY[nv] = Q[o + 1] - Oy; VZ[nv++] = az; }
+          if (ia !== ib) { const t = (near - az) / (bz - az); VX[nv] = Q[o] + (Q[e] - Q[o]) * t - cx; VY[nv] = Q[o + 1] + (Q[e + 1] - Q[o + 1]) * t - Oy; VZ[nv++] = near; }
         }
-        P = Q;
       }
+      if (nv < 3) continue;
       let lo = Infinity, hi = -Infinity, le = Infinity, ri = -Infinity;
-      for (let a = 0; a < P.length; a++) { const q = P[a], x = ox + (q[0] * f) / q[2], y = hy + (sg * q[1] * f) / q[2]; P[a] = [x, y]; if (y < lo) lo = y; if (y > hi) hi = y; if (x < le) le = x; if (x > ri) ri = x; }
+      for (let a = 0; a < nv; a++) { const x = ox + (VX[a] * f) / VZ[a], y = hy + (sg * VY[a] * f) / VZ[a]; SX[a] = x; SY[a] = y; if (y < lo) lo = y; if (y > hi) hi = y; if (x < le) le = x; if (x > ri) ri = x; }
       if (ri <= 0 || le >= W || hi <= y0 || lo >= H) continue;
       // 1/Z = a x + b y + c on the picture
       const a = n[0] / f / k, b = (sg * n[1]) / f / k, c = (n[2] - (n[0] * (ox - 0.5)) / f - (sg * n[1] * (hy - 0.5)) / f) / k;
       s.a = a; s.b = b; s.c = c;
-      const d0 = cx - p[0], d1 = Oy - p[1], d2 = -p[2];
-      s.u0 = d0 * s.eu[0] + d1 * s.eu[1] + d2 * s.eu[2]; s.v0 = d0 * s.ev[0] + d1 * s.ev[1] + d2 * s.ev[2];
-      const Y0 = Math.max(y0, Math.ceil(lo - 0.5)), Y1 = Math.min(H - 1, Math.ceil(hi - 0.5) - 1), cut = s.cut, pic = s.spr;
+      const d0 = cx - p[0], d1 = Oy - p[1], d2 = -p[2], eu = s.eu, ev = s.ev;
+      s.u0 = d0 * eu[0] + d1 * eu[1] + d2 * eu[2]; s.v0 = d0 * ev[0] + d1 * ev[1] + d2 * ev[2];
+      const Y0 = Math.max(y0, Math.ceil(lo - 0.5)), Y1 = Math.min(H - 1, Math.ceil(hi - 0.5) - 1), cut = s.cut, pic = s.spr, flat2 = pic && a === 0 && eu[0] === 1 && ev[1] === 1;
       for (let y = Y0; y <= Y1; y++) {
         const sy = y + 0.5;
         let xl = Infinity, xr = -Infinity;
-        for (let e = 0, j = P.length - 1; e < P.length; j = e++) {
-          const A = P[j], B = P[e];
-          if ((A[1] <= sy) === (B[1] <= sy)) continue;
-          const x = A[0] + ((B[0] - A[0]) * (sy - A[1])) / (B[1] - A[1]);
+        for (let e = 0, j = nv - 1; e < nv; j = e++) {
+          const ay = SY[j], by = SY[e];
+          if ((ay <= sy) === (by <= sy)) continue;
+          const x = SX[j] + ((SX[e] - SX[j]) * (sy - ay)) / (by - ay);
           if (x < xl) xl = x; if (x > xr) xr = x;
         }
         const X0 = Math.max(0, Math.ceil(xl - 0.5)), X1 = Math.min(W - 1, Math.ceil(xr - 0.5) - 1);
         let w = a * X0 + b * y + c, q = y * W + X0;
+        if (flat2) {
+          // a picture that faces the camera: one row of it
+          const Z = 1 / w, ty = pic.h - 1 - Math.floor((s.v0 + Z * ((sg * (sy - hy)) / f)) * pic.s + 1e-3);
+          if (ty < 0 || ty >= pic.h) continue;
+          const aux = pic.pb.aux, row = ty * pic.w, pw = pic.w, ps = pic.s, u0 = s.u0;
+          for (let x = X0; x <= X1; x++, q++) {
+            if (w <= izb[q]) continue;
+            const tx = Math.floor((u0 + Z * ((x + 0.5 - ox) / f)) * ps + 1e-3);
+            if (tx < 0 || tx >= pw || aux[(row + tx) * 4] === 0) continue;
+            izb[q] = w; idb[q] = i;
+          }
+          continue;
+        }
+        if (!cut) { for (let x = X0; x <= X1; x++, q++, w += a) if (w > izb[q]) { izb[q] = w; idb[q] = i; } continue; }
         for (let x = X0; x <= X1; x++, q++, w += a) {
           if (w <= izb[q]) continue;
-          if (cut) {
-            const Z = 1 / w, rx = (x + 0.5 - ox) / f, ry = (sg * (sy - hy)) / f;
-            const u = s.u0 + Z * (rx * s.eu[0] + ry * s.eu[1] + s.eu[2]), v = s.v0 + Z * (rx * s.ev[0] + ry * s.ev[1] + s.ev[2]);
-            if (pic) { const tx = Math.floor(u * pic.s + 1e-3), ty = pic.h - 1 - Math.floor(v * pic.s + 1e-3); if (tx < 0 || ty < 0 || tx >= pic.w || ty >= pic.h || pic.pb.aux[(ty * pic.w + tx) * 4] === 0) continue; } else if (!cut(u, v, f * w)) continue;
-          }
+          const Z = 1 / w, rx = (x + 0.5 - ox) / f, ry = (sg * (sy - hy)) / f;
+          const u = s.u0 + Z * (rx * eu[0] + ry * eu[1] + eu[2]), v = s.v0 + Z * (rx * ev[0] + ry * ev[1] + ev[2]);
+          if (pic) { const tx = Math.floor(u * pic.s + 1e-3), ty = pic.h - 1 - Math.floor(v * pic.s + 1e-3); if (tx < 0 || ty < 0 || tx >= pic.w || ty >= pic.h || pic.pb.aux[(ty * pic.w + tx) * 4] === 0) continue; } else if (!cut(u, v, f * w)) continue;
           izb[q] = w; idb[q] = i;
         }
       }
@@ -753,33 +903,42 @@ export function createSpace(o) {
   }
 
   // ---- one dot -----------------------------------------------------------------------------------------------------------
-  let lR = 0, lG = 0, lB = 0;
-  /** baked light at u, v of a face */
+  const LT = { r: 0.5, g: 0.5, b: 0.5 };
+  /** the light of a face with its lamps as bright as they are now, and how lit it is when all of them burn: four numbers a texel, made again when a lamp of its own changed */
+  function mixOf(/** @type {any} */ s) {
+    const n = s.lw * s.lh, L = s.lg ?? [], X = s.mix ??= new Float32Array(n * 4), had = s.had; let same = had !== null;
+    s.mixAt = glevAt;
+    if (had) for (let g = 0; g < L.length; g++) if (had[g] !== glev[L[g].g]) same = false;
+    if (same) return X;
+    s.had = Float64Array.from(L, (/** @type {any} */ q) => glev[q.g]);
+    for (let i = 0, a = 0, b = 0; i < n; i++, a += 3, b += 4) { X[b] = s.lm[a]; X[b + 1] = s.lm[a + 1]; X[b + 2] = s.lm[a + 2]; X[b + 3] = Math.max(s.lm[a], s.lm[a + 1], s.lm[a + 2]); }
+    for (let g = 0; g < L.length; g++) { const M = L[g].M, k = s.had[g]; for (let i = 0, a = 0, b = 0; i < n; i++, a += 3, b += 4) { const r = M[a], e = M[a + 1], h = M[a + 2]; X[b] += k * r; X[b + 1] += k * e; X[b + 2] += k * h; X[b + 3] += r > e ? (r > h ? r : h) : e > h ? e : h; } }
+    return X;
+  }
+  /** baked light at u, v of a face; gLit: how well lit it is when every lamp burns (so the texture stays when one flickers) */
   function lightAt(/** @type {any} */ s, /** @type {number} */ u, /** @type {number} */ v) {
-    const x = clamp(u / s.U, 0, 0.9999) * (s.lw - 1), y = clamp(v / s.V, 0, 0.9999) * (s.lh - 1), i = x | 0, j = y | 0, a = x - i, b = y - j, o = (j * s.lw + i) * 3, d = s.lw * 3;
+    const M = s.mixAt === glevAt ? s.mix : mixOf(s), lw = s.lw, x = (u <= 0 ? 0 : u >= s.U ? 0.9999 : u / s.U * 0.9999) * (lw - 1), y = (v <= 0 ? 0 : v >= s.V ? 0.9999 : v / s.V * 0.9999) * (s.lh - 1), i = x | 0, j = y | 0, a = x - i, b = y - j, o = (j * lw + i) * 4, d = o + lw * 4;
     const w0 = (1 - a) * (1 - b), w1 = a * (1 - b), w2 = (1 - a) * b, w3 = a * b;
-    let M = s.lm;
-    lR = M[o] * w0 + M[o + 3] * w1 + M[o + d] * w2 + M[o + d + 3] * w3; lG = M[o + 1] * w0 + M[o + 4] * w1 + M[o + d + 1] * w2 + M[o + d + 4] * w3; lB = M[o + 2] * w0 + M[o + 5] * w1 + M[o + d + 2] * w2 + M[o + d + 5] * w3;
-    if (s.lg) for (const [g, G] of s.lg) {
-      const k = level.get(g) ?? 1;
-      if (k <= 0) continue;
-      M = G;
-      lR += k * (M[o] * w0 + M[o + 3] * w1 + M[o + d] * w2 + M[o + d + 3] * w3); lG += k * (M[o + 1] * w0 + M[o + 4] * w1 + M[o + d + 1] * w2 + M[o + d + 4] * w3); lB += k * (M[o + 2] * w0 + M[o + 5] * w1 + M[o + d + 2] * w2 + M[o + d + 5] * w3);
-    }
+    LT.r = M[o] * w0 + M[o + 4] * w1 + M[d] * w2 + M[d + 4] * w3; LT.g = M[o + 1] * w0 + M[o + 5] * w1 + M[d + 1] * w2 + M[d + 5] * w3; LT.b = M[o + 2] * w0 + M[o + 6] * w1 + M[d + 2] * w2 + M[d + 6] * w3;
+    const all = M[o + 3] * w0 + M[o + 7] * w1 + M[d + 3] * w2 + M[d + 7] * w3;
+    gLit = all < 0.24 ? 0 : all < 0.62 ? 1 : 2;
   }
   /** the paint of a face at u, v: its texture, then what hangs on it */
   function paintAt(/** @type {any} */ s, /** @type {number} */ u, /** @type {number} */ v, /** @type {number} */ pu, /** @type {number} */ pv) {
-    gFlat = false;
+    gFlat = false; TX.seed = 0.5;
     if (s.paint) { s.paint(u, v, s.U, s.V, pu, pv); return; }
+    gDeep = s.deep;
     texel(s.m, u + s.tu, v + s.tv, pu, pv, s.seed);
-    gTone += s.tone;
-    if (s.glow) gGlow = Math.max(gGlow, s.glow);
+    TX.tone += s.tone;
+    if (s.glow) TX.glow = Math.max(TX.glow, s.glow);
     if (s.decals) for (const d of s.decals) if (u >= d.u0 && u < d.u1 && v >= d.v0 && v < d.v1) decal(d, u - d.u0, v - d.v0, d.u1 - d.u0, d.v1 - d.v0, pu, pv);
   }
+  /** how bright the lamp burns that this glass belongs to */
+  const burns = (/** @type {any} */ s) => (s.lamp ? (s.grp >= 0 ? glev[s.grp] : 1) * dimK : 1);
 
   /** the mirrored world and the streaks of lamps, as light on a wet dot */
-  const mR = new Float32Array(3);
-  function mirrorAt(/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ eye) {
+  const mR = new Float64Array(3);
+  function mirrorAt(/** @type {number} */ x, /** @type {number} */ y) {
     const q = y * W + x, i = id1[q];
     mR[0] = mR[1] = mR[2] = 0;
     if (i < 0) {
@@ -789,10 +948,15 @@ export function createSpace(o) {
     const s = surfs[i], Z = 1 / iz1[q], rx = (x + 0.5 - W / 2) / f, ry = (y + 0.5 - hy) / f;
     // (the faces' own numbers hold the mirror pass now: see render)
     const u = s.mu0 + Z * (rx * s.eu[0] + ry * s.eu[1] + s.eu[2]), v = s.mv0 + Z * (rx * s.ev[0] + ry * s.ev[1] + s.ev[2]), fog = hazeAt(Z);
-    let r = 0, g = 0, b = 0, e = 0, c = 0;
-    if (s.spr) { const P = s.spr, tx = Math.floor(u * P.s + 1e-3), ty = P.h - 1 - Math.floor(v * P.s + 1e-3), o = (clamp(ty, 0, P.h - 1) * P.w + clamp(tx, 0, P.w - 1)) * 4, A = P.pb.albedo; c = (A[o] << 16) | (A[o + 1] << 8) | A[o + 2]; e = P.pb.aux[o + 1] / 63.75; } else { paintAt(s, u, v, f / Z, f / Z); c = gRamp[clamp(Math.round(gTone), 0, gRamp.length - 1)]; e = gGlow; }
+    let e = 0, c = 0;
+    if (s.spr) { const P = s.spr, tx = Math.floor(u * P.s + 1e-3), ty = P.h - 1 - Math.floor(v * P.s + 1e-3), o = (clamp(ty, 0, P.h - 1) * P.w + clamp(tx, 0, P.w - 1)) * 4, A = P.pb.albedo; c = (A[o] << 16) | (A[o + 1] << 8) | A[o + 2]; e = P.pb.aux[o + 1] / 63.75; } else {
+      // (water shows the wall and its windows, never its bricks)
+      if (s.paint || s.decals || s.m.k === 'front') { TX.pu = TX.pv = f / Z; paintAt(s, u, v, f / Z, f / Z); } else { const m = s.m.D && v + s.tv < s.m.dado[0] ? s.m.D : s.m; gRamp = m.R; TX.tone = m.tone + s.tone; TX.glow = s.glow; }
+      c = gRamp[clamp(Math.round(TX.tone), 0, gRamp.length - 1)]; e = TX.glow;
+    }
+    if (s.lamp) e *= burns(s);
     lightAt(s, u, v);
-    r = S2L[c >> 16] * (AMB[0] + lR + e); g = S2L[(c >> 8) & 255] * (AMB[1] + lG + e); b = S2L[c & 255] * (AMB[2] + lB + e);
+    const r = S2L[c >> 16] * (AMB[0] + LT.r + e), g = S2L[(c >> 8) & 255] * (AMB[1] + LT.g + e), b = S2L[c & 255] * (AMB[2] + LT.b + e);
     const k = fog * (e > 0 ? 0.55 : 1);
     mR[0] = r + (hazeLin[0] - r) * k; mR[1] = g + (hazeLin[1] - g) * k; mR[2] = b + (hazeLin[2] - b) * k;
   }
@@ -805,14 +969,19 @@ export function createSpace(o) {
   }
   /** the sky at a dot of the frame, 0xRRGGBB */
   function skyAt(/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ drift, stars = true, mir = false) {
-    const R1 = sky.ramp, n = R1.length, X = x + drift;
-    const wob = (noise(X / 46, y / 9, seed + 31) - 0.5) * 1.1, t = clamp(y / (hy + 2), 0, 1);
-    let v = Math.pow(t, 1.35) * (n - 0.6) + wob * 0.55 - 0.3;
-    if (sky.clouds > 0) {
-      const c = noise(X / 92, y / 15, seed + 40) * 0.62 + noise(X / 31, y / 7, seed + 41) * 0.38;
-      if (c > 1 - sky.clouds * 0.9) v += 0.9 + (c > 1.12 - sky.clouds * 0.9 ? 0.7 : 0);
+    const R1 = sky.ramp, n = R1.length, X = x + drift, t = clamp(y / (hy + 2), 0, 1), at = y * skyW + X, mem = X >= 0 && X < skyW && at >= 0 && at < skyV.length;
+    // (the clouds are worked out once per dot of the sky and kept: the sky only slides)
+    let v = mem ? skyV[at] : NaN;
+    if (v !== v) {
+      const wob = (noiseAt(0, X / 46, y / 9, seed + 31) - 0.5) * 1.1;
+      v = Math.pow(t, 1.35) * (n - 0.6) + wob * 0.55 - 0.3;
+      if (sky.clouds > 0) {
+        const c = noiseAt(1, X / 92, y / 15, seed + 40) * 0.62 + noiseAt(2, X / 31, y / 7, seed + 41) * 0.38;
+        if (c > 1 - sky.clouds * 0.9) v += 0.9 + (c > 1.12 - sky.clouds * 0.9 ? 0.7 : 0);
+      }
+      if (sky.glow) v += sky.glow * Math.max(0, t - 0.55) * 3;
+      if (mem) skyV[at] = v;
     }
-    if (sky.glow) v += sky.glow * Math.max(0, t - 0.55) * 3;
     if (stars && sky.moon) {
       const mx = x - sky.moon[0] * W, my = y - sky.moon[1] * H, d = Math.hypot(mx, my), r = sky.moonR;
       // (behind leaves only what is open round it counts: no crumbs of a moon in the holes of a crown)
@@ -843,100 +1012,142 @@ export function createSpace(o) {
   }
   function render(/** @type {any} */ r, /** @type {any} */ q) {
     if (dirty) throw new Error('space.render: something was added after space.bake()');
-    const cx = Math.round(q.camX ?? 0), cy = Math.round(q.camY ?? 0), t = q.t ?? 0, df = q.defocus ? 1 : 0;
+    const cx = Math.round(q.camX ?? 0), cy = Math.round(q.camY ?? 0), t = q.t ?? 0, df = q.defocus ? 1 : 0, dk = Math.round(clamp(q.k ?? 1, 0, 2) * 8) / 8;
     for (const l of lamps) if (l.flicker && l.flicker !== 'none') level.set(l.group, Math.round(flickerAt(l.flicker, t, l.i * 7 + seed) * 6) / 6 * (q.power?.[l.i] ?? 1));
     gTick = Math.floor(t * 6);
-    let key = `${cx},${cy},${df},${anim ? gTick : 0}`;
+    let key = `${cx},${cy},${df},${anim ? gTick : 0},${dk}`;
     for (const [g, k] of level) key += `;${g}${k}`;
     for (const s of stands) key += `/${s.X.toFixed(3)},${s.Z.toFixed(2)}`;
-    soft = !!df;
+    soft = !!df; dimK = dk;
     if (key !== lastKey) { lastKey = key; draw(cx, cy, df); (R ?? r).updateLayerRect(LNAME, cx, cy, W, H, false); }
     stands.length = 0;
   }
 
+  /** how much light the place has as a whole (render's k), and a byte under it; what shines by itself (a screen, a window) goes down half as far */
+  let dimK = 1, dimHave = NaN;
+  const DK = new Uint8Array(256), DG = new Uint8Array(256);
   function draw(/** @type {number} */ cx, /** @type {number} */ cy, /** @type {number} */ df) {
     const CX = (cx + W / 2) / ppm, eye = eye0 - cy / ppm, A = buf.albedo, U8 = buf.aux, M = buf.mat, LW = buf.w, drift = Math.floor(cx * 0.03);
-    if (wetAny) { raster(iz1, id1, CX, eye, -1); for (const s of surfs) { s.mu0 = s.u0; s.mv0 = s.v0; } }
+    for (let g = 0; g < groups.length; g++) { const k = Math.max(0, level.get(groups[g]) ?? 1); if (k !== glev[g]) { glev[g] = k; glevAt++; } }
+    if (dimHave !== dimK) { dimHave = dimK; for (let i = 0; i < 256; i++) { DK[i] = toByte(S2L[i] * dimK); DG[i] = toByte(S2L[i] * (1 + dimK) / 2); } }
+    if (wetAny) { raster(iz1, id1, CX, eye, -1); for (let i = 0; i < surfs.length; i++) { const s = surfs[i]; s.mu0 = s.u0; s.mv0 = s.v0; } }
     raster(iz0, id0, CX, eye, 1);
-    const marks = wetAny ? streaksOf(CX, eye) : [], shades = standShades();
+    const marks = wetAny ? streaksOf(CX, eye) : [], shades = standShades(), row = /** @type {any[]} */ ([]), air1 = (byteOf(hazeLin[0]) << 16) | (byteOf(hazeLin[1]) << 8) | byteOf(hazeLin[2]);
+    const A4 = new Uint32Array(A.buffer, A.byteOffset, A.length >> 2), U4 = new Uint32Array(U8.buffer, U8.byteOffset, U8.length >> 2), xs = W / 2;
+    /** the face the last dot was of, and its numbers */
+    let at = -1, s = surfs[0], su = 0, u1 = 0, u2 = 0, u3 = 0, sv = 0, v1 = 0, v2 = 0, v3 = 0, still = false, sNx = 128, sNy = 128, deep = false, evW = -1, evI = -1, eu = 1, ev = 1, pu = 1, pv = 1;
+    let lastW = -1, Z = 1, p = 1, fog = 0, zAt = 0, dim = 1, deepK = 1, overK = 1, overD = 0;
     // pass 1: what each dot is
     for (let y = 0, q = 0; y < H; y++) {
       const wy = y + cy, ry = -(y + 0.5 - hy) / f;
       if (wy < 0 || wy >= buf.h) { q += W; continue; }
-      let o = (wy * LW + cx) * 4, prevU = 0, prevS = -1;
+      let o = (wy * LW + cx) * 4, prevU = 0, prevS = -1, litS = -1, litU = 0, litV = 0;
+      // the streaks that cross this row: [x, half width, strength, rgb]
+      row.length = 0;
+      for (const m of marks) if (y >= m.y0 && y <= m.y1) { const e = (y - m.y0) / (m.y1 - m.y0); if (h2(y >> 1, m.i, 11) < 0.98 - 0.7 * e) row.push({ x: m.x, w: m.w * (0.5 + h2(y, m.i, 9)), k: m.k * (1 - e * 0.8), rgb: m.rgb }); }
       for (let x = 0; x < W; x++, q++, o += 4) {
-        if (x + cx >= LW) break;
+        if (x + cx >= LW) { q += W - x; break; }
         const i = id0[q];
-        let hex = 0, em = 0, zb = 255, nx = 128, ny = 128, mat = plainMat, ao = 0;
+        let hex = 0, em = 0, zb = 255, nx = 128, ny = 128, mat = plainMat, ao = 0, own = false;
         if (i < 0) {
-          cell[q] = 0; prevS = -1;
-          if (sky && y <= hy + 4) hex = skyAt(x, y, drift); else { const c = hazeLin; hex = (toByte(c[0]) << 16) | (toByte(c[1]) << 8) | toByte(c[2]); }
+          cell[q] = 0;
+          hex = sky && y <= hy + 4 ? skyAt(x, y, drift) : air1;
           mat = blurMat;
         } else {
-          const s = surfs[i], Z = 1 / iz0[q], rx = (x + 0.5 - W / 2) / f, p = f / Z, fog = hazeAt(Z);
-          const u = s.u0 + Z * (rx * s.eu[0] + ry * s.eu[1] + s.eu[2]), v = s.v0 + Z * (rx * s.ev[0] + ry * s.ev[1] + s.ev[2]);
-          let z = depthOf(Z), glow = 0, tone = 0;
-          nx = s.nx; ny = s.ny; if (z < 0.4) mat = Z < lane * 0.86 && !s.deep ? nearMat : laneMat;   // (the lamps for people never touch what has its light baked)
-          const dim = Z < lane * 0.9 ? clamp((Z / lane - 0.3) / 0.6, 0, 1) : 1;
+          const w = iz0[q], rx = (x + 0.5 - xs) / f;
+          if (i !== at) { at = i; s = surfs[i]; su = s.u0; sv = s.v0; u1 = s.eu[0]; u2 = s.eu[1]; u3 = s.eu[2]; v1 = s.ev[0]; v2 = s.ev[1]; v3 = s.ev[2]; still = s.a === 0 && s.b === 0; sNx = s.nx; sNy = s.ny; deep = s.deep; }
+          if (w !== lastW) {
+            // (all that only depends on the distance: a row of a floor and a whole wall across have one)
+            lastW = w; Z = 1 / w; p = f / Z; fog = hazeAt(Z); zAt = depthOf(Z);
+            const far = Z / lane;
+            dim = far < 0.9 ? Math.round(clamp((far - 0.3) / 0.6, 0, 1) * 4) / 4 : 1;
+            deepK = far < 1 ? Math.round((0.6 + 0.4 * clamp((far - 0.45) / 0.5, 0, 1)) * 10) / 10 : 1;
+            overK = Math.round((0.2 + 0.5 * clamp((far - 0.5) / 0.7, 0, 1)) * 10) / 10; overD = Math.round(clamp((1.25 - far) / 0.7, 0, 1) * 3) / 3;
+          }
+          const u = su + Z * (rx * u1 + ry * u2 + u3), v = sv + Z * (rx * v1 + ry * v2 + v3);
+          let z = zAt, glow = 0, tone = 0;
+          nx = sNx; ny = sNy; if (z < 0.4) mat = Z < lane * 0.86 && !deep ? nearMat : laneMat;   // (the lamps for people never touch what has its light baked)
           if (s.spr) {
             const P = s.spr, tx = clamp(Math.floor(u * P.s + 1e-3), 0, P.w - 1), ty = clamp(P.h - 1 - Math.floor(v * P.s + 1e-3), 0, P.h - 1), k = (ty * P.w + tx) * 4, a = P.pb.albedo, b = P.pb.aux;
-            cell[q] = 0;
+            cell[q] = 0; litS = -1;
             lightAt(s, u, v);
             glow = b[k + 1] / 63.75; nx = b[k + 2]; ny = b[k + 3];
-            if (nx !== 128) { const w = 1 + ((nx - 128) / 127) * -0.25; lR *= w; lG *= w; lB *= w; }
-            hex = lit((a[k] << 16) | (a[k + 1] << 8) | a[k + 2], h2(tx >> 1, ty >> 1, 3), s.keep ? 1 : 0.3 + 0.7 * dim);
-            em = lastEm; if (!s.keep) ao = Math.round(150 * (1 - dim));
+            if (s.lamp) glow *= burns(s);
+            if (nx !== 128) { const w1 = 1 + ((nx - 128) / 127) * -0.25; LT.r *= w1; LT.g *= w1; LT.b *= w1; }
+            const near1 = s.keep ? 1 : 0.3 + 0.7 * dim, c = (a[k] << 16) | (a[k + 1] << 8) | a[k + 2];
+            if (glow > 0) {
+              // it shines by itself: its own colour at its own strength, and what falls on it from outside comes on top
+              const top1 = Math.max(LT.r, LT.g, LT.b) * near1, r = LT.r * near1 + glow, g = LT.g * near1 + glow, b1 = LT.b * near1 + glow, m = Math.max(r, g, b1);
+              stepFor(top1, 0.5);
+              hex = glow >= top1 ? c : (byteOf(S2L[c >> 16] * r / m) << 16) | (byteOf(S2L[(c >> 8) & 255] * g / m) << 8) | byteOf(S2L[c & 255] * b1 / m);
+              em = Math.max(lastEm, Math.min(255, Math.round(glow * 63.75))); own = !s.lamp;
+              if (fog > 0) z = zOfHaze(fog * 0.55);
+            } else { hex = lit(c, 0.5, near1); em = lastEm; if (!s.keep) ao = Math.round(150 * (1 - dim)); }
           } else {
-            const pu = Math.max(p * s.ku, 0.5), pv = Math.max(s.deep ? (p * Math.max(Math.abs(eye - s.p0[1]), 0.25)) / Z : p * s.kv, 0.35);
+            if (w !== evW || i !== evI) {
+              evW = w; evI = i;
+              pu = Math.max(p * s.ku, 0.5); pv = Math.max(deep ? (p * Math.max(Math.abs(eye - s.p0[1]), 0.25)) / Z : p * s.kv, 0.35);
+              gEven = still; TX.pu = even(pu); TX.pv = even(pv); eu = TX.pu / 3; ev = TX.pv / 2;
+            }
+            // the light of a cluster of 3 x 2 dots: its edges are drawn in clean steps
+            const lu = Math.floor(u * eu), lv = Math.floor(v * ev);
+            if (litS !== i || lu !== litU || lv !== litV) { litS = i; litU = lu; litV = lv; lightAt(s, (lu + 0.5) / eu, (lv + 0.5) / ev); cM = LT.r > LT.g ? (LT.r > LT.b ? LT.r : LT.b) : LT.g > LT.b ? LT.g : LT.b; cQ = hueQ(cM); cLit = gLit; } else gLit = cLit;
+            let Lk = 1, Lm = cM, hue = cQ;
+            gOver = deep && s.n[1] < 0; if (gOver) gLit = 0;                                                 // (a ceiling is never what one looks at)
             paintAt(s, u, v, pu, pv);
-            // the line between two units: where the unit changes from the dot before or above; the dot under a line catches light
+            // the line between two units: where the unit changes from the dot before or above; now and then the dot under a line catches light
             const id = gCell ^ (i * 131);
             cell[q] = id;
-            tone = gTone;
-            if (gJoint > 0) {
-              const left = gJu && x > 0 && id0[q - 1] === i && prevS === i && cell[q - 1] !== id && Math.abs(u - prevU) * pu < 2.4, up = gJv && y > 0 && id0[q - W] === i && cell[q - W] !== id;
-              if (left || up) tone -= gJoint; else if (gJv && y > 1 && id0[q - 2 * W] === i && cell[q - 2 * W] !== id && pv * s.m.ch > 7) tone += 0.55;
+            tone = TX.tone;
+            if (TX.joint > 0) {
+              const left = gJu && x > 0 && prevS === i && cell[q - 1] !== id && Math.abs(u - prevU) * pu < 2.4, up = gJv && y > 0 && id0[q - W] === i && cell[q - W] !== id;
+              if (left || up) tone -= TX.joint; else if (gLit === 2 && TX.seed > 0.6 && gJv && y > 1 && id0[q - 2 * W] === i && cell[q - 2 * W] !== id && pv * s.m.ch > 7) tone += 1;
             }
             prevU = u;
-            glow = gGlow;
-            const R1 = gRamp, sd = gSeed;
+            glow = TX.glow; if (s.lamp) glow *= burns(s);
+            const R1 = gRamp, sd = TX.seed;
             let wet = s.wet;
             if (wet > 0 && Z < lane * 9) {
-              // (damp everywhere, pools where the ground lies low)
-              const lie = noise((u + s.tu) * 0.28, (v + s.tv) * 0.5, s.seed + 61) * 0.7 + noise((u + s.tu) * 0.9, (v + s.tv) * 1.5, s.seed + 62) * 0.3, pool = s.m.k === 'water' ? 1 : wet >= 0.9 ? 1 : lie > 0.78 - wet * 0.55 ? 1 : lie > 0.72 - wet * 0.55 ? 0.55 : 0.18;
-              wet = pool * (s.m.k === 'water' ? 0.75 : 0.3 + wet * 0.75);
-              if (pool > 0.5) { tone = s.m.tone - 0.9 + (tone - s.m.tone) * 0.25; mat = mirrorMat; }
+              // (a pool lies where the ground is low, with an edge; between the pools the ground is only dark and damp)
+              if (s.m.k === 'water') wet = 0.75; else {
+                const lie = noiseAt(0, (u + s.tu) * 0.28, (v + s.tv) * 0.5, s.seed + 61) * 0.7 + noiseAt(1, (u + s.tu) * 0.9, (v + s.tv) * 1.5, s.seed + 62) * 0.3;
+                wet = wet >= 0.9 || lie > 0.74 - wet * 0.6 ? 0.3 + wet * 0.75 : 0;
+                if (wet === 0) for (let m = 0; m < row.length; m++) { const e = row[m], dx = x - e.x; if (dx <= e.w && -dx <= e.w) { LT.r += e.rgb[0] * e.k * 1.1; LT.g += e.rgb[1] * e.k * 1.1; LT.b += e.rgb[2] * e.k * 1.1; litS = -1; Lm = Math.max(LT.r, LT.g, LT.b); hue = hueQ(Lm); } }
+              }
+              if (wet > 0) { tone = s.m.k === 'water' ? tone - 0.4 : s.m.tone - 0.9; mat = mirrorMat; }
             } else wet = 0;
-            lightAt(s, u, v);
-            if (shades.length && s.flat && s.p0[1] < 0.02) { const k = shadeAt(shades, s.p0[0] + u, s.p0[2] + v); lR *= k; lG *= k; lB *= k; if (k < 0.9) { ao = Math.round((1 - k) * 120); tone -= (1 - k) * 2.2; } }
-            if (s.deep) { const over = s.n[1] < 0, k = over ? 0.2 + 0.5 * clamp((Z / lane - 0.5) / 0.7, 0, 1) : Z < lane ? 0.6 + 0.4 * clamp((Z / lane - 0.45) / 0.5, 0, 1) : 1; lR *= k; lG *= k; lB *= k; if (over) { const d = clamp((1.25 - Z / lane) / 0.7, 0, 1); ao = Math.max(ao, Math.round(110 * d)); tone -= d * 0.5; } } else if (dim < 1) { const k = 0.25 + 0.75 * dim; lR *= k; lG *= k; lB *= k; tone -= 1.3 * (1 - dim); ao = Math.max(ao, Math.round(150 * (1 - dim))); }
-            const top = R1.length - 1, fl = Math.floor(tone), st = clamp(gFlat ? Math.round(tone) : fl + (tone - fl > 0.25 + sd * 0.5 ? 1 : 0), 0, top);
-            if (wet > 0.02) {
+            if (shades.length && s.flat && s.p0[1] < 0.02) { const k = Math.round(shadeAt(shades, s.p0[0] + u, s.p0[2] + v) * 5) / 5; if (k < 1) { Lk *= k; ao = Math.round((1 - k) * 120); tone -= (1 - k) * 2.2; } }
+            if (deep) { Lk *= s.n[1] < 0 ? overK : deepK; if (s.n[1] < 0) { ao = Math.max(ao, Math.round(110 * overD)); tone -= overD * 0.5; } } else if (dim < 1) { Lk *= 0.25 + 0.75 * dim; tone -= 1.3 * (1 - dim); ao = Math.max(ao, Math.round(150 * (1 - dim))); }
+            const st = clamp(Math.round(tone), 0, R1.length - 1);
+            if (wet > 0) {
               // a wet dot: the ground dimmed, and the mirrored world over it in broken rows
-              const row = h2(y >> 1, (x + cx) >> 4, 7), yy = clamp(y + (row > 0.66 ? 1 : row < 0.2 ? -1 : 0) * (1 + ((y - hy) >> 5)), hy + 1, H - 1);
-              mirrorAt(x, yy, eye);
+              const br = h2(y >> 1, (x + cx) >> 4, 7), yy = clamp(y + (br > 0.66 ? 1 : br < 0.2 ? -1 : 0) * (1 + ((y - hy) >> 5)), hy + 1, H - 1), fR = LT.r * Lk, fG = LT.g * Lk, fB = LT.b * Lk;
+              mirrorAt(x, yy);
+              litS = -1;
               let a = mR[0], b = mR[1], c = mR[2];
-              for (const m of marks) { const dx = Math.abs(x - m.x), w = m.w * (0.5 + h2(y, m.i, 9)); if (dx <= w && y >= m.y0 && y <= m.y1 && h2(y >> 1, m.i, 11) < 0.98 - 0.7 * (y - m.y0) / (m.y1 - m.y0)) { const k = m.k * (1 - ((y - m.y0) / (m.y1 - m.y0)) * 0.8); a += m.rgb[0] * k; b += m.rgb[1] * k; c += m.rgb[2] * k; } }
+              for (let m = 0; m < row.length; m++) { const e = row[m], dx = x - e.x; if (dx <= e.w && -dx <= e.w) { a += e.rgb[0] * e.k; b += e.rgb[1] * e.k; c += e.rgb[2] * e.k; } }
               if (sky && sky.moon && s.m.k === 'water') {
                 // the moon's road: broken dashes that widen toward the viewer
                 const dx = Math.abs(x - sky.moon[0] * W), wide = 3 + (y - hy) * 0.32, g0 = Math.floor(gTick / 3 + h1(y) * 9);
                 if (dx < wide * (0.4 + 0.9 * h2(y, g0, 5)) && h2((x + Math.floor(h1(y) * 8)) >> 3, y, g0 + 6) > 0.52 + 0.4 * dx / wide) { a += 0.22; b += 0.27; c += 0.33; }
               }
               const base = R1[st], k0 = 1 - wet * 0.55;
-              a = S2L[base >> 16] * (AMB[0] * 0.5 + lR) * k0 + a * wet; b = S2L[(base >> 8) & 255] * (AMB[1] * 0.5 + lG) * k0 + b * wet; c = S2L[base & 255] * (AMB[2] * 0.5 + lB) * k0 + c * wet;
+              a = S2L[base >> 16] * (AMB[0] * 0.5 + fR) * k0 + a * wet; b = S2L[(base >> 8) & 255] * (AMB[1] * 0.5 + fG) * k0 + b * wet; c = S2L[base & 255] * (AMB[2] * 0.5 + fB) * k0 + c * wet;
               // written as albedo under a light of 1, in steps
-              const L = Math.max(a, b, c), g = L > 1e-4 ? Math.pow(2, Math.round(Math.log2(L) * 2.6 + (sd - 0.5) * 0.6) / 2.6) / L : 0, kk = g / 1.12;
-              hex = (q6(a * kk) << 16) | (q6(b * kk) << 8) | q6(c * kk); em = 64;
-            } else if (glow > 0) { hex = R1[st]; em = clamp(Math.round(glow * 63.75), 0, 255); } else {
-              hex = litStep(R1, st, sd); em = lastEm;
+              const L = Math.max(a, b, c), g = L > 1e-4 ? Math.pow(2, Math.round(Math.log2(L) * 1.7) / 1.7) / L / 1.12 : 0;
+              hex = (q6(a * g) << 16) | (q6(b * g) << 8) | q6(c * g); em = 64;
+            } else if (glow > 0) { hex = R1[st]; em = clamp(Math.round(glow * 63.75), 0, 255); own = !s.lamp; } else {
+              if (R1 !== rowOf) { rowOf = R1; rowHave = tintedRow(R1); }
+              hex = tinted(R1, rowHave, st, stepFor(Lm * Lk, sd) ? hue : 2196); em = lastEm;
             }
             if (glow > 0 && fog > 0) z = zOfHaze(fog * 0.55);
             if (s.flat && z < BACK) z = BACK;
           }
           zb = Math.round(z * 255);
         }
-        A[o] = hex >> 16; A[o + 1] = (hex >> 8) & 255; A[o + 2] = hex & 255; A[o + 3] = 1;
-        U8[o] = zb; U8[o + 1] = em; U8[o + 2] = nx; U8[o + 3] = ny;
+        const r = hex >> 16, g = (hex >> 8) & 255, b = hex & 255;
+        A4[o >> 2] = dimK !== 1 ? (own ? DG[r] | (DG[g] << 8) | (DG[b] << 16) : DK[r] | (DK[g] << 8) | (DK[b] << 16)) | 0x1000000 : r | (g << 8) | (b << 16) | 0x1000000;
+        U4[o >> 2] = (zb | (em << 8) | (nx << 16) | (ny << 24)) >>> 0;
         if (M) { M[o >> 1] = mat; M[(o >> 1) + 1] = ao; }
         prevS = i;
       }
@@ -944,21 +1155,52 @@ export function createSpace(o) {
     if (df) blur(cx, cy, CX, eye);
   }
   /** linear → a byte in steps of 6 */
-  const q6 = (/** @type {number} */ v) => Math.min(252, Math.round(toByte(v) / 6) * 6);
-  let lastEm = 0, soft = false;
-  /** light lR lG lB → tint (twelfths) and step; the jitter of the unit breaks the edge of a pool along bricks and clusters */
-  function tintQ(/** @type {number} */ sd, /** @type {number} */ dim) {
-    const L = Math.max(lR, lG, lB) * dim;
-    const i = clamp(Math.floor(STEP_AT[Math.min(263, Math.round(L * 80))] + 0.12 + sd * 0.76), 0, LVN);
-    lastEm = Math.round(LV[i] * 63.75);
-    if (L < 0.02) return 2196;
-    const m = Math.max(lR, lG, lB);
-    return Math.round((lR / m) * 12) * 169 + Math.round((lG / m) * 12) * 13 + Math.round((lB / m) * 12);
+  const q6 = (/** @type {number} */ v) => Q6[v <= 0 ? 0 : v >= 1 ? 4096 : (v * 4096 + 0.5) | 0];
+  /** how far a colour goes over into the one hue of the place's shadow, by step of light: the dark is one family, and only what light falls on shows its own colour */
+  const DUSK = (mood.day ? [0.4, 0.26, 0.1] : [0.62, 0.46, 0.2]), SH = (() => { const t = [0, 1, 2].map((i) => fill[i] + hazeLin[i] * 0.5), l = 0.2126 * t[0] + 0.7152 * t[1] + 0.0722 * t[2] || 1; return t.map((v) => v / l); })();
+  /** a tint q of a colour in the light of step i, as 0xRRGGBB */
+  const shadeOf = (/** @type {number} */ c, /** @type {number} */ q, /** @type {number} */ i) => {
+    let r = S2L[c >> 16] * Math.floor(q / 169) / 12, g = S2L[(c >> 8) & 255] * (Math.floor(q / 13) % 13) / 12, b = S2L[c & 255] * (q % 13) / 12;
+    if (i < 3) { const k = DUSK[i], l = (0.2126 * r + 0.7152 * g + 0.0722 * b) * k; r += l * SH[0] - r * k; g += l * SH[1] - g * k; b += l * SH[2] - b * k; }
+    return (byteOf(r) << 16) | (byteOf(g) << 8) | byteOf(b);
+  };
+  /** the same for the steps of a ramp, each made once: light step (0 to 3) x ramp step x tint @type {Map<ArrayLike<number>, Int32Array>} */
+  const TINTED = new Map();
+  const tintedRow = (/** @type {ArrayLike<number>} */ ramp) => { let t = TINTED.get(ramp); if (!t) TINTED.set(ramp, t = new Int32Array(ramp.length * 2197 * 4).fill(-1)); return t; };
+  const tinted = (/** @type {ArrayLike<number>} */ ramp, /** @type {Int32Array} */ row, /** @type {number} */ step, /** @type {number} */ q) => { const e = lastI < 3 ? lastI : 3, i = (step * 4 + e) * 2197 + q, have = row[i]; return have >= 0 ? have : (row[i] = shadeOf(ramp[step], q, e)); };
+  let lastI = 0;
+  let lastEm = 0, soft = false, cM = 0, cQ = 0, cLit = 0;
+  /** @type {any} */ let rowOf = null, rowHave = new Int32Array(0);
+  /** the colours light has in this place: what comes from everywhere, each lamp, and half way between them. Any mix is drawn as the nearest of them */
+  /** @type {number[][]} */ let hues = [];
+  const snapQ = new Int16Array(2197).fill(-1);
+  function huesOf() {
+    const one = (/** @type {ArrayLike<number>} */ c) => { const t = Math.max(c[0], c[1], c[2], 1e-4); return [c[0] / t, c[1] / t, c[2] / t]; }, F = one(fill), out = [F], far = (/** @type {number[]} */ c) => out.every((q) => Math.abs(q[0] - c[0]) + Math.abs(q[1] - c[1]) + Math.abs(q[2] - c[2]) > 0.16);
+    for (const l of lamps) { const C = one(l.rgb); if (far(C)) out.push(C); }
+    for (const C of out.slice(1)) { const m = one([0, 1, 2].map((k) => F[k] * 0.45 + C[k] * 0.55)); if (far(m)) out.push(m); }
+    hues = out; snapQ.fill(-1);
   }
-  const litStep = (/** @type {ArrayLike<number>} */ ramp, /** @type {number} */ st, /** @type {number} */ sd) => tinted(ramp, tintedRow(ramp), st, tintQ(sd, 1));
+  function hueOf(/** @type {number} */ q) {
+    const r = Math.floor(q / 169) / 12, g = (Math.floor(q / 13) % 13) / 12, b = (q % 13) / 12;
+    let best = 9, at = hues[0];
+    for (const h of hues) { const d = Math.abs(h[0] - r) + Math.abs(h[1] - g) + Math.abs(h[2] - b); if (d < best) { best = d; at = h; } }
+    return (snapQ[q] = Math.round(at[0] * 12) * 169 + Math.round(at[1] * 12) * 13 + Math.round(at[2] * 12));
+  }
+  /** the tint (twelfths) of the light LT.r LT.g LT.b, whose strongest colour is m */
+  function hueQ(/** @type {number} */ m) {
+    if (m < 1e-4) return 2196;
+    const q = Math.round((LT.r / m) * 12) * 169 + Math.round((LT.g / m) * 12) * 13 + Math.round((LT.b / m) * 12), h = snapQ[q];
+    return h >= 0 ? h : hueOf(q);
+  }
+  /** the step a light of strength L falls in → lastEm; a unit that stands out takes it a little sooner or later (sd), so a pool ends along the stones */
+  function stepFor(/** @type {number} */ L, /** @type {number} */ sd) {
+    const i = Math.floor(STEP_AT[L >= 3.28 ? 263 : Math.round(L * 80)] + sd);
+    lastI = i > LVN ? LVN : i; lastEm = LVB[lastI];
+    return L >= 0.02;
+  }
   const lit = (/** @type {number} */ c, /** @type {number} */ sd, /** @type {number} */ dim) => {
-    const q = tintQ(sd, dim), r = Math.floor(q / 169) / 12, g = (Math.floor(q / 13) % 13) / 12, b = (q % 13) / 12;
-    return (toByte(S2L[c >> 16] * r) << 16) | (toByte(S2L[(c >> 8) & 255] * g) << 8) | toByte(S2L[c & 255] * b);
+    const m = LT.r > LT.g ? (LT.r > LT.b ? LT.r : LT.b) : LT.g > LT.b ? LT.g : LT.b, q = stepFor(m * dim, sd) ? hueQ(m) : 2196;
+    return shadeOf(c, q, lastI);
   };
 
   /** lamps in a wet floor: a broken streak from the ground under the lamp toward the viewer */
@@ -1012,7 +1254,7 @@ export function createSpace(o) {
     let P = new Float32Array(bw * bh * 3), T = new Float32Array(bw * bh * 3);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const o = ((y + cy) * LW + x + cx) * 4, i = ((((y / B) | 0) * bw) + ((x / B) | 0)) * 3, z = U8[o] / 255, e = Math.min(U8[o + 1] / 63.75, 0.5), d = Math.max(0, (z - FOG_START) / (1 - FOG_START)), k = U8[o] === 255 ? 0 : 1 - Math.exp(-2 * FOG_DENSITY * d * d);
-      for (let c = 0; c < 3; c++) { const v = S2L[A[o + c]] * (U8[o] === 255 ? 1 : AMB[c] + e); P[i + c] += (v + (hazeLin[c] - v) * k) / (B * B); }
+      for (let c = 0; c < 3; c++) { const v = S2L[A[o + c]] * (U8[o] === 255 ? 1 : AMB[c] + e); P[i + c] += (v + (hazeLin[c] * dimK - v) * k) / (B * B); }
     }
     for (const r of [5, 4, 4]) {
       for (let y = 0; y < bh; y++) for (let c = 0; c < 3; c++) { let sum = 0; for (let x = -r; x <= r; x++) sum += P[(y * bw + clamp(x, 0, bw - 1)) * 3 + c]; for (let x = 0; x < bw; x++) { T[(y * bw + x) * 3 + c] = sum / (2 * r + 1); sum += P[(y * bw + Math.min(bw - 1, x + r + 1)) * 3 + c] - P[(y * bw + Math.max(0, x - r)) * 3 + c]; } }
@@ -1020,7 +1262,8 @@ export function createSpace(o) {
     }
     // the discs: lamps first, then lit windows and signs; each keeps clear of the ones before it, so they never run into a chain
     /** @type {any[]} */ const discs = [];
-    const disc = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ r, /** @type {ArrayLike<number>} */ c, /** @type {number} */ k) => {
+    const disc = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ r, /** @type {ArrayLike<number>} */ c, /** @type {number} */ k0) => {
+      const k = k0 * dimK;
       x = Math.round(x / 2) * 2; y = Math.round(y / 2) * 2; r = Math.max(8, r);      // (on the 2 px grid and never so small that it is a square)
       if (discs.length > 30 || x < -r || x > W + r || y < -r || y > H + r || discs.some((d) => Math.hypot(d.x - x, d.y - y) < (d.r + r) * 0.9)) return;
       const t = Math.max(c[0], c[1], c[2], 1e-3); discs.push({ x, y, r, c: [c[0] / t, c[1] / t, c[2] / t], k });
@@ -1086,9 +1329,9 @@ export function createSpace(o) {
 
   /**
    * The colours this place shows, from a walk along it: give them to the palette (fitMysteryPalette(env, { …, exact: [space.colors(env)] })).
-   * @param {any} env @param {{ max?: number, shots?: number, defocus?: boolean }} [q]
+   * @param {any} env @param {{ max?: number, shots?: number, defocus?: boolean, dims?: number[] }} [q] dims: the values of render's k that will be seen
    */
-  function colors(env, { max = 120, shots = 5, defocus = false } = {}) {
+  function colors(env, { max = 120, shots = 5, defocus = false, dims = /** @type {number[]} */ ([]) } = {}) {
     const m = lightModel({ ...env, palette: null }, {}), seen = new Map(), A = buf.albedo, U8 = buf.aux, M = buf.mat, LW = buf.w, keep = new Map(level);
     const look = (/** @type {number} */ cx, /** @type {number} */ df) => {
       draw(cx, 0, df);
@@ -1101,6 +1344,8 @@ export function createSpace(o) {
     for (const l of lamps) if (l.group) level.set(l.group, 0.375);
     if (lamps.some((l) => l.group)) look(Math.round((worldW - W) / 2), 0);
     level.clear(); for (const [g, k] of keep) level.set(g, k);
+    for (const k of dims) { dimK = Math.round(clamp(k, 0, 2) * 8) / 8; look(Math.round((worldW - W) / 2), 0); }
+    dimK = 1;
     if (defocus) { look(0, 1); look(Math.round((worldW - W) * 0.6), 1); }
     draw(0, 0, 0); lastKey = '';
     /** @type {Map<number, number>} */ const want = new Map();
@@ -1139,48 +1384,48 @@ function settle(/** @type {[number, number][]} */ cloud, /** @type {number} */ m
 /** what hangs on a wall: u, v metres inside it, U, V its size */
 function decal(/** @type {any} */ d, /** @type {number} */ u, /** @type {number} */ v, /** @type {number} */ U, /** @type {number} */ V, /** @type {number} */ pu, /** @type {number} */ pv) {
   const ex = 1.1 / pu, ey = 1.1 / pv, rim = u < ex || u > U - ex || v < ey || v > V - ey, ramp = d.mat ? matOf(d.mat).R : null;
-  if (d.kind !== 'damp' && d.kind !== 'clock') { gJoint = 0; gCell = 900 + Math.round(d.u0 * 7); gGlow = 0; }
+  if (d.kind !== 'damp' && d.kind !== 'clock') { TX.joint = 0; gCell = 900 + Math.round(d.u0 * 7); TX.glow = 0; }
   const k = h2(Math.floor((u * pu) / 2), Math.floor((v * pv) / 2), 21);
   switch (d.kind ?? 'rect') {
     case 'window': {
       const G = typeof d.lit === 'string' ? /** @type {any} */ (RAMPS)[d.lit] : RAMPS.GLOW;
-      if (rim) { gRamp = ramp ?? RAMPS.TIMBER; gTone = 4; return; }
+      if (rim) { gRamp = ramp ?? RAMPS.TIMBER; TX.tone = 4; return; }
       const bar = Math.abs(u - U / 2) < ex * 0.7 || Math.abs(v - V * 0.6) < ey * 0.7;
-      if (d.lit) { gRamp = G; gTone = bar ? 0 : G.length - (v > V * 0.76 ? 3 : v < V * 0.2 && h1(Math.floor(u * 6)) > 0.5 ? 4 : 2); gGlow = bar ? 0.3 : d.glow ?? 1.3; } else { gRamp = RAMPS.NAVY; gTone = bar ? 1 : 2 + (u / U + v / V > 1.1 && u / U + v / V < 1.4 ? 1.4 : 0); }
+      if (d.lit) { gRamp = G; TX.tone = bar ? 0 : G.length - (v > V * 0.76 ? 3 : v < V * 0.2 && h1(Math.floor(u * 6)) > 0.5 ? 4 : 2); TX.glow = bar ? 0.3 : d.glow ?? 1.3; } else { gRamp = RAMPS.NAVY; TX.tone = bar ? 1 : 2 + (u / U + v / V > 1.1 && u / U + v / V < 1.4 ? 1.4 : 0); }
       return;
     }
     case 'door': {
       gRamp = ramp ?? RAMPS.TIMBER;
       const in1 = u > U * 0.16 && u < U * 0.84 && ((v > V * 0.1 && v < V * 0.42) || (v > V * 0.5 && v < V * 0.9));
-      gTone = rim ? 1 : in1 ? 1.9 : 2.8;
-      if (d.pane && v > V * 0.62 && v < V * 0.86 && u > U * 0.28 && u < U * 0.72) { if (d.lit) { gRamp = RAMPS.GLOW; gTone = 3; gGlow = 1.1; } else { gRamp = RAMPS.NAVY; gTone = 2.4; } }
-      if (v > V * 0.44 && v < V * 0.49 && u > U * 0.8 && u < U * 0.92) { gRamp = RAMPS.BRONZE; gTone = 4; }
+      TX.tone = rim ? 1 : in1 ? 1.9 : 2.8;
+      if (d.pane && v > V * 0.62 && v < V * 0.86 && u > U * 0.28 && u < U * 0.72) { if (d.lit) { gRamp = RAMPS.GLOW; TX.tone = 3; TX.glow = 1.1; } else { gRamp = RAMPS.NAVY; TX.tone = 2.4; } }
+      if (v > V * 0.44 && v < V * 0.49 && u > U * 0.8 && u < U * 0.92) { gRamp = RAMPS.BRONZE; TX.tone = 4; }
       return;
     }
     case 'sign': {
       const G = /** @type {any} */ (RAMPS)[d.glowRamp ?? 'RED'];
-      if (rim) { gRamp = RAMPS.IRON; gTone = 2; return; }
+      if (rim) { gRamp = RAMPS.IRON; TX.tone = 2; return; }
       const ink = v > V * 0.28 && v < V * 0.74 && h1(Math.floor((u * pu) / 2) + 31 * (d.seed ?? 1)) > 0.36;
-      gRamp = d.lit ? G : ramp ?? RAMPS.PAPER; gTone = d.lit ? (ink ? G.length - 1 : 1) : ink ? 0 : 3; gGlow = d.lit ? (ink ? 1.6 : 0.5) : 0;
+      gRamp = d.lit ? G : ramp ?? RAMPS.PAPER; TX.tone = d.lit ? (ink ? G.length - 1 : 1) : ink ? 0 : 3; TX.glow = d.lit ? (ink ? 1.6 : 0.5) : 0;
       return;
     }
-    case 'screen': gRamp = /** @type {any} */ (RAMPS)[d.glowRamp ?? 'TAB_GLOW']; gTone = rim ? 0 : (Math.floor((v * pv) / 2) & 1) && k > 0.4 ? 2 : 1; gGlow = rim ? 0 : 1; return;
-    case 'poster': gRamp = ramp ?? RAMPS.PAPER; gTone = rim ? 2.4 : v > V * 0.55 && u > U * 0.2 && u < U * 0.8 ? 1 : (Math.floor((v * pv) / 2) & 1) && u > U * 0.15 && u < U * (0.6 + 0.3 * h1(Math.floor((v * pv) / 2))) ? 1.4 : 3; return;
-    case 'pipe': gRamp = ramp ?? RAMPS.IRON; { const across = U > V ? v / V : u / U; gTone = across < 0.25 ? 1 : across > 0.6 ? 4 : 2.8; if ((U > V ? u : v) % 1.6 < 0.09) gTone = 1; } return;
+    case 'screen': gRamp = /** @type {any} */ (RAMPS)[d.glowRamp ?? 'TAB_GLOW']; TX.tone = rim ? 0 : (Math.floor((v * pv) / 2) & 1) && k > 0.4 ? 2 : 1; TX.glow = rim ? 0 : 1; return;
+    case 'poster': gRamp = ramp ?? RAMPS.PAPER; TX.tone = rim ? 2.4 : v > V * 0.55 && u > U * 0.2 && u < U * 0.8 ? 1 : (Math.floor((v * pv) / 2) & 1) && u > U * 0.15 && u < U * (0.6 + 0.3 * h1(Math.floor((v * pv) / 2))) ? 1.4 : 3; return;
+    case 'pipe': gRamp = ramp ?? RAMPS.IRON; { const across = U > V ? v / V : u / U; TX.tone = across < 0.25 ? 1 : across > 0.6 ? 4 : 2.8; if ((U > V ? u : v) % 1.6 < 0.09) TX.tone = 1; } return;
     case 'board': {                                            // a notice board: sheets at odd heights on cork
-      if (rim) { gRamp = RAMPS.TIMBER; gTone = 3.8; return; }
+      if (rim) { gRamp = RAMPS.TIMBER; TX.tone = 3.8; return; }
       const w = 0.34, i = Math.floor(u / w), c = u / w - i, y0 = V * (0.12 + 0.3 * h2(i, d.seed ?? 1, 3)), on = h2(i, d.seed ?? 1, 4) > 0.14 && c > 0.12 && c < 0.84 && v > y0 && v < y0 + 0.44;
-      if (on) { gRamp = RAMPS.PAPER; gTone = v > y0 + 0.36 ? 2.6 : (Math.floor((v * pv) / 2) & 1) && c > 0.24 && c < 0.7 ? 1.5 : 2.9; } else { gRamp = RAMPS.TIMBER; gTone = 2.2; }
+      if (on) { gRamp = RAMPS.PAPER; TX.tone = v > y0 + 0.36 ? 2.6 : (Math.floor((v * pv) / 2) & 1) && c > 0.24 && c < 0.7 ? 1.5 : 2.9; } else { gRamp = RAMPS.TIMBER; TX.tone = 2.2; }
       return;
     }
-    case 'radiator': { const r = Math.floor(u / Math.max(0.11, 3 / pu)), c = u / Math.max(0.11, 3 / pu) - r; gRamp = ramp ?? RAMPS.PLASTER; gTone = v < V * 0.12 ? (r % 5 === 0 ? 1.6 : 0) : v > V * 0.92 ? 4.2 : c < 0.34 ? 1.2 : 3.2; if (v < V * 0.12 && gTone === 0) gRamp = RAMPS.INK; return; }
-    case 'hose': gRamp = RAMPS.OXBLOOD; { const e = Math.hypot(u - U / 2, (v - V * 0.44) * 1.05) / (U * 0.5); gTone = rim ? 2 : 4; if (!rim && e < 0.74) { const c = e < 0.22 ? 2 : Math.floor(e * U * pu / 2.4) & 1; gRamp = c === 2 ? RAMPS.OXBLOOD : RAMPS.PAPER; gTone = c === 2 ? 5 : c ? 2.6 : 0.6; } } return;
-    case 'clock': { const e = Math.hypot(u - U / 2, v - V / 2) / (U / 2); if (e > 1) return; gRamp = e > 0.78 ? RAMPS.IRON : RAMPS.PAPER; gTone = e > 0.78 ? 1.6 : 3; if (e < 0.6 && ((Math.abs(u - U / 2) < ex * 0.6 && v > V / 2) || (Math.abs(v - V / 2) < ey * 0.6 && u > U / 2))) { gRamp = RAMPS.INK; gTone = 0; } return; }
-    case 'switch': gRamp = RAMPS.STEEL; gTone = rim ? 1.4 : 3.4; if (!rim && v > V * 0.55 && u < U * 0.5) { gRamp = RAMPS.RED; gTone = 3; } return;
-    case 'damp': { const e = noise(u * 1.5 + d.u0, v * 0.5, 77) * 0.7 + (v / V - 1) * 0.9 - 0.25 * Math.pow(Math.abs(u / U - 0.5) * 2, 3); if (e > 0.1) gTone -= e > 0.2 ? 0.9 : 0.5; return; }
-    case 'vent': gRamp = ramp ?? RAMPS.IRON; gTone = rim ? 3.6 : Math.floor((v * pv) / 2) & 1 ? 0.6 : 2.4; return;
-    case 'line': gRamp = ramp ?? RAMPS.SALT; gTone = k > 0.12 ? (d.tone ?? 1) : 0; if (k < 0.06) gTone = 0; return;
-    default: if (ramp) gRamp = ramp; gTone = (d.tone ?? 3) + (rim ? -0.8 : 0); gGlow = d.glow ?? 0;
+    case 'radiator': { const r = Math.floor(u / Math.max(0.11, 3 / pu)), c = u / Math.max(0.11, 3 / pu) - r; gRamp = ramp ?? RAMPS.PLASTER; TX.tone = v < V * 0.12 ? (r % 5 === 0 ? 1.6 : 0) : v > V * 0.92 ? 4.2 : c < 0.34 ? 1.2 : 3.2; if (v < V * 0.12 && TX.tone === 0) gRamp = RAMPS.INK; return; }
+    case 'hose': gRamp = RAMPS.OXBLOOD; { const e = Math.hypot(u - U / 2, (v - V * 0.44) * 1.05) / (U * 0.5); TX.tone = rim ? 2 : 4; if (!rim && e < 0.74) { const c = e < 0.22 ? 2 : Math.floor(e * U * pu / 2.4) & 1; gRamp = c === 2 ? RAMPS.OXBLOOD : RAMPS.PAPER; TX.tone = c === 2 ? 5 : c ? 2.6 : 0.6; } } return;
+    case 'clock': { const e = Math.hypot(u - U / 2, v - V / 2) / (U / 2); if (e > 1) return; gRamp = e > 0.78 ? RAMPS.IRON : RAMPS.PAPER; TX.tone = e > 0.78 ? 1.6 : 3; if (e < 0.6 && ((Math.abs(u - U / 2) < ex * 0.6 && v > V / 2) || (Math.abs(v - V / 2) < ey * 0.6 && u > U / 2))) { gRamp = RAMPS.INK; TX.tone = 0; } return; }
+    case 'switch': gRamp = RAMPS.STEEL; TX.tone = rim ? 1.4 : 3.4; if (!rim && v > V * 0.55 && u < U * 0.5) { gRamp = RAMPS.RED; TX.tone = 3; } return;
+    case 'damp': { const e = noise(u * 1.5 + d.u0, v * 0.5, 77) * 0.7 + (v / V - 1) * 0.9 - 0.25 * Math.pow(Math.abs(u / U - 0.5) * 2, 3); if (e > 0.1) TX.tone -= e > 0.2 ? 0.9 : 0.5; return; }
+    case 'vent': gRamp = ramp ?? RAMPS.IRON; TX.tone = rim ? 3.6 : Math.floor((v * pv) / 2) & 1 ? 0.6 : 2.4; return;
+    case 'line': gRamp = ramp ?? RAMPS.SALT; TX.tone = h2(Math.floor((u + d.u0) * 3), Math.floor((v + d.v0) * 3), 23) > 0.14 ? (d.tone ?? 1) : 0; return;
+    default: if (ramp) gRamp = ramp; TX.tone = (d.tone ?? 3) + (rim ? -0.8 : 0); TX.glow = d.glow ?? 0;
   }
 }
 
@@ -1263,11 +1508,11 @@ export const KIT = {
     sp.box({ x: o.x, z: o.z, w, d, h, yaw: o.yaw, mat: o.mat ?? 'plankDark', front: 'black' });
     const yaw = o.yaw ?? 0, ex = [Math.cos(yaw), Math.sin(yaw)], nz = [Math.sin(yaw), -Math.cos(yaw)], k0 = d / 2 + 0.01;
     sp.face([o.x - ex[0] * w / 2 + nz[0] * k0, 0, o.z - ex[1] * w / 2 + nz[1] * k0], [ex[0], 0, ex[1]], [0, 1, 0], w, h, { mat: 'wood', n: [nz[0], 0, nz[1]], shadow: false, paint(/** @type {number} */ u, /** @type {number} */ v, /** @type {number} */ U, /** @type {number} */ V, /** @type {number} */ pu, /** @type {number} */ pv) {
-      const ro = Math.floor(v / 0.4), r = v / 0.4 - ro; gGlow = 0; gJoint = 0; gCell = 1; gSeed = 0.5;
-      if (u < 0.06 || u > U - 0.06 || r < Math.max(0.1, 1.2 / (pv * 0.4))) { gRamp = RAMPS.TIMBER; gTone = 3.4; return; }
+      const ro = Math.floor(v / 0.4), r = v / 0.4 - ro; TX.glow = 0; TX.joint = 0; gCell = 1; TX.seed = 0.5;
+      if (u < 0.06 || u > U - 0.06 || r < Math.max(0.1, 1.2 / (pv * 0.4))) { gRamp = RAMPS.TIMBER; TX.tone = 3.4; return; }
       const b = Math.floor(u / Math.max(0.09, 2 / pu)), q = h2(b, ro, s), R1 = [RAMPS.OXBLOOD, RAMPS.PINE, RAMPS.PAPER, RAMPS.TIMBER, RAMPS.NAVY][Math.floor(h2(b >> 1, ro, s + 1) * 5)];
-      if (q < 0.1 || r > 0.62 + q * 0.3) { gRamp = RAMPS.INK; gTone = 1; return; }
-      gRamp = R1; gTone = R1 === RAMPS.PAPER ? 1.6 : 3 + (q > 0.7 ? 0.8 : 0);
+      if (q < 0.1 || r > 0.62 + q * 0.3) { gRamp = RAMPS.INK; TX.tone = 1; return; }
+      gRamp = R1; TX.tone = R1 === RAMPS.PAPER ? 1.6 : 3 + (q > 0.7 ? 0.8 : 0);
     } });
   },
   /** a boulder in three or four planes; cap: a ramp for snow or moss on top */
@@ -1306,19 +1551,19 @@ export const KIT = {
     const glassAt = (/** @type {number} */ u, /** @type {number} */ y) => kind === 'bus' ? y > belt && y < 2.6 && u > 0.35 && u < L - 0.3 && (u - 0.35) % posts > 0.1 : y > belt + 0.05 && y < top(u) - 0.09 && top(Math.max(0, u - 0.1)) > belt + 0.12 && top(Math.min(L, u + 0.1)) > belt + 0.12 && Math.abs(u - L * (kind === 'van' ? 0.63 : 0.46)) > 0.05 && Math.abs(u - L * (kind === 'van' ? 0.3 : 0.9)) > 0.05;
     const inside = (/** @type {number} */ u, /** @type {number} */ y, /** @type {number} */ pu) => {           // what a bus shows through its windows: a lit wall, heads
       const i = Math.floor(u / 0.65), on = h2(i, 3, seed) > 0.45, e = Math.hypot((u / 0.65 - i - 0.5) * 0.65, (y - belt - 0.34) * 0.9);
-      if (on && (e < 0.15 || (y < belt + 0.22 && Math.abs(u / 0.65 - i - 0.5) < 0.34))) { gRamp = RAMPS.NAVY; gTone = 1; gGlow = 0.12; } else { gRamp = RAMPS.SALT; gTone = y > 2.35 ? 3 : y < belt + 0.3 ? 0.6 : 1; gGlow = y > 2.35 ? 1.1 : 0.6; }
+      if (on && (e < 0.15 || (y < belt + 0.22 && Math.abs(u / 0.65 - i - 0.5) < 0.34))) { gRamp = RAMPS.NAVY; TX.tone = 1; TX.glow = 0.12; } else { gRamp = RAMPS.SALT; TX.tone = y > 2.35 ? 3 : y < belt + 0.3 ? 0.6 : 1; TX.glow = y > 2.35 ? 1.1 : 0.6; }
     };
     const side = (/** @type {number} */ u, /** @type {number} */ v, /** @type {number} */ U, /** @type {number} */ V, /** @type {number} */ pu, /** @type {number} */ pv) => {
       const y = v + 0.3, R1 = rampOf(M.ramp);
-      gJoint = 0; gGlow = 0; gCell = 1; gFlat = true; gSeed = 0.4 + 0.2 * h2(Math.floor(u * pu / 3), Math.floor(v * pv / 2), seed);
-      if (glassAt(u, y)) { if (lit) inside(u, y, pu); else { gRamp = RAMPS.NAVY; const g = (u * 1.3 + y * 2) % 1.9; gTone = g > 1.35 ? 2.6 : g > 1.1 ? 1.9 : 1.2; } return; }
+      TX.joint = 0; TX.glow = 0; gCell = 1; gFlat = true; TX.seed = 0.4 + 0.2 * h2(Math.floor(u * pu / 3), Math.floor(v * pv / 2), seed);
+      if (glassAt(u, y)) { if (lit) inside(u, y, pu); else { gRamp = RAMPS.NAVY; const g = (u * 1.3 + y * 2) % 1.9; TX.tone = g > 1.35 ? 2.6 : g > 1.1 ? 1.9 : 1.2; } return; }
       const t0 = top(u), arch = wheels.some((w) => Math.hypot(u - w, y - rw) < rw + 0.1 + 0.9 / pu);
-      gRamp = R1; gTone = M.tone + (y > t0 - 1.3 / pv ? 1.2 : y > belt - 0.1 - 0.9 / pv && y <= belt - 0.1 ? 0.9 : y < 0.3 + Math.max(0.1, 1.2 / pv) ? -1.7 : y < belt * 0.62 ? -0.7 : 0.1);
-      if (arch) gTone = M.tone - 1.6;
-      if (kind === 'bus' && y > belt - 0.34 && y < belt - 0.16) { gRamp = RAMPS.PAPER; gTone = 1.6; }
+      gRamp = R1; TX.tone = M.tone + (y > t0 - 1.3 / pv ? 1.2 : y > belt - 0.1 - 0.9 / pv && y <= belt - 0.1 ? 0.9 : y < 0.3 + Math.max(0.1, 1.2 / pv) ? -1.7 : y < belt * 0.62 ? -0.7 : 0.1);
+      if (arch) TX.tone = M.tone - 1.6;
+      if (kind === 'bus' && y > belt - 0.34 && y < belt - 0.16) { gRamp = RAMPS.PAPER; TX.tone = 1.6; }
       const doors = kind === 'bus' ? [5.2, 6.4, 9.4, 10.5] : kind === 'van' ? [L * 0.3, L * 0.63, L * 0.8 - 0.42] : [L * 0.3, L * 0.46, L * 0.68];
-      if (pu > 9 && y > 0.42 && doors.some((q) => Math.abs(u - q) < 0.55 / pu)) gTone -= 1.1;
-      if (pu > 14 && kind !== 'bus' && doors.slice(1).some((q) => u > q - 0.34 && u < q - 0.14) && Math.abs(y - belt + 0.2) < 0.7 / pv) { gRamp = RAMPS.STEEL; gTone = 4; }
+      if (pu > 9 && y > 0.42 && doors.some((q) => Math.abs(u - q) < 0.55 / pu)) TX.tone -= 1.1;
+      if (pu > 14 && kind !== 'bus' && doors.slice(1).some((q) => u > q - 0.34 && u < q - 0.14) && Math.abs(y - belt + 0.2) < 0.7 / pv) { gRamp = RAMPS.STEEL; TX.tone = 4; }
     };
     const open = (/** @type {number} */ u, /** @type {number} */ v) => v + 0.3 < top(u) && v + 0.3 > P[0][1] && !wheels.some((w) => Math.hypot(u - w, v + 0.3 - rw) < rw + 0.06);
     for (const b of [-1, 1]) sp.face(at(0, b * W2, 0.3), ex, [0, 1, 0], L, hi - 0.28, { mat: body, n: ez.map((v) => v * b), cut: open, paint: side, shadow: false });
@@ -1327,14 +1572,14 @@ export const KIT = {
       const a = P[i - 1], q = P[i], d = Math.hypot(q[0] - a[0], q[1] - a[1]), ev = [(q[0] - a[0]) / d, (q[1] - a[1]) / d], n = /** @type {V3} */ ([c * -ev[1], ev[0], s * -ev[1]]), steep = Math.abs(ev[1]) > 0.42, glass = steep && (a[1] + q[1]) / 2 > belt && (kind !== 'bus' || i > 3);
       sp.face(at(a[0], -W2, a[1]), ez, [c * ev[0], ev[1], s * ev[0]], W2 * 2, d, { mat: glass ? { k: 'plain', ramp: 'NAVY', tone: 2 } : body, n: n.map((v) => v), shadow: false, tone: glass ? 0 : n[1] > 0.7 ? 0.9 : 0 });
     }
-    if (kind === 'bus') { sp.face(at(L + 0.005, -W2 + 0.12, 1.3), ez, [0, 1, 0], W2 * 2 - 0.24, 1.35, { mat: 'black', n: ex, shadow: false, ...(lit ? { paint: (/** @type {number} */ u, /** @type {number} */ v) => { gJoint = 0; gCell = 1; gSeed = 0.5; gRamp = v > 1.1 ? RAMPS.GLOW : RAMPS.SALT; gTone = v > 1.1 ? 2.4 : 1; gGlow = v > 1.1 ? 1.2 : 0.6; } } : {}) }); }
+    if (kind === 'bus') { sp.face(at(L + 0.005, -W2 + 0.12, 1.3), ez, [0, 1, 0], W2 * 2 - 0.24, 1.35, { mat: 'black', n: ex, shadow: false, ...(lit ? { paint: (/** @type {number} */ u, /** @type {number} */ v) => { TX.joint = 0; gCell = 1; TX.seed = 0.5; gRamp = v > 1.1 ? RAMPS.GLOW : RAMPS.SALT; TX.tone = v > 1.1 ? 2.4 : 1; TX.glow = v > 1.1 ? 1.2 : 0.6; } } : {}) }); }
     // what stops light and shows through the arches
     sp.box({ x: o.x, z: o.z, yaw, y: 0.25, w: L - 0.3, d: W2 * 2 - 0.3, h: belt - 0.35, mat: 'black' });
     for (const u of wheels) for (const b of [-1, 1]) {
       const q = at(u - rw, b * (W2 - 0.03), 0), n = /** @type {V3} */ (ez.map((v) => v * b));
       sp.face(q, ex, [0, 1, 0], rw * 2, rw * 2, { mat: 'black', n, both: true, shadow: false, cut: (/** @type {number} */ x, /** @type {number} */ y) => Math.hypot(x - rw, y - rw) < rw, paint: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ U, /** @type {number} */ V, /** @type {number} */ pu) => {
-        const e = Math.hypot(x - rw, y - rw) / rw, a = Math.atan2(y - rw, x - rw); gJoint = 0; gGlow = 0; gCell = 1; gSeed = 0.5;
-        if (e > 0.62) { gRamp = RAMPS.IRON; gTone = e > 0.86 && y > rw ? 2 : 1; } else if (e > 0.5) { gRamp = RAMPS.STEEL; gTone = 4.4; } else { gRamp = RAMPS.STEEL; gTone = e < 0.16 ? 4 : pu * rw > 5 && Math.cos(a * 5) < -0.1 ? 0.6 : 2.8; }
+        const e = Math.hypot(x - rw, y - rw) / rw, a = Math.atan2(y - rw, x - rw); TX.joint = 0; TX.glow = 0; gCell = 1; TX.seed = 0.5;
+        if (e > 0.62) { gRamp = RAMPS.IRON; TX.tone = e > 0.86 && y > rw ? 2 : 1; } else if (e > 0.5) { gRamp = RAMPS.STEEL; TX.tone = 4.4; } else { gRamp = RAMPS.STEEL; TX.tone = e < 0.16 ? 4 : pu * rw > 5 && Math.cos(a * 5) < -0.1 ? 0.6 : 2.8; }
       } });
     }
     const big = kind === 'bus' ? 1.3 : 1, hl = kind === 'bus' ? 0.72 : 0.6, lampMat = (/** @type {string} */ r, /** @type {number} */ t) => ({ k: 'plain', ramp: r, tone: o.on ? t : 1 });

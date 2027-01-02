@@ -162,7 +162,7 @@ async function capture(page, base, opt, ff, encArgs, listen) {
   const ffProc = spawn(ff, [
     '-loglevel', 'error', '-y',
     '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${opt.width}x${opt.height}`, '-r', String(opt.fps), '-i', 'pipe:0',
-    '-vf', 'scale=out_color_matrix=bt709:out_range=tv',
+    '-vf', 'scale=flags=area:out_color_matrix=bt709:out_range=tv',
     ...encArgs,
     '-maxrate', opt.maxrate, '-bufsize', `${parseInt(opt.maxrate, 10) * 2}k`,
     '-pix_fmt', 'yuv420p',

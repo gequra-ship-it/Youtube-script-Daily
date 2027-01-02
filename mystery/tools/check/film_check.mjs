@@ -11,10 +11,18 @@
 //   node tools/check/film_check.mjs videos/<slug> --cues [out.json]      what is heard, and when: for the mixer
 //   --chapter takes a number, a name or the start of one (biome_). The foundation lab is always as its tables are now.
 //
-// Errors (exit 1): shots that do not tile the chapter, a shot over 30 s, the same mark and size twice running, a jolt under 40 px, a
+//        every sheet also says how quiet, how one-coloured and how deep its pictures are (VISUAL.md D: flat, hue2, p95)
+//        --flash          every jump of light: the frames before and after each cut and lamp step. Error: over 60 luma across half the picture twice in a second
+//
+// From VISUAL.md section E, chapters of 60 s and more: median shot 9 s or less, near pictures (close, insert, face) 25 % of the time or more, no still over 6 s that
+// has nothing in it, a face every 90 s (only with portraits on). Signs: one balloon at a time, none in a picture larger than medium. Over the whole
+// episode: blows 90 s apart or more, never the same shape twice running, the motif three times.
+//
+// Errors (exit 1): shots that do not tile the chapter, a shot over 20 s, the same mark and size twice running, a jolt under 40 px, a
 // move or walk that ends long before its shot, a frame in which nothing at all can move for more than 6 s, an unknown mark, kind or
 // role (the plan throws), somebody off the floor or outside the world, a shot of a person whose head is not in the picture, or who
-// is not there. Notes: things to look at. Times: timing.json of the last render, else the words of the script at 2.15 a second.
+// is not there, a picture whose thing cannot be seen ("target not seen": covered by what is nearer, out of the picture, or nothing stands there), the same framing
+// twice within 60 s. Notes: things to look at. Times: timing.json of the last render, else the words of the script at 2.15 a second.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -29,10 +37,10 @@ const WPS = 2.15;
 const FROZEN = 6;
 
 function args(/** @type {string[]} */ argv) {
-  const o = /** @type {any} */ ({ dir: '', chapter: null, shots: false, seconds: 0, timing: '', sheet: '', cols: 0, at: null, cuts: false, tones: false, cost: false, cues: null });
+  const o = /** @type {any} */ ({ dir: '', chapter: null, shots: false, seconds: 0, timing: '', sheet: '', cols: 0, at: null, cuts: false, flash: false, tones: false, cost: false, cues: null });
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i], next = () => { if (argv[i + 1] === undefined) throw new Error(`${a} needs a value`); return argv[++i]; };
-    if (a === '--chapter') { o.chapter = next(); if (Number.isFinite(+o.chapter)) o.chapter = +o.chapter; } else if (a === '--cuts') o.cuts = true; else if (a === '--tones') o.tones = true; else if (a === '--cost') o.cost = true; else if (a === '--cues') o.cues = argv[i + 1]?.endsWith('.json') ? next() : '-'; else if (a === '--shots') o.shots = true; else if (a === '--seconds') o.seconds = Number(next());
+    if (a === '--chapter') { o.chapter = next(); if (Number.isFinite(+o.chapter)) o.chapter = +o.chapter; } else if (a === '--cuts') o.cuts = true; else if (a === '--tones') o.tones = true; else if (a === '--flash') o.flash = true; else if (a === '--cost') o.cost = true; else if (a === '--cues') o.cues = argv[i + 1]?.endsWith('.json') ? next() : '-'; else if (a === '--shots') o.shots = true; else if (a === '--seconds') o.seconds = Number(next());
     else if (a === '--timing') o.timing = next(); else if (a === '--sheet') o.sheet = next(); else if (a === '--cols') o.cols = Number(next());
     else if (a === '--at') o.at = next().split(',').flatMap((q) => { const [t0, t1, n] = q.split(':').map(Number); return t1 === undefined ? [t0] : Array.from({ length: n || 8 }, (_, k) => t0 + ((t1 - t0) * k) / Math.max(1, (n || 8) - 1)); }); else if (!a.startsWith('-')) o.dir = a; else throw new Error(`unknown option ${a}`);
   }
@@ -80,7 +88,7 @@ export function judge(film, lib) {
   const { shots, duration, W, H, worldW, worldH, seed } = film, plan = film.cfg.plan ?? null;
   const errors = /** @type {string[]} */ ([]), notes = /** @type {string[]} */ ([]);
   if (!shots?.length) return { errors: ['no shots (cameraKeys: a sample)'], notes, seconds: 0 };
-  const a = lib.auditShots(shots, duration, { W, H, minShots: plan ? plan.C.minShots ?? Math.floor(duration / 22) : 0 });
+  const a = lib.auditShots(shots, duration, { W, H, minShots: plan ? plan.C.minShots ?? Math.floor(duration / 11) : 0 });
   errors.push(...a.errors); notes.push(...a.notes);
   const t0 = (/** @type {any} */ s) => s.t0 ?? s.u0 * duration, t1 = (/** @type {any} */ s) => s.t1 ?? s.u1 * duration;
   const name = (/** @type {any} */ s, /** @type {number} */ i) => `shot ${i + 1} (p${s.p ?? '?'} ${t0(s).toFixed(1)}-${t1(s).toFixed(1)} s ${s.type} ${s.on ?? ''} ${s.size ?? ''})`;
@@ -98,8 +106,8 @@ export function judge(film, lib) {
     const people = plan ? plan.people.filter((/** @type {any} */ q) => there(q, mid)) : [];
     for (let f = 0; f < n; f++) {
       const t = a0 + (f + 0.5) / 24, st = lib.evalShot(shots, t, duration, W, H, worldW, worldH, seed), key = `${st.camX},${st.camY},${st.zoom}`;
-      dark = st.cutFade > 0.5 ? dark + 1 : 0; longDark = Math.max(longDark, dark);
-      let alive = key !== last;
+      dark = st.cutFade > 0.5 && !s.black ? dark + 1 : 0; longDark = Math.max(longDark, dark);
+      let alive = key !== last || Boolean(s.black);
       if (!alive && plan) {
         alive = Boolean(s.closeup) || Boolean(s.bay && plan.inserts.find((/** @type {any} */ q) => q.id === s.bay)?.def.draw);
         if (!alive && !s.bay) {
@@ -112,19 +120,25 @@ export function judge(film, lib) {
     }
     worst /= 24;
     if (worst > FROZEN) { frozen += worst; (plan ? errors : notes).push(`${name(s, i)}: ${plan ? 'nothing can move' : 'the camera and the walker stand'} for ${worst.toFixed(1)} s`); }
-    if (!plan || s.bay) return;
+    if (!plan || s.bay || s.black) return;
+    // what it is about is really seen: in the picture, and nothing nearer before it (sets/sight.js)
+    if (plan.sight && s.on) {
+      const g = plan.sight.shot(s, plan.marks), all = `${name(s, i)}: target not seen: ${g.why}`;
+      if (g.lost && !(s.row?.keep && !s.beat)) errors.push(all); else if (!g.ok) notes.push(`${name(s, i)}: ${g.why}`); else if (g.px < 10 && s.zoom > 1.3) notes.push(`${name(s, i)}: ${s.on} is ${Math.round(g.px)} px high`);
+    }
     // the one a shot is about is there, and the face is in the picture
     const who = plan.people.find((/** @type {any} */ q) => q.id === (s.who ?? s.on));
     if (!who) return;
+    if (s.part === 'empty' || s.part === 'black') return;
     if (!there(who, mid)) { errors.push(`${name(s, i)}: ${who.id} is not there then (p ${JSON.stringify(who.rec.p)})`); return; }
-    for (const t of [a0 + 0.1, mid, a1 - 0.1]) {
+    for (const t of s.coming ? [a1 - 0.1] : s.going ? [a0 + 0.1] : [a0 + 0.1, mid, a1 - 0.1]) {
       const b = seen(who, lib.evalShot(shots, t, duration, W, H, worldW, worldH, seed), t), room = 3;
-      if (b.right < room || b.left > b.cw - room) { (t === mid ? errors : notes).push(`${name(s, i)}: ${who.id} is out of the picture at ${t.toFixed(1)} s`); break; }
+      if (b.right < room || b.left > b.cw - room) { (t === mid || s.coming || s.going ? errors : notes).push(`${name(s, i)}: ${who.id} is out of the picture at ${t.toFixed(1)} s`); break; }
       if (b.head < room || b.head > b.ch - room) { errors.push(`${name(s, i)}: the head of ${who.id} is cut off`); break; }
       if (t === mid && ['wide', 'full'].includes(s.size) && b.bottom > b.ch + 1 && !who.lane.depth) notes.push(`${name(s, i)}: the feet of ${who.id} are cut off in a ${s.size} shot`);
     }
   });
-  if (longDark / 24 > 0.2) errors.push(`near-black for ${(longDark / 24).toFixed(2)} s at a cut`);
+  if (longDark / 24 > (shots.some((/** @type {any} */ s) => s.cut === 'act') ? 0.85 : 0.25)) errors.push(`near-black for ${(longDark / 24).toFixed(2)} s at a cut`);
   if (plan) {
     for (const q of plan.people) {
       const x = /** @type {number[]} */ ([]);
@@ -136,14 +150,64 @@ export function judge(film, lib) {
       if (q.lane.size < 14) notes.push(`${q.id}: ${q.lane.size.toFixed(0)} px tall at depth ${q.lane.depth}: too small to read as a person`);
     }
     for (const q of [...plan.actors, ...plan.effects]) if (!q.whole && !q.lane.depth && (q.mark.x < -80 || q.mark.x > plan.playW + 80)) errors.push(`${q.id}: at x ${Math.round(q.mark.x)}, outside the world`);
-    const hero = plan.people[0];
+    const named = plan.people.filter((/** @type {any} */ q) => !q.rec.shadow), hero = plan.people.find((/** @type {any} */ q) => q.id === plan.lead);
+    if (!plan.leadNamed && (named.length || (plan.C.rows ?? []).some((/** @type {any} */ r) => r.beat && r.who))) errors.push(`no lead is named, and ${named[0]?.id ?? 'somebody'} is in the chapter: lead: '<role>' of the episode or the chapter (whose story it is), or lead: null for none`);
+    else if (named.length && !hero && (plan.C.lead ?? plan.EP.lead)) notes.push(`the lead (${plan.C.lead ?? plan.EP.lead}) is not among the people of this chapter: lead: null says so on purpose`);
+    for (const q of plan.people.filter((/** @type {any} */ v) => v.rec.shadow)) {
+      const on = shots.filter((/** @type {any} */ s) => s.on === q.id), near = on.filter((/** @type {any} */ s) => !s.beat && lib.SIZES && lib.SIZES[s.size] >= 1.5);
+      if (near.length) errors.push(`${name(near[0])}: the shadow is shown near: wide pictures only`);
+      if (q.lane.depth < 1) notes.push(`${q.id}: a shadow at depth ${q.lane.depth}: far off (2 or more) it stays somebody one is not sure to have seen`);
+      const time = shots.filter((/** @type {any} */ s) => { const m = (t0(s) + t1(s)) / 2; if (s.bay || !there(q, m)) return false; const b = seen(q, lib.evalShot(shots, m, duration, W, H, worldW, worldH, seed), m); return b.right > 0 && b.left < b.cw; }).reduce((/** @type {number} */ n, /** @type {any} */ s) => n + t1(s) - t0(s), 0);
+      if (time > duration * 0.15) notes.push(`${q.id}: the shadow is in the picture ${Math.round((time / duration) * 100)} % of the time: seldom (15 % at most)`);
+    }
     if (hero && shots.length > 5) {
       const n = shots.filter((/** @type {any} */ s) => { const m = (t0(s) + t1(s)) / 2; if (s.closeup === hero.id) return true; if (s.bay || !there(hero, m)) return false; const b = seen(hero, lib.evalShot(shots, m, duration, W, H, worldW, worldH, seed), m); return b.right > 0 && b.left < b.cw; }).length;
       if (n < shots.length * 0.25) notes.push(`${hero.id} is in ${n} of ${shots.length} shots`);
     }
     const wide = shots.filter((/** @type {any} */ s) => s.size === 'wide' && !s.bay).length; if (wide > shots.length * 0.7) notes.push(`${wide} of ${shots.length} shots are wide: cut closer now and then`);
   }
+  if (plan) style(film, lib, errors, notes, seen, name);
   return { errors, notes, frozen };
+}
+
+/** what popular films keep to, measured: VISUAL.md section E @param {any} film @param {any} lib @param {string[]} errors @param {string[]} notes @param {any} seen @param {any} name */
+function style(film, lib, errors, notes, seen, name) {
+  const { shots, duration: D, W, H, worldW, worldH, seed } = film, plan = film.cfg.plan, lax = plan.C.minShots === 1, len = (/** @type {any} */ s) => s.t1 - s.t0;
+  const say = lax || D < 60 ? notes : errors, at = (/** @type {number} */ t) => lib.evalShot(shots, t, D, W, H, worldW, worldH, seed);
+  if (!lax && D >= 60) {
+    const med = pick(shots.map(len), 0.5), near = shots.reduce((/** @type {number} */ a, /** @type {any} */ s) => a + (s.bay || (s.zoom ?? 1) >= 2 || s.crash ? len(s) : s.ladder ? (len(s) * s.ladder.filter((/** @type {any} */ q) => q.zoom >= 2).length) / s.ladder.length : 0), 0) / D;
+    if (med > 9) say.push(`the median shot is ${med.toFixed(1)} s, 9 at most`);
+    if (near < 0.25) (near < 0.2 || D >= 120 ? say : notes).push(`near pictures (close, insert, closeup) fill ${Math.round(near * 100)} % of the time, 25 or more: give the cover objects with an id, inserts, or rows of size close`);
+    let since = 0; if (plan.portraits) for (const s of shots) { since = s.closeup ? 0 : since + len(s); if (since > 90) { say.push(`${name(s, shots.indexOf(s))}: no face for ${since.toFixed(0)} s`); since = 0; } }
+  }
+  if (!lax) shots.forEach((/** @type {any} */ s, /** @type {number} */ i) => {
+    if (len(s) <= 6.6 || s.beat || s.ladder || s.row?.long || s.move || s.walk) return;
+    const st = at((s.t0 + s.t1) / 2), threat = [...plan.actors, ...plan.effects].some((/** @type {any} */ q) => { if (q.whole || !plan.present(q, (s.t0 + s.t1) / 2)) return false; const x = (q.mark.at ? q.mark.at(st.t).x : q.mark.x) * q.lane.p + q.lane.shift(st.camX, st.camY)[0] - st.camX; return x > 0 && x < W; });
+    if (!threat) say.push(`${name(s, i)}: stands still for ${len(s).toFixed(1)} s and nothing threatens: 6 at most, or a drift`);
+  });
+  // signs
+  const signs = plan.emotes, B = (/** @type {any} */ q) => plan.signOf?.(q.kind)?.balloon;
+  signs.forEach((/** @type {any} */ q, /** @type {number} */ i) => {
+    const who = plan.people.find((/** @type {any} */ c) => c.id === q.who), what = `"${q.kind}" over ${q.who} at ${q.t0.toFixed(1)} s`; let shown = 0, large = 0, n = 0;
+    for (let t = q.t0 + 0.02; t < q.t1; t += 1 / 24, n++) { const st = at(t); if (st.bay || st.shot.black || !plan.present(who, (st.shot.t0 + st.shot.t1) / 2)) continue; const b = seen(who, st, t); if (b.right < 4 || b.left > b.cw - 4) continue; if (st.zoom > 1.5) large++; else shown++; }
+    if (large) say.push(`${what}: the picture is larger than medium: a balloon belongs to small full figures`); else if (shown < n * 0.6) say.push(`${what}: seen for ${Math.round((shown / Math.max(1, n)) * 100)} % of its time`);
+    for (const p of signs.slice(0, i)) { if (B(p) && B(q) && p.t1 > q.t0 + 1e-3) say.push(`${what}: there is a balloon over ${p.who} still: one at a time`); else if (q.t0 - p.t0 < 60 && i - signs.indexOf(p) === 1 && !(p.kind === '...' && p.who === q.who)) notes.push(`${what}: ${(q.t0 - p.t0).toFixed(0)} s after the one before (60 or more)`); }
+    if (shots.some((/** @type {any} */ s) => s.type === 'follow' && s.who === q.who && s.t0 < q.t1 && s.t1 > q.t0)) notes.push(`${what}: in the middle of a follow: the body cannot stand still for it`);
+  });
+  for (const r of plan.C.rows ?? []) if (r.beat === 'startle' && r.strength === 3 && r.appear) say.push(`startle p${r.p}: appear hides the threat until the blow. For the main one the audience sees it first: let it stand there, dim`);
+}
+/** @param {number[]} a @param {number} q */
+const pick = (a, q) => { const b = [...a].sort((x, y) => x - y); return b.length ? b[Math.min(b.length - 1, Math.floor(q * b.length))] : 0; };
+/** blows over the whole episode @param {{ t: number, strength: number, shape: string, id: string }[]} blows @param {number} seconds */
+function rhythm(blows, seconds) {
+  const errors = /** @type {string[]} */ ([]), notes = /** @type {string[]} */ ([]), at = (/** @type {any} */ b) => `${b.id} ${Math.floor(b.t / 60)}:${String(Math.floor(b.t % 60)).padStart(2, '0')}`;
+  blows.forEach((b, i) => { const a = blows[i - 1]; if (!a) return; if (b.t - a.t < 90) errors.push(`blows ${at(a)} and ${at(b)}: ${(b.t - a.t).toFixed(0)} s apart, 90 or more`); if (a.shape === b.shape && a.shape !== 'cut') errors.push(`blows ${at(a)} and ${at(b)}: both "${a.shape}": give one another shape (cut lunge tear black)`); else if (a.shape === b.shape) notes.push(`blows ${at(a)} and ${at(b)}: both "${a.shape}"`); });
+  if (seconds > 1200) {
+    const n = [1, 2, 3].map((k) => blows.filter((b) => b.strength === k).length), main = blows.find((b) => b.strength === 3), r = seconds / 3000;
+    if (n[2] !== 1) notes.push(`${n[2]} main scares (strength 3): one`); else if (main && (main.t < seconds * 0.6 || main.t > seconds * 0.9)) notes.push(`the main scare is at ${Math.round((100 * main.t) / seconds)} % of the time: 70 to 85`);
+    if (n[1] > Math.ceil(2 * r) || n[0] > Math.ceil(6 * r)) notes.push(`${n[1]} middle and ${n[0]} light blows: 1 to 2 and 4 to 6 in 50 minutes`);
+  }
+  return { errors, notes };
 }
 
 /** a line a shot */
@@ -155,6 +219,7 @@ function momentsOf(film, o) {
   const tell = (/** @type {number} */ t) => { let i = S.findIndex((s) => t < t1(s) - 1e-4); if (i < 0) i = S.length - 1; const s = S[i]; return `${i + 1}/${S.length} ${t.toFixed(2)}S P${s.p ?? '-'} ${s.beat ? `${s.beat}:${s.part}` : s.type} ${s.on ?? ''} ${s.size ?? (s.zoom ? `X${s.zoom}` : '')}`; };
   if (o.at) return [...o.at].sort((a, b) => a - b).map((t) => ({ t, say: tell(t) }));
   if (o.cuts) return S.slice(1).flatMap((s, i) => [{ t: t0(s) - FR * 2, say: `${tell(t0(s) - FR * 2)} LAST`, mark: 1 }, { t: t0(s) + FR * 2, say: `${tell(t0(s) + FR * 2)} ${s.cut ?? ''} FIRST`, mark: i % 2 ? 2 : 3 }]);
+  if (o.flash) { const ts = new Set(S.slice(1).map(t0)); for (const s of S) { const n = s.dim?.length ?? (s.light ? 4 : s.ladder?.length ?? 1); for (let i = 1; i < n; i++) ts.add(s.light ? t0(s) + 0.7 * i : t0(s) + ((t1(s) - t0(s)) * i) / n); if (s.crash) for (let i = 1; i < s.crash.length; i++) ts.add(t0(s) + (i * (s.crashF ?? 2)) * FR); } return [...ts].sort((a, b) => a - b).flatMap((t) => [{ t: Math.max(0, t - FR), say: tell(t - FR), mark: 1 }, { t: t + FR, say: tell(t + FR), mark: 2 }]); }
   // (a shot that is over in a moment shows its blow; one that comes closer shows where it ends)
   return S.flatMap((s) => { const a = t0(s), b = t1(s), ts = s.part === 'hit' || s.part === 'react' ? [a + (b - a) * 0.3] : s.ladder || s.dim ? [a + (b - a) * 0.15, b - (b - a) * 0.1] : s.type === 'reveal' ? [a + 0.5, b - 0.5] : [(a + b) / 2]; return ts.map((t) => ({ t, say: tell(t) })); });
 }
@@ -171,6 +236,18 @@ function tonesOf(a, b, /** @type {(r: number, g: number, b: number) => ArrayLike
   return { off: sum / n, bad: (100 * bad) / n, at: [Math.round(((top % 8) + 0.5) * (w / 8)), Math.round((Math.floor(top / 8) + 0.5) * (a.height / 5))] };
 }
 
+/** How a picture is made (VISUAL.md D), at 320 x 180: flat: share of 8 x 8 blocks that are nearly even, hue2: share of its colour in the two strongest of twelve hues, p50, p95: luma @param {Uint32Array} px @param {number} w @param {number} h */
+function lookOf(px, w, h) {
+  const X = 320, Y = 180, L = new Float32Array(X * Y), hue = new Float64Array(12); let all = 0;
+  for (let y = 0; y < Y; y++) for (let x = 0; x < X; x++) {
+    const c = px[Math.floor((y + 0.5) * h / Y) * w + Math.floor((x + 0.5) * w / X)], r = c & 255, g = (c >> 8) & 255, b = (c >> 16) & 255, hi = Math.max(r, g, b), d = hi - Math.min(r, g, b); L[y * X + x] = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    if (d > 8) { const q = hi === r ? ((g - b) / d + 6) % 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4; hue[Math.floor(q * 2) % 12] += d; all += d; }
+  }
+  let flat = 0; for (let y = 0; y + 8 <= Y; y += 8) for (let x = 0; x + 8 <= X; x += 8) { let s = 0, q = 0; for (let v = 0; v < 8; v++) for (let u = 0; u < 8; u++) { const l = L[(y + v) * X + x + u]; s += l; q += l * l; } if (Math.sqrt(Math.max(0, q / 64 - (s / 64) ** 2)) < 3) flat++; }
+  const top = [...hue].sort((a, b) => b - a), S = Float32Array.from(L).sort();
+  return { flat: flat / ((X / 8) * Math.floor(Y / 8)), hue2: all ? (top[0] + top[1]) / all : 1, p50: S[S.length >> 1], p95: S[Math.floor(S.length * 0.95)], luma: L };
+}
+
 /** Moments of a chapter, as the film will frame them, drawn by the page's own renderer on the CPU, with the edit as a line below them. */
 async function sheet(/** @type {string} */ page, /** @type {string} */ search, /** @type {any} */ film, /** @type {any} */ o) {
   const { drawPage } = await import('../../pixelcore/scripts/preview.mjs'), { encodePNG } = await import('../../pixelcore/scripts/lib/png.mjs'), { expandFrame } = await import('../build/zoom.mjs'), { drawText } = await import('../../pixelcore/scripts/lib/image.mjs');
@@ -178,11 +255,14 @@ async function sheet(/** @type {string} */ page, /** @type {string} */ search, /
   const cols = Math.min(o.cols || (o.cuts ? 4 : all.length > 12 ? 5 : all.length > 4 ? 4 : Math.max(1, all.length)), all.length), rows = Math.ceil(all.length / cols), cw = 480, ch = 270, gap = 4, cap = 11, line = 14, TW = cols * (cw + gap) + gap, TH = rows * (ch + gap + cap) + gap + line, out = new Uint32Array(TW * TH).fill(0xff18120c);
   const cell = new Uint32Array(cw * ch), img0 = { width: TW, height: TH, data: new Uint8Array(out.buffer) }, began = performance.now(), { hexToOklab } = await import('../../pixelcore/engine/gfx/palette.js'), memo = new Map(), tones = /** @type {any[]} */ ([]);
   const lab = (/** @type {number} */ r, /** @type {number} */ g, /** @type {number} */ b) => { const h = (r << 16) | (g << 8) | b; let v = memo.get(h); if (!v) memo.set(h, v = Array.from(hexToOklab(h))); return v; };
+  const looks = /** @type {any[]} */ ([]), jumps = /** @type {number[]} */ ([]);
   // (in rising order: played on, not sought)
   for (let i = 0; i < all.length; i++) {
     await pg.frame({ to: Math.round(Math.max(0, Math.min(D - 0.02, all[i].t)) * 60) });
     const img = pg.view('final'), src = new Uint32Array(img.data.buffer, img.data.byteOffset, img.width * img.height), crop = /** @type {any} */ (globalThis).__shotZoom;
     expandFrame(src, img.width, img.height, crop, cell, cw, ch);
+    const look = lookOf(cell, cw, ch); looks.push({ ...look, black: look.p95 < 6, bay: film.shots.find((/** @type {any} */ s) => all[i].t < (s.t1 ?? s.u1 * D))?.bay });
+    if (o.flash && all[i].mark === 2) { const a = looks[i - 1].luma; let n = 0; for (let k = 0; k < a.length; k++) if (Math.abs(a[k] - look.luma[k]) > 60) n++; const part = n / a.length; all[i].say += ` JUMP ${Math.round(part * 100)}%`; if (part > 0.5) jumps.push(all[i].t); }
     if (o.tones) { const q = tonesOf(pg.view('prelut'), { ...img, data: img.data.slice() }, lab); tones.push(q); all[i].say += ` SNAP ${q.off.toFixed(1)} ${q.bad.toFixed(1)}%`; }
     const ox = gap + (i % cols) * (cw + gap), oy = gap + Math.floor(i / cols) * (ch + gap + cap);
     for (let y = 0; y < ch; y++) out.set(cell.subarray(y * cw, (y + 1) * cw), (oy + y) * TW + ox);
@@ -195,6 +275,8 @@ async function sheet(/** @type {string} */ page, /** @type {string} */ search, /
   fs.mkdirSync(path.dirname(path.resolve(o.sheet)), { recursive: true });
   fs.writeFileSync(o.sheet, encodePNG({ width: TW, height: TH, data: img0.data }));
   await pg.stop();
+  { const q = looks.filter((v) => !v.black && !v.bay), mean = (/** @type {string} */ k) => q.reduce((a, v) => a + v[k], 0) / Math.max(1, q.length), night = ['night', 'storm', 'dusk', 'mist'].includes(film.cfg.plan?.grade) || mean('p50') < 45; if (q.length) console.log(`pictures: flat ${mean('flat').toFixed(2)} (0.35 or more)${mean('flat') < 0.35 ? ' LOW' : ''}, hue2 ${mean('hue2').toFixed(2)} (0.95 or more)${mean('hue2') < 0.95 ? ' LOW' : ''}, p50 ${mean('p50').toFixed(0)}, p95 ${mean('p95').toFixed(0)}${night ? ` (over 85 at night)${mean('p95') < 85 ? ' LOW' : ''}` : ''}`); }
+  if (o.flash) { const bad = jumps.filter((t, i) => i && t - jumps[i - 1] < 1); console.log(`flash: ${jumps.length} jumps of over 60 luma across half the picture${bad.length ? `; TWICE IN A SECOND at ${bad.map((t) => t.toFixed(1)).join(' ')} s` : ', never two in a second'}`); if (bad.length) process.exitCode = 3; }
   if (o.tones) { const w = tones.reduce((a, b) => (b.bad > a.bad ? b : a)), i = tones.indexOf(w); console.log(`tones: ${(tones.reduce((a, b) => a + b.off, 0) / tones.length).toFixed(2)} off on average, ${(tones.reduce((a, b) => a + b.bad, 0) / tones.length).toFixed(1)} % of the px in a wrong tone, worst ${w.bad.toFixed(1)} % at ${all[i].t.toFixed(1)} s round px ${w.at}`); }
   console.log(`sheet: ${o.sheet} (${all.length} frames, ${TW}x${TH}, ${((performance.now() - began) / all.length).toFixed(0)} ms each)`);
 }
@@ -244,6 +326,7 @@ async function main() {
   if (!list.length) throw new Error(`no chapter ${o.chapter}: there are ${film.chapters.map((/** @type {any} */ c) => c.id).join(' ')}`);
   let bad = 0; const heard = /** @type {any[]} */ ([]);
   const page = path.join(dir, 'scene.js');
+  let passed = 0; const blows = /** @type {any[]} */ ([]), lengths = /** @type {number[]} */ ([]); let motif = /** @type {any} */ (null), motifs = 0;
   for (const { c, n } of list) {
     const k = clockOf(c, o), search = `mute=1&paused=1&duration=${k.seconds}&${k.extra}`, warn = console.warn, said = /** @type {string[]} */ ([]);
     let got, r;
@@ -251,13 +334,20 @@ async function main() {
     try { got = await planOf(page, search); r = judge(got, lib); } catch (e) { r = { errors: [/** @type {Error} */ (e).message], notes: [] }; if (process.env.DEBUG) console.error(e); } finally { console.warn = warn; }
     bad += r.errors.length;
     const len = (got?.shots ?? []).map((/** @type {any} */ s) => (s.t1 ?? s.u1 * k.seconds) - (s.t0 ?? s.u0 * k.seconds));
-    console.log(`${r.errors.length ? 'FAIL' : 'ok  '} ${n} ${c.id}: ${k.seconds.toFixed(0)} s (${k.from}), ${len.length} shots${len.length ? `, ${(len.reduce((/** @type {number} */ a, /** @type {number} */ b) => a + b, 0) / len.length).toFixed(1)} s on average, longest ${Math.max(...len).toFixed(1)} s` : ''}`);
+    console.log(`${r.errors.length ? 'FAIL' : 'ok  '} ${n} ${c.id}: ${k.seconds.toFixed(0)} s (${k.from}), ${len.length} shots${len.length ? `, ${(len.reduce((/** @type {number} */ a, /** @type {number} */ b) => a + b, 0) / len.length).toFixed(1)} s on average, median ${pick(len, 0.5).toFixed(1)}, 90 % ${pick(len, 0.9).toFixed(1)}, longest ${Math.max(...len).toFixed(1)} s` : ''}`);
+    if (got?.cfg.plan) { const P = got.cfg.plan; lengths.push(...len); motif ??= P.EP.motif ?? null; motifs += got.shots.filter((/** @type {any} */ s) => s.on === P.EP.motif).length; for (const b of P.cues.filter((/** @type {any} */ q) => q.kind === 'hit' && q.beat === 'startle')) blows.push({ t: passed + b.t, strength: Math.round(b.k * 3), shape: b.shape, id: c.id }); }
+    passed += k.seconds;
     if (o.shots && got) console.log(table(got.shots, k.seconds));
     for (const e of r.errors) console.log(`     x ${e}`);
     for (const e of [...said, ...r.notes]) console.log(`     - ${e}`);
     if (o.cues && got) heard.push({ chapter: n, id: c.id, seconds: k.seconds, cues: (await cuesOf(got)).map((/** @type {any} */ q) => ({ ...q, ...(q.k === undefined ? {} : { k: Math.round(q.k * 100) / 100 }) })) });
     if (o.cost && got) execFileSync(process.execPath, [fileURLToPath(import.meta.url), '--time', page, search], { stdio: 'inherit' });
-    if (o.sheet && got) await new Promise((res, rej) => { try { execFileSync(process.execPath, [fileURLToPath(import.meta.url), '--draw', page, search, JSON.stringify({ sheet: list.length > 1 ? o.sheet.replace(/(\.\w+)$/, `_${n}$1`) : o.sheet, cols: o.cols, at: o.at, cuts: o.cuts, tones: o.tones })], { stdio: 'inherit' }); res(null); } catch (e) { rej(e); } });
+    if (o.sheet && got) await new Promise((res, rej) => { try { execFileSync(process.execPath, [fileURLToPath(import.meta.url), '--draw', page, search, JSON.stringify({ sheet: list.length > 1 ? o.sheet.replace(/(\.\w+)$/, `_${n}$1`) : o.sheet, cols: o.cols, at: o.at, cuts: o.cuts, flash: o.flash, tones: o.tones })], { stdio: 'inherit' }); res(null); } catch (e) { rej(e); } });
+  }
+  if (o.chapter === null && !fs.existsSync(path.join(dir, 'lab.js'))) {
+    const q = rhythm(blows, passed); if (list.length > 1 && lengths.length) console.log(`the whole: ${(passed / 60).toFixed(1)} min, ${lengths.length} shots, median ${pick(lengths, 0.5).toFixed(1)} s, 90 % ${pick(lengths, 0.9).toFixed(1)} s, ${blows.length} blows`);
+    if (motif && motifs < 3) q.notes.push(`the motif "${motif}" is shown ${motifs} times: at the beginning, near the middle, at the end`);
+    bad += q.errors.length; for (const e of q.errors) console.log(`     x ${e}`); for (const e of q.notes) console.log(`     - ${e}`);
   }
   if (o.cues && o.cues !== '-') fs.writeFileSync(o.cues, `${JSON.stringify({ chapters: heard }, null, 1)}\n`);
   else for (const q of heard) for (const c of q.cues) console.log(`  ${q.id} ${c.t.toFixed(2).padStart(7)} ${c.kind.padEnd(10)} ${Object.entries(c).filter(([key, v]) => !['t', 'kind'].includes(key) && v !== undefined).map(([key, v]) => `${key}=${v}`).join(' ')}`);
@@ -267,6 +357,6 @@ async function main() {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const i = process.argv.indexOf('--draw'), j = process.argv.indexOf('--time');
-  const run = j > 0 ? cost(process.argv[j + 1], process.argv[j + 2]).then(() => process.exit(0)) : i > 0 ? (async () => { const [page, search, o] = process.argv.slice(i + 1); await sheet(page, search, await planOf(page, search), JSON.parse(o)); process.exit(0); })() : main();
+  const run = j > 0 ? cost(process.argv[j + 1], process.argv[j + 2]).then(() => process.exit(0)) : i > 0 ? (async () => { const [page, search, o] = process.argv.slice(i + 1); await sheet(page, search, await planOf(page, search), JSON.parse(o)); process.exit(process.exitCode ?? 0); })() : main();
   run.catch((e) => { console.error(`film_check: ${process.env.DEBUG ? e.stack : e.message}`); process.exit(2); });
 }

@@ -66,23 +66,23 @@ class Pen {
     const bevel = o.bevel ?? 1, chip = (o.chip ?? 0.5) * this.wear, dirt = (o.dirt ?? 0) * (0.5 + this.wear), vary = R === 'INK' ? 0 : o.vary ?? 0.5, U = ramp(o.under ?? 'IRON'), nx = o.nx ?? 0, ny = o.ny ?? 0, dh = H * (0.1 + 0.16 * dirt), fall = H > 9 && vary > 0 && !o.weave ? Math.min(0.42, H / 70) : 0;
     for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
       const i = x - x0, j = y - y0;
-      let a = t + ((noise(i / 7 + 3, j / 9, id) - 0.5) * 0.45 + (h2(Math.floor((i + 3 * h1(j + id)) / 4), j, id + 6) - 0.5) * 0.5) * vary + fall * (j < H * 0.13 ? 0.9 : j < H * 0.2 && h2(i >> 1, j, id) > 0.5 ? 0.9 : j > H * 0.8 ? -0.7 : j > H * 0.74 && h2(i >> 1, j, id) > 0.5 ? -0.7 : 0), n1 = nx, n2 = ny, Q = q;
-      if (o.grain) { const l = o.grain === 'h' ? i : j, c = o.grain === 'h' ? j : i, g = h2(Math.floor(l / 5 + h1(c + id) * 4), c, id + 5); a += g > 0.84 ? -0.9 : g < 0.08 ? 0.7 : 0; }
+      let a = t + fall * (j < H * 0.14 ? 0.9 : j > H * 0.8 ? -0.7 : 0), n1 = nx, n2 = ny, Q = q;
+      if (o.grain) { const l = o.grain === 'h' ? i : j, c = o.grain === 'h' ? j : i, g = h2(Math.floor(l / 5 + h1(c + id) * 4), c, id + 5); if (c % 3 === 1 && g > 0.82) a -= 0.8; }
       if (o.weave && ((i + j) & 3) === 0 && h2(i >> 1, j >> 1, id) > 0.4) a -= 0.7;
-      if (dirt > 0 && j > H - dh * (0.3 + 0.55 * noise(i / 7, 1, id + 2) + 0.28 * h2(i >> 1, 1, id + 2))) a -= 0.85;
+      if (dirt > 0 && j > H - dh * 0.6) a -= 0.85;
       if (bevel > 0) {
         if (j === 0 && H > 1) { a += bevel; n2 = -0.5; } else if (j === H - 1 && H > 3) { a -= bevel; n2 = 0.4; }
         if (W > 4) { if (i === 0) { a += bevel * 0.4; n1 = -0.45; } else if (i === W - 1) { a -= bevel * 0.8; n1 = 0.45; } }
       }
       if (chip > 0 && this.fine) {
         const e = Math.min(i, j, W - 1 - i, H - 1 - j), along = e === Math.min(i, W - 1 - i) ? j : i;
-        if (e < 2 && noise(i / 9 + 7, j / 9, id + 11) > 0.6 && h2(along >> 1, e === i ? 1 : e === j ? 2 : 3, id + 9) > 1 - chip * (e === 0 ? 0.62 : 0.3)) { Q = U; a = e === 0 ? 2.4 : 1.6; }
+        if (e < 2 && noise(i / 9 + 7, j / 9, id + 11) > 0.68 && h2(along >> 1, e === i ? 1 : e === j ? 2 : 3, id + 9) > 1 - chip * (e === 0 ? 0.62 : 0.3)) { Q = U; a = e === 0 ? 2.4 : 1.6; }
       }
       pb.brush({ nx: n1, ny: n2 }); pb.put(x, y, tone(Q, a));
     }
     pb.brush({ nx: 0, ny: 0 });
     // what trolleys and keys did to it: a few short scratches, most of them low down, all leaning one way
-    if (chip > 0.12 && this.fine && W > 13 && H > 9) { const n = Math.floor((W * H / 420) * chip * (0.4 + h1(id + 70))), lean = h1(id + 71) > 0.5 ? 1 : -1; for (let c = 0; c < n; c++) { const l = 2 + Math.floor(5 * h1(id + c * 5)), x = x0 + 2 + Math.floor((W - l - 4) * h1(id + c * 5 + 1)), y = y1 - 3 - Math.floor((H - 7) * h1(id + c * 5 + 2) ** 1.6), d = h1(id + c * 5 + 3) > 0.35 ? 1 : -0.9; for (let g = 0; g < l; g++) { const e = y + lean * (g >> 1); if (e > y0 + 1 && e < y1 - 1) pb.put(x + g, e, tone(q, t + d)); } } }
+    if (chip > 0.12 && this.fine && W > 13 && H > 9) { const n = Math.floor((W * H / 1100) * chip * (0.4 + h1(id + 70))), lean = h1(id + 71) > 0.5 ? 1 : -1; for (let c = 0; c < n; c++) { const l = 2 + Math.floor(5 * h1(id + c * 5)), x = x0 + 2 + Math.floor((W - l - 4) * h1(id + c * 5 + 1)), y = y1 - 3 - Math.floor((H - 7) * h1(id + c * 5 + 2) ** 1.6), d = h1(id + c * 5 + 3) > 0.35 ? 1 : -0.9; for (let g = 0; g < l; g++) { const e = y + lean * (g >> 1); if (e > y0 + 1 && e < y1 - 1) pb.put(x + g, e, tone(q, t + d)); } } }
     return this;
   }
   /** boards: p = width of one, cm */
@@ -90,7 +90,7 @@ class Pen {
     const [x0, y0, x1, y1] = this.span(u, v, w, h), q = ramp(o.R ?? 'TIMBER'), id = this.seed * 7 + ++this.id * 37, flat = o.dir !== 'v', p = Math.max(3, (o.p ?? 12) * this.k), pb = this.pb;
     for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
       const l = flat ? x - x0 : y - y0, c = flat ? y - y0 : x - x0, b = Math.floor(c / p), g = h2(Math.floor(l / 6 + h1(c * 3 + id) * 5), c, id);
-      let a = t + (h2(b, 1, id) - 0.5) * (o.vary ?? 1.1) + (g > 0.86 ? -0.9 : g < 0.07 ? 0.7 : 0);
+      let a = t + (h2(b, 1, id) < 0.25 ? -0.5 : h2(b, 1, id) > 0.8 ? 0.5 : 0) * ((o.vary ?? 1.1) > 0 ? 1 : 0) + (g > 0.84 && Math.round(c - b * p) === Math.round(p / 2) ? -0.8 : 0);
       if (b > 0 && c - Math.round(b * p) === 0) a = t - 1.5;
       if (y === y0) a += 1; else if (y === y1 - 1 && y1 - y0 > 3) a -= 1;
       pb.brush({ nx: x === x0 ? -0.4 : x === x1 - 1 ? 0.4 : 0, ny: y === y0 ? -0.5 : 0 }); pb.put(x, y, tone(q, a));
@@ -110,7 +110,6 @@ class Pen {
     for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
       const c = flat ? y - y0 : x - x0, l = flat ? x - x0 : y - y0, e = (c + 0.5) / n;
       let a = t + (n < 3 ? (c === 0 ? 0.6 : 0) : e < 0.14 ? -0.2 : e < 0.4 ? 0.9 : e < 0.66 ? 0 : e < 0.86 ? -0.9 : -1.6), Q = q;
-      a += (noise(c / 4, l / 7, id) - 0.5) * 0.7;
       if (chip > 0 && this.fine && h2(c >> 1, l >> 1, id + 3) > 1 - chip * 0.06) { Q = U; a = 2.6; }
       pb.brush(flat ? { nx: 0, ny: (e - 0.5) * 1.3 } : { nx: (e - 0.5) * 1.5, ny: 0 }); pb.put(x, y, tone(Q, a));
     }
@@ -275,8 +274,8 @@ class Build {
   /** the dark a thing stands in: dense in its middle and along its back, in broken runs to its rim. k = how dense */
   under(/** @type {number} */ x, /** @type {number} */ z, /** @type {number} */ w, /** @type {number} */ d, k = 1) {
     if (Math.abs(this.base) > 0.03 || this.o.shade === false) return this;
-    const W = w * 1.05, D = d + 12, id = this.seed + ++this.pics;
-    this.floor(x, z - 9, W, D, (p) => { const q = ramp('IRON'), cut = Math.max(2, 0.05 * p.W); for (let j = 0; j < p.H; j++) for (let i = 0; i < p.W; i++) { const b = 1 - (j + 0.5) / p.H, e = Math.min(i + 0.5, p.W - i - 0.5) / cut, m = k * Math.min(1, e * (0.5 + b), 0.5 + b * 2.4, (1 - b) * p.H * 0.4 + 0.3), r = h2(Math.floor((i + 9 * h1(Math.floor((1 - b) * 9) + id)) / 5), Math.floor((1 - b) * 9), id + 3); if (m > 0.3 + r * 0.55) p.pb.put(i, p.H - 1 - j, q[m > 0.55 + r * 0.45 ? 1 : 2]); } });
+    const W = w * 1.05, D = d + 12, id = ++this.pics; void id;
+    this.floor(x, z - 9, W, D, (p) => { const q = ramp('IRON'); for (let j = 0; j < p.H; j++) for (let i = 0; i < p.W; i++) { const b = 1 - (j + 0.5) / p.H, r = Math.hypot((i + 0.5) / p.W * 2 - 1, (b * 2 - 1) * 0.9); if (r < 0.96) p.pb.put(i, p.H - 1 - j, q[r < 0.72 * k ? 1 : 2]); } });
     return this;
   }
   /** a stain, a shard, a cable on the floor: w x d cm, drawn from above @param {(p: Pen) => void} paint */

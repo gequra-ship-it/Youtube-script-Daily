@@ -20,6 +20,7 @@
 // which a few are out, something dark near the lens, and one thing that does not belong. What moves is listed in S.live while painting.
 
 import { RAMPS, GRADES } from '../palette.js';
+import { lightPlace, opening, look, marksOf } from './light.js';
 import { PixelBuf } from '../../engine/pixelcore.js';
 import { createPerson } from '../people.js';
 import { PHYSICS_EFFECTS } from '../physics.js';
@@ -69,6 +70,7 @@ function stage(ctx, o, layouts, d = {}) {
   LIVE.set(sp, live);
   const dmg = clamp(o.damage ?? d.damage ?? 0.15, 0, 1), size = clamp(o.size ?? 1, 0.75, 1.4);
   WORN = 0.3 + dmg * 1.5;
+  look(sp, { time, ...(/** @type {any} */ (LOOKS)[o.kind]?.[layout] ?? {}) });
   return { sp, ctx, o, seed, r, W, L, layout, time, era, old: era === '1930s' || era === '1950s', weather: o.weather ?? 'clear', dmg, size, power: o.power !== false, wet: o.flood ? 0.5 + o.flood * 0.45 : undefined, crowd: o.people ?? 0.5, live, nLamp: 0 };
 }
 /** @typedef {ReturnType<typeof stage>} Stage */
@@ -118,6 +120,8 @@ function picFloor(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {nu
 
 // ---- boxes at an angle -------------------------------------------------------------------------------------------------------------------
 /** a thing with its own axes: b(a, c, y, w, h, d, mat, more) sets a box at a metres to its right and c metres behind its middle */
+/** tells the director where a big piece stands */
+function focus(/** @type {Stage} */ S, /** @type {string} */ name, /** @type {number} */ x, /** @type {number} */ z, /** @type {number} */ h) { opening(S.sp, { kind: 'focus', name, x, z, y0: 0, h }); }
 function thing(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {number} */ z, yaw = 0) {
   const c = Math.cos(yaw), s = Math.sin(yaw), P = (/** @type {number} */ a, /** @type {number} */ b) => [x + c * a - s * b, z + s * a + c * b];
   return {
@@ -130,15 +134,13 @@ function thing(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {numbe
 // ---- light -----------------------------------------------------------------------------------------------------------------------------------
 /** a lamp of the house. on: false = its glass is dark (the fixture stays) */
 function lamp(/** @type {Stage} */ S, /** @type {any} */ q) {
-  const i = S.nLamp++, aux = q.group === 'aux', dead = q.on === false || (!aux && (!S.power || (q.may !== false && h2(i, S.seed, 71) < S.dmg * 0.5)));
+  const i = S.nLamp++, aux = q.group === 'aux', dead = q.on === false || (!aux && (!S.power || (q.may !== false && h2(i, S.seed, 71) < S.dmg * 0.28)));
   if (dead) {
     if (q.kind === 'tube') { const w = q.along === 'z' ? 0.24 : (q.len ?? 1.4) + 0.1, d = q.along === 'z' ? (q.len ?? 1.4) + 0.1 : 0.24, tip = S.dmg > 0.35 && h2(i, S.seed, 72) < 0.5 ? 0.35 : 0; S.sp.box({ x: q.x, y: q.y - tip, z: q.z, w, d, h: 0.1, mat: DIM, shadow: false }); if (tip) S.sp.box({ x: q.x - w * 0.3, y: q.y - tip, z: q.z, w: 0.02, d: 0.02, h: tip + 0.1, mat: DARK, shadow: false }); } else if (q.fixture !== false && q.kind !== 'pane') pendant(S, q.x, q.y, q.z, q.cord ?? 0.9, q.ramp);
     return;
   }
   const fl = q.flicker ?? (q.kind === 'tube' && h2(i, S.seed, 73) < 0.1 + S.dmg * 0.3 ? 'tube' : undefined), name = q.group ?? 'house';
   S.sp.lamp({ shadow: true, ...q, k: (q.k ?? 1) * (aux || name === 'sky' ? 1 : q.kind === 'bulb' ? 1 : 1.25), group: fl && fl !== 'none' ? undefined : name, flicker: fl, on: undefined, may: undefined });
-  // what the shade throws down: a pool on the floor under every lamp of the house, so that a room is light and dark by turns
-  if (!aux && name === 'house' && (!fl || fl === 'none') && q.fixture !== false && q.pool !== false && (q.kind === 'bulb' || q.kind === 'tube') && q.y > 1.7) S.sp.lamp({ x: q.x, y: q.y - 0.1, z: q.z, kind: 'down', angle: q.kind === 'tube' ? 52 : 42, color: q.color, k: (q.k ?? 1) * (q.kind === 'tube' ? 1.5 : 2.1), r: q.y * 2.9, group: name, fixture: false, shadow: true, people: false, streak: false, air: false });
 }
 /** a lamp that is out: shade and cord */
 const pendant = (/** @type {Stage} */ S, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z, cord = 0.9, /** @type {any} */ ramp = null) => pic(S, x, y - 0.06, z, 0.5, cord + 0.3, (/** @type {any} */ pb, /** @type {number} */ W, /** @type {number} */ H, /** @type {number} */ s) => {
@@ -183,6 +185,7 @@ function paneArt(/** @type {Stage} */ S, /** @type {any} */ q) {
 /** the hole for wall(), and after the wall: the pane and the light it lets in */
 const hole = (/** @type {any} */ q) => ({ at: q.at, w: q.w, h: q.h, y0: q.y0 ?? 1, kind: 'gap', depth: q.depth ?? 0.3, jamb: q.jamb ?? 'plaster', frame: q.frame ?? 0.08 });
 function glazing(/** @type {Stage} */ S, /** @type {number} */ X, /** @type {number} */ zb, /** @type {any} */ q) {
+  opening(S.sp, { kind: 'window', x: X + q.at, z: zb, y0: q.y0 ?? 1, w: q.w, h: q.h, cols: q.cols ?? 2, rows: q.rows ?? 3, k: q.k });
   pic(S, X + q.at, q.y0 ?? 1, zb + (q.depth ?? 0.3) - 0.03, q.w, q.h, paneArt(S, { at: Math.round(X + q.at), seed: Math.round((X + q.at) * 7) + S.seed, ...q }), { keep: true });
   S.sp.face([X + q.at - q.w / 2 - 1, 0, zb + (q.depth ?? 0.3) + 0.05], [1, 0, 0], [0, 1, 0], q.w + 2, (q.y0 ?? 1) + q.h + 0.5, { mat: 'black', n: [0, 0, -1], shadow: false });
   const k = q.k ?? 1;
@@ -222,7 +225,8 @@ function shell(/** @type {Stage} */ S, /** @type {any} */ q) {
     for (const g of spec) {
       if (!g.door) { glazing(S, b.x0, b.zb, g); continue; }
       if (g.shut) door(S, b.x0 + g.at, b.zb + 0.14, { w: g.w ?? 1.15, h: g.h ?? 2.15, ...(typeof g.shut === 'object' ? g.shut : {}) });
-      else if (g.room) annex(S, b.x0 + g.at, b.zb + 0.24, { h: Math.min(b.hh, 3.2), ...g.room });
+      else opening(sp, { kind: 'door', x: b.x0 + g.at, z: b.zb, w: g.w ?? 1.15, h: g.h ?? 2.15 });
+      if (g.shut) ; else if (g.room) annex(S, b.x0 + g.at, b.zb + 0.24, { h: Math.min(b.hh, 3.2), ...g.room });
       else sp.face([b.x0 + g.at - 1.2, 0, b.zb + 1.2], [1, 0, 0], [0, 1, 0], 2.4, 2.4, { mat: 'black', n: [0, 0, -1], shadow: false });
     }
     // skirting; a rail or pipe under the ceiling
@@ -236,7 +240,6 @@ function shell(/** @type {Stage} */ S, /** @type {any} */ q) {
       sp.wall({ from: [x - t, z0], to: [x + t, z0], y1: H, mat: q.edge ?? OAKD, back: false });
       // the beam over the way, and the stump of the same wall near the lens
       sp.box({ x, z: (L * 0.5 + z0) / 2, y: H - 0.55, w: t * 2, d: z0 - L * 0.5, h: 0.55, mat: q.edge ?? M, shadow: false });
-      if (b.stump !== false) sp.box({ x, z: L * 0.6, w: t * 2.2, d: 0.3, h: H, mat: q.edge ?? M, shadow: false });
     } else {
       if (Math.abs(b.zb - n.zb) > 0.05) { const near = b.zb < n.zb; if (near) sp.wall({ from: [x, b.zb], to: [x, n.zb], y1: H, mat: n.wall, back: false, seed: S.seed + 60 + b.i }); else sp.wall({ from: [x, b.zb], to: [x, n.zb], y1: H, mat: b.wall, back: false, seed: S.seed + 60 + b.i }); }
       if (pier === 'post') { const z = Math.min(b.zb, n.zb) - 1.1; sp.box({ x, z: z > L + 0.6 ? z : L + 0.6, w: 0.34, d: 0.34, h: H, mat: q.post ?? b.wall }); sp.box({ x, z: z1 / 2 + 1, y: H - 0.4, w: 0.3, d: z1, h: 0.4, mat: q.edge ?? b.wall, shadow: false }); }
@@ -249,12 +252,13 @@ function annex(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {numbe
   const { sp } = S, w = q.w ?? 3.4, d = q.d ?? 3.6, h = q.h ?? 3, a = x - w * (q.off ?? 0.5), b = a + w, z1 = z0 + d, M = q.wall ?? paint('GREEN', 3), F = q.floor ?? checks('TILE', 2.6);
   sp.floor({ x0: a, x1: b, z0: z0 - 0.3, z1, mat: F }); sp.ceiling({ x0: a, x1: b, z0, z1, y: h, mat: 'ceiling' });
   sp.wall({ from: [a, z1], to: [b, z1], y1: h, mat: M, back: false, seed: 91, decals: q.decals ?? [{ kind: 'board', u0: w * 0.5, u1: w * 0.5 + 1, v0: 1.2, v1: 2 }] }); sp.wall({ from: [a, z0], to: [a, z1], y1: h, mat: M, back: false }); sp.wall({ from: [b, z1], to: [b, z0], y1: h, mat: M, back: false });
-  if (q.lit !== false) lamp(S, { x: x + 0.25, y: h - 0.6, z: z0 + d * 0.45, kind: 'bulb', cord: 0.5, color: q.lamp ?? 'lamp', k: q.k ?? 1.4, r: 6.5, people: false, group: q.group ?? 'aux', flicker: q.flicker });
+  if (q.lit !== false) lamp(S, { x: x + 0.25, y: h - 0.6, z: z0 + d * 0.45, kind: 'bulb', cord: 0.5, color: q.lamp ?? 'lamp', k: q.k ?? 1.4, r: 6.5, people: false, room: true, group: q.group ?? 'aux', flicker: q.flicker });
   q.add?.(x, z0, z1, a, b);
 }
 /** the leaf of a door: 'panel' | 'flush' | 'steel' | 'ward' (two round panes); ajar: how far it stands open, in radians */
 function door(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {number} */ z, /** @type {any} */ q = {}) {
   const w = q.w ?? 1, h = q.h ?? 2.1, kind = q.kind ?? 'panel', C = q.ramp ?? R[kind === 'steel' ? 'STEEL' : kind === 'ward' ? 'GREEN' : 'TIMBER'], two = q.two ?? w > 1.6, lit = q.lit;
+  opening(S.sp, { kind: 'door', x, z, w, h });
   const fn = (/** @type {any} */ pb, /** @type {number} */ A, /** @type {number} */ H, /** @type {number} */ s) => {
     pb.rect(0, 0, A, H, C[3]); const leaves = two ? 2 : 1, lw = A / leaves;
     for (let i = 0; i < leaves; i++) {
@@ -289,7 +293,7 @@ function duct(/** @type {Stage} */ S, /** @type {number} */ x0, /** @type {numbe
 }
 
 // ---- furniture --------------------------------------------------------------------------------------------------------------------------------------
-function table(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {number} */ z, /** @type {any} */ q = {}) {
+function table(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {number} */ z, /** @type {any} */ q = {}) { focus(S, 'table', x, z, 0.9);
   const T = thing(S, x, z, q.yaw ?? 0), w = q.w ?? 1.6, d = q.d ?? 0.75, h = q.h ?? 0.76, m = q.mat ?? OAK, leg = q.leg ?? m;
   T.b(0, 0, h - 0.06, w, 0.06, d, m, { tone: 0.5 });
   if (q.apron !== false) T.b(0, -d / 2 + 0.05, h - 0.17, w - 0.1, 0.11, 0.03, m, { shadow: false, tone: -0.5 });
@@ -297,7 +301,7 @@ function table(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {numbe
   return T;
 }
 /** kind: 'desk' | 'steel' | 'bureau' (two pedestals with drawers) */
-function desk(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {number} */ z, /** @type {any} */ q = {}) {
+function desk(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {number} */ z, /** @type {any} */ q = {}) { focus(S, 'desk', x, z, 0.9);
   const T = thing(S, x, z, q.yaw ?? 0), w = q.w ?? 1.5, d = q.d ?? 0.75, m = q.mat ?? OAK, D = (/** @type {number} */ n, /** @type {number} */ W0) => Array.from({ length: n }, (_, i) => ({ kind: 'rect', u0: 0.03, u1: W0 - 0.03, v0: 0.04 + (i * 0.66) / n, v1: 0.01 + ((i + 1) * 0.66) / n, mat: m, tone: 3.6 + (i % 2) * 0.3 }));
   T.b(0, 0, 0.72, w, 0.05, d, q.top ?? m, { tone: 0.7 }); T.b(w / 2 - 0.22, 0, 0, 0.42, 0.72, d * 0.94, m, { decals: { front: D(3, 0.42), back: D(3, 0.42) } });
   if (q.two !== false) T.b(-w / 2 + 0.22, 0, 0, 0.42, 0.72, d * 0.94, m, { decals: { front: D(4, 0.42), back: D(4, 0.42) } }); else for (const k of [-1, 1]) T.b(-w / 2 + 0.05, k * (d / 2 - 0.05), 0, 0.05, 0.72, 0.05, m);
@@ -315,7 +319,7 @@ function chair(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {numbe
 }
 const stool = (/** @type {Stage} */ S, /** @type {number} */ x, /** @type {number} */ z, /** @type {any} */ m = OAK, h = 0.6) => { S.sp.post({ x, z, y: h - 0.05, r: 0.17, h: 0.05, sides: 8, mat: m }); const T = thing(S, x, z, h1(Math.round(x * 31)) * 1.5); for (const a of [-0.11, 0.11]) for (const c of [-0.11, 0.11]) T.b(a, c, 0, 0.035, h - 0.05, 0.035, DIM, { shadow: false }); };
 /** filing cabinets: n in a row, h in drawers; one drawer may stand open with papers in it */
-function cabinets(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {number} */ z, /** @type {any} */ q = {}) {
+function cabinets(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {number} */ z, /** @type {any} */ q = {}) { focus(S, 'files', x, z, 1.2);
   const n = q.n ?? 3, T = thing(S, x, z, q.yaw ?? 0), m = q.mat ?? GREY, w = 0.47;
   for (let i = 0; i < n; i++) {
     const k = h2(i, Math.round(x * 10), S.seed), dr = q.h ?? (k > 0.72 ? 3 : 4), H = dr * 0.33 + 0.06, a = (i - (n - 1) / 2) * (w + 0.015), tone = (k - 0.5) * 0.9, open = q.open ?? -1, dd = Array.from({ length: dr }, (_, j) => [{ kind: 'rect', u0: 0.025, u1: w - 0.025, v0: 0.05 + j * 0.33, v1: 0.35 + j * 0.33, mat: m, tone: 3.4 + tone }, { kind: 'rect', u0: w * 0.36, u1: w * 0.64, v0: 0.21 + j * 0.33, v1: 0.27 + j * 0.33, mat: PAPERS, tone: 3.4 }, { kind: 'rect', u0: w * 0.3, u1: w * 0.7, v0: 0.12 + j * 0.33, v1: 0.16 + j * 0.33, mat: m, tone: 1.4 }]).flat();
@@ -388,7 +392,7 @@ function rack(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {number
 /** a stack of cartons that leans a little */
 function cartons(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {number} */ z, n = 3, s = 0.46) { let y = 0; for (let i = 0; i < n; i++) { const k = h2(i, Math.round(x * 17), S.seed + 2), h = s * (0.62 + k * 0.3); S.sp.box({ x: x + (k - 0.5) * 0.12, z: z + (k - 0.5) * 0.08, y, w: s * (1.1 - i * 0.07), d: s * 0.9, h, yaw: (k - 0.5) * 0.5, mat: [plain('TARP', 2.9), plain('SEPIA', 3.1), plain('TIMBER', 3.5)][Math.floor(k * 2.99)], decals: { front: [{ kind: 'rect', u0: 0.1, u1: 0.26, v0: h * 0.3, v1: h * 0.7, mat: PAPERS, tone: 3 }, { kind: 'rect', u0: s * 0.5, u1: s * 0.58, v0: 0, v1: h, mat: plain('BRONZE', 4), tone: 3.8 }] } }); y += h; } }
 /** an old hospital bed: iron ends, a mattress, a blanket; who: somebody lies in it; state 'made' | 'used' | 'bare' */
-function bed(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {number} */ z, /** @type {any} */ q = {}) {
+function bed(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {number} */ z, /** @type {any} */ q = {}) { focus(S, 'bed', x, z, 0.8);
   const T = thing(S, x, z, q.yaw ?? 0), F = q.frame ?? (S.old ? ENAMEL : CHROME), st = q.state ?? 'made', B = q.blanket ?? plain('PINE', 3.4), D = 1.96, modern = !S.old && q.frame === undefined;
   for (const a of [-0.44, 0.44]) { T.b(a, 0.96, 0, 0.055, modern ? 0.95 : 1.24, 0.055, F); T.b(a, -0.96, 0, 0.055, modern ? 0.7 : 0.92, 0.055, F); T.b(a, 0, 0.33, 0.05, 0.06, D, F, { shadow: false }); }
   if (modern) { T.b(0, 0.96, 0.5, 0.86, 0.42, 0.04, plain('STEEL', 3.4)); T.b(0, -0.96, 0.44, 0.86, 0.26, 0.04, plain('STEEL', 3.4)); T.bars(-0.47, -0.3, -0.47, 0.7, 0.58, 0.28, CHROME, 0.22); } else { T.bars(-0.44, 0.96, 0.44, 0.96, 0.38, 0.86, F, 0.15); T.bars(-0.44, -0.96, 0.44, -0.96, 0.34, 0.58, F, 0.17); }
@@ -398,7 +402,7 @@ function bed(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {number}
   if (q.who) { T.b(0.02, -0.3, 0.58, 0.46, 0.15, 1.24, B, { tone: 0.5 }); T.b(0.02, -0.84, 0.6, 0.3, 0.2, 0.2, B, { tone: 0.7 }); T.b(0.02, 0.28, 0.6, 0.52, 0.16, 0.36, B, { tone: 0.7 }); const p = T.P(0.02, 0.62); pic(S, p[0], 0.67, p[1] - 0.16, 0.3, 0.22, (/** @type {any} */ pb, /** @type {number} */ W, /** @type {number} */ H) => { const c = W / 2; pb.ellipse(c, H * 0.52, W * 0.42, H * 0.44, R.SKIN[3]); pb.ellipse(c, H * 0.24, W * 0.44, H * 0.28, q.grey ? R.SALT[1] : R.HAIR[1]); pb.hline(Math.round(c - W * 0.16), Math.round(c + W * 0.16), Math.round(H * 0.6), R.SKIN[2]); }); }
   return T;
 }
-function locker(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {number} */ z, /** @type {any} */ q = {}) {
+function locker(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {number} */ z, /** @type {any} */ q = {}) { focus(S, 'lockers', x, z, 1.6);
   const m = q.mat ?? (S.old ? plain('CREAM', 3.6) : plain('STEEL', 3.2)), T = thing(S, x, z, q.yaw ?? 0); T.b(0, 0, 0.08, 0.44, 0.72, 0.42, m, { decals: { front: [{ kind: 'rect', u0: 0.03, u1: 0.41, v0: 0.5, v1: 0.68, mat: m, tone: 4 }, { kind: 'rect', u0: 0.18, u1: 0.26, v0: 0.57, v1: 0.61, mat: DARK }, { kind: 'rect', u0: 0.03, u1: 0.41, v0: 0.04, v1: 0.47, mat: m, tone: 2.9 }] } });
   const k = h2(Math.round(x * 9), 3, S.seed); litter(S, T, 0.8, k > 0.75 ? [['bottle', -0.1, 0], ['cup', 0.1, -0.05]] : k > 0.5 ? [['books', 0, 0]] : k > 0.25 ? [['tray', 0, 0]] : [['cup', 0.08, 0.05]]);
   if (q.flowers) pic(S, x - 0.05, 0.8, z - 0.05, 0.36, 0.46, (/** @type {any} */ pb, /** @type {number} */ W, /** @type {number} */ H) => { const c = W >> 1; pb.rect(c - 1, H - 4, 3, 4, R.SALT[2]); for (let i = 0; i < 5; i++) { const a = (i - 2) * 0.5, x1 = Math.round(c + Math.sin(a) * W * 0.4), y1 = Math.round(H * 0.5 - Math.cos(a) * H * 0.34); pb.line(c, H - 4, x1, y1, R.FOLIAGE[3]); pb.rect(x1 - 1, y1 - 1, 2, 2, q.flowers === 'dead' ? R.TIMBER[4] : R.RED[2 + (i & 1)]); } });
@@ -434,7 +438,7 @@ function trolley(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {num
   if (q.top) litter(S, T, h, q.top); if (q.low !== false) { T.b(-0.15, 0, 0.33, 0.26, 0.16, 0.28, LINEN, { shadow: false }); T.b(0.2, 0, 0.33, 0.2, 0.2, 0.24, DIM, { shadow: false }); } return T;
 }
 /** a steel trolley for the dead or the sick; sheet: somebody under it */
-function gurney(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {number} */ z, /** @type {any} */ q = {}) {
+function gurney(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {number} */ z, /** @type {any} */ q = {}) { focus(S, 'gurney', x, z, 0.9);
   const T = thing(S, x, z, q.yaw ?? 0), L0 = 2; T.b(0, 0, 0.74, L0, 0.05, 0.66, CHROME); T.b(0, 0, 0.3, L0 - 0.5, 0.03, 0.5, DIM, { shadow: false }); for (const a of [-0.78, 0.78]) for (const c of [-0.26, 0.26]) { T.b(a, c, 0.1, 0.04, 0.64, 0.04, CHROME, { shadow: false }); T.b(a, c, 0, 0.1, 0.1, 0.05, DARK, { shadow: false }); }
   if (q.pad !== false) T.b(0, 0, 0.79, L0 - 0.1, 0.07, 0.6, q.pad ?? LINEN);
   if (q.body) { const m = q.cover ?? LINEN, y = 0.84; T.b(0.05, 0, y, 1.25, 0.17, 0.5, m, { tone: 0.3 }); T.b(-0.42, 0, y + 0.03, 0.42, 0.24, 0.48, m, { tone: 0.5 }); T.b(-0.77, 0, y + 0.02, 0.24, 0.2, 0.24, m, { tone: 0.6 }); T.b(0.78, 0, y, 0.18, 0.27, 0.34, m, { tone: 0.5 }); T.b(0.1, -0.31, 0.56, 1.5, 0.32, 0.015, m, { shadow: false, tone: -0.3 }); if (q.arm) T.b(-0.05, -0.34, 0.46, 0.07, 0.4, 0.07, plain('SKIN', 3), { shadow: false }); }
@@ -448,7 +452,7 @@ function surgeonLamp(/** @type {Stage} */ S, /** @type {number} */ x, /** @type 
   if (on) { lamp(S, { x, y: y - 0.1, z: z - 0.02, kind: 'down', angle: 58, color: q.color ?? 'head', k: q.k ?? 2.1, r: 5.5, fixture: false, group: 'aux', may: false, people: true, air: q.air ?? 0.5 }); shine(S, x, y - 0.3, z - 0.4, 0.5, 0.5, 'head'); }
 }
 /** a screen with a line that beats; stand: on a pole with wheels */
-function monitor(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {number} */ z, /** @type {any} */ q = {}) {
+function monitor(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {number} */ z, /** @type {any} */ q = {}) { focus(S, 'monitor', x, z, 1.2);
   const y = q.y ?? 1.2, w = q.w ?? 0.44, h = q.h ?? 0.36, G = R[q.ramp ?? 'PINE'], flat = q.flat ? 0 : 1, bpm = q.rate ?? 1.1;
   if (q.stand) { S.sp.box({ x, z: z + 0.1, w: 0.05, d: 0.05, h: y, mat: CHROME, shadow: false }); S.sp.box({ x, z: z + 0.1, w: 0.5, d: 0.4, h: 0.05, mat: DIM, shadow: false }); }
   S.sp.box({ x, z: z + 0.14, y, w, d: 0.28, h, mat: q.mat ?? plain('CREAM', 3), decals: { front: [{ kind: 'rect', u0: 0.03, u1: w - 0.03, v0: 0.06, v1: h - 0.03, mat: DARK, tone: 0 }] } });
@@ -494,7 +498,7 @@ function panelArt(/** @type {Stage} */ S, /** @type {number} */ sd, /** @type {s
 /** lamps that change on a panel: each keeps its own slow time */
 const blinkers = (/** @type {Stage} */ S, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z, w = 1.5, h = 0.8, n = 7, hue = ['RED', 'BRONZE', 'PINE']) => { if (S.power) live(S, x, y, z, ({ b, x: X, y: Y, k, t }) => { for (let i = 0; i < n; i++) { const T = 1.7 + h2(i, 3, S.seed) * 4, on = (t / T + h1(i * 5)) % 1 < 0.55, C = R[hue[i % hue.length]]; b(on ? 190 : 20).rect(X + Math.round((h2(i, 1, S.seed + Math.round(x)) - 0.5) * w * k), Y + Math.round((h2(i, 2, S.seed) - 0.5) * h * k), 2, 2, C[on ? C.length - 2 : 1]); } }, w); };
 /** a console: a desk with a sloping top full of switches; len in metres, yaw 0 = the operator sits before it (nearer the lens) */
-function bench(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {number} */ z, /** @type {any} */ q = {}) {
+function bench(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {number} */ z, /** @type {any} */ q = {}) { focus(S, 'console', x, z, 1.1);
   const w = q.w ?? 2.4, ramp = q.ramp ?? 'GREEN', m = plain(ramp, 3), sd = Math.round(x * 7) + S.seed, sp = S.sp, back = q.flip;
   sp.box({ x, z: z + 0.1, w, d: 0.5, h: 0.68, mat: m, tone: -0.8 }); sp.box({ x, z, y: 0.68, w: w + 0.06, d: 0.8, h: 0.05, mat: m, tone: 0.8 });
   sp.box({ x, z: z + 0.28, y: 0.73, w, d: 0.34, h: 0.62, mat: m });
@@ -605,7 +609,7 @@ function lab(/** @type {any} */ ctx, /** @type {any} */ o) {
   return S;
 }
 /** a laboratory bench with cupboards, a black top, a rail of shelves; yaw 0 along x */
-function labBench(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {number} */ z, /** @type {number} */ w, /** @type {any} */ q = {}) {
+function labBench(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {number} */ z, /** @type {number} */ w, /** @type {any} */ q = {}) { focus(S, 'bench', x, z, 1);
   const T = thing(S, x, z, q.yaw ?? 0), m = q.mat ?? (S.old ? OAK : plain('CREAM', 3.4)), n = Math.max(2, Math.round(w / 0.62)), D = Array.from({ length: n }, (_, i) => { const k = h2(i, Math.round(x * 5), S.seed), a = (i * w) / n + 0.03, b = ((i + 1) * w) / n - 0.03; return k > 0.5 ? [0, 1, 2].map((j) => ({ kind: 'rect', u0: a, u1: b, v0: 0.1 + j * 0.25, v1: 0.32 + j * 0.25, mat: m, tone: 3.6 - j * 0.15 })) : [{ kind: 'rect', u0: a, u1: b, v0: 0.1, v1: 0.82, mat: m, tone: 3.1 }, { kind: 'rect', u0: b - 0.08, u1: b - 0.04, v0: 0.45, v1: 0.55, mat: DARK }]; }).flat();
   T.b(0, 0, 0, w, 0.86, q.d ?? 0.7, m, { decals: { front: D, back: D } }); T.b(0, 0, 0.86, w + 0.08, 0.05, (q.d ?? 0.7) + 0.08, plain('IRON', 2)); if (q.shelf) { for (const a of [-w / 2 + 0.1, 0, w / 2 - 0.1]) T.b(a, 0.2, 0.91, 0.04, 0.7, 0.04, DIM, { shadow: false }); T.b(0, 0.2, 1.28, w - 0.1, 0.03, 0.22, m, { shadow: false }); T.b(0, 0.2, 1.6, w - 0.1, 0.03, 0.22, m, { shadow: false }); }
   return T;
@@ -657,7 +661,7 @@ function labChamber(/** @type {Stage} */ S) {
 }
 /** what is kept in there this time */
 const o3 = (/** @type {Stage} */ S, /** @type {any} */ r) => S.o.subject ?? r.pick(['tank', 'bed', 'pedestal', 'chair']);
-function chamberThing(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {number} */ z, /** @type {string} */ what, /** @type {string} */ hue) {
+function chamberThing(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {number} */ z, /** @type {string} */ what, /** @type {string} */ hue) { focus(S, 'chamber', x, z, 1.6);
   const y = 0.25;
   if (what === 'bed') { S.sp.box({ x, z, y, w: 2, d: 0.9, h: 0.45, mat: CHROME, yaw: 0.1 }); S.sp.box({ x, z, y: y + 0.45, w: 1.9, d: 0.84, h: 0.14, mat: LINEN, yaw: 0.1 }); S.sp.box({ x: x + 0.3, z, y: y + 0.59, w: 1.2, d: 0.8, h: 0.1, mat: plain('SLATE', 3), yaw: 0.16 }); monitor(S, x - 1.5, z + 0.4, { y: 1.3, stand: true }); } else if (what === 'pedestal') { S.sp.box({ x, z, y, w: 0.7, d: 0.7, h: 0.95, mat: CHROME }); S.sp.box({ x, z, y: y + 0.95, w: 0.34, d: 0.34, h: 0.34, yaw: 0.5, mat: DARK }); for (const a of [-1.3, 1.3]) { S.sp.box({ x: x + a, z: z - 0.3, y, w: 0.06, d: 0.06, h: 1.5, mat: DIM }); S.sp.box({ x: x + a * 0.86, z: z - 0.3, y: y + 1.35, w: 0.4, d: 0.2, h: 0.2, mat: DARK }); } } else if (what === 'chair') { chair(S, x, z, { kind: 'steel', mat: DIM, yaw: Math.PI - 0.3 }); S.sp.face([x - 1.5, y + 0.01, z - 1], [1, 0, 0], [0, 0, 1], 3, 2, { mat: mat({ k: 'plain', ramp: 'BRONZE', tone: 4 }), cut: (/** @type {number} */ u, /** @type {number} */ v) => u < 0.09 || u > 2.91 || v < 0.1 || v > 1.9, n: [0, 1, 0], shadow: false }); } else {
     S.sp.post({ x, z, y, r: 0.85, h: 0.4, sides: 12, mat: plain('STEEL', 2.6) }); S.sp.post({ x, z, y: y + 2.1, r: 0.85, h: 0.35, sides: 12, mat: plain('STEEL', 2.6) });
@@ -740,7 +744,7 @@ function offCubicles(/** @type {Stage} */ S) {
   figure(S, { role: 'guard', x0: B.x0 + 1, x1: B.x1 - 1.5, z: L + 8.2, seed: 2, dark: true, rest: 8 }); S.sp.box({ x: B.x0 + 2.6, z: L * 0.56, y: 0.04, w: 2.6, d: 0.09, h: 1.25, mat: fabric, tone: -0.8 }); S.sp.box({ x: B.x0 + 2.6, z: L * 0.56, y: 1.29, w: 2.6, d: 0.11, h: 0.04, mat: DIM, shadow: false }); chair(S, B.x0 + B.w * 0.72, L * 0.6, { kind: 'swivel', yaw: 0.7, seat: DARK }); rubble(S, P); if (S.dmg > 0.35) leak(S, B.x0 + B.w * 0.55, L + 0.8, H, 1.6);
 }
 /** a bottle of water upside down on a stand; a bubble goes up now and then */
-function waterCooler(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {number} */ z) { S.sp.box({ x, z, w: 0.34, d: 0.34, h: 1, mat: plain('CREAM', 3.6), decals: { front: [{ kind: 'rect', u0: 0.07, u1: 0.27, v0: 0.62, v1: 0.84, mat: DARK }] } }); S.sp.post({ x, z, y: 1, r: 0.14, h: 0.42, sides: 8, mat: plain('BRINE', 4.3), top: plain('BRINE', 3) }); live(S, x, 1.05, z - 0.16, ({ b, x: X, y: Y, k, t }) => { const u = (t / 5.3) % 1; if (u < 0.2) b(60).rect(X + 1, Y - Math.round((u / 0.2) * 0.34 * k), 2, 2, R.SALT[1]); }); }
+function waterCooler(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {number} */ z) { focus(S, 'cooler', x, z, 1.1); S.sp.box({ x, z, w: 0.34, d: 0.34, h: 1, mat: plain('CREAM', 3.6), decals: { front: [{ kind: 'rect', u0: 0.07, u1: 0.27, v0: 0.62, v1: 0.84, mat: DARK }] } }); S.sp.post({ x, z, y: 1, r: 0.14, h: 0.42, sides: 8, mat: plain('BRINE', 4.3), top: plain('BRINE', 3) }); live(S, x, 1.05, z - 0.16, ({ b, x: X, y: Y, k, t }) => { const u = (t / 5.3) % 1; if (u < 0.2) b(60).rect(X + 1, Y - Math.round((u / 0.2) * 0.34 * k), 2, 2, R.SALT[1]); }); }
 function offHut(/** @type {Stage} */ S) {
   const { r, L } = S, wall = r.pick([boards('TIMBER', 2.8, 0.3), boards('PINE', 2.8, 0.3), boards('CREAM', 2.7, 0.3)]), view = r.pick(['trees', 'yard', 'sea']);
   const P = shell(S, { h: 2.9, floor: boards('TIMBER', 2.3, 0.26), wall, ceiling: boards('TIMBER', 1.8, 0.4), edge: OAKD, pier: 'open', bays: [{ w: 9, d: 2.4, holes: [{ door: true, at: 0.24, w: 1, shut: { pane: true } }, { at: 0.7, w: 1.6, h: 1.1, y0: 1.1, cols: 3, rows: 2, view, moon: true }] }, { w: 13, d: 3.8, holes: [{ at: 0.22, w: 1.7, h: 1.2, y0: 1.05, cols: 3, rows: 2, view, moon: true }, { at: 0.78, w: 1.7, h: 1.2, y0: 1.05, cols: 3, rows: 2, view, moon: true }] }, { w: 11.5, d: 2.3, holes: [{ door: true, at: 0.74, w: 1, room: { w: 3.2, off: 0.5, d: 3, wall, floor: boards('TIMBER', 2.3), k: 1, add: (/** @type {number} */ x, /** @type {number} */ z0, /** @type {number} */ z1) => { S.sp.box({ x, z: z1 - 0.6, y: 0.3, w: 1.9, d: 0.8, h: 0.24, mat: plain('TARP', 3) }); } } }] }] }), [A, B, C] = P.bays;
@@ -748,7 +752,7 @@ function offHut(/** @type {Stage} */ S) {
   const T = table(S, B.x0 + B.w * 0.46, L + 1.9, { w: 2.6, d: 1, yaw: -0.06 }); litter(S, T, 0.76, [['papers', -0.9, 0.1], ['cup', -0.3, -0.3], ['lampOut', 1, 0.2], ['phone', 0.6, 0.2], ['ashtray', 0.2, -0.3], ['sheet', 0, 0.1], ['sheet', 0.35, -0.05]]); chair(S, B.x0 + B.w * 0.38, L + 2.9, { yaw: 0.2, kind: 'folding', mat: OLIVE }); chair(S, B.x0 + B.w * 0.58, L + 1, { yaw: 2.5, kind: 'folding', mat: OLIVE }); chair(S, B.x0 + B.w * 0.3, L + 1, { yaw: 3.6, kind: 'folding', mat: OLIVE, fallen: S.dmg > 0.2 });
   // the stove, its wood, boots that dry; the wireless that breathes; rifles nobody took
   const sx = C.x0 + 1.5; S.sp.post({ x: sx, z: C.zb - 0.8, r: 0.3, h: 0.95, sides: 10, mat: plain('IRON', 2.2) }); S.sp.post({ x: sx, z: C.zb - 0.8, y: 0.95, r: 0.08, h: 2, sides: 6, mat: plain('IRON', 2.5) }); S.sp.box({ x: sx, z: C.zb - 1.12, y: 0.3, w: 0.26, d: 0.02, h: 0.2, mat: mat({ k: 'plain', ramp: 'FLAME', tone: 2 }), glow: 1.5, shadow: false }); lamp(S, { x: sx, y: 0.5, z: C.zb - 1.3, kind: 'bulb', fixture: false, color: 'fire', k: 0.95, r: 3.6, group: 'aux', may: false, flicker: 'flame' }); for (let i = 0; i < 9; i++) S.sp.post({ x: sx + 0.8 + (i % 3) * 0.2 + (i > 5 ? 0.1 : 0), z: C.zb - 0.5, y: Math.floor(i / 3) * 0.17, r: 0.08, h: 0.16, sides: 6, mat: OAK }); steam(S, sx + 0.1, 1, C.zb - 0.9, 0.7); for (const a of [-0.5, -0.36]) S.sp.box({ x: sx + a, z: C.zb - 1, w: 0.1, d: 0.26, h: 0.28, mat: DARK });
-  const W2 = table(S, C.x0 + C.w * 0.44, C.zb - 0.5, { w: 1.6, d: 0.7 }); W2.b(-0.3, 0.05, 0.76, 0.7, 0.42, 0.4, OLIVE); facade(S, W2.x - 0.3, 0.78, C.zb - 0.66, 0.66, 0.36, panelArt(S, 4, 'dials', 'TARP')); blinkers(S, W2.x - 0.3, 1, C.zb - 0.69, 0.5, 0.2, 3, ['BRONZE', 'RED']); litter(S, W2, 0.76, [['cup', 0.3, -0.1], ['papers', 0.55, 0]]); lamp(S, { x: W2.x, y: 1.7, z: C.zb - 0.8, kind: 'bulb', fixture: false, color: 'amber', k: 0.5, r: 3, group: 'aux', may: false }); coats(S, A.x0 + A.w * 0.45, A.zb, 4, R.TARP); cabinets(S, A.x0 + A.w * 0.93, A.zb - 0.32, { n: 2, mat: OLIVE, open: 0 }); hang(S, 'chalk', B.x0 + B.w * 0.97 - 0.7, 1.2, B.zb, 1.1, 1.1); hang(S, 'calendar', C.x0 + C.w * 0.58, 1.4, C.zb, 0.34, 0.5); lamp(S, { x: A.x0 + A.w * 0.5, y: 2.3, z: L + 0.9, kind: 'bulb', cord: 0.5, color: 'lamp', k: 0.55, r: 5.5 });
+  const W2 = table(S, C.x0 + C.w * 0.44, C.zb - 0.5, { w: 1.6, d: 0.7 }); W2.b(-0.3, 0.05, 0.76, 0.7, 0.42, 0.4, OLIVE); facade(S, W2.x - 0.3, 0.78, C.zb - 0.66, 0.66, 0.36, panelArt(S, 4, 'dials', 'TARP')); blinkers(S, W2.x - 0.3, 1, C.zb - 0.69, 0.5, 0.2, 3, ['BRONZE', 'RED']); litter(S, W2, 0.76, [['cup', 0.3, -0.1], ['papers', 0.55, 0]]); lamp(S, { x: W2.x, y: 1.7, z: C.zb - 0.8, kind: 'bulb', fixture: false, color: 'amber', k: 0.5, r: 3, glow: true, group: 'aux', may: false }); coats(S, A.x0 + A.w * 0.45, A.zb, 4, R.TARP); cabinets(S, A.x0 + A.w * 0.93, A.zb - 0.32, { n: 2, mat: OLIVE, open: 0 }); hang(S, 'chalk', B.x0 + B.w * 0.97 - 0.7, 1.2, B.zb, 1.1, 1.1); hang(S, 'calendar', C.x0 + C.w * 0.58, 1.4, C.zb, 0.34, 0.5); lamp(S, { x: A.x0 + A.w * 0.5, y: 2.3, z: L + 0.9, kind: 'bulb', cord: 0.5, color: 'lamp', k: 0.55, r: 5.5 });
   figure(S, { role: 'man', x0: B.x0 + B.w * 0.66, x1: B.x0 + B.w * 0.2, z: L + 3.3, seed: 8, rest: 14 }); cartons(S, A.x0 + 3.2, L * 0.58, 2, 0.5); chair(S, B.x0 + 1, L * 0.6, { yaw: 0.5, kind: 'folding', mat: OLIVE }); S.sp.box({ x: C.x0 + 2, z: L * 0.55, w: 1.2, d: 0.5, h: 0.7, mat: 'wood', yaw: -0.1 }); rubble(S, P); moth(S, B.x0 + B.w * 0.5, 2.1, L + 2.2); dust(S, B.x0 + B.w * 0.5, 0.9, L + 2, 1.4, 1.2); if (S.dmg > 0.3) leak(S, A.x0 + A.w * 0.6, L + 0.7, 2.9, 2);
 }
 
@@ -760,7 +764,7 @@ function operatingRoom(/** @type {any} */ ctx, /** @type {any} */ o) {
   return S;
 }
 /** the table itself: a pad on a column, with arms and a step */
-function opTable(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {number} */ z, /** @type {any} */ q = {}) {
+function opTable(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {number} */ z, /** @type {any} */ q = {}) { focus(S, 'slab', x, z, 1);
   const T = thing(S, x, z, q.yaw ?? 0); T.b(0, 0, 0, 0.7, 0.08, 0.5, DIM); T.b(0, 0, 0.08, 0.26, 0.66, 0.3, CHROME); T.b(0, 0, 0.74, 2, 0.06, 0.6, CHROME); T.b(0.1, 0, 0.8, 1.5, 0.09, 0.54, q.pad ?? DARK); T.b(-0.84, 0, 0.84, 0.3, 0.09, 0.4, q.pad ?? DARK, { turn: 0.05 });
   T.b(0.35, -0.55, 0.8, 0.14, 0.05, 0.6, CHROME, { turn: 0.25, shadow: false });
   if (q.sheet) { T.b(0.14, 0, 0.9, 1.7, 0.05, 0.62, plain(q.sheet, 3.4)); T.b(0.14, -0.32, 0.46, 1.7, 0.46, 0.02, plain(q.sheet, 3.1)); T.b(-0.1, 0, 0.95, 0.9, 0.16, 0.42, plain(q.sheet, 3.7)); T.b(0.6, 0, 0.95, 0.6, 0.1, 0.34, plain(q.sheet, 3.5)); T.b(-0.84, 0, 0.93, 0.24, 0.16, 0.26, LINEN); }
@@ -863,11 +867,13 @@ function corCross(/** @type {Stage} */ S) {
   for (const u of [0.05, 0.33, 0.68, 0.97]) lamp(S, { x: W0 + u * span, y: H - (old ? 0.7 : 0.06), z: L + 0.15, kind: old ? 'bulb' : 'tube', cord: 0.7, len: 1.3, along: 'x', color: old ? 'lamp' : 'fluor', k: 0.66, r: 5.6 }); clock(S, at[1] + w / 2 + 0.9, 2.35, zb, 0.42); mop(S, at[0] - w / 2 - 1.2, L + 0.75); nearWall(S, [at[0] + w / 2 + 1.6, at[2] - 3.4], H, wall); rubble(S, P); if (S.dmg > 0.35) leak(S, at[1] + 0.6, zb + 1.4, H, 1.9); if (!old) pipes(S, W0, W1, H - 0.02, L - 1, [[0.06, DIM]]);
 }
 /** the near wall of a corridor, cut away but for its piers and the lintel */
-function nearWall(/** @type {Stage} */ S, /** @type {number[]} */ xs, /** @type {number} */ H, /** @type {any} */ m) { for (const x of xs) { S.sp.box({ x, z: S.L * 0.58, w: 0.36, d: 0.3, h: H, mat: m }); S.sp.box({ x: x + 0.3, z: S.L * 0.58, w: 0.24, d: 0.2, h: 1.1, mat: plain('IRON', 2), shadow: false }); } }
+/** (walls near the lens stood before doors and people: gone) */
+function nearWall(/** @type {Stage} */ S, /** @type {number[]} */ xs, /** @type {number} */ H, /** @type {any} */ m) { void S; void xs; void H; void m; }
 function corGallery(/** @type {Stage} */ S) {
   const { r, L } = S, old = S.old, H = old ? 4.2 : 3.4, M = old ? r.pick([paint('CREAM', 3, 0.05, [1, paint('GREEN', 2.4)]), paint('SEPIA', 3, 0.05, [1, boards('TIMBER', 2.6, 0.4)])]) : paint('PLASTER', 3.2, 0.03, [0.6, paint('SLATE', 2.6)]), W0 = -1.1, W1 = S.W + 1.1, zb = L + 1.5, sp = S.sp, n = 7, xs = []; let x = W0 + 1.5; for (let i = 0; i < n; i++) { const w = i === 3 ? 3.2 : 1.9 + h2(i, 2, S.seed) * 0.5; xs.push({ at: x + w / 2 - W0, w }); x += w + (i === 1 || i === 4 ? 3.4 : 2.1) + h2(i, 3, S.seed) * 0.4; } const wins = xs.filter((q) => q.at + q.w / 2 < W1 - W0 - 0.8), floor = old ? checks('TILE', 2.5, 0.5, 0.2) : checks('STEEL', 2.8, 0.8, 0.2);
   sp.floor({ x0: W0 - 3, x1: W1 + 3, z0: 0.4, z1: zb + 0.01, mat: floor, wet: S.wet ?? (S.dmg > 0.42 || S.weather === 'rain' ? 0.12 : 0) }); sp.ceiling({ x0: W0 - 3, x1: W1 + 3, z0: 0.6, z1: zb, y: H, mat: lid('PLASTER', 1.8, 2.4) }); sp.wall({ from: [W0, 2], to: [W0, zb], y1: H, mat: M, back: false }); sp.wall({ from: [W1, zb], to: [W1, 2], y1: H, mat: M, back: false }); const h = H - 1.5;
   sp.wall({ from: [W0, zb], to: [W1, zb], y1: H, mat: M, back: false, holes: wins.map((q, i) => hole({ at: q.at, w: q.w, h, y0: 0.75, depth: 0.4, jamb: 'plaster' })), seed: S.seed });
+  for (const q of wins) opening(sp, { kind: 'window', x: W0 + q.at, z: zb, y0: 0.75, w: q.w, h, cols: q.w > 3 ? 4 : 2, rows: 4 });
   // the court lies behind real holes: the other wing stands twelve metres off, with one lit window and somebody in it
   const day = S.time === 'day', hour = S.time, hue = hour === 'day' ? 'SALT' : hour === 'dusk' ? 'TAB_GLOW' : 'NAVY', za = zb + 12, wing = mat({ k: 'course', ramp: day ? 'STONE' : 'SLATE', tone: day ? 2.9 : 1.7, cw: 0.9, ch: 0.34, vary: 0.8, joint: 0.8 });
   sp.face([W0 - 20, -2, za + 16], [1, 0, 0], [0, 1, 0], W1 - W0 + 40, 24, { mat: plain(hue, day ? 2.4 : 1.4), glow: day ? 1.1 : 0.4, n: [0, 0, -1], shadow: false }); sp.floor({ x0: W0 - 12, x1: W1 + 12, z0: zb + 0.45, z1: za, y: -0.4, mat: S.weather === 'snow' ? 'snow' : 'grass' }); sp.wall({ from: [W0 - 12, za], to: [W0 + (W1 - W0) * 0.72, za], y0: -0.4, y1: 9, mat: wing, back: false }); sp.box({ x: W0 + (W1 - W0) * 0.3, z: za + 2, y: 9, w: 9, d: 3, h: 1.6, mat: plain('SLATE', day ? 2.6 : 1.3), shadow: false });
@@ -1069,13 +1075,13 @@ function interviewRoom(/** @type {any} */ ctx, /** @type {any} */ o) {
   return S;
 }
 /** the table, the two chairs, the recorder whose reels turn */
-function askTable(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {number} */ z, /** @type {any} */ q = {}) { const T = table(S, x, z, { w: 1.9, d: 0.9, yaw: q.yaw ?? 0, mat: q.mat ?? plain('STEEL', 3.2), leg: DIM }); chair(S, x - 1.25, z + 0.05, { kind: q.chair ?? 'steel', mat: q.cm ?? DIM, yaw: Math.PI / 2 + 0.1 }); chair(S, x + (q.out ?? 1.7), z + 0.2, { kind: q.chair ?? 'steel', mat: q.cm ?? DIM, yaw: -Math.PI / 2 - 0.35 }); T.b(-0.1, 0.05, 0.76, 0.5, 0.12, 0.36, DARK); for (const a of [-0.13, 0.13]) live(S, x - 0.1 + a, 0.94, z - 0.05, ({ b, x: X, y: Y, t }) => { const B = b(30); B.rect(X - 2, Y - 1, 5, 2, R.STEEL[4]); const s = Math.floor(t * 3) % 4; B.rect(X - 2 + s, Y - 1, 1, 2, R.STEEL[2]); }); live(S, x + 0.1, 0.84, z - 0.2, ({ b, x: X, y: Y }) => b(200).rect(X, Y, 1, 1, R.RED[R.RED.length - 1])); litter(S, T, 0.76, [['papers', -0.62, -0.05], ['cup', 0.55, 0.1], ['ashtray', 0.35, -0.25]]); return T; }
+function askTable(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {number} */ z, /** @type {any} */ q = {}) { focus(S, 'table', x, z, 0.9); const T = table(S, x, z, { w: 1.9, d: 0.9, yaw: q.yaw ?? 0, mat: q.mat ?? plain('STEEL', 3.2), leg: DIM }); chair(S, x - 1.25, z + 0.05, { kind: q.chair ?? 'steel', mat: q.cm ?? DIM, yaw: Math.PI / 2 + 0.1 }); chair(S, x + (q.out ?? 1.7), z + 0.2, { kind: q.chair ?? 'steel', mat: q.cm ?? DIM, yaw: -Math.PI / 2 - 0.35 }); T.b(-0.1, 0.05, 0.76, 0.5, 0.12, 0.36, DARK); for (const a of [-0.13, 0.13]) live(S, x - 0.1 + a, 0.94, z - 0.05, ({ b, x: X, y: Y, t }) => { const B = b(30); B.rect(X - 2, Y - 1, 5, 2, R.STEEL[4]); const s = Math.floor(t * 3) % 4; B.rect(X - 2 + s, Y - 1, 1, 2, R.STEEL[2]); }); live(S, x + 0.1, 0.84, z - 0.2, ({ b, x: X, y: Y }) => b(200).rect(X, Y, 1, 1, R.RED[R.RED.length - 1])); litter(S, T, 0.76, [['papers', -0.62, -0.05], ['cup', 0.55, 0.1], ['ashtray', 0.35, -0.25]]); return T; }
 function intGlass(/** @type {Stage} */ S) {
   const { r, L } = S, H = 2.95, wall = r.pick([paint('GREEN', 2.9, 0.04, [1.2, paint('GREEN', 2.2)]), paint('SLATE', 2.9, 0.03), paint('CREAM', 2.9, 0.04, [1.2, paint('BRINE', 2.3)])]), dark = paint('SLATE', 1.9), floor = checks('SLATE', 2.3, 0.6, 0.1);
   const P = shell(S, { h: H, floor, wall, edge: plain('SLATE', 1.8), ceiling: sheet('PLASTER', 1.9, 0.6, 0.6), bays: [{ w: 9.5, d: 2.6, holes: [{ door: true, at: 0.24, w: 1.1, shut: { pane: true, lit: true } }, { door: true, at: 0.8, w: 1.1, room: { w: 7, off: 0.3, d: 5, wall, floor, lamp: 'fluor', k: 0.9 } }], wall: paint('CREAM', 2.9, 0.04, [1.2, paint('SEPIA', 2.3)]) }, { w: 14, d: 6.6, wall: dark }, { w: 10.5, d: 2.7, wall: paint('CREAM', 2.9, 0.04, [1.2, paint('SEPIA', 2.3)]), holes: [{ door: true, at: 0.7, w: 1.1, shut: { kind: 'steel', pane: true } }] }] }), [A, B, C] = P.bays, sp = S.sp;
   // the dark room in front, the lit one behind the glass: table, lamp, one who sits and one who stands at the wall
   const zg = L + 2.5, x0 = B.x0 + 0.2, x1 = B.x1 - 0.2, cx = (x0 + x1) / 2 + r.in(-0.6, 0.6); glassWall(S, [x0 + 1.3, zg], [x1 - 2.2, zg], { y0: 0.8, y1: 2.15, top: H, every: 2.5, low: dark, mat: DARK }); sp.wall({ from: [x0, zg], to: [x0 + 1.3, zg], y1: H, mat: dark }); sp.wall({ from: [x1 - 2.2, zg], to: [x1, zg], y1: H, mat: dark, holes: [{ at: 1.1, w: 1.05, h: 2.1, y0: 0, kind: 'door', depth: 0.14, jamb: 'steel' }] }); door(S, x1 - 1.1, zg + 0.07, { kind: 'steel', w: 1.05 }); sp.wall({ from: [x0, B.zb - 0.06], to: [x1, B.zb - 0.06], y1: H, mat: paint(r.pick(['CREAM', 'PLASTER']), 3.6, 0.03), back: false }); sp.floor({ x0, x1, z0: zg, z1: B.zb, y: 0.02, mat: checks('CREAM', 2.6, 0.5, 0.1) });
-  askTable(S, cx, zg + 1.7, { yaw: 0.05 }); lamp(S, { x: cx, y: 2.25, z: zg + 1.6, kind: 'down', cord: 0.7, color: 'lamp', k: 2.4, r: 5, angle: 60, group: 'aux', may: false, people: false }); lamp(S, { x: cx - 2.5, y: 2.6, z: zg + 1.5, kind: 'bulb', fixture: false, color: 'lamp', k: 3.4, r: 9, group: 'aux', may: false }); lamp(S, { x: cx + 3, y: 2.6, z: zg + 1.5, kind: 'bulb', fixture: false, color: 'lamp', k: 3.2, r: 9, group: 'aux', may: false, people: false }); figure(S, { role: r.pick(['man', 'woman', 'oldMan']), x0: cx - 1.15, z: zg + 1.8, seed: 3, pose: 'sit', seat: 0.46, dir: 1, p: 9 }); figure(S, { role: 'guard', x0: cx + 2.7, z: zg + 3.4, seed: 5, dir: -1, p: 0.9 }); clock(S, cx - 1, 2.2, B.zb - 0.06, 0.4); hang(S, 'cabinet', cx + 2.2, 1.3, B.zb - 0.06, 0.6, 0.8);
+  askTable(S, cx, zg + 1.7, { yaw: 0.05 }); lamp(S, { x: cx, y: 2.25, z: zg + 1.6, kind: 'down', cord: 0.7, color: 'lamp', key: true, tint: true, k: 2.4, r: 5, angle: 60, group: 'aux', may: false, people: false }); lamp(S, { x: cx - 2.5, y: 2.6, z: zg + 1.5, kind: 'bulb', fixture: false, color: 'lamp', key: false, k: 3.4, r: 9, group: 'aux', may: false }); lamp(S, { x: cx + 3, y: 2.6, z: zg + 1.5, kind: 'bulb', fixture: false, color: 'lamp', k: 3.2, r: 9, group: 'aux', may: false, people: false }); figure(S, { role: r.pick(['man', 'woman', 'oldMan']), x0: cx - 1.15, z: zg + 1.8, seed: 3, pose: 'sit', seat: 0.46, dir: 1, p: 9 }); figure(S, { role: 'guard', x0: cx + 2.7, z: zg + 3.4, seed: 5, dir: -1, p: 0.9 }); clock(S, cx - 1, 2.2, B.zb - 0.06, 0.4); hang(S, 'cabinet', cx + 2.2, 1.3, B.zb - 0.06, 0.6, 0.8);
   const D = table(S, cx - 4, L + 1.8, { w: 3, d: 0.7, mat: GREY }); unitOnTable(S, cx - 4.8, 0.76, L + 1.8); S.sp.box({ x: cx - 3.6, z: L + 1.85, y: 0.76, w: 0.5, d: 0.4, h: 0.28, mat: DARK }); litter(S, D, 0.76, [['cup', 1.1, -0.1], ['papers', 0.8, 0.1]]); chair(S, cx - 4.4, L + 1, { kind: 'swivel', yaw: Math.PI + 0.3, seat: DARK }); chair(S, cx + 2.6, L + 1.3, { kind: 'swivel', yaw: Math.PI - 0.9, seat: DARK }); coats(S, x0 + 0.7, zg, 2);
   hang(S, 'notice', A.x0 + A.w * 0.5, 1.25, A.zb, 1.3, 0.9); seat(S, A.x0 + A.w * 0.52, A.zb - 0.35, 2.3, OAK, { back: false }); waterCooler(S, A.x0 + A.w * 0.94, A.zb - 0.35); cabinets(S, C.x0 + 1.5, C.zb - 0.32, { n: 4, mat: GREY, open: 2 }); hang(S, 'portrait', C.x0 + C.w * 0.48, 1.5, C.zb, 0.6, 0.8); plant(S, C.x0 + C.w * 0.48, C.zb - 0.5, 1.1, 'dead'); const Q = desk(S, C.x0 + C.w * 0.32, L + 1.2, { mat: GREY, yaw: 0.1 }); litter(S, Q, 0.77, [['lamp', -0.5, 0], ['typewriter', 0.1, 0], ['cup', 0.55, 0.1]]); chair(S, C.x0 + C.w * 0.28, L + 1.9, { kind: 'steel', mat: DIM }); for (const [x, k] of [[A.x0 + A.w * 0.5, 0.65], [C.x0 + C.w * 0.5, 0.6]]) lamp(S, { x, y: H - 0.05, z: L + 1, kind: 'tube', len: 1.3, color: 'fluor', k, r: 6 }); lamp(S, { x: cx - 4.5, y: 1.3, z: L + 1.3, kind: 'bulb', fixture: false, color: 'red', k: 0.5, r: 3, group: 'aux', may: false, shadow: false });
   sp.box({ x: B.x0 + 2.5, z: L * 0.56, w: 1.5, d: 0.5, h: 0.8, mat: plain('SLATE', 1.8) }); sp.box({ x: B.x0 + 2.3, z: L * 0.56, y: 0.8, w: 0.5, d: 0.35, h: 0.4, mat: DARK }); chair(S, C.x0 - 1.8, L * 0.6, { kind: 'swivel', yaw: 0.5, seat: DARK }); rubble(S, P); steam(S, cx - 2.9, 0.9, L + 1.7, 0.35, 5);
@@ -1300,18 +1306,32 @@ function wardLong(/** @type {Stage} */ S, /** @type {any} */ wall, /** @type {an
   bed(S, A.x0 + 3.2, L * 0.55, { yaw: 1.7, state: 'used' }); trolley(S, C.x0 + 2.2, L * 0.62, { top: [['jar', -0.2, 0], ['tray', 0.12, 0]] }); drape(S, [C.x1 - 3.4, L * 0.5], [C.x1 - 2.1, L * 0.56], 2.9, { ramp: 'CLOTH', cover: 1, tone: 2.2 }); rubble(S, P); dust(S, (A.x0 + A.x1) / 2, 0.6, L + 4, 3, 2.6); if (S.dmg > 0.4) leak(S, (C.x0 + C.x1) / 2 - 1, L + 2.2, C.hh, 2.1);
 }
 
+// ==== light and colour of each layout (light.js) ====
+const LOOKS = {
+  ward: { nightingale: { hue: 'steel', lamp: 'cold', accent: [30, 70] }, bays: { hue: 'teal', lamp: 'fluor', accent: [30] }, lengthwise: { hue: 'green', lamp: 'fluor', accent: [30] } },
+  operating_room: { theatre: { hue: 'teal', lamp: 'fluor', accent: [30] }, suite: { hue: 'steel', lamp: 'cold', accent: [30] }, cellar: { hue: 'slate', lamp: 'lamp', accent: [30, 70] } },
+  lab: { benches: { hue: 'teal', lamp: 'fluor', gap: 4.7, k: 1.4, accent: [70] }, chamber: { hue: 'steel', lamp: 'cold', room: 'cold', accent: [30] }, sleep: { hue: 'slate', lamp: 'cold', room: 'cold', accent: [70] } },
+  office: { clerks: { hue: 'slate', lamp: 'lamp', accent: [70] }, director: { hue: 'brown', lamp: 'lamp', accent: [150] }, cubicles: { hue: 'steel', lamp: 'fluor', gap: 5, accent: [30] }, hut: { hue: 'brown', lamp: 'lamp', accent: [30] } },
+  archive: { stacks: { hue: 'brown', lamp: 'lamp', accent: [30] }, drawers: { hue: 'slate', lamp: 'cold', accent: [70] }, vault: { hue: 'steel', lamp: 'cold', accent: [30] } },
+  corridor: { cross: { hue: 'green', lamp: 'fluor', accent: [30] }, gallery: { hue: 'slate', lamp: 'moon', sky: 1.7, accent: [30] }, service: { hue: 'slate', lamp: 'lamp', gap: 4.2, k: 1.4, accent: [30] }, glass: { hue: 'teal', lamp: 'fluor', accent: [30] } },
+  cell_block: { tiers: { hue: 'slate', lamp: 'cold', accent: [70], calm: 0.25, wallJoint: 0.3, gap: 8 }, row: { hue: 'slate', lamp: 'lamp', accent: [70] }, holding: { hue: 'steel', lamp: 'fluor', accent: [30] } },
+  cafeteria: { canteen: { hue: 'teal', lamp: 'fluor', accent: [30] }, mess: { hue: 'brown', lamp: 'lamp', accent: [30] }, machines: { hue: 'slate', lamp: 'fluor', accent: [30] } },
+  control_room: { boards: { hue: 'green', lamp: 'fluor', accent: [30] }, theatre: { hue: 'slate', lamp: 'cold', accent: [30], calm: 0.25, wallJoint: 0.3 }, outpost: { hue: 'slate', lamp: 'lamp', accent: [30] } },
+  interview_room: { glass: { hue: 'slate', lamp: 'cold', accent: [30] }, sheriff: { hue: 'brown', lamp: 'lamp', accent: [30] }, concrete: { hue: 'steel', lamp: 'cold', accent: [30] } },
+  morgue: { drawers: { hue: 'steel', lamp: 'cold', accent: [30] }, porcelain: { hue: 'teal', lamp: 'fluor', accent: [30] }, coldstore: { hue: 'slate', lamp: 'cold', accent: [30] } },
+};
 // ==== the table =============================================================================================================================================
-const place = (/** @type {any} */ build, /** @type {string} */ grade, /** @type {any} */ camera = {}, rig = 'room') => ({ outdoor: false, rig, grade, camera: { horizon: 0.45, ...camera }, paint(/** @type {any} */ ctx, /** @type {any} */ o) { build(ctx, o); }, movers: (/** @type {any} */ ctx) => liveKit(ctx) });
+const place = (/** @type {any} */ build, /** @type {string} */ grade, /** @type {any} */ camera = {}, rig = 'room') => ({ outdoor: false, rig, grade, camera: { horizon: 0.45, ...camera }, marks: marksOf(build), paint(/** @type {any} */ ctx, /** @type {any} */ o) { lightPlace(ctx.space, () => build(ctx, o)); }, movers: (/** @type {any} */ ctx) => liveKit(ctx) });
 export const PLACES = {
-  ward: place(ward, 'clinical'),
-  operating_room: place(operatingRoom, 'fluorescent'),
-  lab: place(lab, 'fluorescent'),
-  office: place(office, 'e1960s'),
-  archive: place(archive, 'archive'),
+  ward: place(ward, 'night'),
+  operating_room: place(operatingRoom, 'night'),
+  lab: place(lab, 'night'),
+  office: place(office, 'night'),
+  archive: place(archive, 'night'),
   corridor: place(corridor, 'night'),
   cell_block: place(cellBlock, 'night'),
-  cafeteria: place(cafeteria, 'e1960s'),
-  control_room: place(controlRoom, 'e1960s'),
+  cafeteria: place(cafeteria, 'night'),
+  control_room: place(controlRoom, 'night'),
   interview_room: place(interviewRoom, 'night'),
-  morgue: place(morgue, 'clinical'),
+  morgue: place(morgue, 'night'),
 };

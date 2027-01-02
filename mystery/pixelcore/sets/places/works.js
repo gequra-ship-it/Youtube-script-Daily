@@ -26,6 +26,7 @@ const IRON = P('IRON', 2.2), IRONHI = P('IRON', 3.6), DARK = P('INK', 1), STEEL 
 function begin(/** @type {any} */ c, /** @type {any} */ o, /** @type {string[]} */ layouts, gain = 1.8) {
   // (the lamps of a place are set against each other; gain lifts them all)
   const sp = Object.create(c.space); sp.lamp = (/** @type {any} */ q) => { if (q.kind === 'pane' && !q.dir) { /* a flat light let into a ceiling */ q = { ...q, dir: [0, -1, 0] }; c.space.face([q.x - 0.65, q.y, q.z - 0.3], [1, 0, 0], [0, 0, 1], 1.3, 0.6, { mat: P('SALT', 2.6), glow: q.k > 0.3 ? 2 : 0, both: true, n: [0, -1, 0], shadow: false }); } c.space.lamp(q.kind === 'sun' ? q : { ...q, k: (q.k ?? 1) * gain, r: (q.r ?? 9) * 1.3 }); return sp; };
+  sp.sky = (/** @type {any} */ q = {}) => { c.space.sky({ ...q, clouds: Math.min(0.28, q.clouds ?? 0.28) }); return sp; };
   const seed = (o.seed ?? c.seed ?? 1) | 0, W = sp.worldW / sp.ppm, L = sp.lane;
   let i = 0;
   const r = () => hash2(++i, seed * 7 + 3, seed), mood = gradeOf(c.grade ?? sp.grade), day = o.time ? o.time === 'day' : !!mood.day;
@@ -202,7 +203,6 @@ function sawtooth(/** @type {any} */ S, /** @type {number} */ h, /** @type {numb
     if (i === 0) sp.ceiling({ x0, x1, z0: L * 0.2, z1: z, y: h, mat: q.mat ?? 'plankDark' });
     sp.face([x0, h, z], [1, 0, 0], [0, 1, 0], x1 - x0, rise, { mat: P('NAVY', S.day ? 4 : 2.6), glow: S.day ? 1.5 : 0.42, n: [0, 0, -1], shadow: false, both: true });
     sp.face([x0, h, z - 0.02], [1, 0, 0], [0, 1, 0], x1 - x0, rise, { mat: DARK, n: [0, 0, -1], both: true, shadow: false, cut: (u, v, p) => { const k = Math.floor(u / 1.15), dead = hash2(k, i, S.seed + 5) < S.damage * 0.45; return u % 1.15 < Math.max(0.07, 0.8 / p) || Math.abs(v - rise * 0.5) < Math.max(0.03, 0.5 / p) || v < 0.14 || v > rise - 0.1 || (dead && hash2(k, 2, i) > 0.5); } });
-    sp.face([x0, h, z - 0.01], [1, 0, 0], [0, 1, 0], x1 - x0, rise, { mat: P('NAVY', S.day ? 5 : 3.5), glow: S.day ? 1.9 : 0.62, n: [0, 0, -1], shadow: false, both: true, cut: (u, v) => valueNoise(u * 0.16, i * 3 + v * 0.5, S.seed) > 0.56 || hash2(Math.floor(u / 1.15), i + Math.floor(v / rise * 2) * 7, 31) > 0.9 });
     sp.box({ x: W / 2, y: h - 0.24, z, w: x1 - x0, h: 0.26, d: 0.22, mat: 'iron' });
   }
 }
@@ -212,7 +212,7 @@ function loom(/** @type {any} */ sp, x, z, q = {}) {
   for (const k of [-1, 1]) { sp.box({ x: x + k * w / 2, z, w: 0.14, d: 1.25, h: 1.05, mat: g }); sp.box({ x: x + k * w / 2, z: z - 0.15, y: 1.05, w: 0.1, d: 0.16, h: 0.62, mat: g, tone: 0.4 }); sp.post({ x: x + k * (w / 2 + 0.17), z: z + 0.2, r: 0.05, h: 1, mat: IRONHI, sides: 6 }); }
   sp.box({ x, z: z - 0.15, y: 1.62, w: w + 0.2, d: 0.2, h: 0.14, mat: g, tone: 0.8 }); sp.box({ x, z: z - 0.5, y: 0.36, w: w - 0.2, d: 0.36, h: 0.36, mat: C }); sp.box({ x, z: z - 0.66, y: 0.8, w: w - 0.1, d: 0.12, h: 0.1, mat: WOODHI });
   sp.slope({ a: [x - w / 2 + 0.1, 0.88, z - 0.62], b: [x + w / 2 - 0.1, 0.88, z - 0.62], c: [x + w / 2 - 0.1, 1.02, z + 0.45], d: [x - w / 2 + 0.1, 1.02, z + 0.45], mat: C, under: C, tone: 0.6 });
-  sp.fence({ from: [x - w / 2 + 0.1, z - 0.1], to: [x + w / 2 - 0.1, z - 0.1], y: 0.95, h: 0.66, kind: 'bars', every: 0.09, t: 0.02, mat: P('STEEL', 3) });
+  sp.face([x - w / 2 + 0.1, 0.95, z - 0.1], [1, 0, 0], [0, 1, 0], w - 0.2, 0.4, { mat: P('STEEL', 2), n: [0, 0, -1], both: true, shadow: false });
 }
 /** a caged lamp over a place, low enough to shape it */
 const drop = (/** @type {any} */ S, x, z, q = {}) => { if (S.r() < 0.25 * S.damage || S.lit <= 0) { S.sp.lamp({ x, z, y: q.y ?? 3.2, k: 0, r: 0.1, kind: q.kind ?? 'down', cord: q.cord, people: false, streak: false }); return; } S.sp.lamp({ x, z, y: q.y ?? 3.2, kind: q.kind ?? 'down', color: q.color ?? 'lamp', k: (q.k ?? 1.7) * 1.7 * S.lit, r: (q.r ?? 7) * 1.35, angle: q.angle ?? 54, flicker: q.flicker, group: q.group, people: q.people ?? z < S.L * 1.5, beam: q.beam ?? false, air: q.air, cord: q.cord }); };
@@ -972,7 +972,7 @@ const PAINT_ROOF = {
     // the hut of the stairs with its door ajar, tank, pipes, hooded vents that smoke, a washing line, pigeons' loft
     const hx = at(0.27); sp.box({ x: hx, z: 1.42 * L, w: 3.8, d: 2.6, h: 2.9, mat: 'brick', decals: { front: [{ kind: 'damp', u0: 2.6, u1: 3.6, v0: 0.2, v1: 2.6 }] } }); sp.box({ x: hx, z: 1.42 * L, y: 2.9, w: 4.2, d: 3, h: 0.16, mat: IRON }); const dz = 1.42 * L - 1.32; sp.face([hx - 0.9, 0, dz], [1, 0, 0], [0, 1, 0], 1.05, 2.1, { mat: P('GLOW', 1.8), glow: 0.9 * S.lit, n: [0, 0, -1], shadow: false }); sp.face([hx - 0.9, 0, dz - 0.02], [0.35, 0, -0.937], [0, 1, 0], 1.05, 2.1, { mat: P('OXBLOOD', 2.6), both: true, n: [-0.937, 0, -0.35] }); sp.lamp({ x: hx + 0.9, y: 2.4, z: dz - 0.35, color: 'lamp', k: 2.1 * S.lit, r: 9, people: true }); sp.lamp({ x: hx - 0.4, y: 1.2, z: dz - 0.9, color: 'lamp', k: 1.2 * S.lit, r: 6, fixture: false }); waterTower(S, at(0.52), 1.4 * L); KIT.crate(sp, { x: hx + 2.6, z: 1.3 * L, s: 0.8 });
     for (const [k, z, h] of [[0.07, 1.35, 1.7], [0.1, 1.45, 2.4], [0.4, 1.5, 1.3], [0.63, 1.3, 1.6], [0.9, 1.45, 2.1]]) { sp.post({ x: at(k), z: z * L, r: 0.2, h, sides: 8, mat: P('STEEL', 2.6) }); sp.post({ x: at(k), z: z * L, y: h, r: 0.32, h: 0.28, sides: 8, mat: P('STEEL', 3.2) }); } for (const k of [0.155, 0.79]) { const x = at(k); sp.box({ x, z: 1.38 * L, y: 0.3, w: 2.5, d: 1.5, h: 1.25, mat: P('STEEL', 2.6) }); sp.face([x - 1.1, 0.45, 1.38 * L - 0.77], [1, 0, 0], [0, 1, 0], 1, 0.95, { mat: M({ k: 'rib', ramp: 'STEEL', tone: 2, cw: 3, ch: 0.1, vary: 0.4, joint: 1.5 }), n: [0, 0, -1], shadow: false }); for (const e of [-0.9, 0.9]) sp.box({ x: x + e, z: 1.38 * L, w: 0.14, d: 1.3, h: 0.3, mat: IRON }); pipeX(sp, x + 1.2, x + 5.5, 0.35, 1.45 * L, 0.11, P('COPPER', 2.6)); } // a great lit sign seen from behind: its frame, its letters the wrong way round
-    const sx = at(0.79), sz = 1.95 * L; for (let i = 0; i < 6; i++) { const x = sx - 7 + i * 2.8; sp.box({ x, z: sz, y: -2, w: 0.16, d: 0.16, h: 9.6, mat: IRON }); beam(sp, [x, 1, sz - 0.1], [x + 2.8, 4.4, sz - 0.1], 0.09, IRON); } for (const y of [3, 4.6, 7.4]) sp.box({ x: sx, z: sz, y, w: 14.6, d: 0.12, h: 0.13, mat: IRON }); letters(sp, { x: sx, y: 4.9, z: sz + 0.3, text: 'PALACE HOTEL'.split('').reverse().join(''), h: 1.9, mat: P('RED', 2.6), glow: 1.1 * S.lit }); for (const k of [-4, 1, 5]) sp.lamp({ x: sx + k, y: 5.5, z: sz - 1, color: 'red', k: 1.9 * S.lit, r: 11, fixture: false, people: true }); const wy = 1.9; for (const k of [0.335, 0.455]) sp.box({ x: at(k), z: 1.2 * L, w: 0.09, d: 0.09, h: 2.1, mat: IRON }); sp.wire({ from: [at(0.335), wy, 1.2 * L], to: [at(0.455), wy, 1.2 * L], sag: 0.16, mat: P('SAND', 3) }); if (S.odd) { const x = at(0.66); KIT.bed?.(sp, { x, z: 1.2 * L }); } for (const x of S.row(0, W, 1.9)) spill(sp, { x, z: L * rr(0.9, 1.5), w: rr(0.7, 3), d: rr(0.2, 0.8), mat: P('INK', 1.7), wet: 0.95, rag: 0.8 }); heap(S, at(0.97), 1.3 * L, 2, ['crate', 'bucket', 'drum'], { n: 4 });
+    const sx = at(0.79), sz = 1.95 * L; for (let i = 0; i < 6; i++) { const x = sx - 7 + i * 2.8; sp.box({ x, z: sz, y: -2, w: 0.16, d: 0.16, h: 9.6, mat: IRON }); beam(sp, [x, 1, sz - 0.1], [x + 2.8, 4.4, sz - 0.1], 0.09, IRON); } for (const y of [3, 4.6, 7.4]) sp.box({ x: sx, z: sz, y, w: 14.6, d: 0.12, h: 0.13, mat: IRON }); letters(sp, { x: sx, y: 4.9, z: sz + 0.3, text: 'PALACE HOTEL', h: 1.9, mat: P('RED', 2.6), glow: 1.1 * S.lit }); for (const k of [-4, 1, 5]) sp.lamp({ x: sx + k, y: 5.5, z: sz - 1, color: 'red', k: 1.9 * S.lit, r: 11, fixture: false, people: true }); const wy = 1.9; for (const k of [0.335, 0.455]) sp.box({ x: at(k), z: 1.2 * L, w: 0.09, d: 0.09, h: 2.1, mat: IRON }); sp.wire({ from: [at(0.335), wy, 1.2 * L], to: [at(0.455), wy, 1.2 * L], sag: 0.16, mat: P('SAND', 3) }); if (S.odd) { const x = at(0.66); KIT.bed?.(sp, { x, z: 1.2 * L }); } for (const x of S.row(0, W, 1.9)) spill(sp, { x, z: L * rr(0.9, 1.5), w: rr(0.7, 3), d: rr(0.2, 0.8), mat: P('INK', 1.7), wet: 0.95, rag: 0.8 }); heap(S, at(0.97), 1.3 * L, 2, ['crate', 'bucket', 'drum'], { n: 4 });
     sp.box({ x: at(0.12), z: 0.56 * L, w: 1.4, d: 0.5, h: 0.95, mat: 'brickDark' }); sp.post({ x: at(0.12), z: 0.56 * L, y: 0.95, r: 0.2, h: 0.5, sides: 8, mat: P('BRICK', 2) }); sp.post({ x: at(0.47), z: 0.58 * L, r: 0.15, h: 9, sides: 8, mat: IRON }); pipeX(sp, at(0.58), at(0.76), 0.35, 0.6 * L, 0.13, P('STEEL', 2)); },
   farm(S) {
     const { sp, L, W, at, rr } = S, { snow, wet } = outside(S, { clouds: 0.5, glow: 0.4, moon: [0.66, 0.2] }), gy = -6.4, shingle = snow ? 'snow' : M({ k: 'course', ramp: 'SLATE', tone: 2.5, cw: 0.34, ch: 0.24, vary: 1.1, joint: 1.1, marks: 0.07 }); sp.floor({ x0: -150, x1: W + 150, z0: 0.5 * L, z1: 60 * L, y: gy, mat: snow ? 'snow' : 'grass' }); // the ridge is the walk: boards along it, and the two slopes falling away; a dormer, a chimney that smokes, a hole
@@ -1078,3 +1078,119 @@ PLACES.void_space = { layouts: VOID, outdoor: true, rig: 'hall', grade: 'night',
     return [{ kind: 'papers', x: px(0.74), y: c.ground - 3, depth: 2, n: 4 }, { kind: 'dust', k: 0.4 }, drips(c, [[W * 0.43, 7, 1.3 * L]], 2.4)]; } };
 /** the black behind everything in a place that has no outside */
 function sp0(/** @type {any} */ c) { c.space.sky({ clouds: 0, stars: 0, moon: false, glow: 0 }); }
+
+// ======================================================================================================================= the finish
+// The last step of every place (VISUAL.md D1 D2 D5 D6, SCENE3D.md v3): what was built and lit above is brought to the look of a drawn picture.
+// · the dark is flat: one even light by the way a face looks (front, top, side), no lamp may leave rings or stains on a wall
+// · a lamp is a shape: an ellipse on the floor and a cut cone on the wall behind, two flat steps with a hard edge, in the colours of the surface itself
+// · one family of hue for the building, a little of their own colour for the goods; lamps have one hue, red stays red
+// · wet ground carries the streaks of the lamps, pools only where a layout asks for them
+/**
+ * @typedef {{ hue: string, pull?: number, near?: boolean, even?: boolean, plain?: boolean, lamp?: number, fill?: number, sun?: number, main?: number, wet?: number, wall?: number[][], spot?: number[][], pool?: number, tone?: number, side?: number, keep?: string[], lamps?: number, cold?: string, dir?: number[], warm?: string }} Look
+ *   hue: family of the dark (HUES) · pull: how far everything goes over to it · warm: colour all lamps take (LAMPS) · fill: light without lamps · main: share of the world where
+ *   the main light hangs (default: the strongest lamp) · lamps: how bright the others are beside it · wet: 0 dry, 1 as built · tone: steps the building is darker · keep: ramps left alone
+ */
+/** relative weight of r, g, b of a family */
+const HUES = { slate: [0.8, 1, 1.28], teal: [0.72, 1.06, 1.14], iron: [0.9, 1, 1.12], rust: [1.5, 0.9, 0.62], umber: [1.3, 0.97, 0.7], olive: [1.02, 1.05, 0.72], green: [0.78, 1.1, 0.9], violet: [0.98, 0.95, 1.25], bone: [1.1, 1, 0.84] };
+const LAMPS = { amber: [1, 0.56, 0.2], lamp: [1, 0.68, 0.3], head: [1, 0.86, 0.62], cold: [0.72, 0.9, 1], moon: [0.5, 0.72, 1], green: [0.45, 1, 0.66], pale: [0.8, 1, 0.72], fire: [1, 0.44, 0.12] };
+/** @type {Map<string, number[]>} */ const PULLED = new Map();
+const pullHex = (/** @type {number} */ c, /** @type {number[]} */ H, /** @type {number} */ k) => { const r = c >> 16, g = (c >> 8) & 255, b = c & 255, y = 0.3 * r + 0.59 * g + 0.11 * b, f = (/** @type {number} */ v, /** @type {number} */ h) => clamp(Math.round(v * (1 - k) + y * h * k), 0, 255); return (f(r, H[0]) << 16) | (f(g, H[1]) << 8) | f(b, H[2]); };
+const pullRamp = (/** @type {ArrayLike<number>} */ R, /** @type {number[]} */ H, /** @type {number} */ k) => { const id = `${Array.from(R).join()}|${H.join()}|${k}`; let p = PULLED.get(id); if (!p) PULLED.set(id, p = Array.from(R, (c) => pullHex(c, H, k))); return p; };
+const LIT = new Set([RAMPS.GLOW, RAMPS.SALT, RAMPS.RED, RAMPS.TAB_GLOW, RAMPS.FLAME, RAMPS.CRT]);
+
+function finish(/** @type {any} */ c, /** @type {any} */ o, /** @type {Look} */ q) {
+  const sp = c.space, L = sp.lane, H = /** @type {any} */ (HUES)[q.hue], k = q.pull ?? 0.7, day = o.time ? o.time === 'day' : !!gradeOf(c.grade ?? sp.grade).day, keep = new Set([...LIT, ...(q.keep ?? []).map((n) => /** @type {any} */ (RAMPS)[n])]), W = sp.worldW / sp.ppm;
+  const C = q.warm ? /** @type {any} */ (LAMPS)[q.warm] : null;
+  // ---- nothing may stand before the hero: what is nearer than his lane peeks in from below the frame, a near column is a thin post; stains on the floor go
+  const S0 = sp.surfs, box = (/** @type {any} */ s) => { const b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (const [u, v] of s.poly) for (let i = 0; i < 3; i++) { const x = s.p0[i] + s.eu[i] * u + s.ev[i] * v; if (x < b[i]) b[i] = x; if (x > b[i + 3]) b[i + 3] = x; } return b; };
+  const gone = new Set(), near = /** @type {any[]} */ ([]);
+  for (const s of S0) {
+    if (s.cut && s.n[1] > 0.3 && s.p0[1] < 0.05 && !s.glow && s.m.k === 'plain' && (s.m.R === RAMPS.INK || s.m.R === RAMPS.IRON || s.m.tone < 1.9) && s.U * s.V < 30) { gone.add(s); continue; }
+    const b = box(s); if (b[5] > 0.86 * L || b[3] - b[0] > 9 || s.n[1] > 0.9 && b[4] < 0.1 || s.n[1] < -0.9 && b[1] > 2.3 || s.lamp) continue;
+    near.push({ s, b, g: near.length });
+  }
+  const root = (/** @type {number} */ i) => { while (near[i].g !== i) i = near[i].g; return i; };
+  for (let i = 0; i < near.length; i++) for (let j = 0; j < i; j++) { const a = near[i].b, b = near[j].b, e = 0.06; if (a[0] - e < b[3] && b[0] - e < a[3] && a[1] - e < b[4] && b[1] - e < a[4] && a[2] - e < b[5] && b[2] - e < a[5]) { const x = root(i), y = root(j); if (x !== y) near[x].g = y; } }
+  const heaps = new Map(); near.forEach((q, i) => { const k = root(i), h = heaps.get(k) ?? { l: [], b: [1e9, 1e9, 1e9, -1e9, -1e9, -1e9] }; h.l.push(q); for (let j = 0; j < 3; j++) { h.b[j] = Math.min(h.b[j], q.b[j]); h.b[j + 3] = Math.max(h.b[j + 3], q.b[j + 3]); } heaps.set(k, h); });
+  for (const { l, b } of heaps.values()) {
+    if (b[1] < -1 && !q.near) { for (const { s } of l) gone.add(s); continue; }
+    if (b[1] > 1.9 || q.near) continue;                                                              // (it hangs from above)
+    if (b[4] <= 2.4) { const d = Math.max(0, b[4] - 0.5); for (const { s } of l) s.p0 = [s.p0[0], s.p0[1] - d, s.p0[2]]; continue; }
+    for (const { s } of l) gone.add(s);                                                              // a near post would cross him as he walks
+  }
+  if (gone.size) { const rest = S0.filter((/** @type {any} */ s) => !gone.has(s)); S0.length = 0; for (const s of rest) S0.push(s); }
+  // ---- paint: one family, calm materials
+  const n0 = sp.surfs.length, made = new Map();
+  const calm = (/** @type {any} */ m) => { let p = made.get(m); if (!p) { const own = keep.has(m.R); p = { ...m, ...(m.k === 'rib' && q.plain ? { k: 'grid', cw: 1.1, ch: 6, joint: 0.8 } : {}), R: own ? m.R : pullRamp(m.R, H, k), vary: m.k === 'check' ? m.vary : m.k === 'rough' ? 0.2 : Math.min(m.vary, m.k === 'rock' ? 1.2 : 0.8), marks: Math.min(m.marks, 0.03), tone: Math.round(m.tone - (q.tone ?? 0)), ...(m.k === 'board' ? { k: 'grid', cw: Math.max(0.5, m.cw * 1.9), ch: 3.1, joint: Math.min(m.joint, 1) } : {}) }; made.set(m, p); if (m.O) p.O = calm(m.O); if (m.D) p.D = calm(m.D); } return p; };
+  const below = new Map(), under = (/** @type {any} */ m) => { let p = below.get(m); if (!p) below.set(m, p = m.k === 'water' || m.k === 'check' ? m : { ...m, vary: Math.min(m.vary, 0.3), cw: m.cw < 1 ? m.cw * 1.8 : m.cw, joint: Math.min(m.joint, 0.8) }); return p; };
+  const above = new Map(), over = (/** @type {any} */ m) => { let p = above.get(m); if (!p) above.set(m, p = { ...m, vary: 0, marks: 0, joint: Math.min(m.joint, 0.7), tone: Math.max(1, Math.min(2, m.tone - 1)), calm: true, D: null }); return p; };
+  for (let i = 0; i < n0; i++) {
+    const s = sp.surfs[i];
+    if (q.even && s.p0[2] > 1.6 * L && s.U < 2 && !s.glow && !s.spr) { s.m = { ...s.m, tone: 2, vary: 0, joint: 0 }; s.decals = null; }
+    if (!s.glow) { s.m = calm(s.m); if (s.n[1] < -0.3) s.m = over(s.m); else if (s.n[1] > 0.8) s.m = under(s.m); }
+    if (s.n[1] > -0.3 && s.p0[1] > 2.9 && !sp.outdoor && !s.glow && !s.far && s.U * s.V < 30) s.tone -= q.even ? 9 : 2;                // (beams, pipes and rails under a roof: dark)
+    if (s.decals && !s.glow && s.U < 1.6 && s.p0[2] > 1.7 * L) s.decals = s.decals.filter((/** @type {any} */ d) => d.kind !== 'rect' && d.kind !== 'damp');
+    if (s.wet > 0) s.wet = s.m.k === 'water' ? s.wet : q.wet === 0 ? 0 : Math.max(0.03, s.wet * (q.wet ?? 0.1));
+    if (s.spr && !s.spr.done) { s.spr.done = true; const A = s.spr.pb.albedo, X = s.spr.pb.aux; for (let j = 0; j < A.length; j += 4) { if (!A[j + 3] || X[j + 1] > 0) continue; if (A[j] > 110 && A[j] > 2.1 * Math.max(A[j + 1], A[j + 2])) continue; const h = pullHex((A[j] << 16) | (A[j + 1] << 8) | A[j + 2], H, k * 0.8); A[j] = h >> 16; A[j + 1] = (h >> 8) & 255; A[j + 2] = h & 255; } }
+  }
+  // ---- light
+  // lamps of the finish that hang free. spot: [share of the world, distance in lanes, height, strength]
+  for (const [x, z, y, e = 0.8] of q.spot ?? []) { sp.lamp({ x: x * W, z: z * L, y, kind: 'down', color: 'lamp', k: e, r: 8, angle: 54 }); if (sp.outdoor) { sp.box({ x: x * W, z: z * L + 0.1, w: 0.1, d: 0.1, h: y + 0.1, mat: IRON, shadow: false }); sp.box({ x: x * W, z: z * L + 0.1, w: 0.26, d: 0.2, h: 0.3, mat: IRON, shadow: false }); } sp.lampsList[sp.lampsList.length - 1].wall = e; }
+  // lamps over the wall behind: a cone with a hard edge for the hero to stand out from. wall: [share of the world, strength, height]
+  for (const [x, e = 0.6, y] of q.wall ?? (sp.outdoor ? [] : [[0.12, 0.6], [0.5, 1], [0.86, 0.6]])) {
+    const X = x * W; let zb = Infinity, top = 4; for (let i = 0; i < n0; i++) { const s = sp.surfs[i]; if (s.n[2] > -0.9 || s.cut && s.U * s.V < 12 || s.spr || s.far || s.V < 2 || s.U < 1.2 || s.p0[1] > 1 || s.p0[2] < L * 1.15) continue; const u = X - s.p0[0]; if (u < 0 || u > s.U || s.p0[2] > zb) continue; zb = s.p0[2]; top = s.p0[1] + s.V; }
+    if (zb < Infinity) { sp.lamp({ x: X, z: zb - 0.75, y: Math.min(y ?? 3, top - 0.35), kind: 'down', color: q.warm === 'cold' ? 'cold' : 'lamp', k: e, r: 6, angle: 52 }); sp.lampsList[sp.lampsList.length - 1].wall = e; }
+  }
+  const list = sp.lampsList, hung = /** @type {any[]} */ ([]);
+  for (const l of list) {
+    if (l.kind === 'sun') { l.k *= q.sun ?? 1; continue; }
+    const red = l.rgb[0] > 3 * l.rgb[1]; if (C && !red) l.rgb = C.slice();
+    if (l.fixture === false && l.people === false && l.shadow === false) { l.k = 0; l.r = 0.01; if (C) l.rgb = C.slice(); continue; }
+    l.red = red; if (l.k > 0.05) hung.push(l);
+  }
+  const level = q.lamps ?? 0.65, top = hung.find((/** @type {any} */ l) => l.wall >= 1) ?? hung.reduce((/** @type {any} */ a, l) => (l.red ? a : !a ? l : q.main !== undefined ? (Math.abs(l.x - q.main * W) + Math.abs(l.z - 1.5 * L) * 0.5 < Math.abs(a.x - q.main * W) + Math.abs(a.z - 1.5 * L) * 0.5 ? l : a) : l.k * (l.z < 2.4 * L ? 1 : 0.5) > a.k * (a.z < 2.4 * L ? 1 : 0.5) ? l : a), null);
+  hung.forEach((l, i) => {
+    const e = l === top ? 1 : (l.wall ?? level) * (l.red ? 0.7 : 1), round = l.kind === 'bulb', tan = Math.min(1.5, Math.tan((round ? 46 : l.kind === 'tube' ? 50 : Math.min(l.angle, 52) * 0.86) * Math.PI / 180)) * (q.pool ?? 1);
+    const h = l.kind === 'tube' ? l.len / 2 : 0, hx = l.along === 'z' ? 0 : h, hz = l.along === 'z' ? h : 0;
+    // what is left of it as plain light: enough for the things that stand in it
+    l.k = (l === top ? 0.85 : 0.55) * Math.min(1, l.k); if (l.kind === 'down' && l.beam !== false) { l.beam = true; l.air = l === top ? 0.34 : 0.2; } l.angle = Math.min(l.angle, 50);
+    if (l.kind === 'pane' || l.fixture === false && l.kind === 'bulb' || l.pool === false) { l.r *= 0.7; return; }
+    let f = null; for (let j = 0; j < n0; j++) { const s = sp.surfs[j]; if (s.n[1] < 0.8 || s.cut || s.spr || s.m.k === 'water' || s.U * s.V < 3 || s.p0[1] > l.y - 0.6) continue; const x = l.x - s.p0[0], z = l.z - s.p0[2]; if (Math.abs(s.eu[0]) < 0.99 || x < 0 || z < 0 || x > s.U || z > s.V) continue; if (!f || s.p0[1] > f.p0[1]) f = s; }
+    const y0 = f ? f.p0[1] : 0, drop = l.y - y0, R = Math.min(drop * tan, 3.6); l.r = Math.min(l.r, Math.hypot(drop, R) * 1.5);
+    const warm = (/** @type {any} */ m, /** @type {number} */ up) => { const g = l.rgb, y = 0.3 * g[0] + 0.59 * g[1] + 0.11 * g[2], T = [0.35 + 0.65 * g[0] / y, 0.35 + 0.65 * g[1] / y, 0.35 + 0.65 * g[2] / y]; return { k: m.k, ramp: pullRamp(m.R, T, 0.72), tone: Math.max(m.tone + up, 2 + up), cw: m.cw, ch: m.ch, vary: m.vary, joint: m.joint * 0.8, marks: 0 }; };
+    for (const [z, g, up, lift] of [[1, 0.9, 1, 0], [0.64, 2, 2, 0.006]]) {
+      const r = R * z, glow = g * (0.35 + 0.65 * e);
+      if (f) { const N = 22, poly = []; for (let a = 0; a < N; a++) { const t = -(a / N) * TAU, X = Math.cos(t), Z = Math.sin(t); const x0 = l.x - r - hx, z0 = l.z - r - hz; poly.push([clamp(r + hx + X * r + Math.sign(Math.round(X * 1e6)) * hx, f.p0[0] - x0, f.p0[0] + f.U - x0), clamp(r + hz + Z * r + Math.sign(Math.round(Z * 1e6)) * hz, f.p0[2] - z0, f.p0[2] + f.V - z0)]); }
+        sp.face([l.x - r - hx, y0 + 0.01 + i * 0.0006 + lift, l.z - r - hz], [1, 0, 0], [0, 0, 1], 2 * (r + hx), 2 * (r + hz), { poly: poly.reverse(), mat: warm(f.m, up), n: [0, 1, 0], glow, lamp: l, shadow: false, tu: l.x - r - hx, tv: l.z - r - hz, seed: f.seed }); }
+      for (let j = 0; j < n0; j++) {
+        const s = sp.surfs[j]; if (Math.abs(s.n[1]) > 0.1 || s.cut && s.U * s.V < 12 || s.spr || s.glow || s.far || s.U * s.V < 2.2 || s.V < 0.8 || s.U < 0.4) continue;
+        const d = (l.x - s.p0[0]) * s.n[0] + (l.z - s.p0[2]) * s.n[2]; if (d < 0.06 || d > r) continue;
+        const u = (l.x - s.p0[0]) * s.eu[0] + (l.z - s.p0[2]) * s.eu[2]; if (u < -r - h || u > s.U + r + h) continue;
+        const along = Math.abs(s.eu[0]) > 0.7 ? hx : hz, tanz = r / drop, v0 = l.y - s.p0[1];
+        sp.face([s.p0[0] + s.n[0] * (0.012 + lift), s.p0[1], s.p0[2] + s.n[2] * (0.012 + lift)], s.eu, s.ev, s.U, s.V, { mat: warm(s.m.D && false ? s.m.D : s.m, up), n: s.n, poly: s.poly, glow: glow * (1 - 0.45 * d / r), lamp: l, shadow: false, both: true, tu: s.tu, tv: s.tv, seed: s.seed, cut: (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ p) => { const w = Math.max(0, Math.abs(a - u) - along); return v0 - b > 0 && (!s.cut || s.cut(a, b, p)) && Math.hypot(w, d) < (v0 - b) * tanz; } });
+      }
+    }
+  });
+  // the even light: the front of things, their tops and their sides are three flat tones, a ceiling stays dark
+  const F = (q.fill ?? 0.55) * (day ? 1.9 : 1), hue = [0, 1, 2].map((i) => 0.35 + 0.65 * H[i]);
+  for (const [dir, g] of [[q.dir ?? [0.34, -0.62, 0.7], 1], [[-0.9, -0.2, 0.35], 0.4]]) sp.lamp({ kind: 'sun', color: hue, k: F * /** @type {number} */ (g), dir, shadow: false, people: false });
+}
+/** @type {Record<string, Record<string, Look>>} */
+const LOOKS = {
+  factory: { mill: { pool: 1.3, lamps: 1, even: true, hue: 'slate', pull: 0.8, warm: 'lamp', fill: 0.7, wall: [[0.13, 0.7], [0.93, 0.6]], spot: [[0.36, 1.25, 3.2, 0.6], [0.56, 1.3, 3.2, 1], [0.72, 1.25, 3.2, 0.6]] }, cannery: { hue: 'teal', warm: 'head', wall: [[0.13, 1], [0.58, 0.6], [0.9, 0.5]] }, heavy: { pool: 1.3, lamps: 1, hue: 'iron', warm: 'amber', wall: [[0.08, 0.6], [0.9, 0.5]] } },
+  warehouse: { racks: { hue: 'slate', pull: 0.9, even: true, warm: 'head' }, dock: { pool: 1.3, lamps: 1, hue: 'slate', pull: 0.85, warm: 'lamp' }, bulbs: { pool: 1.3, lamps: 1, hue: 'umber', warm: 'lamp' }, depot: { pool: 1.3, lamps: 1, even: true, hue: 'teal', warm: 'cold' } },
+  forge_workshop: { smithy: { pool: 1.3, lamps: 1, hue: 'umber', warm: 'fire' }, canoe: { pool: 1.3, lamps: 1, hue: 'bone', warm: 'lamp' }, welding: { pool: 1.3, lamps: 1, even: true, plain: true, hue: 'slate', pull: 0.85, warm: 'cold' } },
+  ice_house: { gallery: { hue: 'teal', warm: 'cold' }, vault: { pool: 1.3, lamps: 1, hue: 'slate', warm: 'lamp' }, store: { hue: 'iron', warm: 'head' } },
+  tunnel_sewer: { brick: { pool: 1.3, lamps: 1, hue: 'slate', pull: 0.7, warm: 'lamp', wall: [[0.08, 0.5], [0.44, 1], [0.8, 0.5]] }, drain: { hue: 'teal', warm: 'cold', wall: [[0.5, 1], [0.8, 0.4]] }, gallery: { hue: 'umber', warm: 'lamp', wall: [[0.44, 1]] }, passage: { hue: 'green', pull: 0.85, warm: 'green', wall: [[0.2, 1], [0.7, 0.6]] } },
+  power_station: { dam: { hue: 'slate', warm: 'head' }, coal: { pool: 1.3, lamps: 1, hue: 'iron', warm: 'amber' }, control: { hue: 'green', pull: 0.85, warm: 'green' }, cavern: { hue: 'teal', warm: 'cold' } },
+  stairs: { endless: { hue: 'slate', warm: 'cold' }, grand: { hue: 'slate', pull: 0.85, warm: 'lamp' }, timber: { pool: 1.3, lamps: 1, hue: 'slate', pull: 0.85, plain: true, warm: 'amber' }, well: { hue: 'teal', warm: 'head' } },
+  highway: { pines: { pool: 1.3, lamps: 1, hue: 'teal', warm: 'amber', spot: [[0.14, 1.5, 4.6, 0.7], [0.6, 1.3, 4.8, 1], [0.9, 1.6, 4.6, 0.6]] }, bridge: { even: true, hue: 'slate', warm: 'amber' }, interstate: { hue: 'iron', warm: 'head' }, desert: { hue: 'violet', warm: 'lamp' } },
+  gas_station: { island: { hue: 'teal', warm: 'cold' }, country: { pool: 1.3, lamps: 1, hue: 'slate', warm: 'lamp' }, truckstop: { hue: 'violet', warm: 'head' }, dead: { even: true, hue: 'iron', warm: 'amber' } },
+  railway: { country: { pool: 1.3, lamps: 1, hue: 'slate', warm: 'lamp' }, line: { pool: 1.3, lamps: 1, hue: 'teal', warm: 'amber', spot: [[0.5, 1.4, 4.6, 0.8], [0.85, 1.5, 4.6, 0.6]] }, yard: { hue: 'iron', warm: 'amber' }, hall: { even: true, hue: 'slate', warm: 'head' } },
+  train_car: { coach: { hue: 'slate', pull: 0.85, wet: 0, warm: 'lamp' }, compartments: { hue: 'umber', pull: 0.85, wet: 0, warm: 'lamp' }, diner: { hue: 'teal', wet: 0, warm: 'head' }, guard: { pool: 1.3, lamps: 1, hue: 'slate', wet: 0, warm: 'amber' } },
+  bus_inside: { country: { hue: 'slate', pull: 0.85, wet: 0, warm: 'lamp' }, school: { hue: 'iron', wet: 0, warm: 'head' }, night: { even: true, hue: 'slate', pull: 0.85, wet: 0, tone: 2, lamps: 0.34, fill: 0.4, warm: 'cold' }, post: { hue: 'slate', pull: 0.85, wet: 0, fill: 0.4, warm: 'lamp' } },
+  rooftop: { city: { hue: 'slate', warm: 'amber' }, farm: { pool: 1.3, lamps: 1, hue: 'teal', warm: 'lamp', spot: [[0.17, 1.05, 2.6, 0.7], [0.52, 1.05, 2.8, 1], [0.84, 1.05, 2.6, 0.6]] }, temple: { pool: 1.3, lamps: 1, hue: 'violet', warm: 'amber', spot: [[0.2, 1.04, 2.6, 0.7], [0.55, 1.04, 2.8, 1], [0.86, 1.04, 2.6, 0.6]] }, tower: { even: true, hue: 'iron', warm: 'cold' } },
+  space_station: { module: { even: true, hue: 'slate', wet: 0, tone: 2, lamps: 0.34, fill: 0.4, warm: 'cold' }, observatory: { hue: 'slate', pull: 0.85, warm: 'cold' }, airlock: { hue: 'slate', tone: 1, lamps: 0.45, fill: 0.45, warm: 'cold' }, ring: { hue: 'teal', warm: 'cold' } },
+  void_space: { hangar: { pool: 1.3, lamps: 1, hue: 'slate', warm: 'cold' }, pieces: { hue: 'violet', warm: 'lamp' }, mirror: { pool: 1.3, lamps: 1, hue: 'slate', warm: 'cold' }, white: { hue: 'bone', warm: 'head' } },
+};
+for (const kind of Object.keys(PLACES)) { const d = PLACES[kind], paint = d.paint; d.paint = (/** @type {any} */ c, /** @type {any} */ o) => { paint(c, o); const q = LOOKS[kind]?.[layoutOf(o, d.layouts, seedOf(c, o))]; if (q) finish(c, o, q); }; }

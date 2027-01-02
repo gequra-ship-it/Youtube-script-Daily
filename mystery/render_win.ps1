@@ -4,6 +4,7 @@
 #   .\render_win.ps1 <slug> -Upload       the same, then Google Drive, then the work drive is cleaned up
 #   .\render_win.ps1 <slug> -VoiceOnly    only the narration (gives contact_sheet.mjs and film_check.mjs the real times)
 #   .\render_win.ps1 <slug> -Preview      the page in a browser
+# First tools/check/episode_check.py looks whether the episode is ready (not with -VoiceOnly); -NoCheck leaves that out, for a test film.
 # Cache, temporary files and films go where tools/store.py says: D:\Mystery-Work, never C:. An interrupted render goes on where it stopped.
 param(
     [Parameter(Mandatory = $true, Position = 0)]
@@ -18,6 +19,7 @@ param(
     [switch]$Force,
     [switch]$AllowSoftware,
     [switch]$Upload,
+    [switch]$NoCheck,
     [switch]$HighPriority
 )
 
@@ -40,6 +42,15 @@ if (-not $HighPriority) {
     if (-not $env:OPENBLAS_NUM_THREADS) { $env:OPENBLAS_NUM_THREADS = "$halfCores" }
 }
 
+if (-not $VoiceOnly -and -not $NoCheck) {
+    & python -u tools/check/episode_check.py $Slug
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+if ($Upload -and -not $VoiceOnly) {
+    & python -u tools/build/drive.py ready $VideoDir --to $To
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+
 if (-not $Models) { $Models = (& python tools/store.py models) }
 if (-not $Deliver) { $Deliver = Join-Path (& python tools/store.py out) $Slug }
 
@@ -52,8 +63,15 @@ if ($AllowSoftware) { $argsList += "--allow-software" }
 Write-Host "Running: python -u $($argsList -join ' ')" -ForegroundColor Cyan
 & python -u @argsList
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+if ($VoiceOnly) { exit 0 }
 
-if ($Upload -and -not $VoiceOnly) {
+# Loudness, black or frozen stretches, sixteen frames: said out loud for a person, it does not hold the film back
+$Sheet = "$Deliver" + "_qa.jpg"
+& node tools/check/contact_sheet.mjs --qa (Join-Path $Deliver "$Slug.mp4") --out $Sheet
+if ($LASTEXITCODE -ne 0) { Write-Host "::warning::look at the film before it is published, see the lines above and $Sheet" }
+
+if ($Upload) {
     & python -u tools/build/drive.py push $VideoDir $Deliver --to $To
     exit $LASTEXITCODE
 }
+exit 0

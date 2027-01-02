@@ -39,13 +39,14 @@ import soundfile as sf
 from PIL import ImageFont
 from scipy.signal import resample_poly
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "check")]
 import bgm  # noqa: E402
 import captions as caps  # noqa: E402
 import say  # noqa: E402
 import script_txt  # noqa: E402
 import soundscape  # noqa: E402
 import store  # noqa: E402
+import voice_check  # noqa: E402
 
 VOICE, SPEED, PAUSE, SR = "bm_george", 0.85, 0.75, 24000
 FPS = 24
@@ -106,9 +107,24 @@ def picture_sources(video):
         sorted(f for end in ("*.js", "*.html") for f in glob.glob(os.path.join(glob.escape(video), end)))
 
 
+def chapter_sources(video, chapters):
+    """{chapter index: what its pictures are made from}. A scene.js that is plain data counts chapter by chapter, any other one as a whole."""
+    scene, keys = os.path.join(video, "scene.js"), {}
+    if os.path.exists(scene):
+        done = subprocess.run(["node", os.path.join(BUILD_DIR, "chapter_keys.mjs"), scene], capture_output=True, text=True, encoding="utf-8")
+        keys = json.loads(done.stdout) if done.returncode == 0 and done.stdout.strip() else {}
+    files = picture_sources(video)
+    every, others = digest(files), digest([f for f in files if os.path.abspath(f) != os.path.abspath(scene)])
+    out = {}
+    for c in chapters:
+        n = dict(x.split("=", 1) for x in c["extra"].split("&") if "=" in x).get("ch")
+        out[c["index"]] = digest(others, keys[n]) if n in keys else every
+    return out
+
+
 def voice_key(paras, holds):
     return digest(json.dumps(paras), json.dumps(sorted((list(k), list(v)) for k, v in holds.items())),
-                  VOICE, SPEED, PAUSE, SENT_PAUSE, LEAD, TAIL, sources("tools/say.py", "tools/tts_text.py", "tools/build/captions.py"))
+                  VOICE, SPEED, PAUSE, SENT_PAUSE, LEAD, TAIL, inspect.getsource(narrate), sources("tools/say.py", "tools/tts_text.py", "tools/tts_words.txt", "tools/build/captions.py", "tools/check/voice_check.py", "tools/check/asr_worker.py"))
 
 
 def build_id(video, script):
@@ -116,7 +132,7 @@ def build_id(video, script):
     own = [os.path.join(video, f) for f in ("film.json", "video.json", "sound.txt") if os.path.exists(os.path.join(video, f))]
     own += sorted(glob.glob(os.path.join(glob.escape(video), "deliver", "*")))
     return digest(script, own, picture_sources(video), sources(
-        "tools/build/render.py", "tools/build/captions.py", "tools/build/deliver.py", "tools/say.py", "tools/tts_text.py", "tools/sfx.py", "tools/bgm.py", "tools/soundscape.py",
+        "tools/build/render.py", "tools/build/captions.py", "tools/build/deliver.py", "tools/say.py", "tools/tts_text.py", "tools/tts_words.txt", "tools/sfx*.py", "tools/bgm.py", "tools/soundscape.py",
         "tools/script_txt.py", "brand/intro/intro.*", "brand/outro/outro.*"))
 
 
@@ -163,7 +179,40 @@ def _register_nvidia_dlls():
         os.environ["PATH"] = os.pathsep.join(added) + os.pathsep + os.environ.get("PATH", "")
 
 
-def narrate(paras, models, holds=()):
+def listener(models):
+    """speech recogniser for the word for word check, when one lies in <models>/asr (a faster-whisper folder or a whisper.cpp ggml-*.bin)"""
+    found = [os.path.dirname(f) for f in glob.glob(os.path.join(glob.escape(models), "asr", "*", "model.bin"))] + glob.glob(os.path.join(glob.escape(models), "asr", "ggml-*.bin"))
+    if not found:
+        print(f"::warning::[voice] words are not compared: no speech recogniser in {os.path.join(models, 'asr')}", flush=True)
+        return None
+    try:
+        return voice_check.listener(sorted(found)[0])
+    except OSError as e:
+        raise SystemExit(f"[voice] the speech recogniser is there and does not run, so nobody would notice a wrong word: {e}")
+
+
+def listen(takes, make, report_path, approved, asr):
+    """Every sentence is checked and the bad ones are spoken again. One that stays bad stops the film, unless a person has listened to it:
+    "voice_ok": ["The sentence."] in video.json"""
+    for old in glob.glob(glob.escape(os.path.splitext(report_path)[0]) + "_*.wav"):
+        os.remove(old)
+    try:
+        takes, report = voice_check.guard(takes, make, SR, asr)
+    finally:
+        getattr(asr, "close", lambda: None)()  # (its place on the graphics card goes to the pictures)
+    left = [r for r in report["left"] if r["text"] not in approved]
+    write_json(report_path, {k: report[k] for k in ("sentences", "fixed", "left", "warn")})
+    print(f"[voice] {report['sentences']} sentences, {len(report['fixed'])} spoken again, {len(left)} still bad, {len(report['warn'])} warnings", flush=True)
+    for r in left:
+        wav = f"{os.path.splitext(report_path)[0]}_{r['n']:03d}.wav"
+        sf.write(wav, takes[r["n"]][1], SR)
+        print(f"::error::voice: {'; '.join(r['why'])} | {r['text']} | {wav}", flush=True)
+    if left:
+        raise SystemExit('the voice is not good enough: change the sentences (or tools/say.py), or put what sounds right into "voice_ok" of video.json')
+    return takes
+
+
+def narrate(paras, models, holds=(), report_path="voice_report.json", approved=()):
     _register_nvidia_dlls()
     import onnxruntime as ort
     from kokoro_onnx import Kokoro
@@ -192,30 +241,35 @@ def narrate(paras, models, holds=()):
     if k is None:
         print(f"[tts] using default Kokoro() (available: {avail})", flush=True)
         k = Kokoro(onnx_path, voices_path)
+    make, script, takes, clock = voice_check.kokoro_maker(k, VOICE, SPEED), [say.sentences(p) for p in paras], [], time.time()
+    for i, lines in enumerate(script, 1):
+        takes += [(sentence, np.asarray(make(sentence), np.float32)) for sentence in lines]
+        if i == 1 or i % 10 == 0 or i == len(paras):
+            print(f"[tts] paragraph {i}/{len(paras)} ({sum(len(x) for _, x in takes) / SR / 60:.1f} min spoken in {time.time() - clock:.0f} s)", flush=True)
+    spoken = iter(listen(takes, make, report_path, approved, listener(models)))
     chunks, spans, cues, t = [np.zeros(int(LEAD * SR), np.float32)], [], [], LEAD
     holds = dict(holds)
-    for i, p in enumerate(paras, 1):
+    for i, sentences in enumerate(script, 1):
         before = holds.get((i, 0), (0, 0))[0]
+        so_far, before = sum(map(len, chunks)), int(before * SR)
+        before += -(so_far + before) % (SR // FPS)  # every paragraph begins on a frame: a longer sentence moves the chapters after it, it does not change them
         if before:
-            chunks.append(np.zeros(int(before * SR), np.float32))
-            t += int(before * SR) / SR
+            chunks.append(np.zeros(before, np.float32))
+        start = t = (so_far + before) / SR
+        if spans:
             spans[-1] = (spans[-1][0], t)
-        start, sentences = t, say.sentences(p)
         for n, sentence in enumerate(sentences):
             before, after = holds.get((i, n), (0, 0))
             if n and before:
                 chunks.append(np.zeros(int(before * SR), np.float32))
                 t += int(before * SR) / SR
-            audio, sr = k.create(say.phonemes(sentence), voice=VOICE, speed=SPEED, lang="en-gb", is_phonemes=True)
-            assert sr == SR
+            audio = next(spoken)[1]
             short = min(len(sentence.split()), 14) / 14
             gap = np.zeros(int(((PAUSE if n == len(sentences) - 1 else SENT_PAUSE - .06 + .14 * short) + after) * SR), np.float32)
             cues += captions(sentence, t, len(audio) / SR)
             t += (len(audio) + len(gap)) / SR
             chunks += [audio.astype(np.float32), gap]
         spans.append((start, t))
-        if i == 1 or i % 10 == 0 or i == len(paras):
-            print(f"[tts] paragraph {i}/{len(paras)} ({t / 60:.1f} min spoken)", flush=True)
     chunks.append(np.zeros(int(TAIL * SR), np.float32))
     return np.concatenate(chunks), spans, cues
 
@@ -322,7 +376,7 @@ def load_chapters(video_dir, paras, spans, total, use_intro, fps=FPS):
 
 def write_json(path, data):
     with open(path + ".part", "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=1)
+        json.dump(data, f, indent=1, default=float)
     os.replace(path + ".part", path)
 
 
@@ -334,10 +388,7 @@ def final_encode(out, chapters, files, cut, total_frames, wav, tmp, w, h, fps, u
             f.write("file '%s'\n" % os.path.abspath(p).replace("\\", "/").replace("'", "'\\''"))
     length = total_frames / fps
     film = [f"setpts=N/({fps}*TB)", "fade=t=in:st=0:d=1.5"]
-    joins = {c["frames_from"] / fps for c in chapters[1:]} - {cut}
-    if use_intro and not clip(INTRO).get("music"):
-        joins.add(cut)  # (an intro that brings its own sound begins and ends with a hard cut)
-    for t in sorted(joins):  # a short dip where one place ends and the next begins
+    for t in sorted({c["frames_from"] / fps for c in chapters[1:]} - {cut}):  # a short dip where one place ends and the next begins; the intro is a hard cut
         film += [f"fade=t=out:st={t - DIP:.4f}:d={DIP}:enable='between(t,{t - DIP:.4f},{t - 0.001:.4f})'",
                  f"fade=t=in:st={t:.4f}:d={DIP}:enable='between(t,{t:.4f},{t + DIP:.4f})'"]
     film.append(f"fade=t=out:st={max(0.0, length - 2.0):.3f}:d=2.0")
@@ -484,7 +535,7 @@ def main():
         if len(spans) != len(paras):
             raise SystemExit(f"{voice_path}: {len(spans)} paragraphs, the script has {len(paras)}")
     else:
-        voice, spans, cues = narrate(paras, a.models, holds)
+        voice, spans, cues = narrate(paras, a.models, holds, os.path.join(cache_dir, "voice_report.json"), vmeta.get("voice_ok", ()))
         part = os.path.splitext(voice_path)[0] + ".part.npz"
         np.savez(part, voice=voice, spans=np.array(spans), cues=np.array(cues, dtype=object))
         os.replace(part, voice_path)
@@ -509,11 +560,11 @@ def main():
         return print(f"{voice_path}: {total:.1f}s, {len(paras)} paragraphs")
 
     # Pictures, one file per chapter
-    made_from = digest(picture_sources(video))
+    made_from = chapter_sources(video, chapters)
     selected = set(a.chapters) if a.chapters is not None else set(range(len(chapters)))
     chapter_files = []
     for ch in chapters:
-        key = digest(ch["seconds"], ch["extra"], a.quality, made_from)
+        key = digest(ch["seconds"], ch["extra"], a.quality, made_from[ch["index"]])
         ch_mp4 = os.path.join(cache_dir, f"{ch['id']}_{w}x{h}_{a.fps}fps_{key}.mp4")
         chapter_files.append(ch_mp4)
         if a.force and ch["index"] in selected and os.path.exists(ch_mp4):
@@ -534,8 +585,9 @@ def main():
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with tempfile.TemporaryDirectory(dir=cache_dir, prefix="tmp_") as tmp:
         wav = os.path.join(tmp, "mix.wav")
-        heard = {"events": film_events(video, chapters, cache_dir)} if "events" in inspect.signature(soundscape.mix).parameters else {}
-        sound = soundscape.mix(video, script, paras, voice, spans, cues, bed, **heard)[:round(total_frames / a.fps * MIX_SR)]
+        report = []
+        sound = soundscape.mix(video, script, paras, voice, spans, cues, bed, events=film_events(video, chapters, cache_dir), report=report)[:round(total_frames / a.fps * MIX_SR)]
+        write_json(os.path.join(cache_dir, "sound_report.json"), report)
         seconds, final_cues = total_frames / a.fps, cues
         if use_intro:
             at, dip = round(cut * MIX_SR), MIX_SR // 20
@@ -549,6 +601,8 @@ def main():
             seconds = len(sound) / MIX_SR
             said = [(x + cut, y + cut, line) for x, y, line in clip(INTRO).get("cues", [])]
             final_cues = [c for c in cues if c[0] < cut] + said + [(x + intro_len, y + intro_len, line) for x, y, line in cues if x >= cut]
+            end = seconds - clip(OUTRO)["seconds"]
+            final_cues += [(x + end, y + end, line) for x, y, line in clip(OUTRO).get("cues", [])]
         sf.write(wav, np.clip(sound, -1, 1), MIX_SR)
         stage("sound")
         part = final_encode(out, chapters, chapter_files, cut, total_frames, wav, tmp, w, h, a.fps, use_intro, None if a.no_captions else cues)

@@ -12,8 +12,9 @@
 // WHAT STANDS ABOUT  has a reason: gear lies where it was used, in heaps of unlike size; one berth is empty, one lamp is out, one thing is odd.
 
 import { font, hash2, rampFrom } from '../../engine/pixelcore.js';
-import { KIT, MATERIALS } from '../scene3d.js';
+import { KIT as KIT0, MATERIALS } from '../scene3d.js';
 import { RAMPS, defineRamp, gradeOf } from '../palette.js';
+import { hueOf, planter, skyOf } from './nature.js';
 
 const TAU = Math.PI * 2;
 const clamp = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => (v < a ? a : v > b ? b : v);
@@ -46,6 +47,54 @@ const M = {
   plate: { k: 'grid', ramp: 'FJORD', tone: 2.5, cw: 2.2, ch: 1.5, vary: 0.5, joint: 0.9, marks: 0.025, wet: 0.24 }, quay: { k: 'course', ramp: 'STONE', tone: 2.4, cw: 1.3, ch: 0.7, vary: 1.3, joint: 1.1, wet: 0.3 },
 };
 
+// ---- one family of hues an hour ------------------------------------------------------------------------------------------------
+// Every stuff is drawn toward the hour it is seen in (places/nature.js has the table): cold at night, warm under a low sun, teal below the water. Lights stay the accent.
+const LIGHTS = /GLOW|FLAME|SKIN|COAT|TOP|LEGS|SHOES|HAIR|^[CWONTL]_/;
+for (const k of Object.keys(RAMPS)) if (!LIGHTS.test(k)) for (const f of ['C', 'W', 'O', 'N', 'T', 'L']) { const q = `${f}_${k}`; if (!(/** @type {any} */ (RAMPS))[q]) defineRamp(q, Array.from(/** @type {any} */ (RAMPS)[k], (/** @type {number} */ c) => hueOf(c, f))); }
+let FAM = 'L';
+/** a ramp by name in the family of this hour */
+/** @type {any} */ const R7 = new Proxy({}, { get: (_, k) => /** @type {any} */ (RAMPS)[`${FAM}_${String(k)}`] ?? /** @type {any} */ (RAMPS)[k] });
+const SAME = new Map();
+/** a stuff as this hour shows it: its hues turned, its marks fewer, its stones less unlike each other */
+function stuff(/** @type {any} */ m) {
+  const key = typeof m === 'string' ? FAM + m : null, had = key && SAME.get(key); if (had) return had;
+  const q = typeof m === 'string' ? /** @type {any} */ (MATERIALS)[m] : m; if (!q?.ramp || LIGHTS.test(q.ramp)) return m;
+  const out = { ...q, ramp: (/** @type {any} */ (RAMPS))[`${FAM}_${q.ramp}`] ? `${FAM}_${q.ramp}` : q.ramp };
+  if (q.vary) out.vary = Math.min(q.k === 'rock' ? 1 : 0.8, q.vary * 0.62); if (q.joint) out.joint = Math.min(0.9, q.joint * (q.k === 'rock' ? 0.7 : 0.52)); if (q.k === 'board' || q.k === 'log') out.cw = q.cw * 1.35; if (q.k === 'rib') out.vary = (q.vary ?? 1) * 0.4;
+  if (q.k === 'tuft') { out.marks = -0.16; out.cw = (q.cw ?? 0.5) * 1.3; } else if (q.k === 'rough') out.marks = -0.07; else if (q.k === 'drift') { out.marks = -0.03; out.cw = Math.max(4, q.cw ?? 1); out.ch = Math.max(3.4, q.ch ?? 1); } else if (q.marks) out.marks = q.marks * 0.4;
+  if (q.dado) out.dado = [q.dado[0], stuff(q.dado[1])]; if (key) SAME.set(key, out); return out;
+}
+/** the same for all that is said about a thing: mat, roof, top, decals ... */
+function stuffs(/** @type {any} */ o) {
+  const q = Array.isArray(o) ? [] : /** @type {any} */ ({});
+  for (const k of Object.keys(o)) { const v = o[k]; q[k] = k === 'kind' || k === 'color' || k === 'name' || k === 'glow' || k === 'lit' ? v : typeof v === 'string' ? (MATERIALS[/** @type {keyof typeof MATERIALS} */ (v)] ? stuff(v) : v) : v && typeof v === 'object' ? (v.ramp && v.k ? stuff(v) : k === 'decals' || k === 'mats' || o.__in ? stuffs(Object.assign(Array.isArray(v) ? [...v] : { ...v }, { __in: true })) : v) : v; }
+  delete q.__in; return q;
+}
+/** A space that turns what is built on it. What stands between the lens and the people goes to the edge of the nearest frame, so the middle stays open. */
+function turned(/** @type {any} */ sp, /** @type {number} */ seed) {
+  const L = sp.lane, m = Math.max(1, Math.round(sp.worldW / 480)), side = hash2(seed, 5, 3) > 0.5 ? 1 : -1, /** @type {number[][]} */ moved = [];
+  const shift = (/** @type {number} */ x, /** @type {number} */ z, /** @type {number} */ w, /** @type {number} */ h) => {
+    if (!(z < L * 0.82) || z < 0.9 || (w > 3.9 && h < 5.2) || h < 0.35) return 0; const had = moved.find((q) => Math.abs(q[0] - x) < 2.2 && Math.abs(q[1] - z) < 0.5); if (had) return had[2];
+    let d = 0; for (let i = 0; i < m; i++) { const c = sp.X((i + 0.5) * sp.worldW / m), off = (x - c) * sp.f / z, half = w / 2 * sp.f / z; if (Math.abs(off) - half > 196) continue; const s = Math.abs(off) < 24 ? (i % 2 ? -side : side) : Math.sign(off); d = c + s * (h > 5 && w > 3.9 ? 262 : 232 + Math.min(half, 60) * 0.35) * z / sp.f - x; break; }
+    moved.push([x, z, d]); return d;
+  };
+  const wrap = (/** @type {string} */ k, /** @type {Function} */ f) => (/** @type {any[]} */ ...a) => {
+    const A = a.map((v) => (v && typeof v === 'object' && !Array.isArray(v) && Object.getPrototypeOf(v) === Object.prototype ? stuffs(v) : v)), o = A[0];
+    if (k === 'box' || k === 'post' || k === 'sprite') { const d = shift(o.x, o.z, o.w ?? 2 * (o.r ?? 0), (o.h ?? 1) + Math.min(0, o.y ?? 0)); if (d) o.x += d; }
+    else if (k === 'slope' && o.a) { const d = shift((o.a[0] + o.c[0]) / 2, Math.max(o.a[2], o.c[2]), Math.abs(o.a[0] - o.c[0]), 1); if (d) for (const q of ['a', 'b', 'c', 'd']) if (o[q]) o[q] = [o[q][0] + d, o[q][1], o[q][2]]; }
+    else if (k === 'lamp') { if (o.kind !== 'sun') { if (FAM !== 'T' && (o.color === 'cold' || o.color === 'tab' || o.color === 'fluor' || o.color === 'crt')) o.color = 0xa2bae0; } if (o.color === 'red') { o.color = 0xe05a34; o.k = (o.k ?? 1) * 0.6; } else if (o.kind !== 'sun' && (FAM === 'L' || FAM === 'T')) o.k = (o.k ?? 1) * (o.kind === 'tube' ? 0.85 : 1.5); }
+    else if (k === 'ridge' && FAM === 'W') o.h *= 0.62;
+    if (k === 'ridge' && !o.mat && o.kind !== 'city') o.mat = stuff(plain('SLATE', o.kind === 'forest' ? 1.3 : 1.7));
+    return f.apply(sp, A);
+  };
+  const made = new Map(); return new Proxy(sp, { get(q, k) { const v = q[k]; if (typeof v !== 'function' || typeof k !== 'string' || !/^(lamp|box|post|sprite|slope|face|floor|wall|ceiling|room|fence|wire|ridge|patch|terrain|front|cloth|column|stairs|roof)$/.test(k)) return typeof v === 'function' ? v.bind(q) : v; if (!made.has(k)) made.set(k, wrap(k, v)); return made.get(k); } });
+}
+/** the helper of the space, with the trees of places/nature.js (sp.grow) */
+/** @type {any} */ const KIT = { ...KIT0,
+  pine: (/** @type {any} */ sp, /** @type {any} */ o) => sp.grow('fir', o), tree: (/** @type {any} */ sp, /** @type {any} */ o) => sp.grow('broad', o) };
+/** heights read from a table: a cut is asked for every dot, its outline only once a hand */
+const table = (/** @type {(u: number) => number} */ f, /** @type {number} */ l, d = 0.06) => { const n = Math.ceil(l / d) + 2, T = new Float32Array(n); for (let i = 0; i < n; i++) T[i] = f(i * d); return (/** @type {number} */ u) => T[u <= 0 ? 0 : Math.min(n - 1, Math.round(u / d))]; };
+
 // ---- the hour ------------------------------------------------------------------------------------------------------------
 /** what the chapter's mood says about sky, sun and who has a light on @param {any} ctx @param {any} o */
 function hourOf(ctx, o) {
@@ -55,9 +104,9 @@ function hourOf(ctx, o) {
 }
 /** @param {any} sp @param {ReturnType<typeof hourOf>} h @param {any} [o] */
 function heaven(sp, h, o = {}) {
-  sp.sky({ moon: h.day || h.thick ? false : o.moon ?? [0.72, 0.16], clouds: h.thick ? 0.72 : o.clouds ?? 0.42, glow: h.low ? 1 : h.day ? 0.2 : o.glow ?? 0.4, ...(h.thick ? { stars: 0 } : {}), ...(o.sky ?? {}) });
+  sp.sky({ moon: h.day || h.thick ? false : o.moon ?? [0.72, 0.16], clouds: h.thick ? 0.24 : h.low ? 0.17 : Math.min(0.26, o.clouds ?? 0.26), glow: 0, stars: h.day && !h.low || h.thick ? 0 : h.low ? 0.0012 : 0.0035, ...(skyOf(h.g) ? { ramp: skyOf(h.g) } : {}), ...(o.sky ?? {}) });
   const d = o.sun ?? (h.low ? [h.g === 'dawn' ? 0.8 : -0.8, -0.34, -0.25] : [0.5, -0.62, 0.28]);
-  sp.lamp({ kind: 'sun', dir: d, color: h.low ? 'brass' : h.day ? 'day' : 'moon', k: (h.low ? 0.5 : h.day ? (h.thick ? 0.3 : 0.5) : h.thick ? 0.14 : 0.3) * (o.k ?? 1) });
+  sp.lamp({ kind: 'sun', dir: d, color: h.low ? 'brass' : h.day ? 'day' : 'moon', k: (h.low ? 0.4 : h.day ? (h.g === 'noon' ? 0.55 : 0.24) : h.thick ? 0.36 : 0.66) * (o.k ?? 1) });
 }
 
 // ---- building in any pose ------------------------------------------------------------------------------------------------
@@ -134,7 +183,7 @@ function fishingBoat(/** @type {any} */ sp, /** @type {any} */ o) {
 }
 
 // ---- gear (pictures in true px) -----------------------------------------------------------------------------------------------
-/** @type {any} */ const R7 = RAMPS;
+
 /** a heap of net: sagging folds, mesh in the lit ones, corks along a rope */
 function netHeap(/** @type {any} */ sp, /** @type {any} */ o) {
   const s0 = o.seed ?? 1, N = R7[o.ramp ?? 'POND'], C = R7[o.corks ?? 'COPPER'];
@@ -193,7 +242,7 @@ function stones(/** @type {any} */ sp, /** @type {any} */ o) {
 function reeds(/** @type {any} */ sp, /** @type {any} */ o) {
   const s0 = o.seed ?? Math.round(o.x * 13 + o.z * 5), w = o.w ?? 1.6, h = o.h ?? 1.7, G = R7[o.ramp ?? 'GRASS'];
   sp.sprite({ x: o.x, y: o.y, z: o.z, w, h, paint(/** @type {any} */ pb, /** @type {number} */ W, /** @type {number} */ H, /** @type {number} */ s) {
-    const n = Math.max(5, Math.round(W * 0.62));
+    const n = Math.max(4, Math.round(W * 0.34));
     for (let i = 0; i < n; i++) {
       const u = hash2(i, 1, s0), x0 = W * (0.14 + 0.72 * u), l = H * (0.5 + 0.5 * hash2(i, 2, s0)) * (1 - Math.abs(u - 0.5) * 0.7), lean = (u - 0.5) * 0.6 + (hash2(i, 3, s0) - 0.5) * 0.3, snap = hash2(i, 4, s0) > 0.86, c = G[clamp(2 + Math.floor(hash2(i, 5, s0) * 3), 0, 6)];
       let x = x0; for (let y = 0; y < l; y++) { const t = y / l; x = x0 + lean * l * t * t * (snap && t > 0.6 ? 2.6 : 1); pb.put(Math.round(x), Math.round(H - 1 - (snap && t > 0.6 ? l * 0.6 - (y - l * 0.6) * 0.3 : y)), c); }
@@ -213,23 +262,16 @@ function driftLog(/** @type {any} */ sp, /** @type {any} */ o) {
 }
 /** a willow: a leaning trunk, curtains of leaves */
 function willow(/** @type {any} */ sp, /** @type {any} */ o) {
-  const h = o.h ?? 6.5, s0 = o.seed ?? Math.round(o.x * 7), G = R7[o.ramp ?? 'FOLIAGE'];
+  const h = o.h ?? 6.5, s0 = o.seed ?? Math.round(o.x * 7), G = R7[o.ramp ?? 'FOLIAGE'], T = R7.TIMBER;
   sp.sprite({ x: o.x, y: o.y, z: o.z, w: h * 1.1, h, paint(/** @type {any} */ pb, /** @type {number} */ W, /** @type {number} */ H, /** @type {number} */ s) {
-    const T = R7.TIMBER, cx = W * 0.46, tw = Math.max(1, 0.2 * s); pb.capsule(cx, H, W * 0.5, H * 0.34, tw * 1.3, tw * 0.7, T[1]); pb.capsule(W * 0.5, H * 0.42, W * 0.72, H * 0.16, tw * 0.6, tw * 0.3, T[1]); pb.capsule(W * 0.49, H * 0.44, W * 0.28, H * 0.18, tw * 0.6, tw * 0.3, T[1]);
-    const n = Math.round(W * 0.95);
-    for (let i = 0; i < n; i++) { const u = hash2(i, 1, s0), x0 = W * (0.04 + 0.92 * u), y0 = H * (0.07 + 0.42 * Math.pow(Math.abs(u - 0.52) * 1.8, 2)) + hash2(i, 5, s0) * H * 0.12, l = H * (0.26 + 0.42 * hash2(i, 2, s0)) * (0.7 + Math.abs(u - 0.5) * 0.7), c = clamp(1 + Math.floor(hash2(i, 3, s0) * 3.4) - (o.dark ?? 0), 0, 5);
-      for (let y = 0; y < l; y++) { const x = Math.round(x0 + (u - 0.5) * y * 0.16 + Math.sin(y * 0.12 + i) * 0.8); if (hash2(x, (y0 + y) >> 1, s0) > 0.16) { pb.put(x, Math.round(y0 + y), G[c]); if (y < l * 0.5 && s > 16) pb.put(x + 1, Math.round(y0 + y), G[Math.max(0, c - 1)]); } } }
+    const cx = W * 0.46, tw = Math.max(1, 0.2 * s), dk = o.dark ?? 0; pb.capsule(cx, H, W * 0.5, H * 0.34, tw * 1.3, tw * 0.7, T[1]); pb.capsule(W * 0.5, H * 0.42, W * 0.72, H * 0.16, tw * 0.6, tw * 0.3, T[1]); pb.capsule(W * 0.49, H * 0.44, W * 0.28, H * 0.18, tw * 0.6, tw * 0.3, T[1]);
+    // (curtains: tongues of leaves side by side, each one flat tone with one lit edge; the back ones first)
+    for (const back of [1, 0]) { const n = back ? 9 : 7; for (let i = 0; i < n; i++) { const u = (i + 0.2 + 0.6 * hash2(i, 1 + back, s0)) / n, e = u * 2 - 1, x0 = W * (0.05 + 0.9 * u), y0 = H * (0.03 + 0.34 * e * e), l = H * (0.3 + 0.34 * hash2(i, 3 + back, s0)) * (0.75 + 0.35 * Math.abs(e)), hw = W * (0.055 + 0.03 * hash2(i, 5, s0)), c = clamp((back ? 1 : 2) + (hash2(i, 7, s0) > 0.6 ? 1 : 0) - dk, 0, 5);
+      for (let y = 0; y < l; y++) { const t = y / l, q = hw * (t < 0.16 ? Math.sqrt(t / 0.16) : 1 - 0.5 * Math.pow(t, 2)), xm = x0 + e * t * W * 0.05; for (let x = Math.round(xm - q); x <= xm + q; x++) { const cut = l * (1 - 0.3 * Math.abs(Math.sin(x * 0.9 + i * 2))); if (y > cut) continue; pb.put(x, Math.round(y0 + y), G[x < xm - q * 0.35 && !back ? clamp(c + 1, 0, 5) : c]); } } } }
   } });
 }
 /** a palm or a raffia: a curved trunk, fronds that hang */
-function palm(/** @type {any} */ sp, /** @type {any} */ o) {
-  const h = o.h ?? 8, s0 = o.seed ?? Math.round(o.x * 7), G = R7[o.ramp ?? 'FOLIAGE'];
-  sp.sprite({ x: o.x, y: o.y, z: o.z, w: h * 0.95, h, paint(/** @type {any} */ pb, /** @type {number} */ W, /** @type {number} */ H, /** @type {number} */ s) {
-    const T = R7.TIMBER, le = (hash2(1, 1, s0) - 0.5) * 0.4, tw = Math.max(1, 0.15 * s), tx = (/** @type {number} */ t) => W * 0.5 + le * W * t * t;
-    for (let i = 0; i < 20; i++) pb.capsule(tx(i / 20), H * (1 - i / 20 * 0.72), tx((i + 1) / 20), H * (1 - (i + 1) / 20 * 0.72), tw * (1.1 - i * 0.02), tw, T[i % 3 ? 2 : 3]);
-    for (let i = 0; i < 11; i++) { const a = -Math.PI * (0.02 + 0.96 * i / 10) + (hash2(i, 2, s0) - 0.5) * 0.3, l = H * (0.3 + 0.12 * hash2(i, 3, s0)); let x = tx(1), y = H * 0.28; for (let k = 0; k < 14; k++) { const t = k / 14, x1 = x + Math.cos(a) * l / 14, y1 = y + (Math.sin(a) + t * 1.9) * l / 14; pb.line(Math.round(x), Math.round(y), Math.round(x1), Math.round(y1), G[3]); const d = Math.round((1 - Math.abs(t - 0.45) * 1.5) * 0.66 * s) + 2; for (let j = 1; j < d; j++) if ((k + j) % 4) pb.put(Math.round(x1 + (Math.cos(a) > 0 ? 1 : -1) * j * 0.3 + (j % 2)), Math.round(y1 + j), G[clamp(3 - (j > d * 0.5 ? 1 : 0) - (i % 2), 0, 5)]); x = x1; y = y1; } }
-  } });
-}
+function palm(/** @type {any} */ sp, /** @type {any} */ o) { sp.grow('palm', { h: 8, ...o }); }
 /** weed in ribbons that stand in the water */
 function kelp(/** @type {any} */ sp, /** @type {any} */ o) {
   const h = o.h ?? 6, w = o.w ?? 1.8, s0 = o.seed ?? Math.round(o.x * 17), K = R7[o.ramp ?? 'KELP'];
@@ -279,7 +321,7 @@ function beacon(/** @type {any} */ sp, /** @type {any} */ o) {
 
 // ---- alive ------------------------------------------------------------------------------------------------------------------------
 /** What moves on the water, worked out in metres: pure functions of t. */
-const live = (/** @type {(r: any, t: number, shot: any, sp: any) => void} */ draw, /** @type {any} */ ctx) => ({ reset() {}, update() {}, draw: (/** @type {any} */ r, /** @type {number} */ t, /** @type {any} */ shot) => draw(r, t, shot, ctx.space) });
+const live = (/** @type {(r: any, t: number, shot: any, sp: any) => void} */ draw, /** @type {any} */ ctx, fam = FAM) => ({ reset() {}, update() {}, draw: (/** @type {any} */ r, /** @type {number} */ t, /** @type {any} */ shot) => { FAM = fam; draw(r, t, shot, ctx.space); } });
 /** glints: dashes of the sky's light that come and go and drift; near ones long, far ones short and close */
 function glints(/** @type {any} */ ctx, /** @type {any} */ o) {
   const R = R7[WATERS[o.water ?? 'sea']], n = o.n ?? 90, s = o.seed ?? 3, y = o.y ?? 0, z0 = o.z0, z1 = o.z1 ?? 90, c0 = o.tone ?? 4;
@@ -370,10 +412,13 @@ const LAYOUTS = {
 };
 /** everything a layout needs: the space, the hour, the world in metres, a row of chance @param {any} ctx @param {any} o @param {string} kind */
 function begin(ctx, o, kind) {
-  const names = LAYOUTS[kind], sp = ctx.space, seed = (o.seed ?? ctx.seed ?? 1) >>> 0, layout = o.layout ?? names[seed % names.length];
+  VOL = null; const names = LAYOUTS[kind], seed = (o.seed ?? ctx.seed ?? 1) >>> 0, layout = o.layout ?? names[seed % names.length];
   if (!names.includes(layout)) throw new Error(`${kind}: no layout '${layout}' (${names.join(', ')})`);
-  const L = sp.lane, W = sp.worldW / sp.ppm, r = rng(seed + 7), h = hourOf(ctx, o), [a, b] = sp.span(190, 3);
-  return { sp, o, kind, layout, seed, L, W, r, h, a, b, damage: o.damage ?? 0, odd: o.odd !== false, size: clamp(o.size ?? 1, 0.7, 1.4), old: (o.era ?? '') === 'old', wet: h.weather === 'rain' || h.weather === 'storm' ? 0.62 : 0.3, at: (/** @type {number} */ k) => k * W, rr: (/** @type {number} */ p, /** @type {number} */ q) => between(r, p, q), glow: h.glow, water: o.water };
+  const h = hourOf(ctx, o); FAM = kind === 'underwater' || kind === 'aquarium' ? 'T' : h.low ? 'W' : h.g === 'noon' ? 'N' : h.day ? 'O' : 'L';
+  const sp = turned(ctx.space, seed), L = sp.lane, W = sp.worldW / sp.ppm, r = rng(seed + 7), [a, b] = sp.span(190, 3), n = planter({ ...ctx, grade: h.g, space: sp }, { seed: seed + 31 });
+  Object.defineProperty(ctx.space, 'grow', { configurable: true, writable: true, value: (/** @type {any} */ kind1, /** @type {any} */ q) => n.tree(kind1 === 'broad' && q.z < L * 0.82 ? 'snag' : kind1, q.x, q.z, q.h ?? 7, { y: q.y ?? 0, q: q.seed ?? Math.round(q.x * 31 + q.z * 7), dark: q.dark ?? 0, bare: kind1 === 'broad' ? q.bare : undefined }) });
+  Object.defineProperty(ctx.space, 'fern', { configurable: true, writable: true, value: (/** @type {any} */ q) => n.plant(q.z < L * 0.82 ? (kind === 'river' ? 'broadleaf' : 'tuft') : q.h > 0.7 ? 'bush' : 'tuft', q.x, q.z, q.h, { w: q.w, y: q.y ?? 0, q: q.seed ?? 1, dark: q.dark ?? 0 }) });
+  return { sp, n, o, kind, layout, seed, L, W, r, h, a, b, damage: o.damage ?? 0, odd: o.odd !== false, size: clamp(o.size ?? 1, 0.7, 1.4), old: (o.era ?? '') === 'old', wet: h.weather === 'rain' || h.weather === 'storm' ? 0.62 : 0.3, at: (/** @type {number} */ k) => k * W, rr: (/** @type {number} */ p, /** @type {number} */ q) => between(r, p, q), glow: h.glow, water: o.water };
 }
 /** @typedef {ReturnType<typeof begin>} Stage */
 /** a mover of the tables, placed in metres @param {any} c @param {string} kind @param {number} X @param {number} Y @param {number} Z */
@@ -386,7 +431,7 @@ function shoreLine(/** @type {Stage} */ S, /** @type {any} */ o) {
 }
 /** a wall of thrown rock out in the water, its crest uneven */
 function mole(/** @type {Stage} */ S, /** @type {number} */ x0, /** @type {number} */ x1, /** @type {number} */ z, h = 2.4) {
-  const l = x1 - x0, top = (/** @type {number} */ u) => h * (0.72 + 0.2 * Math.sin(u * 0.7 + S.seed) + 0.16 * hash2(Math.floor(u * 1.1), 3, S.seed)) * clamp(Math.min(u, l - u) * 0.5, 0, 1);
+  const l = x1 - x0, top = table((/** @type {number} */ u) => h * (0.72 + 0.2 * Math.sin(u * 0.7 + S.seed) + 0.16 * hash2(Math.floor(u * 1.1), 3, S.seed)) * clamp(Math.min(u, l - u) * 0.5, 0, 1), l);
   S.sp.face([x0, 0, z], [1, 0, 0], [0, 1, 0], l, h * 1.3, { mat: { k: 'rock', ramp: 'SLATE', tone: 2, cw: 1.5, ch: 0.9, vary: 2, joint: 1.3 }, both: true, n: [0, 0, -1], shadow: false, cut: (/** @type {number} */ u, /** @type {number} */ v) => v < top(u) });
   S.sp.box({ x: (x0 + x1) / 2, z: z + 1.4, w: l - 3, d: 1.6, h: h * 0.84, mat: 'concrete', shadow: false });
 }
@@ -616,7 +661,7 @@ place('ocean_ship', { outdoor: true, rig: 'deck', camera: { f: 330, horizon: 0.5
     coil(sp, { x: at(0.27), z: L + 0.9, w: 1.1 }); coil(sp, { x: at(0.56), z: L + 0.95, w: 0.9 }); lantern(S, at(0.45), 2.5, L + 1.2); lantern(S, at(0.79), 2.3, L + 1.4);
     // the seventh hammock: canvas sewn shut, as long as a man, on the hatch, and it is dripping
     if (S.odd) { sp.sprite({ x: gx, z: L + 1.1, y: 0.36, w: 2.1, h: 0.5, paint(/** @type {any} */ pb, /** @type {number} */ W2, /** @type {number} */ H2) { const C = R7.CLOTH; pb.capsule(H2 * 0.5, H2 * 0.55, W2 - H2 * 0.45, H2 * 0.62, H2 * 0.42, H2 * 0.3, C[3]); pb.capsule(H2 * 0.5, H2 * 0.4, W2 - H2 * 0.5, H2 * 0.5, H2 * 0.2, H2 * 0.14, C[5]); for (let i = 1; i < 7; i++) { const x = Math.round((i * W2) / 7); pb.vline(x, Math.round(H2 * 0.16), H2 - 2, R7.TARP[2]); } } }); sp.face([gx - 0.7, 0.014, L + 0.15], [1, 0, 0], [0, 0, 1], 1.5, 0.6, { mat: plain('INK', 1.4), n: [0, 1, 0], wet: 0.95, shadow: false, cut: (/** @type {number} */ u, /** @type {number} */ v) => Math.hypot((u - 0.75) / 0.72, (v - 0.35) / 0.3) < 1 }); }
-    for (const k of [0.09, 0.4, 0.665, 0.95]) { const x = at(k); for (let i = 0; i < 4; i++) pole(sp, [x + i * 0.5, 0, L * 0.59], [x + 1 + i * 0.16, 8, L * 0.59], 0.07, M.tar); for (let j = 1; j < 11; j++) pole(sp, [x + j * 0.1, j * 0.6, L * 0.59], [x + 1.5 + j * 0.03, j * 0.6, L * 0.59], 0.045, M.tar); } for (const k of [0.25, 0.8]) { KIT.barrel(sp, { x: at(k), z: L * 0.6, mat: 'plankDark' }); ropes(sp, { x: at(k) + 1.2, z: L * 0.6, y: 0, w: 1, h: 0.8, seed: 3 }); } void rr;
+    for (const k of [0.06, 0.95]) { const x = at(k); for (let i = 0; i < 4; i++) pole(sp, [x + i * 0.5, 0, L * 0.59], [x + 1 + i * 0.16, 8, L * 0.59], 0.07, M.tar); for (let j = 1; j < 11; j++) pole(sp, [x + j * 0.1, j * 0.6, L * 0.59], [x + 1.5 + j * 0.03, j * 0.6, L * 0.59], 0.045, M.tar); } for (const k of [0.25, 0.8]) { KIT.barrel(sp, { x: at(k), z: L * 0.6, mat: 'plankDark' }); ropes(sp, { x: at(k) + 1.2, z: L * 0.6, y: 0, w: 1, h: 0.8, seed: 3 }); } void rr;
     return { rail: zr, fire: [fx + 1.3, fz] };
   },
   freighter(S) {
@@ -770,7 +815,11 @@ function bank(/** @type {Stage} */ S, /** @type {any} */ o) {
 }
 /** trees that close a view, in lanes: dark near ones thin, far ones a wall. kinds: 'pine' | 'broad' | 'mixed' | 'palm' */
 function woods(/** @type {Stage} */ S, /** @type {any} */ o) {
-  const { sp, r } = S; for (const [z, step, h] of o.lanes) { const [x0, x1] = sp.span(z, 2); for (let x = Math.max(x0, o.x0 ?? -1e9) + r() * step; x < Math.min(x1, o.x1 ?? 1e9); x += step * (0.5 + r())) { const Z = z + (r() - 0.5) * 2, k = r(), H = h * (0.66 + 0.5 * r()), s = Math.floor(r() * 999); if (o.free && !o.free(x, Z)) continue; const q = { x, z: Z, y: o.y ?? 0, h: H, seed: s, ramp: o.ramp, dark: o.dark }; if (o.kind === 'palm') k > 0.45 ? palm(sp, q) : KIT.tree(sp, q); else if (o.kind === 'pine' ? k > 0.06 : o.kind === 'mixed' ? k > 0.42 : false) KIT.pine(sp, q); else KIT.tree(sp, { ...q, bare: o.bare }); } }
+  const { sp, r, n, L } = S, out = (/** @type {number} */ x, /** @type {number} */ z) => x < (o.x0 ?? -1e9) || x > (o.x1 ?? 1e9) || Boolean(o.free && !o.free(x, z));
+  for (const [z, step, h] of o.lanes) {
+    if (z > L + 13 && !o.y) { n.belt(z, h * 0.86, { kind: o.kind === 'pine' ? 'fir' : o.kind === 'mixed' ? 'mixed' : 'broad', gap: out, q: Math.round(z * 3) + S.seed }); continue; }
+    const [x0, x1] = sp.span(z, 2); for (let x = x0 + r() * step; x < x1; x += step * 1.5 * (0.5 + r())) { const Z = z + (r() - 0.5) * 2, k = r(), H = h * (0.66 + 0.5 * r()), q = { x, z: Z, y: o.y ?? 0, h: H, seed: Math.floor(r() * 999), dark: o.dark }; if (out(x, Z)) continue; if (o.kind === 'palm') k > 0.45 ? palm(sp, q) : KIT.tree(sp, q); else if (o.kind === 'pine' ? k > 0.06 : o.kind === 'mixed' ? k > 0.42 : false) KIT.pine(sp, q); else KIT.tree(sp, { ...q, bare: o.bare }); }
+  }
 }
 /** an old mooring post of bronze, cast like a finger that is bent over the water: three joints, a nail, green where the lake has stood */
 function bronzePost(/** @type {any} */ sp, /** @type {any} */ o) {
@@ -916,7 +965,7 @@ place('river', { outdoor: true, rig: 'shore', camera: { f: 350, horizon: 0.55 } 
 /** a short stage that stands dry, its piles green below the old line */
 function jettyDry(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {number} */ z) { const { sp } = S; for (let i = 0; i < 4; i++) for (const d of [0, 1.5]) { sp.post({ x: x + i * 1.9 - 2.8, z: z + d, r: 0.13, h: 2.1, sides: 7, mat: 'plankDark' }); sp.post({ x: x + i * 1.9 - 2.8, z: z + d, r: 0.15, h: 1.4 + 0.1 * i, sides: 7, mat: M.slime }); } sp.box({ x, z: z + 0.75, y: 2.1, w: 7, d: 1.9, h: 0.12, mat: 'deck' }); pole(sp, [x - 2.8, 0.4, z - 0.1], [x - 0.9, 1.9, z - 0.1], 0.12, 'plankDark'); line(sp, [x + 2.8, 2.1, z - 0.1], [x + 3.6, 0.1, z - 0.3], 0.1, M.rope); }
 /** broad leaves that hang over each other */
-function ferns(/** @type {any} */ sp, /** @type {any} */ o) { const s0 = o.seed ?? 1, G = R7[o.ramp ?? 'FOLIAGE']; sp.sprite({ x: o.x, z: o.z, y: o.y ?? -0.05, w: o.w, h: o.h, paint(/** @type {any} */ pb, /** @type {number} */ W, /** @type {number} */ H, /** @type {number} */ s) { const n = 9 + Math.round(o.w * 2); for (let i = 0; i < n; i++) { const a = -Math.PI * (0.06 + 0.88 * ((i * 5) % n) / (n - 1)), l = H * (0.7 + 0.5 * hash2(i, 1, s0)), c = clamp(Math.round(1.4 + 2.4 * i / n - (o.dark ?? 0)), 0, 5), t = Math.max(1, (0.07 + 0.06 * hash2(i, 2, s0)) * s); let x = W / 2 + (hash2(i, 3, s0) - 0.5) * W * 0.3, y = H; for (let k = 0; k < 9; k++) { const q = k / 9, x1 = x + Math.cos(a) * l / 9 * (W / H) * 0.62, y1 = y + (Math.sin(a) + q * 1.3) * l / 9, e = t * Math.sin(Math.PI * Math.min(1, q + 0.12)); pb.capsule(x, y, x1, y1, e, e, G[c]); if (e > 1.4) pb.line(Math.round(x), Math.round(y), Math.round(x1), Math.round(y1), G[Math.min(6, c + 1)]); x = x1; y = y1; } } } }); }
+function ferns(/** @type {any} */ sp, /** @type {any} */ o) { sp.fern(o); }
 
 // ---- river_bridge ---------------------------------------------------------------------------------------------------------------------------------
 // Under it: the foot of pier four, a wire fence, the paint line nobody goes above, the hoist, the toll hut, the spans drawing away over the strait. On it: a road
@@ -963,7 +1012,7 @@ place('river_bridge', { outdoor: true, rig: 'deck', camera: { f: 320, horizon: 0
     // the rail on our side has a gap one person wide; a coat hangs beside it, folded, with the shoes under it
     if (S.odd) { const x = at(0.77); coats(sp, { x, z: zf - 0.45, y: 0.3, n: 1, ramp: 'NAVY' }); boots(sp, { x: x + 0.7, z: zf - 0.6, n: 1 }); } for (let i = 0; i < 9; i++) sp.face([rr(-3, W), 0.016, L + rr(-1.4, 4)], [1, 0, 0], [0, 0, 1], rr(1.2, 3.6), rr(0.4, 1.1), { mat: plain('INK', 1.7), n: [0, 1, 0], wet: 0.95, shadow: false, cut: (/** @type {number} */ u, /** @type {number} */ v) => Math.hypot(u / 1.6 - 1, v / 0.5 - 1) < 0.9 + 0.14 * Math.sin(u * 5 + i) });
     // the near cage goes past us, dark
-    for (let i = 0; i <= 5; i++) { const x = x0 + 4 + i * bay * 2; sp.box({ x, z: zn - 0.5, w: 0.5, d: 0.4, h: 9, mat: M.black }); pole(sp, [x, 0.3, zn - 0.5], [x + bay * 1.1, 8, zn - 0.5], 0.34, M.black); } sp.box({ x: W / 2, z: zn - 0.5, y: 0.02, w: W + 30, d: 0.3, h: 0.2, mat: M.black, shadow: false }); void r;
+    for (let i = 0; i <= 5; i++) { const x = x0 + 4 + i * bay * 2; sp.box({ x, z: zn - 0.5, w: 0.5, d: 0.4, h: 9, mat: M.black }); } sp.box({ x: W / 2, z: zn - 0.5, y: 0.02, w: W + 30, d: 0.3, h: 0.2, mat: M.black, shadow: false }); void r;
     return { far: zf };
   },
   stone(S) {
@@ -1043,7 +1092,7 @@ place('beach', { outdoor: true, rig: 'shore', camera: { f: 350, horizon: 0.55 } 
 }, (S, c) => { const { L, at } = S, w = S.water ?? (S.layout === 'shingle' ? 'grey' : 'sea'), z = L + (S.layout === 'bay' ? 4 : S.layout === 'shingle' ? 4.2 : 13); return [surf(c, { z, water: w, every: S.h.weather === 'storm' ? 4.6 : 7.5, reach: S.h.weather === 'storm' ? 1.5 : 0.9 }), glints(c, { z0: z + 5, z1: 100, n: 60, water: w }), mv(c, 'gull', at(0.3), 4.6, L + 6, { seed: 2 }), mv(c, 'gull', at(0.72), 5.2, L + 9, { seed: 7 }), ...(S.layout === 'shingle' ? [mv(c, 'smoke', at(0.695) + 1, 3.6, L + 3, { k: 0.5 })] : []), mv(c, 'flock', at(0.5), 9, 50, { n: 5 })]; });
 /** land that comes in from a side and falls to the water; light: a lighthouse on it. dir 1: it comes from the right */
 function headland(/** @type {Stage} */ S, /** @type {any} */ o) {
-  const { sp } = S, d = o.dir ?? 1, l = o.l ?? 50, hh = (/** @type {number} */ u) => o.h * Math.pow(clamp(u / (o.steep ? 5 : 26), 0, 1), o.steep ? 0.4 : 0.75) * (0.8 + 0.12 * Math.sin(u * 0.42 + o.z) + 0.1 * Math.sin(u * 0.9)) + (u > 0 ? 0.4 * hash2(Math.floor(u * 1.5), 1, o.z) : 0), x0 = d > 0 ? o.x : o.x - l, mat = o.mat ?? { k: 'rock', ramp: 'SLATE', tone: 1.8, cw: 2.6, ch: 1.5, vary: 1.5, joint: 1 };
+  const { sp } = S, d = o.dir ?? 1, l = o.l ?? 50, hh = table((/** @type {number} */ u) => o.h * Math.pow(clamp(u / (o.steep ? 5 : 26), 0, 1), o.steep ? 0.4 : 0.75) * (0.8 + 0.12 * Math.sin(u * 0.42 + o.z) + 0.1 * Math.sin(u * 0.9)) + (u > 0 ? 0.4 * hash2(Math.floor(u * 1.5), 1, o.z) : 0), l + 30), x0 = d > 0 ? o.x : o.x - l, mat = o.mat ?? { k: 'rock', ramp: 'SLATE', tone: 1.8, cw: 2.6, ch: 1.5, vary: 1.5, joint: 1 };
   sp.face([x0, -0.1, o.z], [1, 0, 0], [0, 1, 0], l, o.h * 1.4, { mat, both: true, n: [-0.3 * d, 0.2, -0.9], shadow: false, cut: (/** @type {number} */ u, /** @type {number} */ v) => v < hh(d > 0 ? u : l - u) }); sp.face([x0, -0.1, o.z - 0.1], [1, 0, 0], [0, 1, 0], l, o.h * 1.5, { mat: 'grass', both: true, n: [0, 1, -0.3], shadow: false, cut: (/** @type {number} */ u, /** @type {number} */ v) => { const t = hh(d > 0 ? u : l - u); return v < t + 0.3 && v > t - o.h * 0.13 * (0.6 + 0.7 * hash2(Math.floor(u * 1.4), 2, 5)); } });
   if (o.light) { const u = 12, x = d > 0 ? o.x + u : o.x - u; beacon(sp, { x, z: o.z + 1, y: hh(u) - 0.4, h: 9, r: 1.1, lit: S.h.lamps, color: 'head', glow: 'GLOW' }); cottage(sp, { x: x + 5 * d, z: o.z + 2, y: hh(u + 5) - 0.5, w: 6, d: 4, h: 2.6, lit: S.glow, share: 1, seed: 3, shadow: false }); }
 }
@@ -1057,17 +1106,22 @@ function ship3(/** @type {Stage} */ S, /** @type {number} */ x, /** @type {numbe
 // ---- water seen from inside ----------------------------------------------------------------------------------------------------------------------------
 const AQ = /** @type {Record<string, string>} */ ({ blue: 'AQUA', green: 'POND', black: 'NAVY', red: 'DYE', tea: 'TEA' });
 /** the body of the water behind everything: light above, dark below, no line between @param {any} sp @param {any} o x0 x1 z y h ramp glow top bottom */
+let VOL = /** @type {any} */ (null);
 function volume(sp, o) {
-  const ramp = AQ[o.water ?? 'blue'] ?? 'AQUA', n = o.n ?? 9, top = o.top ?? 4, low = o.low ?? 0.6, s = o.seed ?? 3; for (let i = 0; i < n; i++) { const v0 = i / n, v1 = (i + 1) / n, k = low + (top - low) * Math.pow((i + 0.5) / n, o.pow ?? 1.3); sp.face([o.x0, o.y + o.h * v0 - (i ? o.h / n * 0.72 : 0), o.z - i * 0.01], [1, 0, 0], [0, 1, 0], o.x1 - o.x0, o.h * (v1 - v0) + o.h / n * 0.72, { mat: plain(ramp, Math.round(k * 2) / 2), n: [0, 0, -1], glow: (o.glow ?? 0.3) * (0.35 + 0.65 * v1), shadow: false, cut: i ? (/** @type {number} */ u, /** @type {number} */ v) => v > o.h / n * (0.34 + 0.2 * Math.sin(u * (2.2 / o.h) + i * 1.7 + s) + 0.12 * Math.sin(u * (7 / o.h) + i)) : undefined }); }
+  const ramp = AQ[o.water ?? 'blue'] ?? 'AQUA', n = o.n ?? 9, top = o.top ?? 4, low = o.low ?? 0.6, s = o.seed ?? 3; VOL = { z: o.z - n * 0.01, y: o.y, h: o.h, n, low, top, pow: o.pow ?? 1.3, glow: o.glow ?? 0.3, ramp }; for (let i = 0; i < n; i++) { const v0 = i / n, v1 = (i + 1) / n, k = low + (top - low) * Math.pow((i + 0.5) / n, o.pow ?? 1.3); sp.face([o.x0, o.y + o.h * v0 - (i ? o.h / n * 0.72 : 0), o.z - i * 0.01], [1, 0, 0], [0, 1, 0], o.x1 - o.x0, o.h * (v1 - v0) + o.h / n * 0.72, { mat: plain(ramp, Math.round(k * 2) / 2), n: [0, 0, -1], glow: (o.glow ?? 0.3) * (0.35 + 0.65 * v1), shadow: false, cut: i ? (/** @type {number} */ u, /** @type {number} */ v) => v > o.h / n * (0.34 + 0.2 * Math.sin(u * (2.2 / o.h) + i * 1.7 + s) + 0.12 * Math.sin(u * (7 / o.h) + i)) : undefined }); }
 }
-/** a shaft of light that leans through the water: loose dots, thick above, lost below @param {any} sp */
-function shaft(sp, /** @type {any} */ o) { const h = o.h ?? 16, w = o.w ?? 3, le = o.lean ?? 0.28, R = AQ[o.water ?? 'blue'] ?? 'AQUA', s = Math.round(o.x * 3); sp.face([o.x - w * 2, o.y ?? 0, o.z], [1, 0, 0], [0, 1, 0], w * 4 + h * Math.abs(le), h, { mat: plain(R, o.tone ?? 5), n: [0, 0, -1], glow: o.glow ?? 0.34, shadow: false, cut: (/** @type {number} */ u, /** @type {number} */ v, /** @type {number} */ p) => { const k = v / h, c = w * 1.5 + v * le, half = w * (0.9 - 0.45 * k), e = Math.abs(u - c) / half; if (e > 1) return false; const X = Math.round(u * p), Y = Math.round(v * p), d = ((X & 1) * 2 + (Y & 1) * 3 + ((X >> 1) & 1) * 0.5 + ((Y >> 1) & 1) * 0.75) / 6.25, band = 0.7 + 0.3 * Math.sin(u * 2.2 - v * le * 2.2 + s); return d < (1 - e * e) * (0.05 + 0.5 * Math.pow(k, 1.1)) * band * (o.k ?? 1); } }); }
+/** a shaft of light that leans through the water: flat bands on the far water, wide above @param {any} sp */
+function shaft(sp, /** @type {any} */ o) {
+  const V = VOL; if (!V) return; const K = V.z / o.z, w = (o.w ?? 3) * (1.2 + K * 0.16), y1 = V.h + V.y, le = o.lean ?? 0.28, c0 = sp.worldW / sp.ppm / 2, x = c0 + (o.x - c0) * K, h = y1 * 0.92;
+  // (one flat tone; it starts wide at the top and ends in a slant behind what stands on the floor)
+  sp.face([x - w * 2, y1 - h, V.z - 0.3], [1, 0, 0], [0, 1, 0], w * 4 + h * Math.abs(le), h, { mat: plain(V.ramp, V.low + (V.top - V.low) * 0.72 * (o.k ?? 1)), n: [0, 0, -1], glow: V.glow * 0.85, shadow: false, cut: (/** @type {number} */ u, /** @type {number} */ v) => Math.abs(u - w * 1.5 - v * le) < w * (0.55 + 0.45 * v / h) });
+}
 /** something very long that passes far off, one tone darker than the water; seen only as an outline */
 const shade = (/** @type {any} */ c, /** @type {any} */ o) => live((r, t, shot, sp) => { const R = R7[AQ[o.water ?? 'blue'] ?? 'AQUA'], pw = sp.f / o.z, l = o.l ?? 26, X = o.x + t * (o.v ?? 0.5), b = r.batch.style({ z: sp.depthOf(o.z), occ: 0, emis: o.emis ?? 26 }), q0 = sp.project(X, o.y, o.z, shot.camX, shot.camY), n = Math.round(l * pw); if (q0.x + n < shot.camX - 20 || q0.x - n > shot.camX + 500) return; for (let i = 0; i < n; i += 2) { const u = i / n, body = u < 0.84 ? Math.pow(Math.sin(Math.PI * Math.pow(u / 0.9, 0.62)), 0.8) : 0.05 + 1.1 * (u - 0.84), h = Math.max(1, Math.round(l * 0.085 * pw * body)), y = q0.y + Math.round(Math.sin(t * 0.7 - u * 4) * u * u * l * 0.05 * pw); b.rect(q0.x - i, y - Math.round(h * (u > 0.84 ? 0.5 : 0.42)), 2, u > 0.84 ? Math.max(1, Math.round(h * 0.6)) : h, R[o.tone ?? 1]); if (u > 0.3 && u < 0.42) b.rect(q0.x - i, y + Math.round(h * 0.4), 2, Math.round((0.42 - u) * l * 0.5 * pw), R[o.tone ?? 1]); } }, c);
 /** coral and what else sits fast: 'fan' | 'tube' | 'brain' | 'stag' | 'star' */
 function coral(/** @type {any} */ sp, /** @type {any} */ o) {
   const s0 = o.seed ?? Math.round(o.x * 13), C = R7[o.ramp ?? 'OXBLOOD'], kind = o.kind ?? 'fan'; sp.sprite({ x: o.x, y: o.y ?? -0.05, z: o.z, w: o.w ?? 1.4, h: o.h ?? 1.3, paint(/** @type {any} */ pb, /** @type {number} */ W, /** @type {number} */ H, /** @type {number} */ s) {
-    if (kind === 'brain') { for (let y = 0; y < H; y++) { const v = (H - y) / H, q = W / 2 * Math.sqrt(Math.max(0, 1 - v * v)); for (let x = Math.round(W / 2 - q); x <= W / 2 + q; x++) { const g = Math.sin(x * 0.9 + Math.sin(y * 0.7) * 2) > 0.3; pb.brush({ nx: clamp((x - W / 2) / W * 1.6, -0.8, 0.8) }); pb.put(x, y, C[clamp(Math.round(1 + v * 2.1 - (g && v < 0.9 ? 0.8 : 0)), 0, 4)]); } } pb.brush({ nx: 0 }); return; }
+    if (kind === 'brain') { for (let y = 0; y < H; y++) { const v = (H - y) / H, q = W / 2 * Math.sqrt(Math.max(0, 1 - v * v)); for (let x = Math.round(W / 2 - q); x <= W / 2 + q; x++) { const g = Math.sin(x * 0.42 + Math.sin(y * 0.3) * 1.6) > 0.72; pb.brush({ nx: clamp((x - W / 2) / W * 1.6, -0.8, 0.8) }); pb.put(x, y, C[clamp(Math.round(1 + v * 2.1 - (g && v < 0.9 ? 0.8 : 0)), 0, 4)]); } } pb.brush({ nx: 0 }); return; }
     if (kind === 'tube') { const n = 4 + Math.floor(hash2(1, 2, s0) * 4); for (let i = 0; i < n; i++) { const x = W * (0.14 + 0.72 * i / (n - 1)), h = H * (0.45 + 0.52 * hash2(i, 3, s0)), t = Math.max(1.5, W * 0.085 * (0.7 + 0.6 * hash2(i, 4, s0))), e = (hash2(i, 5, s0) - 0.5) * W * 0.2; pb.capsule(x - e * 0.5, H, x + e, H - h + t, t, t * 1.2, C[2]); pb.capsule(x - e * 0.5 - t * 0.4, H, x + e - t * 0.4, H - h + t, t * 0.35, t * 0.4, C[3]); pb.ellipse(x + e, H - h + t * 0.5, t * 1.2, t * 0.6, C[4]); pb.ellipse(x + e, H - h + t * 0.5, t * 0.75, t * 0.34, C[0]); } return; }
     const grow = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ a, /** @type {number} */ l, /** @type {number} */ t, /** @type {number} */ d) => { const x1 = x + Math.cos(a) * l, y1 = y + Math.sin(a) * l; pb.capsule(x, y, x1, y1, t, t * 0.8, C[clamp(4 - d, 1, 4)]); if (d <= 0 || l < 1.6) { if (kind === 'stag') pb.put(Math.round(x1), Math.round(y1), C[5]); return; } const n = kind === 'fan' ? 3 : 2; for (let i = 0; i < n; i++) grow(x1, y1, a + (i - (n - 1) / 2) * (kind === 'fan' ? 0.42 : 0.72) + (hash2(Math.round(x1), Math.round(y1) + i, s0) - 0.5) * 0.5, l * (kind === 'fan' ? 0.76 : 0.7), Math.max(0.5, t * 0.7), d - 1); };
     for (let i = 0; i < (kind === 'fan' ? 1 : 3); i++) grow(W * (kind === 'fan' ? 0.5 : 0.3 + 0.2 * i), H, -Math.PI / 2 + (i - 1) * (kind === 'fan' ? 0 : 0.4), H * 0.27, Math.max(0.8, 0.045 * s), 4);
@@ -1075,9 +1129,9 @@ function coral(/** @type {any} */ sp, /** @type {any} */ o) {
 }
 /** a bank of rock that rises out of the floor, in slabs, grown over; cut by its own outline @param {any} sp */
 function crag(sp, /** @type {any} */ o) {
-  const { x, z } = o, w = o.w, h = o.h, s0 = o.seed ?? Math.round(x * 3 + z), top = (/** @type {number} */ u) => { const k = u / w * 2 - 1, e = Math.pow(Math.max(0, 1 - Math.pow(Math.abs(k - (o.skew ?? 0) * (1 - Math.abs(k))), o.blunt ?? 2.6)), 0.6); return h * e * (0.78 + 0.13 * Math.sin(u * 9 / w + s0) + 0.09 * Math.sin(u * 23 / w + s0 * 2) + 0.07 * hash2(Math.floor(u * 2.2), 1, s0)); }, hole = o.arch;
-  sp.face([x - w / 2, (o.y ?? 0) - 0.1, z], [1, 0, 0], [0, 1, 0], w, h * 1.15, { mat: o.mat ?? { k: 'rough', ramp: o.ramp ?? 'SLATE', tone: 2, cw: 2.6, ch: 0.9, vary: 1.5, marks: 0.03 }, both: true, n: [(o.skew ?? 0) * 0.6, 0.35, -0.9], tone: o.tone, shadow: false, cut: (/** @type {number} */ u, /** @type {number} */ v) => v < top(u) && !(hole && Math.hypot((u - hole[0]) / hole[2], (v - hole[1]) / hole[3]) < 1 + 0.12 * Math.sin(u * 4 + v * 3)) });
-  sp.face([x - w / 2, (o.y ?? 0) - 0.1, z - 0.05], [1, 0, 0], [0, 1, 0], w, h * 1.15, { mat: { ...M.slime, tone: 2 }, both: true, n: [0, 1, -0.4], tone: o.tone, shadow: false, cut: (/** @type {number} */ u, /** @type {number} */ v) => { const t = top(u); return v < t && v > t - (0.12 + 0.5 * hash2(Math.floor(u * 3), 2, s0)) * Math.min(1, h * 0.2); } });
+  const { x, z } = o, w = o.w, h = o.h, s0 = o.seed ?? Math.round(x * 3 + z), top = table((/** @type {number} */ u) => { const k = u / w * 2 - 1, e = Math.pow(Math.max(0, 1 - Math.pow(Math.abs(k - (o.skew ?? 0) * (1 - Math.abs(k))), o.blunt ?? 2.6)), 0.6); return h * e * (0.78 + 0.13 * Math.sin(u * 9 / w + s0) + 0.09 * Math.sin(u * 23 / w + s0 * 2) + 0.07 * hash2(Math.floor(u * 2.2), 1, s0)); }, w), hole = o.arch;
+  sp.face([x - w / 2, (o.y ?? 0) - 0.1, z], [1, 0, 0], [0, 1, 0], w, h * 1.15, { mat: o.mat ?? { k: 'rough', ramp: o.ramp ?? 'SLATE', tone: 2, cw: 4, ch: 2.6, vary: 1.1 }, both: true, n: [(o.skew ?? 0) * 0.6, 0.35, -0.9], tone: o.tone, shadow: false, cut: (/** @type {number} */ u, /** @type {number} */ v) => v < top(u) && !(hole && Math.hypot((u - hole[0]) / hole[2], (v - hole[1]) / hole[3]) < 1 + 0.12 * Math.sin(u * 4 + v * 3)) });
+  { const moss = table((u) => Math.max(0.1, top(u) - (0.25 + 0.35 * hash2(Math.floor(u * 0.9), 2, s0)) * Math.min(1, h * 0.16)), w); sp.face([x - w / 2, (o.y ?? 0) - 0.1, z - 0.05], [1, 0, 0], [0, 1, 0], w, h * 1.15, { mat: { ...M.slime, tone: 2.6 }, both: true, n: [0, 1, -0.4], tone: o.tone, shadow: false, cut: (/** @type {number} */ u, /** @type {number} */ v) => v < top(u) && v > moss(u) }); }
   return { top: (/** @type {number} */ X) => (o.y ?? 0) - 0.1 + top(clamp(X - x + w / 2, 0, w)) };
 }
 /** small bright things that sink for ever (and a few that rise) */
@@ -1298,7 +1352,7 @@ place('canoe_river', { outdoor: true, indoor: [], rig: 'shore', camera: { f: 345
     // canoes of bark: two on the shore, one on trestles, one at the water with its paddle in it; none of them is tied
     canoe(sp, { x: at(0.27), z: L + 1.7, yaw: 0.22, bark: true, flip: true, l: 5.2, y: 0.02 }); canoe(sp, { x: at(0.37), z: z + 0.5, yaw: -0.3, bark: true, l: 5 }); canoe(sp, { x: at(0.6), z: z + 2.2, yaw: 0.1, l: 5.4, bark: true }); { const x = at(0.475), q = L + 1.9; for (const d of [-1.5, 1.5]) { pole(sp, [x + d - 0.35, 0, q - 0.3], [x + d + 0.3, 0.9, q + 0.1], 0.09, 'wood'); pole(sp, [x + d + 0.35, 0, q + 0.3], [x + d - 0.3, 0.9, q - 0.1], 0.09, 'wood'); } canoe(sp, { x, z: q, y: 0.72, yaw: 0.04, l: 4.8, mat: M.strake, flip: true }); }
     // the camp: a tent of canvas lit from inside, a fire ring with its pot, blankets on a line, paddles against a tree, packs
-    { const x = at(0.135), q = L + 2.1, C = plain('SAND', 4), g = on(S) ? 0.5 : 0; quad(sp, [x - 1.7, 0, q - 1], [x + 1.5, 0, q - 1.2], [x + 1.3, 2, q + 0.2], [x - 1.5, 2, q + 0.3], rough('SAND', 3), { glow: g, n: [0, 0.6, -0.8] }); sp.face([x + 1.5, 0, q - 1.2], [0, 0, 1], [0, 1, 0], 2.8, 2, { mat: rough('SAND', 3), n: [1, 0, 0], both: true, glow: g * 1.3, cut: (/** @type {number} */ u, /** @type {number} */ v) => v < 2 * (1 - Math.abs(u / 1.4 - 1)) }); void C; pole(sp, [x - 1.9, 2, q + 0.3], [x + 1.7, 2.05, q + 0.2], 0.08, 'wood'); if (g) sp.lamp({ x: x - 0.1, y: 0.9, z: q - 1.5, kind: 'pane', dir: [0, -0.4, -1], color: 'lamp', k: 1.1, r: 5 }); }
+    { const x = at(0.135), q = L + 2.1, g = on(S), tri = (/** @type {number} */ w, /** @type {number} */ h) => (/** @type {number} */ u, /** @type {number} */ v) => v < h * (1 - Math.abs(u / (w / 2) - 1)); quad(sp, [x + 1.6, 0, q - 1], [x + 2.6, 0, q + 2], [x + 1, 2.3, q + 2], [x, 2.3, q - 1], rough('SAND', 2), { n: [0.8, 0.5, -0.2] }); sp.face([x - 1.6, 0, q - 1], [1, 0, 0], [0, 1, 0], 3.2, 2.3, { mat: rough('SAND', 3), n: [0, 0.2, -1], both: true, cut: tri(3.2, 2.3) }); sp.face([x - 0.62, 0, q - 1.03], [1, 0, 0], [0, 1, 0], 1.24, 1.75, { mat: g ? plain('GLOW', 2) : plain('INK', 0.6), glow: g ? 0.9 : 0, n: [0, 0, -1], both: true, shadow: false, cut: tri(1.24, 1.75) }); pole(sp, [x, 0, q - 1.06], [x, 2.45, q - 1.06], 0.07, 'wood'); if (g) sp.lamp({ x, y: 0.7, z: q - 1.7, kind: 'pane', dir: [0, -0.4, -1], color: 'lamp', k: 1.3, r: 5 }); }
     { const x = at(0.205), q = L + 0.9; for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; stones(sp, { x: x + Math.cos(a) * 0.62, z: q + Math.sin(a) * 0.4, w: 0.34, h: 0.18, seed: i }); } for (const d of [-0.34, 0.3, 0]) pole(sp, [x + d, 0.02, q - 0.1], [x - d * 0.6, 0.26, q + 0.1], 0.12, 'plankDark'); for (const d of [-0.9, 0.9]) pole(sp, [x + d, 0, q], [x + d * 0.1, 1.7, q], 0.06, 'wood'); line(sp, [x, 1.65, q], [x, 0.9, q], 0, 'iron'); sp.post({ x, z: q, y: 0.58, r: 0.2, h: 0.3, sides: 9, mat: M.black }); if (S.o.lit !== false) sp.lamp({ x, y: 0.5, z: q - 0.25, kind: 'bulb', fixture: false, cord: 0, color: 'fire', k: 2.1, r: 9, flicker: 'flame' }); driftLog(sp, { x: x + 1.9, z: q + 0.3, w: 1.9, seed: 3 }); }
     for (const [k, q, w] of [[0.245, 1.3, 0.55], [0.31, 1, 0.45]]) sp.box({ x: at(k), z: L + q, w, d: 0.4, h: 0.5, mat: 'cloth', tone: -1 }); for (const d of [0, 0.24, 0.5]) pole(sp, [at(0.085) + d, 0, L + 1.6], [at(0.085) - 0.1 + d * 0.4, 1.6, L + 2.2], 0.06, 'wood'); pole(sp, [at(0.545), 0, L + 2], [at(0.545) + 0.1, 2.3, L + 2], 0.1, 'wood'); pole(sp, [at(0.545) + 0.1, 2.2, L + 2], [at(0.545) - 0.6, 2.3, L + 2], 0.07, 'wood'); if (S.o.lit !== false) lantern(S, at(0.545) - 0.55, 1.85, L + 1.9, 1.9); totem(sp, { x: at(0.72), z: L + 2.2, h: 4.9, n: 3, wings: true }); totem(sp, { x: at(0.785), z: L + 3, h: 3.5, n: 2, seed: 1 });
     for (const [k, q, hh] of [[0.01, 2, 13], [0.08, 2.6, 11], [0.665, 3, 12], [0.86, 2.2, 14], [0.93, 1.9, 11], [1, 2.6, 13]]) KIT.pine(sp, { x: at(k), z: L + q, h: hh, seed: Math.round(k * 50) }); for (let i = 0; i < 16; i++) ferns(sp, { x: i % 2 ? rr(-5, at(0.08)) : rr(at(0.68), W + 5), z: L + rr(1, 2.6), w: rr(0.8, 1.9), h: rr(0.4, 1.1), seed: i }); driftLog(sp, { x: at(0.9), z: L + 1.2, w: 3.4, seed: 5 }); for (let i = 0; i < 9; i++) stones(sp, { x: rr(0, W), z: L + rr(0.8, 2), w: rr(0.3, 1.1), seed: i + 40 });

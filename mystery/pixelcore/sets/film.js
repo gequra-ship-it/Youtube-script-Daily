@@ -66,8 +66,8 @@ export function shakeAt(f, o, seed = 1) {
 }
 
 const STILL = new Set(['hold', 'pov', 'horror', 'insert']);
-/** half of a cut's dark dip, s: the whole dip stays under 0.2 s */
-export const DIP = 0.09;
+/** half of a cut's dark dip, s: of a hand-written cut that jumps, of a cut between two places, of one to another time (VISUAL.md C9: 8 to 12 frames, 24 to 48) */
+export const DIP = 0.09, DIP_PLACE = 0.19, DIP_ACT = 0.75;
 
 /** does the picture go on from shot a to shot b without a jump of the camera? */
 function continues(a, b) {
@@ -78,8 +78,8 @@ function continues(a, b) {
   if (a.type === 'vertical' && b.type === 'vertical') return same(a.y1 ?? -9999, b.y0 ?? 9999) && same(a.x1 ?? a.x0, b.x0);
   return false;
 }
-/** a dark dip between two neighbours? A compiled shot says so (cut: 'dip'); a hand-written one dips where the camera jumps. */
-const dips = (a, b) => Boolean(a && b) && (b.v === 2 ? b.cut === 'dip' : !continues(a, b));
+/** half the dark dip between two neighbours, s; 0: none. A compiled shot says so (cut: 'dip'); a hand-written one dips where the camera jumps. */
+const dips = (a, b) => (!a || !b ? 0 : b.v === 2 ? (b.cut === 'dip' ? DIP_PLACE : b.cut === 'act' ? DIP_ACT : 0) : continues(a, b) ? 0 : DIP);
 
 /**
  * The film at time `t` (0..duration). Shots come from director.js (v: 2, seconds t0..t1, moves worked out) or are written by hand:
@@ -87,6 +87,7 @@ const dips = (a, b) => Boolean(a && b) && (b.v === 2 ? b.cut === 'dip' : !contin
  *   hold pov horror insert            the camera stands · push: it stands and cuts closer along its axis (shot.ladder), the light closes in (iris)
  *   drift truck reveal pan vertical   the camera moves in whole px at an even pace · hand: it stands and breathes 1 px
  *   follow                            somebody walks for as long as the shot lasts, at one place of the frame to the px
+ *   whip                              nine frames across to where it stands, the rows drawn out (shot.whip)
  *   rack                              it stands; the eye goes from the foreground to the play plane
  */
 export function evalShot(shots, t, duration, W, H, worldW, worldH, seed = 1) {
@@ -100,8 +101,9 @@ export function evalShot(shots, t, duration, W, H, worldW, worldH, seed = 1) {
   const sameAsPrev = continues(prev, s), sameAsNext = continues(s, next);
 
   let cutFade = 0;
-  if (localT < DIP && dips(prev, s)) cutFade = 1 - localT / DIP;
-  else if (shotDur - localT < DIP && dips(s, next)) cutFade = 1 - (shotDur - localT) / DIP;
+  const dipIn = Math.min(dips(prev, s), shotDur / 2), dipOut = Math.min(dips(s, next), shotDur / 2);
+  if (localT < dipIn) cutFade = 1 - localT / dipIn; else if (shotDur - localT < dipOut) cutFade = 1 - (shotDur - localT) / dipOut;
+  if (s.black) cutFade = 1;
 
   const cx = (x) => Math.max(s.minX ?? 0, Math.min(s.maxX ?? worldW - W, Math.round(x))), cy = (y) => Math.max(0, Math.min(worldH - H, Math.round(y)));
   const dir = s.dir ?? ((s.actorX1 ?? 0) < (s.actorX0 ?? 0) ? -1 : 1);
@@ -119,13 +121,13 @@ export function evalShot(shots, t, duration, W, H, worldW, worldH, seed = 1) {
       if (worldH > H) camY = cy(camY + h); else camX = cx(camX + h);
     }
     if (s.ladder) {
-      const q = s.ladder[Math.min(s.ladder.length - 1, Math.floor(localU * s.ladder.length))];
+      const q = s.ladder[s.ladderAt ? s.ladderAt.filter((/** @type {number} */ u) => localU >= u).length : Math.min(s.ladder.length - 1, Math.floor(localU * s.ladder.length))];
       zoom = q.zoom; focusX = q.focusX; focusY = q.focusY;
-      iris = 1 - 0.05 * Math.round(9 * easeInOut(localU));
+      if (s.type === 'push') iris = 1 - 0.05 * Math.round(9 * easeInOut(localU));
     }
     if (s.light) lamp = [0.35, 0.55, 0.8, 1][Math.min(3, Math.floor(localT / 0.7))];
     if (s.dim) lamp = s.dim[Math.min(s.dim.length - 1, Math.floor(localU * s.dim.length))];
-    if (s.crash) ({ zoom, focusX, focusY } = s.crash[Math.min(s.crash.length - 1, f >> 1)]);                 // (three steps along the axis, two frames each)
+    if (s.crash) ({ zoom, focusX, focusY } = s.crash[Math.min(s.crash.length - 1, Math.floor(f / (s.crashF ?? 2)))]);                 // (steps along the axis, some frames each)
     if (s.shake) {
       const [sx, sy] = shakeAt(f, s.shake, seed + idx), m = s.shake.amp, hw = 0.5 / zoom, hh = 0.5 / zoom;
       focusX = Math.max(hw + m / W, Math.min(1 - hw - m / W, focusX)) + sx / W; focusY = Math.max(hh + m / H, Math.min(1 - hh - m / H, focusY)) + sy / H;
@@ -151,6 +153,8 @@ export function evalShot(shots, t, duration, W, H, worldW, worldH, seed = 1) {
 
   return {
     index: idx, subIdx: 0, shot: s, type: s.type, localU, localT, shotDur, cutFade, camX, camY, actorX, walking, dir, walkD, walkTotal, zoom, focusX, focusY,
+    /** a blow that breaks the picture: how many frames into it, or -1 */ tear: s.tear ? Math.max(-1, s.tear - Math.ceil((shotDur - localT) * FPS - 0.25)) : -1,
+    /** a whip-pan under way: px a frame, 0 when it stands */ whip: s.type === 'whip' && s.move && Math.abs(moveAt(s.move, f)) < s.move.total ? s.move.dir * s.move.k : 0,
     iris, lamp, rack, tag: s.tag ?? '', p: s.p ?? null, who: s.who ?? null, on: s.on ?? null, beat: s.beat ?? null, part: s.part ?? null, bay: s.bay ?? null, t: now,
     /** seconds since the first shot with that tag began, or -1: an event keyed to this survives any change of the edit @param {string} name */
     since(name) { const q = shots.find((x) => x.tag === name); return q && now + 1e-4 >= startOf(q) ? Math.max(0, now - startOf(q)) : -1; },

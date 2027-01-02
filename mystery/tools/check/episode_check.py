@@ -89,9 +89,14 @@ class Check:
                     other = new_episode.DEST.match(json.loads(st.read(cfg)).get("dest", ""))
                     if other and int(other[1]) == int(dest[1]):
                         self.bad.append(f"number {dest[1]} belongs to {d} too")
-        extra = set(m) - {"dest", "bgm", "script"}
+        extra = set(m) - {"dest", "bgm", "script", "intro_after", "voice_ok"}
         if extra:
             self.bad.append(f"fields nobody reads: {', '.join(sorted(extra))}")
+        after = m.get("intro_after", 1)
+        if not isinstance(after, int) or not 1 <= after < max(2, len(self.paras)):
+            self.bad.append(f"intro_after {after!r}: the number of the paragraph after which the intro comes")
+        said = " ".join(self.paras)
+        self.bad += [f"voice_ok: this sentence is not in the script: {x}" for x in m.get("voice_ok", []) if x not in said]
         if m.get("bgm") not in bgm.NAMES:
             self.bad.append(f"bgm {m.get('bgm')!r} is not one of {' '.join(bgm.NAMES)}")
             return None

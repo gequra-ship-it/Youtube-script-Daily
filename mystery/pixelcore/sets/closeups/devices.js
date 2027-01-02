@@ -37,8 +37,8 @@ function noise(/** @type {number} */ x, /** @type {number} */ y, /** @type {numb
   const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v);
   return mix(mix(h2(i, j, s), h2(i + 1, j, s), a), mix(h2(i, j + 1, s), h2(i + 1, j + 1, s), a), b);
 }
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16 - 0.5);
-const bayer = (/** @type {number} */ x, /** @type {number} */ y) => BAYER[(y & 3) * 4 + (x & 3)];
+/** (no screen of dots between two tones: an edge of a tone is a hard edge, as everywhere in the film) */
+const bayer = (/** @type {number} */ _x, /** @type {number} */ _y) => 0;
 /** a wobble that looks like a hand or a machine, never like a sine: held steps of 1/n s, -1..1 */
 const jit = (/** @type {number} */ t, /** @type {number} */ n, /** @type {number} */ s) => h2(Math.floor(t * n + 1e-4), 7, s) * 2 - 1;
 /** what rings out after a knock: 1 → 0 */
@@ -169,11 +169,11 @@ const scratch = new Float32Array(N);
 
 class Pad {
   constructor() {
-    this.rp = new Uint8Array(N); this.tn = new Float32Array(N); this.nx = new Float32Array(N); this.ny = new Float32Array(N);
+    /** small print: kept dot for dot */ this.fi = new Uint8Array(N); this.rp = new Uint8Array(N); this.tn = new Float32Array(N); this.nx = new Float32Array(N); this.ny = new Float32Array(N);
     this.gl = new Float32Array(N); this.me = new Float32Array(N); this.ro = new Float32Array(N); this.em = new Float32Array(N); this.sh = new Float32Array(N).fill(1);
   }
-  clear() { this.rp.fill(0); this.sh.fill(1); return this; }
-  copy(/** @type {Pad} */ q) { for (const k of ['rp', 'tn', 'nx', 'ny', 'gl', 'me', 'ro', 'em', 'sh']) /** @type {any} */ (this)[k].set(/** @type {any} */ (q)[k]); return this; }
+  clear() { this.rp.fill(0); this.fi.fill(0); this.sh.fill(1); return this; }
+  copy(/** @type {Pad} */ q) { for (const k of ['fi', 'rp', 'tn', 'nx', 'ny', 'gl', 'me', 'ro', 'em', 'sh']) /** @type {any} */ (this)[k].set(/** @type {any} */ (q)[k]); return this; }
   /** something with a height: [x0, y0, x1, y1], height (< 0: not there), stuff @param {number[]} b @param {Fn} f @param {Stuff} q */
   form(b, f, q) {
     const x0 = Math.max(0, Math.floor(b[0])), y0 = Math.max(0, Math.floor(b[1])), x1 = Math.min(W, Math.ceil(b[2])), y1 = Math.min(H, Math.ceil(b[3])), w = x1 - x0;
@@ -186,7 +186,7 @@ class Pad {
       const l = x > x0 ? S[k - 1] : -1, r = x < x1 - 1 ? S[k + 1] : -1, u = y > y0 ? S[k - w] : -1, e = y < y1 - 1 ? S[k + w] : -1;
       const gx = l >= 0 && r >= 0 ? (r - l) / 2 : r >= 0 ? r - h : l >= 0 ? h - l : 0, gy = u >= 0 && e >= 0 ? (e - u) / 2 : e >= 0 ? e - h : u >= 0 ? h - u : 0;
       const a = tx - gx, c = ty - gy, n = 1 / Math.sqrt(a * a + c * c + 1), i = y * W + x, p = pick ? pick(x + 0.5, y + 0.5, h) : null;
-      this.rp[i] = p ? rampId(p) : own; this.tn[i] = tone + d; this.nx[i] = a * n; this.ny[i] = c * n;
+      this.rp[i] = p ? rampId(p) : own; this.fi[i] = 0; this.tn[i] = tone + d; this.nx[i] = a * n; this.ny[i] = c * n;
       this.gl[i] = q.g ?? 0; this.me[i] = q.metal ?? 0; this.ro[i] = q.rough ?? 0.5; this.em[i] = q.em ?? 0; if (!q.keepShade) this.sh[i] = 1;
     }
     return this;
@@ -245,11 +245,11 @@ class Pad {
   }
   /** small print, 3 x 5 dots a letter @param {string} s @param {number} x @param {number} y @param {Stuff} q */
   print(s, x, y, q) {
-    for (let i = 0; i < s.length; i++) { const g = /** @type {any} */ (FONT)[s[i]]; if (g === undefined) continue; for (let k = 0; k < 15; k++) if (g >> (14 - k) & 1) this.dot(x + i * 4 + (k % 3), y + Math.floor(k / 3), q); }
+    for (let i = 0; i < s.length; i++) { const g = /** @type {any} */ (FONT)[s[i]]; if (g === undefined) continue; for (let k = 0; k < 15; k++) if (g >> (14 - k) & 1) this.dot(x + i * 4 + (k % 3), y + Math.floor(k / 3), q, 1); }
     return this;
   }
   /** one dot @param {number} x @param {number} y @param {Stuff} q */
-  dot(x, y, q) { x = Math.floor(x); y = Math.floor(y); if (x < 0 || y < 0 || x >= W || y >= H) return this; const i = y * W + x; this.rp[i] = rampId(q.r ?? SLATE); this.tn[i] = q.t ?? 3; this.em[i] = q.em ?? 0; this.nx[i] = 0; this.ny[i] = 0; this.gl[i] = q.g ?? 0; this.me[i] = 0; this.ro[i] = q.rough ?? 0; return this; }
+  dot(x, y, q, fine = 0) { x = Math.floor(x); y = Math.floor(y); if (x < 0 || y < 0 || x >= W || y >= H) return this; const i = y * W + x; this.fi[i] = fine; this.rp[i] = rampId(q.r ?? SLATE); this.tn[i] = q.t ?? 3; this.em[i] = q.em ?? 0; this.nx[i] = 0; this.ny[i] = 0; this.gl[i] = q.g ?? 0; this.me[i] = 0; this.ro[i] = q.rough ?? 0; return this; }
 }
 
 /** mirror bands of metal: what a polished thing shows of a dark room with one lit side, by how far it leans up (-1) or down (1) */
@@ -276,8 +276,8 @@ function light(p, L, out, glow) {
     const fuzz = (bayer(x, y) * 0.34 + PATCHY[i] * 0.1), amb = A * (0.72 - 0.34 * ny) * (0.55 + 0.45 * sh), edge = rk ? Math.max(0, nx * rx + ny * ry - 0.35) * rk : 0, all = sum + amb + edge, share = best / (all + 1e-6) + fuzz;
     let s = p.tn[i] + 1.55 * Math.log2(Math.max(all, 0.02) / 0.5) + spec;
     if (m > 0) s += m * bands(ny, nx);
-    s += p.ro[i] * (bayer(x, y) * 1.15 + grain(x, y, 91) * 0.45 + PATCHY[i] * 0.4);
-    out[i] = shown(r, clamp(Math.round(s), 0, 6), tint, share > 0.72 ? 3 : share > 0.45 ? 2 : share > 0.2 ? 1 : 0);
+    s += p.ro[i] * PATCHY[i] * 0.25;
+    out[i] = shown(r, clamp(Math.round(s), 0, 6), tint, share > 0.5 ? 3 : share > 0.22 ? 1 : 0);
   }
 }
 
@@ -293,23 +293,15 @@ function mean(/** @type {Float64Array} */ S, /** @type {number} */ x, /** @type 
   const v = [0, 1, 2, 3].map((k) => S[d + k] - S[b + k] - S[c + k] + S[a + k]), n = v[3] || 1;
   return [v[0] / n, v[1] / n, v[2] / n, v[3] / ((x1 - x0) * (y1 - y0))];
 }
-/** out of focus, still dots: cells of 2 or 3, a screen of four by four between the tones @param {Int32Array} c @param {(x: number, y: number) => number} radius @param {boolean} [holes] */
+/** what lies far: no lens in this film. Shapes stand in dots of four and few tones @param {Int32Array} c @param {(x: number, y: number) => number} radius @param {boolean} [holes] */
 function soften(c, radius, holes = false) {
-  // (a box of a box: two passes look round)
-  let src = c;
-  for (let pass = 0; pass < 2; pass++) {
-    const S = sums(src), out = new Int32Array(N);
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const r = radius(x, y) * 0.75, q = pass ? (r < 1 ? 1 : r < 4 ? 2 : 3) : 1, X = q === 1 ? x : Math.floor(x / q) * q + (q >> 1), Y = q === 1 ? y : Math.floor(y / q) * q + (q >> 1);
-      if (r < 0.4) { out[y * W + x] = src[y * W + x]; continue; }
-      const m = mean(S, Math.min(W - 1, X) + 0.5, Math.min(H - 1, Y) + 0.5, r), b = bayer(Math.floor(x / q), Math.floor(y / q));
-      if (holes ? m[3] < 0.5 + (pass ? b * 0.55 : 0) : m[3] <= 0) { out[y * W + x] = -1; continue; }
-      const f = (/** @type {number} */ v) => (pass ? clamp(Math.round((v + b * 11) / 12) * 12, 0, 255) : Math.round(v));
-      out[y * W + x] = (f(m[0]) << 16) | (f(m[1]) << 8) | f(m[2]);
-    }
-    src = out;
+  const S = sums(c), out = new Int32Array(N);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const r = radius(x, y), q = r < 1.5 ? 2 : 4, X = Math.floor(x / q) * q, Y = Math.floor(y / q) * q, m = mean(S, X + q / 2, Math.min(H - 1, Y + q / 2), Math.min(3, r * 0.5));
+    if (holes ? m[3] < 0.5 : m[3] <= 0) { out[y * W + x] = -1; continue; }
+    const f = (/** @type {number} */ v) => clamp(Math.round(v / 16) * 16, 0, 255); out[y * W + x] = (f(m[0]) << 16) | (f(m[1]) << 8) | f(m[2]);
   }
-  return src;
+  return out;
 }
 
 // ---- a kind --------------------------------------------------------------------------------------------------------------------
@@ -333,7 +325,7 @@ function soften(c, radius, holes = false) {
  */
 /** the finished picture, to draw glass and mist on */
 class Canvas {
-  constructor() { this.c = new Int32Array(N); this.glow = new Uint8Array(N); }
+  constructor() { /** small print drawn here */ this.fi = new Uint8Array(N); this.c = new Int32Array(N); this.glow = new Uint8Array(N); }
   get(/** @type {number} */ x, /** @type {number} */ y) { return this.c[clamp(y | 0, 0, H - 1) * W + clamp(x | 0, 0, W - 1)]; }
   put(/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ h) { x |= 0; y |= 0; if (x >= 0 && y >= 0 && x < W && y < H) this.c[y * W + x] = h; }
   /** some of a colour over what is there; k in quarters, so that few colours are made */
@@ -351,13 +343,32 @@ function prepare(k, o) {
   const discs = k.bokeh?.(o) ?? [];
   if (discs.length) {
     far ??= new Int32Array(N).fill(-1);
-    for (const [cx, cy, r, s, c, q] of discs) { const h = hexOf(c); for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) { if (x < 0 || y < 0 || x >= W || y >= H) continue; const d = Math.hypot((x + 0.5 - cx), (y + 0.5 - cy) / (q || 1)); if (d < r) { const i = y * W + x; if (far[i] >= 0) far[i] = blend(far[i], h, clamp(s * (d > r - 1.6 ? 1.35 : 0.9 + (h2(x >> 1, y >> 1, 5) - 0.5) * 0.12), 0, 1)); } } }
+    for (const [cx, cy, big, s, c, q] of discs) { const h = hexOf(c), r = Math.max(3, big * 0.4); for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) { if (x < 0 || y < 0 || x >= W || y >= H) continue; const d = Math.hypot((x + 0.5 - cx), (y + 0.5 - cy) / (q || 1)); if (d < r) { const i = y * W + x; if (far[i] >= 0) far[i] = blend(far[i], h, clamp(s * 1.3, 0, 1)); } } }
   }
   const still = new Pad(); k.still?.(still, o);
   /** @type {Int32Array | null} */ let near = null;
   if (k.fore) { const p = new Pad(), c = new Int32Array(N); k.fore(p, o); light(p, first, c); near = soften(c, () => 7, true); }
   return { far, still, near };
 }
+/** the picture in dots of two, the size a dot has in the near shots of the film: a cell takes what most of its four are; of two alike pairs the darker, or the one that glows.
+ * What lies far stands in dots of four. Small print stays as it is @param {Int32Array} c @param {Uint8Array} glow @param {Uint8Array | null} fine */
+function cells(c, glow, fine) {
+  for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) {
+    const i = y * W + x, a = c[i], b = c[i + 1], d = c[i + W], e = c[i + W + 1];
+    if (fine && (fine[i] || fine[i + 1] || fine[i + W] || fine[i + W + 1])) continue;
+    let v = a, g = glow[i];
+    if (a === b || a === d || a === e) { if (b === d && b === e) v = b; else if (a !== b && a === e && b === d || a !== b && a === d && b === e || a === b && d === e && a !== d) { const h = a === b ? d : b, j = a === b ? i + W : i + 1; if (glow[j] > g || (glow[j] === g && dark(h) < dark(a))) { v = h; g = glow[j]; } } }
+    else if (b === d || b === e) { v = b; g = glow[i + 1]; } else if (d === e) { v = d; g = glow[i + W]; }
+    c[i] = c[i + 1] = c[i + W] = c[i + W + 1] = v; glow[i] = glow[i + 1] = glow[i + W] = glow[i + W + 1] = g;
+  }
+  // no dot stands alone, except one that glows: it takes the colour of what lies round it
+  for (let y = 2; y < H - 2; y += 2) for (let x = 2; x < W - 2; x += 2) {
+    const i = y * W + x, a = c[i]; if (glow[i] || (fine && (fine[i] || fine[i + 1] || fine[i + W] || fine[i + W + 1] || fine[i - 1] || fine[i + 2] || fine[i - W] || fine[i + 2 * W]))) continue;
+    const l = c[i - 1], r = c[i + 2], u = c[i - W], d = c[i + 2 * W]; if (a === l || a === r || a === u || a === d || a === c[i - 2 * W - 1] || a === c[i - 2 * W + 2] || a === c[i + 2 * W - 1] || a === c[i + 2 * W + 2]) continue;
+    const v = l === r || l === u || l === d ? l : r === u || r === d ? r : u === d ? u : a; if (v < 0) continue; c[i] = c[i + 1] = c[i + W] = c[i + W + 1] = v;
+  }
+}
+const dark = (/** @type {number} */ h) => (h < 0 ? 999 : ((h >> 16) & 255) * 0.3 + ((h >> 8) & 255) * 0.59 + (h & 255) * 0.11);
 /** dust in the light, near the glass: it drifts a dot at a time and is seen only where something behind it is lit. So no insert ever stands dead still @param {Canvas} p */
 function motes(p, /** @type {number} */ t, /** @type {number} */ seed) {
   for (let i = 0; i < 22; i++) {
@@ -369,18 +380,19 @@ function motes(p, /** @type {number} */ t, /** @type {number} */ seed) {
 /** the picture at a moment of the shot, into `picture` @param {Shape} k @param {any} o @param {ReturnType<typeof prepare>} made @param {number} t */
 function picturesque(k, o, made, t) {
   // (what has the same key has the same dots: kept, the last twelve)
-  const key = k.key?.(t, o), kept = made.kept ??= new Map(), c = picture.c, had = key === undefined ? null : kept.get(key);
-  if (had) { c.set(had.c); picture.glow.set(had.glow); } else {
+  let fine = made.still.fi; const key = k.key?.(t, o), kept = made.kept ??= new Map(), c = picture.c, had = key === undefined ? null : kept.get(key);
+  if (had) { c.set(had.c); picture.glow.set(had.glow); fine = had.fine; } else {
     let p = made.still;
-    if (k.live) { p = work.copy(made.still); k.live(p, t, o); }
+    if (k.live) { p = work.copy(made.still); k.live(p, t, o); fine = p.fi; }
     let L = k.lit(t, o); const dim = o.dim ?? 1; if (dim !== 1) L = { ...L, amb: L.amb * dim, far: (L.far ?? 1) * dim, lamps: L.lamps.map((l) => ({ ...l, r: (l.r ?? 260) * (0.45 + 0.55 * dim), k: l.k * (0.7 + 0.3 * dim) })) };
     light(p, L, c, picture.glow);
     if (made.far) { const g = Math.round((L.far ?? 1) * 8) / 8, f = made.far; for (let i = 0; i < N; i++) if (c[i] < 0) c[i] = g === 1 || f[i] < 0 ? f[i] : blend(0x04060a, f[i], g); }
-    if (key !== undefined) { if (kept.size >= 12) kept.delete(kept.keys().next().value); kept.set(key, { c: c.slice(), glow: picture.glow.slice() }); }
+    if (key !== undefined) { if (kept.size >= 12) kept.delete(kept.keys().next().value); kept.set(key, { c: c.slice(), glow: picture.glow.slice(), fine: fine.slice() }); }
   }
-  k.over?.(picture, t, o);
+  picture.fi.set(fine); k.over?.(picture, t, o);
   if (k.dust !== false) motes(picture, t, o.seed);
   if (made.near) for (let i = 0; i < N; i++) if (made.near[i] >= 0) { c[i] = made.near[i]; picture.glow[i] = 0; }
+  cells(c, picture.glow, picture.fi);
   return picture;
 }
 /** (a script that names a state and no `to` gets that state for as long as it stands) */
@@ -767,7 +779,8 @@ const matchAt = (/** @type {any} */ o, /** @type {number} */ t) => {
 Object.assign(SHAPES, /** @type {Record<string, Shape>} */ ({
   // a match struck in the dark: nothing, then a hand
   match: {
-    def: { state: 'dark', to: 'burn', at: 0.8 }, mark: [206, 120], fps: 24, best: 0.9, keys: [0, 0.9, 1.2, 2, 5],
+    // (held in a clip on a stand; hand: true shows the fingers)
+    def: { state: 'dark', to: 'burn', at: 0.8, hand: false }, mark: [206, 120], fps: 24, best: 0.9, keys: [0, 0.9, 1.2, 2, 5],
     lit: (t, o) => { const q = matchAt(o, t); return { amb: 0.045, lamps: [{ x: 178 + q.eaten * 0.9 + q.lean * 0.5, y: 96 - q.h * 0.35, z: 44, k: 1.75 * Math.min(1.35, q.k), r: 125, c: 'fire' }, { x: 470, y: -20, z: 90, k: 0.3, r: 260, c: 'moon' }], far: 0.15 + 0.85 * Math.min(1, q.k) }; },
     back(m) {
       // shelves of a store room, and on the lower one something round with two dark places in it
@@ -781,12 +794,13 @@ Object.assign(SHAPES, /** @type {Record<string, Shape>} */ ({
       const q = matchAt(o, t), strike = q.s === 'dark' && o.to === 'burn' ? ease(ramp01(o.at - 0.4, o.at, t)) : 1, ox = Math.round((1 - strike) * 46), oy = Math.round((1 - strike) * 22) + (q.d > 4 && q.s === 'burn' ? Math.round(jit(t, 12, 2)) : 0), A = [352 + ox, 150 + oy], tip = [172 + ox, 104 + oy];
       const along = (/** @type {number} */ u) => [mix(tip[0], A[0], u), mix(tip[1], A[1], u)], f = stick(tip[0], tip[1], A[0], A[1], 4.4, 4.6), len = Math.hypot(A[0] - tip[0], A[1] - tip[1]);
       // the far finger, the stick, the thumb before it
-      m.form([300, 90, W, H], limbs([[402 + ox, 214 + oy, 452 + ox, 208 + oy, 24, 34], [396 + ox, 180 + oy, 450 + ox, 178 + oy, 24, 36], [386 + ox, 236 + oy, 440 + ox, 240 + oy, 20, 30]]), { r: FLESH, t: 2.9, rough: 0.35 });
-      finger(m, 318 + ox, 134 + oy, Math.PI + 0.62, 14, 118, FLESH, 3.2, false); m.form([380, 50, W, 190], limbs([[405 + ox, 84 + oy, 462 + ox, 132 + oy, 19, 30]]), { r: FLESH, t: 3, rough: 0.35 });
+      if (o.hand) m.form([300, 90, W, H], limbs([[402 + ox, 214 + oy, 452 + ox, 208 + oy, 24, 34], [396 + ox, 180 + oy, 450 + ox, 178 + oy, 24, 36], [386 + ox, 236 + oy, 440 + ox, 240 + oy, 20, 30]]), { r: FLESH, t: 2.9, rough: 0.35 });
+      if (o.hand) finger(m, 318 + ox, 134 + oy, Math.PI + 0.62, 14, 118, FLESH, 3.2, false); if (o.hand) m.form([380, 50, W, 190], limbs([[405 + ox, 84 + oy, 462 + ox, 132 + oy, 19, 30]]), { r: FLESH, t: 3, rough: 0.35 });
       m.form([tip[0] - 12, tip[1] - 14, A[0], A[1] + 10], (x, y) => { const u = ((x - tip[0]) * (A[0] - tip[0]) + (y - tip[1]) * (A[1] - tip[1])) / (len * len), curl = u * len < q.eaten ? 0.6 + 0.4 * u : 1; return dome(f, 5)(x, y) * curl; }, { r: PAPER, t: 3.4, rough: 0.25, g: 0.1, pick: (x, y) => { const u = ((x - tip[0]) * (A[0] - tip[0]) + (y - tip[1]) * (A[1] - tip[1])) / len; return u < q.eaten ? INK : null; }, tex: (x, y) => { const u = ((x - tip[0]) * (A[0] - tip[0]) + (y - tip[1]) * (A[1] - tip[1])) / len; return u < q.eaten ? 2 + (h2(x / 3, y / 3, 4) > 0.7 ? 1 : 0) : u < q.eaten + 8 ? -2.5 * (1 - (u - q.eaten) / 8) : (h2(x / 11, y / 2, 3) > 0.8 ? -0.7 : 0); } });
       const head = oval(tip[0] + 2, tip[1] + 1, 11, 8.5, 0.25); m.form([tip[0] - 12, tip[1] - 12, tip[0] + 16, tip[1] + 12], dome(head, 9), { r: q.s === 'dark' ? OXBLOOD : INK, t: q.s === 'dark' ? 4.9 : 4, g: 0.3, rough: 0.5 });
-      finger(m, 314 + ox, 156 + oy, Math.PI - 0.22, 17, 128, FLESH, 3.5);
-      cuff(m, [[446 + ox, 70], [500, 60], [500, 290], [424 + ox, 290], [434 + ox, 176]], SLATE, 3.2);
+      if (!o.hand) { const X = 330 + ox, Y = 138 + oy, arm = stick(X + 26, Y + 12, X + 190, Y + 54, 9, 11), jaw = any(stick(X - 6, Y - 6, X + 40, Y + 2, 6, 8), stick(X - 8, Y + 20, X + 38, Y + 26, 6, 8)); m.form([X - 20, Y - 20, W, H], dome(arm, 9), { r: IRON, t: 3.2, metal: 0.6, g: 0.5, rough: 0 }); m.form([X - 20, Y - 20, X + 60, Y + 44], bevel(jaw, 4), { r: BRONZE, t: 3.6, g: 0.4, rough: 0 }); m.form([X + 26, Y + 2, X + 46, Y + 24], dome(circle(X + 36, Y + 13, 8), 9), { r: BRONZE, t: 4.2, g: 0.6, rough: 0 }); }
+      if (o.hand) finger(m, 314 + ox, 156 + oy, Math.PI - 0.22, 17, 128, FLESH, 3.5);
+      if (o.hand) cuff(m, [[446 + ox, 70], [500, 60], [500, 290], [424 + ox, 290], [434 + ox, 176]], SLATE, 3.2);
       if (q.h > 2) { const [fx, fy] = along(Math.max(0, q.eaten - 7) / len); flame(m, fx, fy + 7, q.h * 1.25, q.lean, t, q.spurt ? 0.34 : 0.27); }
       if (q.spurt) for (let i = 0; i < 16; i++) { const a = h2(i, 1, 4) * TAU, r = q.d * (60 + h2(i, 2, 4) * 130); m.dot(tip[0] + Math.cos(a) * r, tip[1] + Math.sin(a) * r * 0.8 + r * r * 0.01, { r: FLAME, t: 4 - q.d * 6, em: 4 }); m.dot(tip[0] + Math.cos(a) * r + 1, tip[1] + Math.sin(a) * r * 0.8 + r * r * 0.01, { r: FLAME, t: 3 - q.d * 6, em: 4 }); }
     },
@@ -883,7 +897,7 @@ Object.assign(SHAPES, /** @type {Record<string, Shape>} */ ({
       const { s, d, was } = now(o, t), isOn = (/** @type {string} */ k) => (k === 'off' ? -1 : 1), v = s === was ? isOn(s) : mix(isOn(was), isOn(s), ramp01(0, 0.08, d)), ty = 136 + v * 17, tx = 214;
       const lev = stick(tx, 136, tx + 1, ty + v * 3, 8, 7); m.cast([190, 100, 240, 176], lev, 4, 9, 0.75, 3);
       m.form([190, 96, 240, 180], (x, y) => { const h = dome(lev, 9)(x, y); return h < 0 ? -1 : 30 + h * 1.3 + (y - 136) * v * 0.5; }, { r: BAKELITE, t: 4.1, g: 1, rough: 0.05 });
-      if (o.hand === false) return;
+      if (!o.hand) return;
       // a finger comes out of the dark, waits, presses, goes
       const T = o.to !== undefined ? t - o.at : -2, near = ease(ramp01(-1.5, -0.5, T)) * (1 - ease(ramp01(0.8, 2.2, T))), press = ramp01(-0.08, 0, T), px = tx + 6 + (1 - near) * 190 + (T < 0 ? Math.round(jit(t, 6, 3) * 0.8) : 0), py = (T < 0 ? 136 + isOn(o.state) * 17 - 6 : ty - 7) + press * 2 + (1 - near) * 88;
       if (near > 0.01) {
@@ -1056,12 +1070,12 @@ Object.assign(SHAPES, /** @type {Record<string, Shape>} */ ({
           if (z === tf) { if (Math.hypot(px - 0.55, (z - 3.1) * 0.8) < 0.4) q -= 1.1; }
           for (const [a0, b0, a1, b1] of [[306, 190, 344, 184], [306, 190, 302, 172], [344, 184, 340, 166], [302, 172, 340, 166], [306, 190, 292, 200], [344, 184, 352, 198]]) { const vx = a1 - a0, vy = b1 - b0, e = clamp(((bx - a0) * vx + (by - b0) * vy) / (vx * vx + vy * vy), 0, 1); if (Math.hypot(bx - a0 - vx * e, by - b0 - vy * e) < 2.2) q = 0.6; }
           if (near >= 0 && !(bad && h2(row >> 1, tear, 3) > 0.6)) { const zf = [8.5, 5.2, 3, 1.55][near], fx = (U * zf - [0, 0.3, 0.15, 0.02][near]) * 50, fy = (V * zf + [0.4, 0.4, 0.4, 0.5][near]) * 50; if (someone(fx, fy) < 0.2) { q = 0.3; if (near === 3 && Math.abs(Math.abs(fx - 1.2) - 1.9) < 0.6 && Math.abs(fy - 7) < 0.5) q = 5.5; } }
-          q += (h2(bx, by + Math.floor(t * 12) * 37, 11) - 0.5) * (bad ? 2.6 : 0.95) + (y & 1 ? -0.5 : 0.1) + (by > roll && by < roll + 34 ? 0.55 : 0) - Math.hypot((x - 226) / 210, (y - 115) / 135) ** 4 * 2;
+          q += (h2(bx, by + Math.floor(t * 12) * 37, 11) - 0.5) * (bad ? 2.6 : 0.1) + (y & 2 ? -0.35 : 0.1) + (by > roll && by < roll + 34 ? 0.55 : 0) - Math.hypot((x - 226) / 210, (y - 115) / 135) ** 4 * 2;
           if (bad && h2(row >> 2, tear, 7) > 0.84) q = h2(bx >> 2, row + tear, 8) * 4.5;
           c.put(x, y, shown(q < 0.8 ? ink : id, clamp(Math.round(q < 0.8 ? q + 1 : q), 0, 6), T, 2)); c.glow[y * W + x] = q > 4.6 ? 50 : 0;
         } }
-      const ss = Math.floor(t) % 60, [hh, mm] = String(o.clock).split(':'), put = (/** @type {string} */ w, /** @type {number} */ X, /** @type {number} */ Y) => { for (let i = 0; i < w.length; i++) { const g = /** @type {any} */ (FONT)[w[i]]; if (g !== undefined) for (let k = 0; k < 15; k++) if (g >> (14 - k) & 1) for (let a = 0; a < 4; a++) c.put(X + i * 8 + (k % 3) * 2 + (a & 1), Y + Math.floor(k / 3) * 2 + (a >> 1), shown(id, 6, T, 1)); } };
-      if (!bad) { put(`CAM ${o.cam}`, 78, 24); put(`${hh}:${mm}:${String((s === 'figure' && o.stopped !== false ? Math.floor(o.at) : ss) % 60).padStart(2, '0')}`, 300, 24); if (Math.floor(t * 1.2) & 1) { for (let y = 200; y < 208; y++) for (let x = 78; x < 86; x++) if (Math.hypot(x - 81.5, y - 203.5) < 4) c.put(x, y, 0xc83a30); } put('REC', 92, 199); }
+      const ss = Math.floor(t) % 60, [hh, mm] = String(o.clock).split(':'), put = (/** @type {string} */ w, /** @type {number} */ X, /** @type {number} */ Y) => { for (let i = 0; i < w.length; i++) { const g = /** @type {any} */ (FONT)[w[i]]; if (g !== undefined) for (let k = 0; k < 15; k++) if (g >> (14 - k) & 1) for (let a = 0; a < 4; a++) { const px = X + i * 8 + (k % 3) * 2 + (a & 1), py = Y + Math.floor(k / 3) * 2 + (a >> 1); c.put(px, py, shown(id, 6, T, 1)); c.fi[py * W + px] = 1; } } };
+      if (!bad) { put(`CAM ${o.cam}`, 78, 24); put(`${hh}:${mm}:${String((s === 'figure' && o.stopped !== false ? Math.floor(o.at) : ss) % 60).padStart(2, '0')}`, 300, 24); if (Math.floor(t * 1.2) & 1) { for (let y = 200; y < 208; y++) for (let x = 78; x < 86; x++) if (Math.hypot(x - 81.5, y - 203.5) < 4) c.put(x, y, 0xc83a30); } put('REC', 92, 198); }
       for (let y = 150; y < 206; y++) for (let x = 330; x < 392; x++) { const d = Math.hypot(x - 372, (y - 176) * 1.25) + (noise(x / 4, y / 4, 6) - 0.5) * 2; if (hole(x, y) < -4 && d < 13) c.veil(x, y, 0xdce8f0, d < 6 ? 0.42 : 0.16); }
     },
   },
@@ -1163,7 +1177,7 @@ Object.assign(SHAPES, /** @type {Record<string, Shape>} */ ({
       boards(m, [0, 0, W, H], { r: OXBLOOD, t: 3, cell: 400, seed: 15, g: 0.9, rough: 0.35 }); m.worn([0, 0, W, 50], 12, 61, { a: 0.1, len: 22, d: 1, on: OXBLOOD });
       const fr = box(28, 46, 464, 168, 14); m.cast([20, 40, 470, 176], fr, 3, 5, 0.6, 3); m.form([24, 42, 468, 172], (x, y) => { const d = -fr(x, y); return d < 0 || d > 11 ? -1 : 20 + Math.sqrt(Math.max(0, 30 - (d - 5.5) ** 2)) * 1.3; }, { r: BRONZE, t: 3.3, metal: 0.9, g: 1, rough: 0.05 });
       // cloth of the speaker under it, worn through at one place
-      m.form([0, 208, W, H], (x, y) => 10 + Math.min(4, y - 208) + ((Math.floor(x / 2) + Math.floor(y / 2)) & 1 ? 0.7 : 0), { r: TIMBER, t: 3.7, rough: 0.3, tex: (x, y) => (wrap(x + y, 14) < 3 ? 0.7 : 0) - (wrap(x - y, 22) < 2 ? 0.8 : 0) }); m.stain(74, 250, 26, 14, -2.2, 6); m.form([0, 200, W, 209], dome(box(-20, 200, 520, 209), 5), { r: BRONZE, t: 3, metal: 0.8, g: 0.8, rough: 0.1 });
+      m.form([0, 208, W, H], (x, y) => 10 + Math.min(4, y - 208) + 0, { r: TIMBER, t: 3.4, rough: 0.3, tex: (_x, y) => (wrap(y, 10) < 2 ? -0.9 : 0) }); m.stain(74, 250, 26, 14, -2.2, 6); m.form([0, 200, W, 209], dome(box(-20, 200, 520, 209), 5), { r: BRONZE, t: 3, metal: 0.8, g: 0.8, rough: 0.1 });
     },
     live(m, t, o) {
       const q = radioAt(o, t);
@@ -1172,7 +1186,7 @@ Object.assign(SHAPES, /** @type {Record<string, Shape>} */ ({
     over(c, t, o) {
       const q = radioAt(o, t), fr = box(39, 57, 453, 157, 6), T = tintId('brass'), G = rampId(GLOW), K = rampId(INK), R2 = rampId(RED), S = rampId(SEPIA), nx = 78 + q.f * 250, on = q.on;
       /** @type {Map<number, number>} */ const ink = new Map();
-      const pr = (/** @type {string} */ w, /** @type {number} */ X, /** @type {number} */ Y, v = 1) => { for (let i = 0; i < w.length; i++) { const g = /** @type {any} */ (FONT)[w[i]]; if (g !== undefined) for (let k = 0; k < 15; k++) if (g >> (14 - k) & 1) ink.set((Y + Math.floor(k / 3)) * W + X + i * 4 + (k % 3), v); } };
+      const pr = (/** @type {string} */ w, /** @type {number} */ X, /** @type {number} */ Y, v = 1) => { for (let i = 0; i < w.length; i++) { const g = /** @type {any} */ (FONT)[w[i]]; if (g !== undefined) for (let k = 0; k < 15; k++) if (g >> (14 - k) & 1) { const j = (Y + Math.floor(k / 3)) * W + X + i * 4 + (k % 3); ink.set(j, v); c.fi[j] = 1; } } };
       [55, 60, 70, 80, 100, 120, 140, 160].forEach((f, i) => pr(String(f), Math.round(76 + i * 35.7 - String(f).length * 2), 74)); pr('KC', 52, 74, 2); pr('MC', 52, 138, 2);
       for (const [w, x, y] of /** @type {[string, number, number][]} */ ([['OSLO', 92, 96], ['LUXEMBOURG', 150, 92], ['PRAGUE', 214, 98], ['HILVERSUM', 98, 108], ['BERN', 196, 110], ['TURIN', 262, 92], ['ATHLONE', 276, 106], ['KYIV', 240, 118], ['WARSAW', 140, 120], ['LYON', 300, 118]])) pr(w, x, y);
       for (let i = 0; i <= 50; i++) for (let k = 0; k < (i % 5 ? 4 : 8); k++) ink.set((88 - k) * W + 78 + i * 5, 1);
@@ -1307,7 +1321,7 @@ Object.assign(SHAPES, /** @type {Record<string, Shape>} */ ({
       // a strip of plaster stuck over one key that nobody is to press
       const pt = turned(box(-25, -7, 25, 7, 3), 246, 141, -0.3); m.cast([214, 120, 280, 166], pt, 2, 3, 0.7, 2); m.form([214, 120, 280, 166], bevel(pt, 2), { r: PAPER, t: 3.1, rough: 0.5, tex: (x, y) => (noise(x / 6, y / 6, 3) - 0.5) * 1.4 });
       const sh = q.show; for (let i = 0; i < 4; i++) { const g = sh[i] ?? '-'; m.text(g, 142 + i * 31, 40, 23, { r: q.lamp === 2 ? CRT : RED, t: g === '-' ? 2 : 4.4, em: 4, w: 3, rough: 0 }); }
-      if (q.finger) { const [X, Y] = q.finger, c = names.indexOf(X), d = names.indexOf(Y), A = pos(c < 0 ? 0 : c), B = pos(d < 0 ? 0 : d), x = mix(A[0], B[0], q.move) + 10 + q.off * 190, y = mix(A[1], B[1], q.move) + 4 + q.off * 130 + (q.down ? 2 : -3); m.cast([x - 30, y - 30, W, H], stick(x + 14, y + 12, x + 150, y + 130, 15, 24), 14, 16, 0.7, 7); m.form([x + 60, y + 30, W, H], limbs([[x + 92, y + 118, x + 190, y + 156, 24, 34], [x + 70, y + 146, x + 180, y + 200, 20, 30]]), { r: o.glove ? SLATE : FLESH, t: 2.8, rough: 0.4 }); finger(m, x, y, Math.PI + 0.72, 15, 172, o.glove ? SLATE : FLESH, 3.4, !o.glove); }
+      if (q.finger && o.hand) { const [X, Y] = q.finger, c = names.indexOf(X), d = names.indexOf(Y), A = pos(c < 0 ? 0 : c), B = pos(d < 0 ? 0 : d), x = mix(A[0], B[0], q.move) + 10 + q.off * 190, y = mix(A[1], B[1], q.move) + 4 + q.off * 130 + (q.down ? 2 : -3); m.cast([x - 30, y - 30, W, H], stick(x + 14, y + 12, x + 150, y + 130, 15, 24), 14, 16, 0.7, 7); m.form([x + 60, y + 30, W, H], limbs([[x + 92, y + 118, x + 190, y + 156, 24, 34], [x + 70, y + 146, x + 180, y + 200, 20, 30]]), { r: o.glove ? SLATE : FLESH, t: 2.8, rough: 0.4 }); finger(m, x, y, Math.PI + 0.72, 15, 172, o.glove ? SLATE : FLESH, 3.4, !o.glove); }
     },
   },
 
@@ -1520,7 +1534,7 @@ Object.assign(SHAPES, /** @type {Record<string, Shape>} */ ({
     over(c, t, o) {
       const { s, d } = now(o, t), on = s === 'slap' || s === 'slide' || s === 'held', E = 78, hx = 238 + (on && d < 0.25 ? Math.round(ring(d, 14, 0.07) * 3) : 0), sl = s === 'slide' && d > 0.9 ? Math.round(Math.min(96, (d - 0.9) ** 1.3 * 24 + Math.floor((d - 0.9) * 2.4) * 2)) : 0, hy = 148 + sl, inG = (/** @type {number} */ x, /** @type {number} */ y) => x >= E && y < 236, size = 1.04;
       // wire in the glass, and its grain: each cell bends the light another way
-      const pane = (o.pane ??= {})[s === 'none' ? 0 : 1]; if (pane) c.c.set(pane); else { const src = scratch; src.set(c.c); for (let y = 0; y < 236; y++) for (let x = E; x < W; x++) { const a = h2(x >> 1, y >> 1, 4), b = h2(x >> 1, y >> 1, 5), q = src[clamp(y + Math.round((b - 0.5) * 16), 0, 235) * W + clamp(x + Math.round((a - 0.5) * 16), E, W - 1)]; c.put(x, y, q); if (a > 0.82) c.veil(x, y, 0xe4eef0, 0.1); else if (a < 0.14) c.veil(x, y, 0x0a1014, 0.16); } o.pane[s === 'none' ? 0 : 1] = c.c.slice(); }
+      const pane = (o.pane ??= {})[s === 'none' ? 0 : 1]; if (pane) c.c.set(pane); else { const src = scratch; src.set(c.c); for (let y = 0; y < 236; y++) for (let x = E; x < W; x++) { const q = src[clamp(Math.floor(y / 12) * 12 + 6, 0, 235) * W + clamp(Math.floor(x / 12) * 12 + 6, E, W - 1)]; c.put(x, y, q); } o.pane[s === 'none' ? 0 : 1] = c.c.slice(); }
       // the one behind it
       if (on) shade2(c, hx + 86, 44 + sl * 0.2, 420, 16, 0.72 * Math.min(1, 0.45 + d), 0x10161c, -10); else if (o.to === 'slap' || o.to === 'slide') { const q = ramp01(o.at - 0.35, o.at, t); if (q > 0) shade2(c, hx + 130 - q * 40, 40, 420, 20, 0.5 * q, 0x10161c); }
       if (on) {
@@ -1532,7 +1546,7 @@ Object.assign(SHAPES, /** @type {Record<string, Shape>} */ ({
         if (sl > 0) for (let y = hy - sl - 134; y < hy + 30; y++) for (let x = hx - 116; x < hx + 70; x++) { if (!inG(x, y)) continue; for (const f of [...fing, thumb, [0, 0, 0, 0, -16, 20, 20], [0, 0, 0, 0, 20, 20, 18]]) { const X = hx + f[4] * size, y0 = hy - sl + f[5] * size, y1 = hy + f[5] * size; if (Math.abs(x - X + (noise(y / 20, X, 3) - 0.5) * 3) < f[6] * 0.66 && y > y0 && y < y1 && h2(x, y / 9, 6) > 0.22) { c.veil(x, y, 0xe2eef2, 0.2 + (h2(x, 3, 7) > 0.6 ? 0.14 : 0)); break; } } }
         for (let y = Math.max(0, hy - 140); y < 236; y++) for (let x = Math.max(E, hx - 130); x < hx + 110; x++) {
           const u = (x + 0.5 - hx) / size, v = (y + 0.5 - hy) / size; let e = palm(u, v); for (const f of all) e = Math.min(e, f(u, v)); const ar = arm(u, v), body = Math.min(e, ar + 1); if (body > 3) continue;
-          let p = 9; for (const q of pads) p = Math.min(p, q(u, v)); p += (noise(x / 5, y / 5, 13) - 0.5) * 6; const g = (bayer(x, y) * 0.9 + (h2(x >> 1, y >> 1, 9) - 0.5) * 0.8) * (p < -2 ? 0.4 : 1);
+          let p = 9; for (const q of pads) p = Math.min(p, q(u, v)); p += (noise(x / 9, y / 9, 13) - 0.5) * 4; const g = (bayer(x, y) * 0.9 ) * (p < -2 ? 0.4 : 1);
           let st = e < 0 ? 2.4 + Math.min(1, -e / 14) * 0.5 : 1.3 - Math.max(0, ar) * 0.1; st += 1.9 * ramp01(5, -4, p); st += (d < 0.1 ? 0.6 : 0) - ramp01(60, 120, v) * 1.2; const edge = body + g * 2.2; if (edge > 0) continue; c.put(x, y, shown(K2, clamp(Math.round(st + g), 0, 6), T, p < 0 ? 2 : 1));
         }
         // breath of the blow on the pane
@@ -1555,7 +1569,7 @@ Object.assign(SHAPES, /** @type {Record<string, Shape>} */ ({
       for (const x of [22, 34, 318, 352, 361, 432]) { const y = 200 - (x + 30) * 0.0727; m.form([x - 3, y - 4, x + 4, y + 5], dome(oval(x, y, 2.4, 3.6), 3), { r: BRINE, t: 4, g: 1, rough: 0 }); }
     },
     live(m, t, o) {
-      const { s, d, u } = now(o, t), skin = o.glove ? SLATE : o.skin === 'pale' ? PALLID : FLESH, yr = (/** @type {number} */ x) => 166 - (x + 30) * 0.0727, top = (/** @type {number} */ x) => yr(x) - 35;
+      const { s, d, u } = now(o, t), skin = o.glove ?? true ? SLATE : o.skin === 'pale' ? PALLID : FLESH, yr = (/** @type {number} */ x) => 166 - (x + 30) * 0.0727, top = (/** @type {number} */ x) => yr(x) - 35;
       const n = [[146, 20, 56, 7], [185, 21.5, 66, 2], [225, 21, 62, -4], [261, 17.5, 46, -10]];
       // each: 0 gone, 1 over the rail. Slow fingers, no two alike; the little one goes first, the second holds longest
       const at = n.map(([x], i) => { const order = [2, 3, 1, 0][i], come = [0.42, 0.16, 0, 0.27][i], go = 0.5 + order * 0.85; void x; return { k: s === 'grip' ? (u < 0 ? 1 : ease(ramp01(come, come + 0.24, d))) : s === 'slip' ? 1 - ramp01(go, go + 0.24, d) : 0, drag: s === 'slip' ? ease(ramp01(0, go, d)) * 9 : 0, hard: s === 'slip' ? Math.round(jit(t, 12, 20 + i) * 0.7) : 0 }; });
@@ -1573,7 +1587,7 @@ Object.assign(SHAPES, /** @type {Record<string, Shape>} */ ({
           const q = (a - X) / r, v = b - j1 + q * q * 5, w = b - j2 - 4 + (a - X - lean * 0.6) ** 2 * 0.012, c = Math.abs(q) < 0.72;
           return (c && (Math.abs(v) < 0.7 || Math.abs(v - 5) < 0.6) ? -0.9 : 0) + (c && Math.abs(v - 10) < 0.6 && h2(a / 3, i, 4) > 0.4 ? -0.7 : 0) + (c && Math.abs(w) < 0.7 ? -0.9 : 0) + (v > -13 && v < -2 && Math.abs(q) < 0.55 ? (s === 'slip' ? 0.7 : 0.35) : 0) + (noise(a / 8, b / 8, i) - 0.5) * 0.5 - (q > 0.82 ? 0.8 : 0) + (b > tip - r * 0.5 ? 0.3 : 0);
         } });
-        if (!o.glove && k > 0.55) {
+        if (o.glove === false && k > 0.55) {
           const cx = X + lean, cy = tip - r * 0.78, nl = turned(box(-r * 0.56, -r * 0.66, r * 0.56, r * 0.66, r * 0.4), cx, cy, -lean * 0.02);
           m.form([X - 36, tip - 50, X + 40, tip + 6], bevel(nl, 2.4, 0.9), { r: o.skin === 'pale' ? IVORY : FLESH, t: 3.9, g: 0.8, rough: 0.1, tex: (a, b) => (b > cy + r * 0.4 ? 0.9 : 0) + (b < cy - r * 0.42 ? 0.45 : 0) + (nl(a, b) > -1.2 && b < cy + r * 0.3 ? -0.9 : 0) - (i === 1 && Math.abs(a - cx - 5 - (b - cy) * 0.25) < 0.7 ? 2.4 : 0) });
           m.line([[cx - r * 0.4, cy + r * 0.6], [cx + r * 0.4, cy + r * 0.6]], -2.4);
@@ -1587,7 +1601,7 @@ Object.assign(SHAPES, /** @type {Record<string, Shape>} */ ({
     def: { state: 'held', to: 'drop', at: 2 }, mark: [226, 142], fps: 24, keys: [0, 1, 2.2, 3],
     lit: (t, o) => { const a = Math.sin(t * 0.9) * 26; return { amb: 0.1, lamps: [{ x: 150 + a, y: 10, z: 84, k: 1.5, r: 200, c: o.key ?? 'lamp' }], rim: [1, 0.2, 0.35] }; },
     still(m) {
-      m.form([0, 0, W, H], () => 1, { r: CLOTH, t: 2.3, rough: 0.6, tex: (x, y) => ((Math.floor(x / 2) + Math.floor(y / 2)) & 1 ? 0.3 : -0.3) + (noise(x / 50, y / 40, 3) - 0.5) * 1.4 - 1.2 * Math.exp(-(((y - x * 0.2 - 20) / 5) ** 2)) });
+      m.form([0, 0, W, H], () => 1, { r: CLOTH, t: 2.3, rough: 0.6, tex: (x, y) => (noise(x / 50, y / 40, 3) - 0.5) * 1.4 - 1.2 * Math.exp(-(((y - x * 0.2 - 20) / 5) ** 2)) });
       // the dish: blue lip, chips, something rust-brown dried in it
       const tr = melt(60, oval(210, 182, 178, 74), oval(330, 214, 120, 56)); m.cast([10, 90, W, H], tr, 10, 12, 0.85, 8); m.form([10, 90, W, H], (x, y) => { const e = -tr(x, y); return e < 0 ? -1 : e < 9 ? 30 + Math.sqrt(Math.max(0, 30 - (e - 5) ** 2)) * 1.2 : 30 - Math.min(16, e - 9) * 0.9; }, { r: IVORY, t: 3.8, g: 0.8, rough: 0.2, tilt: [0, -0.25], pick: (x, y) => { const e = -tr(x, y); return e < 7 ? NAVY : null; }, tex: (x, y) => { const e = -tr(x, y); return e < 7 ? 0.8 - (noise(x / 9, y / 9, 7) > 0.7 ? 2.4 : 0) : (noise(x / 30, y / 20, 4) - 0.5) * 0.6; } });
       m.stain(290, 214, 44, 13, -1.1, 21, RUST); m.stain(160, 220, 20, 6, -0.7, 22, RUST); m.stain(340, 196, 7, 4, -1, 23, RUST);
@@ -1650,7 +1664,7 @@ Object.assign(SHAPES, /** @type {Record<string, Shape>} */ ({
       for (let u = 8; u < L - 4; u += 0.5) { if (u > 120 && u < 132) continue; for (const [v, k] of [[-15, 2.4], [-14, 2.6], [-13, 1.8], [-8, 0.9]]) { const p = at(u, v); m.tone([p[0], p[1], p[0] + 0.5, p[1] + 0.5], () => k * 0.5); } }
       m.form(all, (x, y) => { const [u, v] = loc(x, y); return u > L - 2 && u < L + 9 && Math.abs(v) < 47 ? 30 + Math.min(4, 47 - Math.abs(v)) : -1; }, { r: STEEL, t: 3.4, metal: 0.9, g: 1, rough: 0.1 });
       // two fingers behind the flange
-      const f1 = at(L - 22, 40), f2 = at(L - 24, -36); finger(m, f2[0] - 2, f2[1] - 8, Math.PI + 0.3, 19, 200, o.glove === false ? FLESH : AQUA, 3.3, o.glove === false); finger(m, f1[0], f1[1] + 10, Math.PI + 0.12, 20, 220, o.glove === false ? FLESH : AQUA, 3.1, o.glove === false);
+      const f1 = at(L - 22, 40), f2 = at(L - 24, -36); if (!o.hand) { m.form(all, (x, y) => { const [u, v] = loc(x, y); return u >= L + 9 && u < L + 90 && Math.abs(v) < 9 ? 24 - Math.abs(v) * 0.6 : u >= L + 86 && u < L + 96 && Math.abs(v) < 30 ? 28 : -1; }, { r: STEEL, t: 3.1, metal: 0.6, g: 0.5, rough: 0 }); } else finger(m, f2[0] - 2, f2[1] - 8, Math.PI + 0.3, 19, 200, o.glove === false ? FLESH : AQUA, 3.3, o.glove === false); if (o.hand) finger(m, f1[0], f1[1] + 10, Math.PI + 0.12, 20, 220, o.glove === false ? FLESH : AQUA, 3.1, o.glove === false);
       // the drop at the point: it grows, hangs, goes
       const q = s === 'hold' ? dripAt(t, 2.2) : s === 'push' && d > 0.1 ? -1 : -2; if (q >= 0) { const y = q < 1 ? tip[1] + 2 + q * 5 : tip[1] + 7 + (q - 1) ** 2 * 420, r = q < 1 ? 1 + q * 3.6 : 4.2; m.form([tip[0] - 8, y - 12, tip[0] + 8, y + 8], dome(melt(3, circle(tip[0] + 1, y, r), stick(tip[0] + 1, y - r * 1.8, tip[0] + 1, y, 0.7)), 5), { r: liq, t: 4.8, g: 1, rough: 0 }); }
       if (q === -1) for (let i = 0; i < 150; i++) { const e = i / 150 * 0.42; if (e > d - 0.1 || d > 3.2) break; const x = tip[0] + C * 250 * e, y = tip[1] + S * 250 * e + 560 * e * e, w = h2(i, Math.floor(t * 24), 3); if (w > i / 220) { m.dot(x, y, { r: liq, t: 5, g: 1 }); m.dot(x + (w > 0.5 ? 1 : 0), y + 1, { r: liq, t: 4 }); } }
@@ -1723,10 +1737,10 @@ export const STATES = /** @type {Record<string, string[]>} */ (Object.fromEntrie
  * the fright itself: eye_dark open · peephole eye · door_handle slam · hand_glass slap · hand_rail grip (after empty) · mirror figure · water_surface rise · rain_window close · oscilloscope spike · bell ring · drain back · pressure_gauge burst
  * after it: clock stop · oscilloscope flat · cctv_screen lost · hand_glass slide · tooth lying · lantern swing · mirror writing · footprints all
  *
- * clock time '3:07' · pocket_watch time · rotary_phone digit, number 'ROOM 14' · key_lock tag · eye_dark iris pale|amber · wall_switch [off, on at 1.8] hand: false, glove · match [burn at 0.8]
+ * clock time '3:07' · pocket_watch time · rotary_phone digit, number 'ROOM 14' · key_lock tag · eye_dark iris pale|amber · wall_switch [off, on at 1.8] hand: true, glove · match hand: true [burn at 0.8]
  * door_handle [press at 2] who: false = nobody behind it, opens: false = it springs back · peephole comes: false = it stays far · pressure_gauge [rise at 1.5] from, value 0..10
  * cctv_screen cam, clock 'hh:mm' · valve_wheel [turn at 1.5] · radio_dial station 0..1 · tape_reel left 0.37..0.84 · cup_tremble [tremble at 1.6] every: s between two steps
- * keypad [enter at 1] code, result ok|denied, glove · elevator_dial [down at 1.2] from, floor (-1.6: below B) · water_surface [ripple at 1.5] · footprints [walk at 1] step · drain [swirl at 1.2]
- * hand_glass [slap at 1.4] skin 'flesh' · hand_rail [slip at 2] glove, skin 'pale' · tooth [drop at 2] · bell [ring at 1.4] room, every · syringe [push at 2] fluid amber|green|clear|red, glove: false · mirror [figure at 2] text: up to 8 capitals
+ * keypad [enter at 1] code, result ok|denied, hand: true, glove · elevator_dial [down at 1.2] from, floor (-1.6: below B) · water_surface [ripple at 1.5] · footprints [walk at 1] step · drain [swirl at 1.2]
+ * hand_glass [slap at 1.4] skin 'flesh' · hand_rail [slip at 2] glove: false, skin 'pale' · tooth [drop at 2] · bell [ring at 1.4] room, every · syringe [push at 2] fluid amber|green|clear|red, hand: true, glove: false · mirror [figure at 2] text: up to 8 capitals
  */
 export const CLOSEUPS = Object.fromEntries(Object.entries(SHAPES).map(([name, k]) => [name, kind(k)]));

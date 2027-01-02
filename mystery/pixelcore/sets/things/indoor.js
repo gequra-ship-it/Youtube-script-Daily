@@ -54,24 +54,21 @@ function texel(m, x, y, w, h, s, wear, k) {
   switch (m.x) {
     case 'wood': case 'woodY': {                                  // boards, and in them long thin runs of grain
       const a = m.x === 'wood' ? x : y, c = m.x === 'wood' ? y : x, cell = Math.max(3, Math.round((m.c ?? 99) * k)), b = Math.floor(c / cell), row = c >> (k > 1.15 ? 1 : 0), L = 6 + Math.floor(hash2(row, 3, s) * 11), i = Math.floor((a + hash2(row, 5, s) * 40) / L), q = hash2(i, row, s + 7);
-      T.d = (hash2(b, 1, s) - 0.5) * 0.9 + (q < 0.17 * v ? -0.75 : q > 1 - 0.06 * v ? 0.65 : 0);
+      T.d = (hash2(b, 1, s) < 0.2 ? -0.5 : hash2(b, 1, s) > 0.8 ? 0.5 : 0) + ((c % cell) % 3 === 1 && q < 0.16 * v ? -0.75 : 0);
       if (b > 0 && c % cell === 0) { T.d = -1.5; }
-      if (wear > 0.35 && hash2(a >> 2, c >> 1, s + 11) < (wear - 0.35) * 0.09) T.d += 1.2;       // scuffed down to the bare wood
       break;
     }
     case 'paint': case 'enamel': {                                 // painted boards or enamel: calm, chipped at the edges, dirty low down
-      const e = Math.min(x, y, w - 1 - x, h - 1 - y), q = hash2((x + (hash2(y, 2, s) > 0.5 ? 1 : 0)) >> 2, y >> 1, s + 3), near = e < 2 ? 0.11 : e < 4 ? 0.03 : 0.003; // chips come in clusters, never as single dots
+      const e = Math.min(x, y, w - 1 - x, h - 1 - y), q = hash2((x + (hash2(y, 2, s) > 0.5 ? 1 : 0)) >> 2, y >> 1, s + 3), near = e < 2 ? 0.11 : 0; // chips come in clusters, never as single dots
       if (m.c) { const cell = Math.max(3, Math.round(m.c * k)), b = Math.floor(x / cell); T.d = (hash2(b, 1, s) - 0.5) * 0.5; if (b > 0 && x % cell === 0) T.d = -1.1; }
-      if (w > 9 && q < near * wear * 1.5) T.d = m.x === 'enamel' ? -3 : -1.8; else if (h > 14 && y > h * (0.8 + 0.16 * hash2(x >> 3, 2, s))) T.d -= 0.7 * Math.min(1, wear * 1.6);
-      else if (hash2(x >> 3, y >> 2, s + 5) < 0.05 * v) T.d -= 0.6;
+      if (w > 9 && q < near * wear * 1.5) T.d = m.x === 'enamel' ? -3 : -1.8; else if (h > 14 && y > h * 0.92) T.d -= 0.7 * Math.min(1, wear * 1.6);
       break;
     }
     case 'metal': {                                                // one soft streak, small scratches
       const a = x / Math.max(1, w - 1); T.d = a > 0.16 && a < 0.3 ? 0.9 : a > 0.84 ? -0.8 : 0;
-      if (hash2(x >> 2, y, s) < 0.05 + wear * 0.06) T.d -= 0.9;
       break;
     }
-    case 'iron': { const q = hash2(x >> 1, y >> 1, s); T.d = q < 0.1 ? -0.8 : q > 0.93 ? 0.9 : 0; if (wear > 0.55 && (hash2(x >> 2, y >> 1, s + 9) < (wear - 0.5) * 0.3 || (y > h - 4 && hash2(x >> 2, 0, s + 8) < wear * 0.5))) { T.r = 'RUST'; T.d = -0.9; } break; }
+    case 'iron': { if (wear > 0.55 && ((y > h - 4 && hash2(x >> 2, 0, s + 8) < wear * 0.5))) { T.r = 'RUST'; T.d = -0.9; } break; }
     case 'cloth': {                                                // hangs in folds of uneven width
       const c = Math.max(3, (m.c ?? 6) * k), i = Math.floor(x / c), o = x - i * c, f = (o / c + hash2(i, 1, s) * 0.3 + (h > 8 ? 0.16 * Math.sin(y * 0.19 / k + i * 2.1) : 0)) % 1, t = hash2(i, 4, s);
       T.d = (f < 0.24 ? -0.9 : f > 0.62 && f < 0.86 ? 0.7 : 0) * (0.5 + 0.7 * t) * v; T.nx = f < 0.24 ? 0.45 : f > 0.62 && f < 0.86 ? -0.35 : 0;
@@ -80,7 +77,7 @@ function texel(m, x, y, w, h, s, wear, k) {
     case 'lay': {                                                  // cloth that lies: long creases, a few
       const q = hash2(Math.floor((x + y * 1.7 + hash2(0, y >> 2, s) * 5) / (9 * k)), y >> 1, s); T.d = q < 0.13 * v ? -0.9 : q > 1 - 0.1 * v ? 0.7 : 0; break;
     }
-    case 'stripe': { const c = Math.max(2, Math.round((m.c ?? 5) * k)), i = Math.floor(x / c); T.d = 0; if (i % 2) { T.r = m.r2 ?? ''; T.d = (m.t2 ?? m.t) - m.t; } if (hash2(x >> 2, y >> 1, s) < 0.07) T.d -= 0.7; break; }
+    case 'stripe': { const c = Math.max(2, Math.round((m.c ?? 5) * k)), i = Math.floor(x / c); T.d = 0; if (i % 2) { T.r = m.r2 ?? ''; T.d = (m.t2 ?? m.t) - m.t; } break; }
     case 'stripeX': { const c = Math.max(2, Math.round((m.c ?? 4) * k)), i = Math.floor(y / c); if (i % 2) { T.r = m.r2 ?? ''; T.d = (m.t2 ?? m.t) - m.t; } break; }
     case 'check': { const c = Math.max(2, Math.round((m.c ?? 4) * k)), i = Math.floor(x / c) & 1, j = Math.floor(y / c) & 1; if (i && j) { T.r = m.r2 ?? ''; T.d = (m.t2 ?? m.t) - m.t; } else if (i || j) T.d = -0.8; break; }
     case 'plaid': {                                                // a woven blanket: wide field, two thin crossing bands
@@ -88,18 +85,18 @@ function texel(m, x, y, w, h, s, wear, k) {
     }
     case 'patch': {                                                // a quilt of what was left over
       const c = Math.max(4, Math.round((m.c ?? 7) * k)), i = Math.floor(x / c), j = Math.floor((y + (i & 1) * (c >> 1)) / c), q = Math.floor(hash2(i, j, s) * 5), P = ['OXBLOOD', 'CLOTH', 'NAVY', 'SAND', 'PINE'];
-      T.r = P[q]; T.d = [3.2, 4, 3.6, 3.6, 3.4][q] - m.t + (x % c === 0 || (y + (i & 1) * (c >> 1)) % c === 0 ? -1.1 : hash2(x >> 1, y >> 1, s + j) < 0.16 ? 0.9 : 0); break;
+      T.r = P[q]; T.d = [3.2, 4, 3.6, 3.6, 3.4][q] - m.t + (x % c === 0 || (y + (i & 1) * (c >> 1)) % c === 0 ? -1.1 : 0); break;
     }
     case 'floral': { const q = hash2(Math.floor(x / (4 * k)), Math.floor((y + ((Math.floor(x / (4 * k)) & 1) ? 2 : 0)) / (4 * k)), s), a = Math.floor(x % (4 * k)), b = Math.floor((y + ((Math.floor(x / (4 * k)) & 1) ? 2 : 0)) % (4 * k)); if (q > 0.5 && a < 2 && b < 2) { T.r = q > 0.78 ? m.r2 ?? 'OXBLOOD' : 'PINE'; T.d = (m.t2 ?? 4) - m.t; } break; }
-    case 'leather': { const q = hash2(x >> 2, y >> 1, s); T.d = q < 0.12 ? -0.7 : q > 0.9 ? 0.7 : 0; if (wear > 0.5 && hash2(x >> 1, y >> 1, s + 4) < (wear - 0.4) * 0.12) T.d -= 1.6; break; }
+    case 'leather': { const q = hash2(x >> 2, y >> 1, s); T.d = q < 0.05 ? -0.7 : 0; break; }
     case 'wicker': { const a = ((x >> 1) + (y >> 1)) & 1; T.d = a ? 0.5 : -0.7; if (hash2(x >> 2, y >> 1, s) < 0.1) T.d -= 0.8; break; }
-    case 'brick': { const ch = Math.max(3, Math.round(3 * k)), cw = Math.round(8 * k), j = Math.floor(y / ch), xx = x + (j & 1) * (cw >> 1) + 2, i = Math.floor(xx / cw); T.d = (hash2(i, j, s) - 0.5) * 2; if (y % ch === 0 || xx % cw === 0) T.d = -1.7; break; }
-    case 'tile': { const c = Math.max(4, Math.round((m.c ?? 5) * k)), i = Math.floor(x / c), j = Math.floor(y / c); T.d = (hash2(i, j, s) - 0.5) * 0.9; if (x % c === 0 || y % c === 0) T.d = -1.2; if (hash2(i, j, s + 1) < 0.04 * wear * 2) T.d = -2; break; }
-    case 'stone': { const q = hash2(x >> 2, y >> 1, s); T.d = q < 0.16 ? -0.8 : q > 0.9 ? 0.8 : 0; break; }
+    case 'brick': { const ch = Math.max(3, Math.round(3 * k)), cw = Math.round(8 * k), j = Math.floor(y / ch), xx = x + (j & 1) * (cw >> 1) + 2, i = Math.floor(xx / cw); { const e = hash2(i, j, s); T.d = e < 0.09 ? -0.9 : e > 0.93 ? 0.8 : 0; } if (y % ch === 0 || xx % cw === 0) T.d = -1.7; break; }
+    case 'tile': { const c = Math.max(4, Math.round((m.c ?? 5) * k)), i = Math.floor(x / c), j = Math.floor(y / c); if (x % c === 0 || y % c === 0) T.d = -1.2; if (hash2(i, j, s + 1) < 0.04 * wear * 2) T.d = -2; break; }
+    case 'stone': { const q = hash2(x >> 2, y >> 1, s); T.d = q < 0.05 ? -0.8 : 0; break; }
     case 'paper': { if (y > 1 && y < h - 1 && (y & 1) === 0 && x > 1 && x < w - 2 && hash2(x >> 1, y, s) > 0.24 && x < w * (0.6 + 0.4 * hash2(y, 1, s))) T.d = -1.6; break; }
     case 'glass': { const q = (x + y) % Math.round(17 * k); T.d = q < 2 ? 1.6 : q > 4 && q < 6 ? 0.9 : 0; break; }
-    case 'card': { const q = hash2(x >> 3, y >> 1, s); T.d = q < 0.1 ? -0.6 : q > 0.94 ? 0.6 : 0; break; }
-    case 'fur': { const q = hash2((x + (y & 1)) >> 1, y, s); T.d = q < 0.2 ? -1 : q > 0.85 ? 0.8 : 0; break; }
+    case 'card': { const q = hash2(x >> 3, y >> 1, s); T.d = q < 0.03 ? -0.6 : 0; break; }
+    case 'fur': { const q = hash2((x + (y & 1)) >> 1, y, s); T.d = q < 0.1 ? -0.9 : q > 0.93 ? 0.8 : 0; break; }
   }
 }
 

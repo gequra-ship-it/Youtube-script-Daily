@@ -8,7 +8,7 @@ def diag(a, x0, x1, y0, y1, s):
         x = x0 + (x1 - x0) * (y - y0 + .5) / n; x = int(np.floor(x + .5)); x = max(min(x0, x1), min(max(x0, x1), x)); a[y, max(0, x):x + s] = 1
 def glyph(c, h, w, s):
     b = max(2, s - 1); m = (h - b) // 2; cut = 2 if h > 24 else 1
-    W = {"I": s, "'": s, "M": w + s + 1, "W": w + s + 3, " ": max(3, w // 2), "1": s + 2}.get(c, w); a = np.zeros((h, W), bool)
+    W = {"I": s, "'": s, "M": w + s + 1, "W": w + s + 3, " ": max(4, w * 3 // 4), "1": s + 2}.get(c, w); a = np.zeros((h, W), bool)
     def box(x, y, ww, hh): a[y:y + hh, x:x + ww] = 1
     def corner(*k):
         for q in k:

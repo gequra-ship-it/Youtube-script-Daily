@@ -56,19 +56,19 @@ function dye(/** @type {Stuff} */ m, /** @type {number} */ u, /** @type {number}
   const U = Math.floor(u), V = Math.floor(v);
   switch (m.k) {
     case 'flat': break;
-    case 'plain': { const n = h2(Math.floor(U / 3), V >> 1, sd); if (n > 0.9) t += 0.7; else if (n < 0.13) t -= 0.7; break; }
+    case 'plain': break;
     case 'wood': {
       const bw = Math.max(3, Math.round(m.bw * s)), b = Math.floor(V / bw), i = V - b * bw, n = h2(b, 1, sd), L = m.len * s, e0 = u / L + n * 5, butt = (e0 - Math.floor(e0)) * L < 1;
       if (m.grey && noise(u / (0.5 * s) + 31, v / (0.3 * s), sd + 5) < m.grey * (0.35 + wear)) { gR = ramp('DRIFT'); t -= 0.1; }
-      t += (n - 0.5) * 1.5 * (m.vary ?? 1);
+      t += (n < 0.22 ? -0.6 : n > 0.8 ? 0.6 : 0) * (m.vary ?? 1);
       if (!m.solid && i === 0) return t - 1.5;
       if (!m.solid && butt) return t - 1.3;
       const run = 5 + Math.floor(h2(V, 2, sd) * 9), c = Math.floor((U + h2(V, 3, sd) * 40) / run), e = h2(c, V, sd + 1);
-      if (e > 0.82) t -= 0.9; else if (e < 0.1) t += 0.8;
+      if (e > 0.8 && i === (bw >> 1)) t -= 0.8;
       const kx = Math.floor((U + h2(b, 7, sd) * 30) / (0.7 * s)), k = h2(kx, b, sd + 9); if (k > 0.8 && bw > 3) { const du = (U + h2(b, 7, sd) * 30) - (kx + 0.5) * 0.7 * s; if (Math.abs(du) < 1.5 && Math.abs(i - bw / 2) < 1) t -= 1.3; }
       break;
     }
-    case 'bark': { const c = Math.floor((U + h2(V, 1, sd) * 17) / 6), e = h2(c, V, sd), b = noise(u / 9, v / 3, sd); if (e > 0.62) t -= 1; else if (e < 0.14) t += 0.9; t += (b - 0.5) * 1.2; if (wear > 0.3 && noise(u / 7, v / 4, sd + 3) > 0.84 - wear * 0.12) { gR = ramp('GRASS'); t += 0.4; } break; }
+    case 'bark': { const c = Math.floor((U + h2(V, 1, sd) * 17) / 6), e = h2(c, V, sd), b = noise(u / 9, v / 3, sd); if (e > 0.76) t -= 1; t += b > 0.68 ? 0.6 : b < 0.3 ? -0.6 : 0; if (wear > 0.3 && noise(u / 7, v / 4, sd + 3) > 0.84 - wear * 0.12) { gR = ramp('GRASS'); t += 0.4; } break; }
     case 'rings': { const e = Math.hypot(u, v); t += Math.floor(e / 2) % 2 ? -0.8 : 0; if (h2(Math.floor(Math.atan2(v, u) * 2.2), 0, sd) > 0.85) t -= 1; break; }
     case 'rubble': case 'block': {
       // courses of unequal height, stones of unequal length, each a tone of its own; the joint is a dot wide
@@ -76,21 +76,21 @@ function dye(/** @type {Stuff} */ m, /** @type {number} */ u, /** @type {number}
       let c = Math.floor(a); const j0 = (k) => k + (h2(k, row, sd + 2) - 0.5) * (m.k === 'block' ? 0.15 : 0.62);
       if (a < j0(c)) c--; else if (a >= j0(c + 1)) c++;
       const n = h2(c, row, sd + 4), d = Math.min((a - j0(c)) * cw, (j0(c + 1) - a) * cw);
-      t += (n - 0.5) * 2; if (n > 0.86) gR = m.odd ? ramp(m.odd) : ramp('SLATE');
+      t += n < 0.15 ? -0.8 : n > 0.72 ? 0.5 : 0; if (n > 0.9) gR = m.odd ? ramp(m.odd) : ramp('SLATE');
       if (d < 0.8 || fv < 0.9) return t - 1.7;
-      if (fv > ch - 1.6) t += 0.6; if (h2(U >> 1, V >> 1, sd + 6) > 0.88) t -= 0.7;
+      if (fv > ch - 1.6) t += 0.6;
       if (noise(u / 6, v / 5, sd + 8) > 0.9 - wear * 0.22) { gR = ramp('GRASS'); t -= 0.2; }
       break;
     }
-    case 'rock': { const n = h2(Math.floor((U + V) / 3), V >> 1, sd), b = noise(u / 8, v / 6, sd); t += (b - 0.5) * 1; if (n > 0.9) t += 0.8; else if (n < 0.14) t -= 0.9; if (m.lichen !== 0 && noise(u / 4 + 9, v / 2.6, sd + 5) * 0.8 + h2(U >> 1, V, sd + 6) * 0.2 > 0.86 - wear * 0.1) { gR = ramp(m.lichen ?? 'CREAM'); t += 0.9; } break; }
-    case 'iron': { const n = noise(u / 5, v / 4, sd) * 0.7 + h2(U >> 1, V >> 1, sd + 1) * 0.3; if (m.rust && n > 1 - m.rust * (0.35 + wear * 0.75)) { gR = ramp('RUST'); t += n > 1.1 - m.rust * 0.6 ? -0.6 : 0; } else if (h2(Math.floor(U / 3), V, sd + 2) > 0.94) t += 0.9; break; }
-    case 'paint': { const n = noise(u / 6, v / 5, sd), c = h2(U >> 1, V >> 1, sd + 1); if (n * 0.78 + c * 0.22 > 0.98 - wear * 0.3) { gR = m.under; t = 2.6 + c * 0.8; } else if (n < 0.24) t -= 0.7; else if (h2(Math.floor(U / 4), V, sd + 7) > 0.93) t += 0.6; break; }
+    case 'rock': { const n = h2(Math.floor((U + V) / 3), V >> 1, sd), b = noise(u / 8, v / 6, sd); t += b > 0.66 ? 0.6 : b < 0.34 ? -0.6 : 0; void n; if (m.lichen !== 0 && noise(u / 4 + 9, v / 2.6, sd + 5) * 0.8 + h2(U >> 1, V, sd + 6) * 0.2 > 0.86 - wear * 0.1) { gR = ramp(m.lichen ?? 'CREAM'); t += 0.9; } break; }
+    case 'iron': { const n = noise(u / 6, v / 5, sd) * 0.9 + 0.08; if (m.rust && n > 1 - m.rust * (0.35 + wear * 0.75)) { gR = ramp('RUST'); t += n > 1.1 - m.rust * 0.6 ? -0.6 : 0; } break; }
+    case 'paint': { const n = noise(u / 7, v / 5, sd); if (n * 0.9 + 0.08 > 0.99 - wear * 0.27) { gR = m.under; t = 2.9; } break; }
     case 'cloth': { const f = Math.sin(u / (0.13 * s) + noise(u / 20, v / 16, sd) * 7); t += f > 0.72 ? 0.7 : f < -0.6 ? -0.8 : 0; if (noise(u / 10, v / 8, sd + 3) > 0.82 - wear * 0.1) t -= 0.7; break; }
-    case 'straw': { const d = h2(Math.floor(u / (0.5 * s)), 0, sd) > 0.5 ? 1 : -1, c = Math.floor((U + V * d * 0.7) / 3), e = h2(c, V, sd); t += e > 0.78 ? 1.1 : e < 0.3 ? -1.1 : 0; break; }
-    case 'leaf': { const e = h2(U >> 1, V >> 1, sd), f = h2((U + 1) >> 1, (V + 1) >> 2, sd + 1); t += e > 0.82 ? 1 : e < 0.2 ? -1 : 0; if (f > 0.9) t += 0.6; break; }
-    case 'soil': { const e = h2(Math.floor(U / 3), V >> 1, sd); t += e > 0.84 ? 1 : e < 0.22 ? -1 : 0; if (h2(U >> 1, V >> 1, sd + 3) > 0.96) { gR = ramp('STONE'); t += 1; } break; }
+    case 'straw': { const d = h2(Math.floor(u / (0.5 * s)), 0, sd) > 0.5 ? 1 : -1, c = Math.floor((U + V * d * 0.7) / 3), e = h2(c, V, sd); t += e > 0.9 ? 0.9 : e < 0.2 ? -1 : 0; break; }
+    case 'leaf': { const e = h2(U >> 1, V >> 1, sd), f = h2((U + 1) >> 1, (V + 1) >> 2, sd + 1); t += e > 0.9 ? 1 : e < 0.14 ? -1 : 0; void f; break; }
+    case 'soil': { const e = h2(Math.floor(U / 3), V >> 1, sd); t += e > 0.94 ? 0.9 : e < 0.1 ? -0.9 : 0; if (h2(U >> 1, V >> 1, sd + 3) > 0.985) { gR = ramp('STONE'); t += 1; } break; }
     case 'rope': { const q = (((U + V) % 7) + 7) % 7; t += q < 1 ? -1.3 : q < 4 ? 0.5 : 0; break; }
-    case 'slats': { const w = Math.max(3, Math.round(m.bw * s)), i = ((U % w) + w) % w; t += (h2(Math.floor(U / w), 1, sd) - 0.5) * 1.1; if (i === 0) t -= 2; break; }
+    case 'slats': { const w = Math.max(3, Math.round(m.bw * s)), i = ((U % w) + w) % w; t += h2(Math.floor(U / w), 1, sd) > 0.8 ? 0.5 : 0; if (i === 0) t -= 2; break; }
     case 'glass': { const d = ((U + V) % 13 + 13) % 13; if (d < 2) t += 1.3; else if (d === 3) t += 0.7; break; }
     default: throw new Error(`outdoor: stuff "${m.k}"`);
   }

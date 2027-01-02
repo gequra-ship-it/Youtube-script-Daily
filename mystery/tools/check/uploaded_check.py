@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
-"""Which scripts have an old (pre-Pixelcore) upload in docs/upload-log.md, matched by the title.
-Every script is remade in pixel art, so this never blocks a render. It matters at the YouTube step only:
-yt_upload.py refuses a title that is still on the channel, so the old upload has to be taken down first.
-usage: uploaded_check.py            list the waiting scripts that have an old upload
-       uploaded_check.py --fresh    list the scripts never uploaded
-       uploaded_check.py <slug>     say whether this video has an old upload
+"""Which scripts are on the channel according to docs/upload-log.md, matched by the title. Lines marked 삭제됨 (taken down) do not count:
+those films are made and uploaded again like new ones. This never blocks anything (exit 0); yt_upload.py itself asks the channel and refuses a title that is there.
+usage: uploaded_check.py            list the waiting scripts that are on the channel
+       uploaded_check.py --fresh    list the scripts that are not
+       uploaded_check.py <slug>     say whether this video is
 """
 import glob
-import json
 import os
 import re
 import sys
@@ -16,7 +14,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import script_txt as st  # noqa: E402
 
 LOG = os.path.join(st.ROOT, "docs", "upload-log.md")
-ROW = re.compile(r"^\| (\S+) \| (\S+) \| \[(.+?)\]\(https://youtu\.be/([\w-]+)\)", re.M)
+ROW = re.compile(r"^\| (\S+) \| (\S+) \| \[(.+?)\]\(https://youtu\.be/([\w-]+)\)(.*)$", re.M)
+GONE = "삭제됨"
 
 
 def key(title):
@@ -25,7 +24,7 @@ def key(title):
 
 def uploaded():
     with open(LOG, encoding="utf-8") as f:
-        return {key(t): (date, slug, vid) for date, slug, t, vid in ROW.findall(f.read())}
+        return {key(t): (date, slug, vid) for date, slug, t, vid, rest in ROW.findall(f.read()) if GONE not in rest}
 
 
 def title(path):
@@ -41,11 +40,8 @@ def main():
     if arg and not arg.startswith("--"):
         files = st.used(arg)
         hit = log.get(key(title(files[0]))) if files else None
-        cfg = os.path.join(st.ROOT, "videos", arg, "video.json")
-        with open(cfg, encoding="utf-8") as f:
-            replaces = json.load(f).get("replaces")
-        if hit and not replaces:
-            print(f"uploaded_check {arg}: NOTE old upload {hit[0]} https://youtu.be/{hit[2]}; take it down before the YouTube step")
+        if hit:
+            print(f"uploaded_check {arg}: NOTE on the channel since {hit[0]}: https://youtu.be/{hit[2]}; take it down in Studio before the YouTube step")
             return 0
         print(f"uploaded_check {arg}: OK")
         return 0
@@ -58,7 +54,7 @@ def main():
         if bool(hit) != (arg == "--fresh"):
             n += 1
             print(f"{hit[0] + ' ' + hit[2] if hit else 'fresh'} | {t} | {os.path.basename(f)}")
-    print(f"{n} {'fresh' if arg == '--fresh' else 'with an old upload'}")
+    print(f"{n} {'fresh' if arg == '--fresh' else 'on the channel'}")
     return 0
 
 
