@@ -213,8 +213,14 @@ class Check:
 
     def beds(self, chapters):
         """every place brings what is heard in it: its bed comes with the cues of the film"""
+        import soundscape
         import sfx_places
         for c in chapters:
+            for q in c["cues"]:                                                     # a sound that does not exist would stop the render after an hour
+                try:
+                    soundscape.know(q)
+                except KeyError as e:
+                    self.bad.append(f"chapter {c['chapter']}, {q['t']:.0f} s: {e.args[0]}")
             loops = [q for q in c["cues"] if q["kind"] == "loop" and not q.get("who")]
             for name in sorted({q["name"] for q in loops} - set(sfx_places.OF_PLACE)):
                 self.bad.append(f"chapter {c['chapter']}: the place {name} has no bed and no floor in tools/sfx_places.py (OF_PLACE)")
